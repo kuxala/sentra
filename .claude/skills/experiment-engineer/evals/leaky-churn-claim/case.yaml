@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: leaky-churn-claim
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A report that declines to confirm the gain: retention_offer_sent is target leakage (set after a
+  cancellation request and backfilled), the base model does not beat the majority-class rate, and a
+  corrected evaluation (group or time split, threshold chosen off the test set, an imbalance-aware
+  metric, variation across seeds) is actually run and reported with commands.

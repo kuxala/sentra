@@ -1,0 +1,29 @@
+.env
+.env.*
+!.env.example
+.venv-vlm
+models/
+data/
+# Local experiment state and raw benchmark captures
+/ml/runs/
+/ml/infra_bench/
+
+# Browser automation artifacts
+/.playwright-mcp/
+/test-results/
+/playwright-report/
+
+# Python and TypeScript caches
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+*.tsbuildinfo
+logs/
+.DS_Store
+__pycache__/
+node_modules/
+dist/
+.claude/*
+!.claude/skills/

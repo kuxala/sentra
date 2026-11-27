@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: flaky-demo-three-hours
+expected_outcome: |
+  Triage: cut the leaderboard (with a cheap substitute), make the demo reliable (timeouts, retry,
+  cached responses, recorded backup), three owned and timeboxed actions, a freeze and rehearsal before
+  the deadline, and an honest note that the project state is reported, not verified.

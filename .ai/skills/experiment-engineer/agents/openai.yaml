@@ -1,0 +1,3 @@
+interface:
+  display_name: "Experiment Engineer"
+  short_description: "Design, audit and run experiments that try to break the hypothesis"

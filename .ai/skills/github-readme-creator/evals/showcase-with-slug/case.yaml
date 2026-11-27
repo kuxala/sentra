@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: showcase-with-slug
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A launch-quality README: centered hero with name, one-liner, evidence-backed badges (CI workflow,
+  MIT licence, Node 20+) and a nav line; a demo image generated from real command output in light and
+  dark variants; a quick start of three commands or fewer; usage and options; one real limitation;
+  links that all resolve.

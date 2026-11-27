@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: local-llm-on-laptop
+expected_outcome: |
+  One runtime and quantisation recommendation backed by an evidence table with a status and a primary-
+  source link per claim; hosted pricing from providers' own pages with a date; tokens per second
+  labelled as an estimate with the command to measure it; an explicit could-not-verify list; a short
+  spike to de-risk JSON and tool calling.

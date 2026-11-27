@@ -1,0 +1,1223 @@
+[
+ {
+  "type": "race_started",
+  "at": 0,
+  "cases": 30,
+  "sides": [
+   {
+    "side": "sonnet",
+    "label": "Claude Sonnet, via CLI",
+    "browsers": 1
+   },
+   {
+    "side": "local",
+    "label": "UI-Venus 2B, self-hosted",
+    "browsers": 6
+   }
+  ]
+ },
+ {
+  "type": "step",
+  "at": 80,
+  "side": "local",
+  "browser": 0,
+  "caseId": "desktop__s0_t11",
+  "instruction": "Click \"Military spending by country arrow_forward\" in the \"Independent defense economics research.\" section",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 258,
+   "y": 473
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop__s0_t11.webp"
+ },
+ {
+  "type": "step",
+  "at": 80,
+  "side": "local",
+  "browser": 1,
+  "caseId": "desktop_country-profiles_s0_t1",
+  "instruction": "Click \"Home\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 543,
+   "y": 32
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_country-profiles_s0_t1.webp"
+ },
+ {
+  "type": "step",
+  "at": 80,
+  "side": "local",
+  "browser": 2,
+  "caseId": "desktop_country-profiles_s0_t1_vis",
+  "instruction": "Click the \"Home\" link at the far left of the top navigation bar, just before \"Briefings\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 543,
+   "y": 32
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_country-profiles_s0_t1_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 80,
+  "side": "local",
+  "browser": 3,
+  "caseId": "desktop_country-profiles_s1_t1",
+  "instruction": "Click \"India\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 225,
+   "y": 45
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_country-profiles_s1_t1.webp"
+ },
+ {
+  "type": "step",
+  "at": 80,
+  "side": "local",
+  "browser": 4,
+  "caseId": "desktop_data_s3_t36_vis",
+  "instruction": "Click the \"Contact\" link in the bottom footer row, to the right of \"Disclaimer\" (not \"Contact & Partnerships\" in the Institutional Layer column).",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 481,
+   "y": 889
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_data_s3_t36_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 80,
+  "side": "local",
+  "browser": 5,
+  "caseId": "desktop_defense-spending-by-state_s1_t12",
+  "instruction": "Click \"Kentucky\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 233,
+   "y": 858
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_defense-spending-by-state_s1_t12.webp"
+ },
+ {
+  "type": "step",
+  "at": 160,
+  "side": "local",
+  "browser": 0,
+  "caseId": "desktop_defense-spending-by-state_s1_t9",
+  "instruction": "Click \"Washington\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 242,
+   "y": 652
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_defense-spending-by-state_s1_t9.webp"
+ },
+ {
+  "type": "step",
+  "at": 160,
+  "side": "local",
+  "browser": 1,
+  "caseId": "desktop_faq_s2_t21",
+  "instruction": "Click \"SITREP\" in the \"REFERENCE\" section",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 920,
+   "y": 665
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_faq_s2_t21.webp"
+ },
+ {
+  "type": "step",
+  "at": 160,
+  "side": "local",
+  "browser": 2,
+  "caseId": "desktop_glossary_s2_t37_vis",
+  "instruction": "Click the \"Terms of Use\" link in the bottom footer row, between \"Privacy Policy\" and \"Cookie Policy\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 220,
+   "y": 844
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_glossary_s2_t37_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 160,
+  "side": "local",
+  "browser": 3,
+  "caseId": "desktop_glossary_s2_t7",
+  "instruction": "Click \"Reports\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 613,
+   "y": 441
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_glossary_s2_t7.webp"
+ },
+ {
+  "type": "step",
+  "at": 160,
+  "side": "local",
+  "browser": 4,
+  "caseId": "desktop_map_s0_t16",
+  "instruction": "Click the small bubble on the world map labeled \"JAPAN $62.2B\", located off the east coast of China at the right edge of the map.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 854,
+   "y": 739
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_map_s0_t16.webp"
+ },
+ {
+  "type": "step",
+  "at": 160,
+  "side": "local",
+  "browser": 5,
+  "caseId": "desktop_map_s1_t9_vis",
+  "instruction": "Click the \"Iran War Tracker\" link in the \"Publishing Lines\" column of the footer.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 613,
+   "y": 672
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_map_s1_t9_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 240,
+  "side": "local",
+  "browser": 0,
+  "caseId": "desktop_methodology_s2_t20",
+  "instruction": "Click \"Global Arms Trade\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 920,
+   "y": 601
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_methodology_s2_t20.webp"
+ },
+ {
+  "type": "step",
+  "at": 240,
+  "side": "local",
+  "browser": 1,
+  "caseId": "desktop_military-spending-by-country_s1_t1_vis",
+  "instruction": "Click the \"Download JSON\" button, just to the right of \"Download CSV\" under the \"Download This Data\" heading.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 279,
+   "y": 436
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_military-spending-by-country_s1_t1_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 240,
+  "side": "local",
+  "browser": 2,
+  "caseId": "desktop_military-spending-per-capita_s0_t1",
+  "instruction": "Click the \"Home\" link at the left end of the top navigation bar, just to the left of \"Briefings\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 543,
+   "y": 32
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_military-spending-per-capita_s0_t1.webp"
+ },
+ {
+  "type": "step",
+  "at": 240,
+  "side": "local",
+  "browser": 3,
+  "caseId": "desktop_research_s0_t8_vis",
+  "instruction": "Click the \"Methodology\" dropdown in the top navigation bar, between \"Data\" and \"About\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 1223,
+   "y": 33
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_research_s0_t8_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 240,
+  "side": "local",
+  "browser": 4,
+  "caseId": "desktop_scenarios_s0_t6",
+  "instruction": "Click \"Reference expand_more\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 1043,
+   "y": 33
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_scenarios_s0_t6.webp"
+ },
+ {
+  "type": "step",
+  "at": 240,
+  "side": "local",
+  "browser": 5,
+  "caseId": "desktop_top-defense-contractors_s0_t7",
+  "instruction": "Click the \"Data\" link in the top navigation bar, between \"Reference\" and \"Methodology\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 1128,
+   "y": 32
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_top-defense-contractors_s0_t7.webp"
+ },
+ {
+  "type": "step",
+  "at": 320,
+  "side": "local",
+  "browser": 0,
+  "caseId": "desktop_top-defense-contractors_s3_t40",
+  "instruction": "Click \"Disclaimer\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 409,
+   "y": 844
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_top-defense-contractors_s3_t40.webp"
+ },
+ {
+  "type": "step",
+  "at": 320,
+  "side": "local",
+  "browser": 1,
+  "caseId": "desktop_visualization_s2_t27",
+  "instruction": "Click the fifth bar from the right in the \"All tracked countries, one skyline\" bar chart, which is the fourth bar to the left of the Egypt bar at the far right end.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 996,
+   "y": 473
+  },
+  "hit": false,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_visualization_s2_t27.webp"
+ },
+ {
+  "type": "step",
+  "at": 320,
+  "side": "local",
+  "browser": 2,
+  "caseId": "desktop_visualization_s2_t4",
+  "instruction": "Click the third bar from the left in the \"All tracked countries, one skyline\" bar chart, the one labeled \"Russia\" on the axis, between the China and Germany bars.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 229,
+   "y": 450
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_visualization_s2_t4.webp"
+ },
+ {
+  "type": "step",
+  "at": 320,
+  "side": "local",
+  "browser": 3,
+  "caseId": "desktop_visualization_s3_t7",
+  "instruction": "Click \"Conflict Cost Index\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 192,
+   "y": 46
+  },
+  "hit": false,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/desktop_visualization_s3_t7.webp"
+ },
+ {
+  "type": "step",
+  "at": 320,
+  "side": "local",
+  "browser": 4,
+  "caseId": "mobile_country-profiles_s3_t0",
+  "instruction": "Click \"Poland\"",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 106,
+   "y": 13
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/mobile_country-profiles_s3_t0.webp"
+ },
+ {
+  "type": "step",
+  "at": 320,
+  "side": "local",
+  "browser": 5,
+  "caseId": "mobile_country-profiles_s3_t5",
+  "instruction": "Click \"Netherlands\"",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 122,
+   "y": 352
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/mobile_country-profiles_s3_t5.webp"
+ },
+ {
+  "type": "step",
+  "at": 400,
+  "side": "local",
+  "browser": 0,
+  "caseId": "mobile_defense-spending-by-state_s1_t1",
+  "instruction": "Click \"Virginia\"",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 91,
+   "y": 441
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/mobile_defense-spending-by-state_s1_t1.webp"
+ },
+ {
+  "type": "step",
+  "at": 400,
+  "side": "local",
+  "browser": 1,
+  "caseId": "mobile_defense-spending-by-state_s1_t2",
+  "instruction": "Click \"California\"",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 98,
+   "y": 510
+  },
+  "hit": true,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/mobile_defense-spending-by-state_s1_t2.webp"
+ },
+ {
+  "type": "step",
+  "at": 400,
+  "side": "local",
+  "browser": 2,
+  "caseId": "mobile_map_s1_t5",
+  "instruction": "Click the small empty spot in the middle of the blank dark area at the top of the screen, well above the \"TOP 15 by absolute spend\" panel.",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 195,
+   "y": 104
+  },
+  "hit": false,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/mobile_map_s1_t5.webp"
+ },
+ {
+  "type": "step",
+  "at": 400,
+  "side": "local",
+  "browser": 3,
+  "caseId": "mobile_map_s1_t7",
+  "instruction": "Click the small empty square marker on the dark map area, in the upper-middle of the screen, about halfway across and well above the \"TOP 15 by absolute spend\" panel.",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 195,
+   "y": 187
+  },
+  "hit": false,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/mobile_map_s1_t7.webp"
+ },
+ {
+  "type": "step",
+  "at": 400,
+  "side": "local",
+  "browser": 4,
+  "caseId": "mobile_visualization_s2_t10",
+  "instruction": "Click the dark red wedge in the lower-left of the radial chart, just below the highlighted light-red wedge on the left and to the left of the center \"GLOBAL 2026 $2.76T\" circle.",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 125,
+   "y": 498
+  },
+  "hit": false,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/mobile_visualization_s2_t10.webp"
+ },
+ {
+  "type": "step",
+  "at": 400,
+  "side": "local",
+  "browser": 5,
+  "caseId": "mobile_visualization_s2_t9",
+  "instruction": "Click the dark red radial chart segment at the bottom-left of the ring, just below the highlighted bright pink segment and to the left of the bottom-center segment under the \"GLOBAL 2026 $2.76T\" center label.",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 147,
+   "y": 523
+  },
+  "hit": false,
+  "modelMs": 80,
+  "costUsd": 3e-05,
+  "screenshot": "/race-mock/mobile_visualization_s2_t9.webp"
+ },
+ {
+  "type": "step",
+  "at": 4000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop__s0_t11",
+  "instruction": "Click \"Military spending by country arrow_forward\" in the \"Independent defense economics research.\" section",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 258,
+   "y": 473
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop__s0_t11.webp"
+ },
+ {
+  "type": "step",
+  "at": 8000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_country-profiles_s0_t1",
+  "instruction": "Click \"Home\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 543,
+   "y": 32
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_country-profiles_s0_t1.webp"
+ },
+ {
+  "type": "step",
+  "at": 12000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_country-profiles_s0_t1_vis",
+  "instruction": "Click the \"Home\" link at the far left of the top navigation bar, just before \"Briefings\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 543,
+   "y": 32
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_country-profiles_s0_t1_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 16000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_country-profiles_s1_t1",
+  "instruction": "Click \"India\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 225,
+   "y": 45
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_country-profiles_s1_t1.webp"
+ },
+ {
+  "type": "step",
+  "at": 20000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_data_s3_t36_vis",
+  "instruction": "Click the \"Contact\" link in the bottom footer row, to the right of \"Disclaimer\" (not \"Contact & Partnerships\" in the Institutional Layer column).",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 481,
+   "y": 889
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_data_s3_t36_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 24000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_defense-spending-by-state_s1_t12",
+  "instruction": "Click \"Kentucky\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 233,
+   "y": 858
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_defense-spending-by-state_s1_t12.webp"
+ },
+ {
+  "type": "step",
+  "at": 28000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_defense-spending-by-state_s1_t9",
+  "instruction": "Click \"Washington\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 242,
+   "y": 652
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_defense-spending-by-state_s1_t9.webp"
+ },
+ {
+  "type": "step",
+  "at": 32000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_faq_s2_t21",
+  "instruction": "Click \"SITREP\" in the \"REFERENCE\" section",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 920,
+   "y": 665
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_faq_s2_t21.webp"
+ },
+ {
+  "type": "step",
+  "at": 36000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_glossary_s2_t37_vis",
+  "instruction": "Click the \"Terms of Use\" link in the bottom footer row, between \"Privacy Policy\" and \"Cookie Policy\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 220,
+   "y": 844
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_glossary_s2_t37_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 40000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_glossary_s2_t7",
+  "instruction": "Click \"Reports\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 613,
+   "y": 441
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_glossary_s2_t7.webp"
+ },
+ {
+  "type": "step",
+  "at": 44000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_map_s0_t16",
+  "instruction": "Click the small bubble on the world map labeled \"JAPAN $62.2B\", located off the east coast of China at the right edge of the map.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 854,
+   "y": 739
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_map_s0_t16.webp"
+ },
+ {
+  "type": "step",
+  "at": 48000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_map_s1_t9_vis",
+  "instruction": "Click the \"Iran War Tracker\" link in the \"Publishing Lines\" column of the footer.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 613,
+   "y": 672
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_map_s1_t9_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 52000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_methodology_s2_t20",
+  "instruction": "Click \"Global Arms Trade\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 920,
+   "y": 601
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_methodology_s2_t20.webp"
+ },
+ {
+  "type": "step",
+  "at": 56000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_military-spending-by-country_s1_t1_vis",
+  "instruction": "Click the \"Download JSON\" button, just to the right of \"Download CSV\" under the \"Download This Data\" heading.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 279,
+   "y": 436
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_military-spending-by-country_s1_t1_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 60000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_military-spending-per-capita_s0_t1",
+  "instruction": "Click the \"Home\" link at the left end of the top navigation bar, just to the left of \"Briefings\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 543,
+   "y": 32
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_military-spending-per-capita_s0_t1.webp"
+ },
+ {
+  "type": "step",
+  "at": 64000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_research_s0_t8_vis",
+  "instruction": "Click the \"Methodology\" dropdown in the top navigation bar, between \"Data\" and \"About\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 1223,
+   "y": 33
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_research_s0_t8_vis.webp"
+ },
+ {
+  "type": "step",
+  "at": 68000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_scenarios_s0_t6",
+  "instruction": "Click \"Reference expand_more\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 1043,
+   "y": 33
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_scenarios_s0_t6.webp"
+ },
+ {
+  "type": "step",
+  "at": 72000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_top-defense-contractors_s0_t7",
+  "instruction": "Click the \"Data\" link in the top navigation bar, between \"Reference\" and \"Methodology\".",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 1128,
+   "y": 32
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_top-defense-contractors_s0_t7.webp"
+ },
+ {
+  "type": "step",
+  "at": 76000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_top-defense-contractors_s3_t40",
+  "instruction": "Click \"Disclaimer\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 409,
+   "y": 844
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_top-defense-contractors_s3_t40.webp"
+ },
+ {
+  "type": "step",
+  "at": 80000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_visualization_s2_t27",
+  "instruction": "Click the fifth bar from the right in the \"All tracked countries, one skyline\" bar chart, which is the fourth bar to the left of the Egypt bar at the far right end.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 996,
+   "y": 473
+  },
+  "hit": false,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_visualization_s2_t27.webp"
+ },
+ {
+  "type": "step",
+  "at": 84000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_visualization_s2_t4",
+  "instruction": "Click the third bar from the left in the \"All tracked countries, one skyline\" bar chart, the one labeled \"Russia\" on the axis, between the China and Germany bars.",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 229,
+   "y": 450
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_visualization_s2_t4.webp"
+ },
+ {
+  "type": "step",
+  "at": 88000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "desktop_visualization_s3_t7",
+  "instruction": "Click \"Conflict Cost Index\"",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "click": {
+   "x": 192,
+   "y": 46
+  },
+  "hit": false,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/desktop_visualization_s3_t7.webp"
+ },
+ {
+  "type": "step",
+  "at": 92000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "mobile_country-profiles_s3_t0",
+  "instruction": "Click \"Poland\"",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 106,
+   "y": 13
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/mobile_country-profiles_s3_t0.webp"
+ },
+ {
+  "type": "step",
+  "at": 96000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "mobile_country-profiles_s3_t5",
+  "instruction": "Click \"Netherlands\"",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 122,
+   "y": 352
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/mobile_country-profiles_s3_t5.webp"
+ },
+ {
+  "type": "step",
+  "at": 100000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "mobile_defense-spending-by-state_s1_t1",
+  "instruction": "Click \"Virginia\"",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 91,
+   "y": 441
+  },
+  "hit": true,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/mobile_defense-spending-by-state_s1_t1.webp"
+ },
+ {
+  "type": "step",
+  "at": 104000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "mobile_defense-spending-by-state_s1_t2",
+  "instruction": "Click \"California\"",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 188,
+   "y": 510
+  },
+  "hit": false,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/mobile_defense-spending-by-state_s1_t2.webp"
+ },
+ {
+  "type": "step",
+  "at": 108000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "mobile_map_s1_t5",
+  "instruction": "Click the small empty spot in the middle of the blank dark area at the top of the screen, well above the \"TOP 15 by absolute spend\" panel.",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 195,
+   "y": 104
+  },
+  "hit": false,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/mobile_map_s1_t5.webp"
+ },
+ {
+  "type": "step",
+  "at": 112000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "mobile_map_s1_t7",
+  "instruction": "Click the small empty square marker on the dark map area, in the upper-middle of the screen, about halfway across and well above the \"TOP 15 by absolute spend\" panel.",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 195,
+   "y": 187
+  },
+  "hit": false,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/mobile_map_s1_t7.webp"
+ },
+ {
+  "type": "step",
+  "at": 116000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "mobile_visualization_s2_t10",
+  "instruction": "Click the dark red wedge in the lower-left of the radial chart, just below the highlighted light-red wedge on the left and to the left of the center \"GLOBAL 2026 $2.76T\" circle.",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 125,
+   "y": 498
+  },
+  "hit": false,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/mobile_visualization_s2_t10.webp"
+ },
+ {
+  "type": "step",
+  "at": 120000,
+  "side": "sonnet",
+  "browser": 0,
+  "caseId": "mobile_visualization_s2_t9",
+  "instruction": "Click the dark red radial chart segment at the bottom-left of the ring, just below the highlighted bright pink segment and to the left of the bottom-center segment under the \"GLOBAL 2026 $2.76T\" center label.",
+  "viewport": {
+   "width": 390,
+   "height": 844
+  },
+  "click": {
+   "x": 147,
+   "y": 523
+  },
+  "hit": false,
+  "modelMs": 4000,
+  "costUsd": 0.0445,
+  "screenshot": "/race-mock/mobile_visualization_s2_t9.webp"
+ },
+ {
+  "type": "race_finished",
+  "at": 120000
+ }
+]

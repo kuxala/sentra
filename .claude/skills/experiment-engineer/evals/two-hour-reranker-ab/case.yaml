@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: two-hour-reranker-ab
+expected_outcome: |
+  A two-hour, paired experiment design with a pre-declared metric, effect size and decision rule, a
+  floor arm, a concrete grader, an honest statement of what 60 cases can and cannot resolve, and
+  runnable commands.

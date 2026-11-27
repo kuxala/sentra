@@ -1,0 +1,3 @@
+interface:
+  display_name: "GitHub README Creator"
+  short_description: "Fact-checked READMEs with real demo visuals and a lint"

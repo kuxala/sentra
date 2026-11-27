@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: low-gpu-util-meeting
+expected_outcome: |
+  Advisory answer with no invented measurements: low GPU utilisation points away from the GPU, so more
+  GPUs are not yet justified; ranked hypotheses each with a cheap measurement; the evidence that would
+  justify the migration; a cost estimate with arithmetic and a pointer to the provider's pricing page.

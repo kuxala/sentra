@@ -1,0 +1,530 @@
+{
+ "prices": {
+  "contabo_vps20_month": 7.95,
+  "contabo_vps30_month": 14.95,
+  "contabo_vps50_month": 39.95,
+  "hetzner_ax42_month_eur": 97.3,
+  "hetzner_cx23_month_eur": 5.49,
+  "runpod_l40s_secure_hour": 1.09,
+  "runpod_4090_community_hour": 0.34,
+  "aws_g6_xlarge_hour": 0.8048,
+  "aws_g4dn_xlarge_hour": 0.526,
+  "r2_gb_month": 0.015,
+  "b2_gb_month": 0.00695,
+  "s3_gb_month": 0.023,
+  "haiku": {
+   "in": 0.1,
+   "out": 0.5,
+   "cache_read": 0.01,
+   "cache_write": 0.125
+  },
+  "sonnet": {
+   "in": 2.0,
+   "out": 10.0,
+   "cache_read": 0.1,
+   "cache_write": 2.5
+  },
+  "deepseek_flash": {
+   "in": 0.3,
+   "out": 1.2,
+   "cache_read": 0.006,
+   "cache_write": 0.3
+  }
+ },
+ "assumptions": {
+  "steps_per_run": 15,
+  "runs_per_customer_month": 3000,
+  "peak_to_average": 4.0,
+  "replay_hit_rate": 0.8,
+  "hybrid_sonnet_share": 0.1,
+  "vision_fallback_share": 0.05,
+  "screens_retained_days": 30,
+  "fixed_platform_month": {
+   "10": 60,
+   "100": 250,
+   "1000": 1500,
+   "10000": 9000
+  },
+  "bugs_per_bug_run": 1
+ },
+ "profiles": {
+  "haiku_synthetic": {
+   "source": "MEASURED",
+   "n": 45,
+   "accuracy": 1.0,
+   "in": 2,
+   "out": 56.91111111111111,
+   "cache_read": 689.8666666666667,
+   "cache_write": 344.93333333333334,
+   "cost_step": 0.0001045408888888889,
+   "p50_ms": 1035,
+   "p95_ms": 3052
+  },
+  "haiku_real": {
+   "source": "MEASURED-EARLIER",
+   "n": 189,
+   "accuracy": 0.6931216931216931,
+   "in": 11503.518518518518,
+   "out": 187.51322751322752,
+   "cache_read": 0,
+   "cache_write": 0,
+   "cost_step": 0.0019030640740740742,
+   "p50_ms": 2522,
+   "p95_ms": 6936
+  },
+  "sonnet_synthetic": {
+   "source": "MEASURED",
+   "n": 45,
+   "accuracy": 1.0,
+   "in": 2,
+   "out": 27.133333333333333,
+   "cache_read": 675.8666666666667,
+   "cache_write": 337.93333333333334,
+   "cost_step": 0.0016946533333333333,
+   "p50_ms": 1179,
+   "p95_ms": 3024
+  },
+  "sonnet_real": {
+   "source": "MEASURED-EARLIER",
+   "n": 189,
+   "accuracy": 0.7619047619047619,
+   "in": 11482.518518518518,
+   "out": 71.1058201058201,
+   "cache_read": 0,
+   "cache_write": 0,
+   "cost_step": 0.046637132275132276,
+   "p50_ms": 2404,
+   "p95_ms": 5535
+  },
+  "deepseek_synthetic": {
+   "source": "ESTIMATE (Haiku token counts x DeepSeek Flash peak price; not run)",
+   "n": 0,
+   "accuracy": null,
+   "in": 2,
+   "out": 56.91111111111111,
+   "cache_read": 689.8666666666667,
+   "cache_write": 344.93333333333334,
+   "cost_step": 0.00017651253333333334,
+   "p50_ms": null,
+   "p95_ms": null
+  },
+  "deepseek_real": {
+   "source": "ESTIMATE (Haiku token counts x DeepSeek Flash peak price; not run)",
+   "n": 0,
+   "accuracy": null,
+   "in": 11503.518518518518,
+   "out": 187.51322751322752,
+   "cache_read": 0,
+   "cache_write": 0,
+   "cost_step": 0.0036760714285714283,
+   "p50_ms": null,
+   "p95_ms": null
+  },
+  "vision_8b_gpu": {
+   "source": "MEASURED-EARLIER (L40S, batch 1)",
+   "latency_s": 0.2721829268292683,
+   "cost_step": 8.241094173441735e-05
+  }
+ },
+ "unit_economics": {
+  "box_run": "processes-h0-stream-13",
+  "box_steps_per_min": 979.8,
+  "box_agents": 13,
+  "infra_per_step": 7.512871107482252e-07,
+  "storage_per_step": 3.66e-07,
+  "arms": {
+   "replay_only_synthetic": {
+    "llm_per_step": 0.0,
+    "per_run": 1.675930666122338e-05,
+    "per_verified_bug": 3.351861332244676e-05
+   },
+   "haiku_synthetic": {
+    "llm_per_step": 0.0001045408888888889,
+    "per_run": 0.0015848726399945569,
+    "per_verified_bug": 0.0031697452799891138
+   },
+   "sonnet_synthetic": {
+    "llm_per_step": 0.0016946533333333333,
+    "per_run": 0.025436559306661225,
+    "per_verified_bug": 0.05087311861332245
+   },
+   "deepseek_flash_synthetic": {
+    "llm_per_step": 0.00017651253333333334,
+    "per_run": 0.0026644473066612237,
+    "per_verified_bug": 0.005328894613322447
+   },
+   "hybrid_synthetic": {
+    "llm_per_step": 5.6830973753387524e-05,
+    "per_run": 0.0008692239129620362,
+    "per_verified_bug": 0.0017384478259240724
+   },
+   "replay_only_real": {
+    "llm_per_step": 0.0,
+    "per_run": 1.675930666122338e-05,
+    "per_verified_bug": 3.351861332244676e-05
+   },
+   "haiku_real": {
+    "llm_per_step": 0.0019030640740740742,
+    "per_run": 0.028562720417772337,
+    "per_verified_bug": 0.057125440835544675
+   },
+   "sonnet_real": {
+    "llm_per_step": 0.046637132275132276,
+    "per_run": 0.6995737434336453,
+    "per_verified_bug": 1.3991474868672906
+   },
+   "deepseek_flash_real": {
+    "llm_per_step": 0.0036760714285714283,
+    "per_run": 0.055157830735232644,
+    "per_verified_bug": 0.11031566147046529
+   },
+   "hybrid_real": {
+    "llm_per_step": 0.0012794147259226993,
+    "per_run": 0.019207980195501715,
+    "per_verified_bug": 0.03841596039100343
+   }
+  }
+ },
+ "projections": {
+  "10": {
+   "replay_only": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 0.1647,
+    "fixed": 60,
+    "llm": 0.0,
+    "total": 68.1147,
+    "per_customer": 6.81147,
+    "price_70": 22.704900000000002,
+    "price_80": 34.05735,
+    "price_90": 68.1147
+   },
+   "hybrid": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 0.1647,
+    "fixed": 60,
+    "llm": 575.7366266652147,
+    "total": 643.8513266652146,
+    "per_customer": 64.38513266652146,
+    "price_70": 214.61710888840486,
+    "price_80": 321.92566333260726,
+    "price_90": 643.8513266652145
+   },
+   "haiku": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 0.1647,
+    "fixed": 60,
+    "llm": 856.3788333333334,
+    "total": 924.4935333333334,
+    "per_customer": 92.44935333333333,
+    "price_70": 308.16451111111115,
+    "price_80": 462.24676666666664,
+    "price_90": 924.4935333333333
+   },
+   "deepseek_flash": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 0.1647,
+    "fixed": 60,
+    "llm": 1654.2321428571427,
+    "total": 1722.3468428571427,
+    "per_customer": 172.23468428571428,
+    "price_70": 574.1156142857143,
+    "price_80": 861.1734214285714,
+    "price_90": 1722.3468428571427
+   },
+   "sonnet": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 0.1647,
+    "fixed": 60,
+    "llm": 20986.709523809524,
+    "total": 21054.824223809523,
+    "per_customer": 2105.4824223809524,
+    "price_70": 7018.274741269842,
+    "price_80": 10527.412111904761,
+    "price_90": 21054.824223809523
+   }
+  },
+  "100": {
+   "replay_only": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 1.647,
+    "fixed": 250,
+    "llm": 0.0,
+    "total": 259.597,
+    "per_customer": 2.59597,
+    "price_70": 8.653233333333333,
+    "price_80": 12.979849999999999,
+    "price_90": 25.959699999999998
+   },
+   "hybrid": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 1.647,
+    "fixed": 250,
+    "llm": 5757.366266652147,
+    "total": 6016.963266652147,
+    "per_customer": 60.169632666521466,
+    "price_70": 200.56544222173824,
+    "price_80": 300.8481633326073,
+    "price_90": 601.6963266652147
+   },
+   "haiku": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 1.647,
+    "fixed": 250,
+    "llm": 8563.788333333334,
+    "total": 8823.385333333334,
+    "per_customer": 88.23385333333334,
+    "price_70": 294.1128444444445,
+    "price_80": 441.1692666666667,
+    "price_90": 882.3385333333334
+   },
+   "deepseek_flash": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 1.647,
+    "fixed": 250,
+    "llm": 16542.321428571428,
+    "total": 16801.91842857143,
+    "per_customer": 168.0191842857143,
+    "price_70": 560.0639476190477,
+    "price_80": 840.0959214285714,
+    "price_90": 1680.1918428571428
+   },
+   "sonnet": {
+    "browser_boxes": 1,
+    "browser": 7.95,
+    "storage": 1.647,
+    "fixed": 250,
+    "llm": 209867.09523809524,
+    "total": 210126.69223809525,
+    "per_customer": 2101.2669223809526,
+    "price_70": 7004.2230746031755,
+    "price_80": 10506.334611904762,
+    "price_90": 21012.669223809524
+   }
+  },
+  "1000": {
+   "replay_only": {
+    "browser_boxes": 5,
+    "browser": 39.75,
+    "storage": 16.470000000000002,
+    "fixed": 1500,
+    "llm": 0.0,
+    "total": 1556.22,
+    "per_customer": 1.55622,
+    "price_70": 5.1874,
+    "price_80": 7.7810999999999995,
+    "price_90": 15.562199999999999
+   },
+   "hybrid": {
+    "browser_boxes": 5,
+    "browser": 39.75,
+    "storage": 16.470000000000002,
+    "fixed": 1500,
+    "llm": 57573.66266652147,
+    "total": 59129.88266652147,
+    "per_customer": 59.129882666521475,
+    "price_70": 197.09960888840493,
+    "price_80": 295.64941333260737,
+    "price_90": 591.2988266652147
+   },
+   "haiku": {
+    "browser_boxes": 5,
+    "browser": 39.75,
+    "storage": 16.470000000000002,
+    "fixed": 1500,
+    "llm": 85637.88333333335,
+    "total": 87194.10333333335,
+    "per_customer": 87.19410333333335,
+    "price_70": 290.64701111111117,
+    "price_80": 435.9705166666667,
+    "price_90": 871.9410333333334
+   },
+   "deepseek_flash": {
+    "browser_boxes": 5,
+    "browser": 39.75,
+    "storage": 16.470000000000002,
+    "fixed": 1500,
+    "llm": 165423.21428571426,
+    "total": 166979.43428571426,
+    "per_customer": 166.97943428571426,
+    "price_70": 556.5981142857142,
+    "price_80": 834.8971714285713,
+    "price_90": 1669.7943428571425
+   },
+   "sonnet": {
+    "browser_boxes": 5,
+    "browser": 39.75,
+    "storage": 16.470000000000002,
+    "fixed": 1500,
+    "llm": 2098670.9523809524,
+    "total": 2100227.1723809526,
+    "per_customer": 2100.2271723809527,
+    "price_70": 7000.757241269843,
+    "price_80": 10501.135861904762,
+    "price_90": 21002.271723809525
+   }
+  },
+  "10000": {
+   "replay_only": {
+    "browser_boxes": 43,
+    "browser": 341.85,
+    "storage": 164.70000000000002,
+    "fixed": 9000,
+    "llm": 0.0,
+    "total": 9506.55,
+    "per_customer": 0.9506549999999999,
+    "price_70": 3.16885,
+    "price_80": 4.7532749999999995,
+    "price_90": 9.506549999999999
+   },
+   "hybrid": {
+    "browser_boxes": 43,
+    "browser": 341.85,
+    "storage": 164.70000000000002,
+    "fixed": 9000,
+    "llm": 575736.6266652147,
+    "total": 585243.1766652147,
+    "per_customer": 58.52431766652147,
+    "price_70": 195.0810588884049,
+    "price_80": 292.6215883326073,
+    "price_90": 585.2431766652146
+   },
+   "haiku": {
+    "browser_boxes": 43,
+    "browser": 341.85,
+    "storage": 164.70000000000002,
+    "fixed": 9000,
+    "llm": 856378.8333333334,
+    "total": 865885.3833333334,
+    "per_customer": 86.58853833333335,
+    "price_70": 288.62846111111116,
+    "price_80": 432.9426916666667,
+    "price_90": 865.8853833333334
+   },
+   "deepseek_flash": {
+    "browser_boxes": 43,
+    "browser": 341.85,
+    "storage": 164.70000000000002,
+    "fixed": 9000,
+    "llm": 1654232.1428571427,
+    "total": 1663738.6928571428,
+    "per_customer": 166.37386928571428,
+    "price_70": 554.5795642857142,
+    "price_80": 831.8693464285714,
+    "price_90": 1663.7386928571427
+   },
+   "sonnet": {
+    "browser_boxes": 43,
+    "browser": 341.85,
+    "storage": 164.70000000000002,
+    "fixed": 9000,
+    "llm": 20986709.523809522,
+    "total": 20996216.073809523,
+    "per_customer": 2099.6216073809524,
+    "price_70": 6998.738691269841,
+    "price_80": 10498.108036904761,
+    "price_90": 20996.216073809523
+   }
+  }
+ },
+ "sustainable": {
+  "contexts": {
+   "run": "contexts-h0-stream-5",
+   "mode": "contexts",
+   "agents": 5,
+   "headed": 0,
+   "capture": "stream",
+   "abort": "",
+   "wall_s": 18.1,
+   "tasks_done": 40,
+   "tasks_expected": 40,
+   "success_rate": 1.0,
+   "task_avg_s": 1.97,
+   "task_p95_s": 2.38,
+   "steps_per_min": 629.7,
+   "cpu_avg": 52.9,
+   "cpu_peak": 64.0,
+   "ram_avg_mb": 164,
+   "ram_peak_mb": 227,
+   "ram_per_agent_mb": 45,
+   "min_avail_mb": 10780,
+   "swap_delta_mb": 0,
+   "disk_write_mb": 21.0,
+   "media_mb": 4.5,
+   "media_kb_per_step": 24.4,
+   "net_mb": 0.0,
+   "startup_ms": 229,
+   "context_ms": 17,
+   "container_ready_s": null,
+   "container_ready_p95_s": null
+  },
+  "processes": {
+   "run": "processes-h0-stream-13",
+   "mode": "processes",
+   "agents": 13,
+   "headed": 0,
+   "capture": "stream",
+   "abort": "",
+   "wall_s": 30.3,
+   "tasks_done": 104,
+   "tasks_expected": 104,
+   "success_rate": 1.0,
+   "task_avg_s": 3.29,
+   "task_p95_s": 4.15,
+   "steps_per_min": 979.8,
+   "cpu_avg": 82.0,
+   "cpu_peak": 94.0,
+   "ram_avg_mb": 774,
+   "ram_peak_mb": 1015,
+   "ram_per_agent_mb": 78,
+   "min_avail_mb": 10000,
+   "swap_delta_mb": 0,
+   "disk_write_mb": 49.1,
+   "media_mb": 11.8,
+   "media_kb_per_step": 24.4,
+   "net_mb": 0.0,
+   "startup_ms": 1450,
+   "context_ms": 51,
+   "container_ready_s": null,
+   "container_ready_p95_s": null
+  },
+  "containers": {
+   "run": "containers-h0-stream-10",
+   "mode": "containers",
+   "agents": 10,
+   "headed": 0,
+   "capture": "stream",
+   "abort": "",
+   "wall_s": 27.0,
+   "tasks_done": 80,
+   "tasks_expected": 80,
+   "success_rate": 1.0,
+   "task_avg_s": 2.28,
+   "task_p95_s": 3.3,
+   "steps_per_min": 843.5,
+   "cpu_avg": 81.2,
+   "cpu_peak": 97.0,
+   "ram_avg_mb": 708,
+   "ram_peak_mb": 1120,
+   "ram_per_agent_mb": 112,
+   "min_avail_mb": 9889,
+   "swap_delta_mb": 0,
+   "disk_write_mb": 283.9,
+   "media_mb": 9.1,
+   "media_kb_per_step": 24.4,
+   "net_mb": 0.0,
+   "startup_ms": 506,
+   "context_ms": 24,
+   "container_ready_s": 4.72,
+   "container_ready_p95_s": 7.39
+  }
+ }
+}
