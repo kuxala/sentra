@@ -1,0 +1,46 @@
+/* The project's own look. Fill these from the product's design tokens
+   (tailwind.config, CSS variables, design-system doc, or the live site's computed styles).
+   Fill BOTH blocks: `brand` (light, the default) and `brand-dark` (for dark rooms and big stages;
+   light reads better in bright rooms). `C` flips between them live. Select the default with `theme` in slides.ts. Same token contract as the presets in styles.css.
+   Brand font? `npm i @fontsource-variable/<font>` and uncomment the @import + --display below. */
+
+/* @import '@fontsource-variable/source-serif-4'; */
+
+[data-theme='brand'] {
+  --paper: #f1eee6;
+  --card: #fbf9f4;
+  --ink: #16140f;
+  --ink-2: #4a463d;
+  --muted: #908b7f;
+  --line: #dcd6c8;
+  --accent: #ff5a1f;
+  --accent-2: #2f5bff;
+  --accent-3: #12a37f;
+  --tile: #e3ddcf;
+  --tile-1: #ff5a1f; --tile-2: #ffab7a; --tile-3: #2f5bff; --tile-4: #12a37f; --tile-5: #f2c14e;
+  --shadow: 30, 25, 15;
+  --wire: 70, 64, 52;
+  --wire-accent: 255, 90, 31;
+  --page-bg: var(--paper);
+  /* --display: 'Source Serif 4 Variable', Georgia, serif;
+     --display-weight: 600;
+     --display-tracking: -0.02em; */
+}
+
+[data-theme='brand-dark'] {
+  --paper: #16140f;
+  --card: #1f1c16;
+  --ink: #f1eee6;
+  --ink-2: #bdb6a6;
+  --muted: #7d7769;
+  --line: rgba(241, 238, 230, 0.12);
+  --accent: #ff6a33;
+  --accent-2: #6f8bff;
+  --accent-3: #2fc79b;
+  --tile: #26221b;
+  --tile-1: #ff6a33; --tile-2: #a84a26; --tile-3: #6f8bff; --tile-4: #2fc79b; --tile-5: #f2c14e;
+  --shadow: 0, 0, 0;
+  --wire: 241, 238, 230;
+  --wire-accent: 255, 106, 51;
+  --page-bg: var(--paper);
+}

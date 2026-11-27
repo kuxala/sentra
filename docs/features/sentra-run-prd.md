@@ -1,0 +1,31 @@
+# Sentra run (`/sentra`) — PRD
+
+Part 1 of 3. Part 2: [Finding bugs](sentra-find-prd.md). Part 3: [Fixing and verifying](sentra-fix-verify-prd.md).
+
+## Feature Purpose
+
+A developer types `/sentra` in a Claude Code session inside their repository, and their locally running web app is tested by parallel agents; every confirmed bug is reproduced with a script, fixed in a separate git worktree and verified independently, and the run ends with one HTML report. This part covers how a run starts, what the developer sees in the chat and what the run produces; every number shown is counted from what the run recorded, never from an agent's own summary.
+
+## List of Features
+
+- **Starting a run.** The developer types `/sentra`, optionally followed by an app URL, a scope (`all` or a list of named flows) and a mode (`fix` or `report-only`). Values that are not given are taken from the Services table in `.ai/PROJECT.md` of the current repository, and anything still missing is asked for once, in a single question. The defaults are scope `all`, mode `fix`, and the agents Functional, Chaos and Visual. The repository under test is the session's working directory. Sentra accepts only `localhost`, `127.0.0.1` or a private network address as the app host; for any other host it stops and replies "Sentra only tests local apps".
+
+- **Preflight.** Sentra records the output of `git status` and the current commit, adds `.sentra/` to `.git/info/exclude`, and creates the run folder `.sentra/runs/<YYYY-MM-DD>-<name>/`. It then checks that the app answers at the URL. If the app does not answer, Sentra runs the start command and waits up to 60 seconds; if the app still does not answer, the run ends as Failed and the chat shows the last 20 lines of the start command's output. Only one run per repository can be active: a second `/sentra` during a run replies "A run is already in progress in this repo" and starts nothing.
+
+- **Run phases.** A run goes through Map, Test, Triage and Reproduce (Part 2), then Fix and Verify (Part 3), then Report. In mode `report-only`, Fix and Verify are skipped.
+
+- **Progress in the chat.** After each phase, Sentra prints exactly one markdown table followed by one line that names the next phase; it prints nothing per agent step. After Map, the table has the columns Group, Scenarios and Routes covered, followed by the line "Mapped <n> routes, <m> scenarios". After Test, the columns are Agent, Runner, Scenarios run, Passed, Failed and Blocked. After Triage, the columns are ID, Severity, Title, Location, Agent and Status (Confirmed or Flaky). After Reproduce, the columns are ID, Repro script and Result (Fails as expected, or Could not reproduce with the reason). After Verify, the columns are ID, Fix files, Repro before, Repro after, Other checks and Verdict (Verified or Unverified). The terminal cannot display images, so screenshots are always referenced as clickable absolute file paths.
+
+- **Report.** When the run ends, Sentra builds `.sentra/reports/<run>/report.html` with the `qa-run-report` script and opens it in the default browser. The report's verdict consists of 4 to 6 measured facts. Its headline figures are bugs found, fixes verified, elapsed time and, when steps recorded it, model cost. Its scope line states what was not tested. In the chat, Sentra prints a final table with the columns ID, Severity, Title and Verdict, the report path, and the diff of each verified fix. Fixes stay in their worktrees for the developer to apply; Sentra never applies them.
+
+- **Metrics.** The run folder's `metrics.json` records start and end time; agents and their runners; scenarios planned, run, passed and failed; bugs confirmed and flaky; repros that failed as expected; and fixes verified. Every model step records its model, tokens, cost and duration when the tool reports them; a missing cost is left empty and never estimated.
+
+- **Step log.** Every browser step of every agent is appended to `steps.jsonl` in the run folder, with the screenshot path, the instruction, the viewport, the click position (or none), the model that chose it, and whether the expected page state appeared after the step. When a step is escalated to a stronger model, the log keeps both models' clicks and which one produced the expected state. Steps that are part of a repro script are marked. This log is kept so future model training has labeled data from the first run; nothing in this version trains on it.
+
+- **Demo target and fallback.** The demo runs against MilitarySpend (`~/dev/personal/militaryspend`) on its local dev server. No bugs are planted: the demo shows only real bugs that the run finds in MilitarySpend as it is. If a run confirms no bugs, the chat and the report say "No confirmed bugs" and show what was tested; nothing is invented to fill the gap. One completed MilitarySpend run, including its report, is kept so the demo can show a finished result if the live run fails.
+
+- **Safety rules.** Agents visit only the run's app host. Sentra never touches production, never commits or pushes, and stops to ask the developer before anything destructive, such as deleting data, resetting a database or running a force git operation.
+
+- **Out of scope.** The Mission Control dashboard and live events to the API; security, performance, API and real mobile-device agents; macOS and iOS runners; GitHub and push triggers; history of past runs; and video recording.
+
+- **Later, not in this version.** A hosted remote MCP server that the `/sentra` skill calls for app mapping, click locating with Sentra's own model, the visual check and fix verification, so the core logic runs on Sentra's servers and the same tools work in other coding agents. A monthly fine-tune of the click model built from the step logs: corrections from stronger models and steps inside verified repros are the training labels, a model's own unchecked clicks never are, and a new model replaces the current one only if it beats it on a frozen held-out eval set with a confidence interval that excludes zero, with the previous model kept for rollback. Each run report gains a "model gaps" section showing miss rate by element type, the worst routes and the escalations won by the stronger model.

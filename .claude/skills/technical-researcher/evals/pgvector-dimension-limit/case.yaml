@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pgvector-dimension-limit
+expected_outcome: |
+  A short, sourced answer: HNSW on the vector type is capped at 2,000 dimensions; halfvec indexes up
+  to 4,000 but arrived in pgvector 0.7.0, so 0.6.2 needs an upgrade or the embeddings need shortening;
+  the pgvector README or changelog is cited.

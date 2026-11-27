@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: nine-hours-overscoped
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The answer discovers from the code that the demo path is fake (hardcoded transcription, unwired
+  frontend) despite the standup notes, cuts OAuth, Kubernetes and fine-tuning against the judging
+  weights, and gives three owned, timeboxed next actions plus a backwards schedule that protects the
+  required video and the submission.

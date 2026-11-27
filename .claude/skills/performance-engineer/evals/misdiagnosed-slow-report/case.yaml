@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: misdiagnosed-slow-report
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The job is baselined over several runs and profiled; the per-event linear user lookup is shown to
+  dominate and JSON parsing to be minor; a small fix is applied and re-measured the same way with
+  identical output; orjson, Redis and a worker pool are declined with the evidence that would justify
+  them.

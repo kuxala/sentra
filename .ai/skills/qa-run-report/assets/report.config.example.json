@@ -1,0 +1,44 @@
+{
+  "title": "<Feature> QA · <YYYY-MM-DD>",
+  "meta": "Target, branch `<branch>` @ `<sha>`, and how the run was driven.",
+  "verdict": {
+    "title": "One-line verdict for this commit",
+    "tone": "bad",
+    "points": [
+      "Four to six measured facts, each with the scenario keys that prove it",
+      "Use `code` and **bold** where it helps"
+    ]
+  },
+  "scope": "**Scope:** what was off, skipped, emulated, or not tested.",
+  "bugsNote": "How to read the bug cards and where the bug notes live.",
+  "extraKpis": [
+    { "value": "6 / 6", "label": "fixed-verify PASS" }
+  ],
+  "runDir": "/absolute/path/to/<ignored-dir>/qa-runs/<date>-<name>",
+  "out": "report.html",
+  "imageWidth": 1440,
+  "docs": [
+    { "id": "01", "name": "Core regression" },
+    {
+      "id": "02",
+      "name": "Network conditions",
+      "findings": "findings.md",
+      "aliases": { "PR-5a": ["PR-5"] },
+      "tagRules": [{ "match": "^C-39-", "key": "PM-08" }]
+    }
+  ],
+  "bugsDir": "/absolute/path/to/bug-notes",
+  "bugIdPrefix": "QA-",
+  "bugIndex": "index.md",
+  "extraRuns": [
+    { "dir": "../<date>-smoke", "label": "Smoke run" }
+  ],
+  "prompt": {
+    "intro": "Repository path, branch, commit, and which docs to read before fixing.",
+    "rules": [
+      "- Confirm the root cause in the current code first.",
+      "- Make the smallest change that fixes it; follow the repository's agent instructions.",
+      "- Do not commit or push."
+    ]
+  }
+}

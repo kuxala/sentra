@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/*
+  Global design tokens. Each --color-x becomes bg-x, text-x, border-x and so on;
+  --radius-x becomes rounded-x. Components use these names, never hex values or
+  raw palette classes. Rules: .ai/patterns/front-end/styling.md
+*/
+@theme {
+  /* Surfaces, from the page up */
+  --color-background: oklch(0.16 0.01 260);
+  --color-surface: oklch(0.21 0.012 260);
+  --color-surface-raised: oklch(0.26 0.014 260);
+  --color-border: oklch(0.34 0.014 260);
+
+  /* Text */
+  --color-foreground: oklch(0.96 0.005 260);
+  --color-muted: oklch(0.72 0.015 260);
+
+  /* Main action */
+  --color-primary: oklch(0.72 0.16 255);
+  --color-primary-foreground: oklch(0.16 0.01 260);
+
+  /* Status: passed, needs a look, failed, running */
+  --color-success: oklch(0.76 0.17 150);
+  --color-warning: oklch(0.82 0.15 80);
+  --color-danger: oklch(0.68 0.2 25);
+  --color-info: oklch(0.76 0.12 230);
+
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

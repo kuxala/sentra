@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: quick-small-cli
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A compact README built from the repo: name, one-line description, a real input and output example,
+  clone-based install (the package is private, so no npm install or npm badge), usage and options from
+  --help, licence. No broken placeholders; the missing GitHub slug is requested rather than faked.

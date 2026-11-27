@@ -1,0 +1,11 @@
+{
+  "name": "slugline",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Turn titles into URL slugs from the command line",
+  "type": "module",
+  "bin": { "slugline": "bin/slugline.js" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
