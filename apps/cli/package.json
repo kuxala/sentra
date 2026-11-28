@@ -1,0 +1,35 @@
+{
+  "name": "@sentra/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "sentra": "dist/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@sentra/api": "*",
+    "@sentra/contracts": "*",
+    "@sentra/model-provider": "*",
+    "@sentra/runner": "*",
+    "@types/node": "^26.6.11",
+    "esbuild": "0.28.2",
+    "hono": "^4.13.23",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  }
+}
