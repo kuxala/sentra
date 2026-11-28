@@ -4,6 +4,7 @@
     "desktop-baseline",
     "slow-connection"
   ],
+  "timeoutMs": 10000,
   "steps": [
     {
       "open": "/shop?apiDelayMs=2000"
