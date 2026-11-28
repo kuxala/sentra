@@ -76,6 +76,7 @@ export async function run(options: RunOptions): Promise<string> {
   const chromeVersion=browser.version(); const chromeMajor=Number(chromeVersion.split('.')[0]);
   let baselineSource: string|null=null; let reference: Run|undefined;
   if(profile) { baselineSource=options.baseline ? resolve(options.baseline) : await findBaseline({os:profile.targetOs,major:chromeMajor}).catch(()=>null); if(baselineSource) { reference=await loadRun(baselineSource); if(reference.mode!=='real'||reference.hostOs!==profile.targetOs||reference.chromeMajor!==chromeMajor) throw new Error('Profile reference must be a genuine target OS baseline of the same Chrome major'); } }
+  if(profile?.name==='windows-layout'&&!reference)throw Error('Suite profile capture requires a genuine Windows baseline; pass --baseline. The URL CLI can run without a reference, but does not claim fidelity.');
   const suiteHash=options.probeDirectory?await webFontSuiteHash(probeRoot):await filesHash(probeRoot); const harnessHash=await filesHash(resolve(root,'src'));
   output=options.out ? resolve(options.out) : options.real ? resolve(root,'baselines',hostOs(),chromeVersion) : resolve(root,'runs',`${profile!.name}-${Date.now()}`);
   // mkdir without recursive on the final directory prevents accidental baseline overwrite.
@@ -93,7 +94,7 @@ export async function run(options: RunOptions): Promise<string> {
   const identityPreflight=await preflight({browser,expected:expectedIdentity,deep:isDeep,alreadyControlled:Boolean(deepControl),headerReference,extended:process.env.SENTRA_WORKER_IDENTITY_SHIM==='1',awaitTargets:process.env.SENTRA_SW_RESUME_EARLY==='1'?deepControl?.waitForIdle:undefined}).catch(e=>({passed:false,passedCount:0,total:8,checks:[],errors:[String(e)]}));
   await writeFile(resolve(output,'identity-preflight.json'),JSON.stringify({...identityPreflight as Record<string,unknown>,attachedTargets:deepControl?.records??[]},null,2)+'\n');
   if(isDeep&&!(identityPreflight as {passed:boolean}).passed)throw Error('Identity preflight failed; no E8 profile observations were captured');
-  const context=await browser.newContext({viewport,deviceScaleFactor,hasTouch:profile?.touch??false});
+  const context=await browser.newContext({viewport,deviceScaleFactor,hasTouch:profile?.touch??false,...(profile?.name==='windows-layout'?{serviceWorkers:'block' as const}:{})});
   await context.route('**/*',route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort('blockedbyclient'));
   const fontLayer=profile?.name==='windows-layout'?await installWindowsFonts({context,cacheDirectory:resolve(projectRoot,'.cache/windows-layout')}):null;
   const applied: string[]=flags.map(flag=>'launch: '+flag); const limitations: string[]=[];

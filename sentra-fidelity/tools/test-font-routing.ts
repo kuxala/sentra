@@ -19,7 +19,7 @@ const address = server.address(); if (!address || typeof address === 'string') t
 const browser = await chromium.launch({ executablePath: await chromeExecutable(), headless: true, ignoreDefaultArgs: ['--hide-scrollbars'], args: ['--system-font-family=Sentra Layout Sans'] });
 try {
   for (const iteration of [0, 1]) {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ serviceWorkers: 'block' });
     const layer = await installWindowsFonts({ context, cacheDirectory: resolve(output, 'cache') });
     const page = await context.newPage();
     const failures: string[] = [];

@@ -35,7 +35,7 @@ try {
   const gate = await preflight({ browser, expected, deep: true, alreadyControlled: true, extended: true, awaitTargets: control.waitForIdle });
   await writeFile(resolve(output, 'identity-preflight.json'), JSON.stringify(gate, null, 2) + '\n');
   if (!(gate as { passed: boolean }).passed) throw new Error('All-surfaces preflight failed; target was not opened');
-  const context = await browser.newContext({ viewport: profile.viewport, deviceScaleFactor: profile.deviceScaleFactor });
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: profile.viewport, deviceScaleFactor: profile.deviceScaleFactor });
   fonts = await installWindowsFonts({ context, cacheDirectory: resolve(root, '.cache/windows-layout') });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);

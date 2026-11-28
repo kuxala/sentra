@@ -23,7 +23,7 @@ export async function installWindowsFonts({ context, cacheDirectory }: InstallOp
   for (const family of genericFamilies) installed.add(family);
   // Segoe UI resolves to the explicitly labelled OFL substitute, not the licensed font.
   installed.add('segoe ui');
-  const report: FontAudit = { schema: 1, patched: [], unchanged: [], failures: [], missingFamilies: [], elements: [], limits: ['data: font URLs are not intercepted', 'Segoe UI/system-ui use Sentra Layout Sans (modified Selawik), not Segoe UI', 'Missing fonts mark requested-family elements conservatively; this is not glyph coverage proof', 'Audits cover frame DOM elements, not closed shadow trees, canvas text or pseudo-element-only font requests'] };
+  const report: FontAudit = { schema: 1, patched: [], unchanged: [], failures: [], missingFamilies: [], elements: [], limits: ['data: font URLs are not intercepted', 'Target context blocks service workers so HTTP fonts cannot bypass response interception', 'Segoe UI/system-ui use Sentra Layout Sans (modified Selawik), not Segoe UI', 'Missing fonts mark requested-family elements conservatively; this is not glyph coverage proof', 'Audits cover frame DOM elements, not closed shadow trees, canvas text or pseudo-element-only font requests'] };
   await mkdir(cacheDirectory, { recursive: true });
   const inFlight = new Map<string, Promise<Buffer>>();
   await context.route('**/*', async route => {
