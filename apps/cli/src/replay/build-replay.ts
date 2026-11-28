@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createReadStream } from "node:fs";
-import { copyFile, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { basename, isAbsolute, join } from "node:path";
+import { copyFile, mkdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
+import { basename, join, resolve, sep } from "node:path";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
 import { BuiltInProfileIdSchema, CUSTOMER_TYPE_LABELS, StepLogEntrySchema } from "@sentra/contracts";
@@ -163,11 +163,19 @@ async function readFailedKeys({ runFolder }: { runFolder: string }): Promise<Set
   return failed;
 }
 
-/** The runner stores an absolute path; older or copied folders may carry a path relative to the run folder. */
+/**
+ * The runner stores an absolute path; older or copied folders may carry a path relative to the run folder.
+ * Both are realpath-resolved and must stay under the run folder, so `..` segments, symlinks and absolute
+ * paths elsewhere (`/etc/hosts`) are skipped, never copied. A skipped frame leaves no gap in the numbering.
+ */
 async function resolveScreenshotPath({ runFolder, screenshotPath }: ResolveScreenshotParams): Promise<string | null> {
-  const path = isAbsolute(screenshotPath) ? screenshotPath : join(runFolder, screenshotPath);
   try {
-    return (await stat(path)).isFile() ? path : null;
+    const folderReal = await realpath(runFolder);
+    const fileReal = await realpath(resolve(folderReal, screenshotPath));
+    if (!fileReal.startsWith(folderReal + sep)) {
+      return null;
+    }
+    return (await stat(fileReal)).isFile() ? fileReal : null;
   } catch {
     return null;
   }
