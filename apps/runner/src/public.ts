@@ -4,6 +4,7 @@
  */
 export { DEFAULT_RUNNER_PORT, startRunnerServer } from "./server";
 export type { RunnerServer } from "./server";
+export { isOkResponseFor, postCommand } from "./composite/daemon-client";
 export type { OkResponse } from "./composite/daemon-client";
 export { getBuiltInProfile, listBuiltInProfiles } from "./browser/profiles";
 export { START_OUTPUT_TAIL_LINES, findFreePort, startCommandProcess, substitutePort, waitForApp } from "./run/app-health";

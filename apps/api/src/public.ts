@@ -7,6 +7,7 @@ export { RunFolderRepository } from "./run-folders/run-folder.repository";
 export type { ReadStepsParams, ResolveFileParams, StepsChunk } from "./run-folders/run-folder.repository";
 export { RunFolderService } from "./run-folders/run-folder.service";
 export type { OpenEventTailParams } from "./run-folders/run-folder.service";
+export type { RunEventTail } from "./run-folders/run-event-tail";
 export { createRunFolderController } from "./run-folders/run-folder.controller";
 export { isValidRunId } from "./run-folders/run-id";
 export { parseBugNoteMarkdown, parseFindingsMarkdown } from "./run-folders/run-folder.parsers";
