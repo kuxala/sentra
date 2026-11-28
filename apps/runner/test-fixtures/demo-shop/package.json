@@ -1,0 +1,13 @@
+{
+  "name": "sentra-demo-shop-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lumen Supply: dependency-free demo shop fixture for the Sentra demo (one planted coupon bug, one flow that shares the same helper).",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

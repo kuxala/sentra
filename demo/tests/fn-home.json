@@ -9,10 +9,14 @@
       "open": "/"
     },
     {
-      "expect": "Verification fixture"
+      "expect": "Work well in a"
     },
     {
-      "expect": "Controlled fixture. Not a real app."
+      "expect": "Featured this week"
+    },
+    {
+      "click": "hero-cta",
+      "expect": "loaded 8"
     }
   ]
 }

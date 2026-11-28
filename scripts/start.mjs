@@ -2,7 +2,7 @@
 // Starts the Sentra demo stack: fixture app, runner daemon, API, dashboard.
 // Node built-ins only. Never kills anything it did not start.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const demoAppDir = path.join(rootDir, ".demo", "app");
-const fixtureDir = path.join(rootDir, "apps", "runner", "test-fixtures", "verification-app");
+const fixtureDir = path.join(rootDir, "apps", "runner", "test-fixtures", "demo-shop");
+const DEMO_FIXTURE_NAME = "sentra-demo-shop-fixture";
 
 const IS_WINDOWS = process.platform === "win32";
 // Exit code of a console process ended by Ctrl-C on Windows (STATUS_CONTROL_C_EXIT), unsigned and signed.
@@ -58,9 +59,22 @@ function git(args, options = {}) {
   return spawnSync("git", args, { cwd: demoAppDir, encoding: "utf8", ...options });
 }
 
+/** True when .demo/app holds the current demo fixture (package.json name), false for an older fixture. */
+function holdsCurrentFixture() {
+  try {
+    return JSON.parse(readFileSync(path.join(demoAppDir, "package.json"), "utf8")).name === DEMO_FIXTURE_NAME;
+  } catch {
+    return false;
+  }
+}
+
 function prepareDemoApp() {
   const hasCommit = () =>
     existsSync(path.join(demoAppDir, ".git")) && git(["rev-parse", "--verify", "HEAD"]).status === 0;
+  if (existsSync(demoAppDir) && !holdsCurrentFixture()) {
+    console.log("[start] .demo/app holds an older fixture, replacing it");
+    rmSync(demoAppDir, { recursive: true, force: true });
+  }
   if (existsSync(demoAppDir)) {
     if (hasCommit()) {
       console.log("[start] reusing .demo/app");
@@ -68,7 +82,7 @@ function prepareDemoApp() {
     }
     fail(".demo/app exists but is not a git repo with a commit. Delete .demo/ and run again.");
   }
-  console.log("[start] creating .demo/app from the verification fixture");
+  console.log("[start] creating .demo/app from the demo shop fixture");
   mkdirSync(path.dirname(demoAppDir), { recursive: true });
   cpSync(fixtureDir, demoAppDir, { recursive: true });
   const steps = [
@@ -275,7 +289,7 @@ async function main() {
       cwd: demoAppDir,
       env: {},
       url: `http://127.0.0.1:${ports.app}/__identity`,
-      check: async (response) => (await response.json()).fixture === "sentra-verification-app",
+      check: async (response) => (await response.json()).fixture === "sentra-demo-shop",
     },
     runner: {
       command: process.execPath,

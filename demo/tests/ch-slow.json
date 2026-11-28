@@ -1,19 +1,25 @@
 {
   "name": "CH-SLOW",
   "profiles": [
-    "desktop-baseline",
     "slow-connection"
   ],
   "steps": [
     {
-      "open": "/flow-a"
+      "open": "/"
     },
     {
-      "expect": "Flow A: cart"
+      "expect": "Featured this week"
     },
     {
-      "click": "catalog-load",
-      "expect": "loaded 3"
+      "click": "hero-cta",
+      "expect": "loaded 8"
+    },
+    {
+      "click": "product-link-arc-lamp",
+      "expect": "Arc Desk Lamp"
+    },
+    {
+      "expect": "Add to cart"
     }
   ]
 }

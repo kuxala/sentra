@@ -1,8 +1,8 @@
 diff --git a/src/shared.js b/src/shared.js
-index 73ab016..8f4499a 100644
+index e9121a7..eeece02 100644
 --- a/src/shared.js
 +++ b/src/shared.js
-@@ -18,7 +18,7 @@ export function sumCents(values) {
+@@ -21,7 +21,7 @@ export function sumCents(values) {
   */
  export function applyDiscount({ cents, amount, kind }) {
    if (kind === "percent") {
