@@ -3,6 +3,7 @@ import type { CssVars } from "../screens/cssVars";
 import type { RunState } from "../stream/runState";
 import { RetiredStrip } from "./RetiredStrip";
 import { RunSummary } from "./RunSummary";
+import { StartupWidget } from "./StartupWidget";
 import { computeGridShape } from "./stageLayout";
 import type { StageLayout } from "./stageLayout";
 import { StageTile } from "./StageTile";
@@ -34,8 +35,8 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
 
   return (
     <LayoutGroup>
-      <section className="flex min-h-0 flex-1 flex-col gap-3 p-3" aria-label="Virtual computers">
-        <div ref={ref} className="relative min-h-0 flex-1">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3" aria-label="Virtual computers">
+        <div ref={ref} className="relative min-h-0 min-w-0 flex-1">
           {ordered.length === 0 ? (
             state.finished ? (
               <RunSummary state={state} onOpenFindings={onOpenFindings} />
@@ -48,13 +49,7 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
                 Run stopped without finishing
               </motion.p>
             ) : (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="absolute inset-0 flex items-center justify-center font-mono text-sm text-tertiary"
-              >
-                {state.meta.idleMessage}
-              </motion.p>
+              <StartupWidget label={state.meta.idleMessage} busy={state.meta.idleBusy !== false} />
             )
           ) : (
             <div className="grid h-full grid-cols-(--columns) grid-rows-(--rows) gap-3" style={gridStyle}>

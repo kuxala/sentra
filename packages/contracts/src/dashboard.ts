@@ -3,6 +3,7 @@ import {
   BugNoteSchema,
   FindingRowSchema,
   FixRecordSchema,
+  AgentSchema,
   RunMetricsSchema,
   RunPhaseSchema,
   TerminalStateSchema,
@@ -57,6 +58,15 @@ export const BrowserContextSpanSchema = z.object({
 });
 export type BrowserContextSpan = z.infer<typeof BrowserContextSpanSchema>;
 
+/** One execution of `plan.json`, listed before it runs so the dashboard can show it as queued. */
+export const PlannedExecutionSchema = z.object({
+  executionKey: z.string().min(1),
+  agent: AgentSchema,
+  /** Profile id of the frozen profile (a built-in id for hand-written tests). */
+  profileId: z.string().min(1),
+});
+export type PlannedExecution = z.infer<typeof PlannedExecutionSchema>;
+
 /** `GET /runs/:id`. */
 export const RunDetailSchema = z.object({
   record: RunRecordSchema,
@@ -69,6 +79,8 @@ export const RunDetailSchema = z.object({
   fixes: z.array(FixRecordSchema),
   /** Every browser context the run opened (calibration, map and tests included). Empty when `resources.json` is unreadable. */
   browserContexts: z.array(BrowserContextSpanSchema).default([]),
+  /** Executions of `plan.json` in plan order. Empty until the plan is compiled. */
+  plannedExecutions: z.array(PlannedExecutionSchema).default([]),
 });
 export type RunDetail = z.infer<typeof RunDetailSchema>;
 

@@ -4,7 +4,7 @@
  */
 
 /**
- * - `baseline`: desktop-baseline plan executions. Run first, one at a time.
+ * - `baseline`: desktop-baseline plan executions. Run first, in parallel up to the effective slots.
  * - `adverse`: other plan executions. Wait behind the baseline barrier.
  * - `general`: map, repro, verify and anything else that needs a context.
  */
@@ -38,7 +38,7 @@ export interface AcquireSlotParams {
 
 export interface SchedulerStats {
   effectiveSlots: number;
-  /** Cap actually in force: 1 while the baseline barrier is held. */
+  /** Cap actually in force: the effective slots (the baseline barrier orders work, it no longer lowers the cap). */
   admissionCap: number;
   active: number;
   queued: number;
@@ -131,18 +131,18 @@ export class SlotScheduler {
     return this.effectiveSlots;
   }
 
-  /** Until released, only baseline executions run, and only one slot is used. */
+  /** Until released, only baseline executions run (up to the effective slots); adverse work waits. */
   armBaselineBarrier(): void {
     if (!this.barrierHeld) {
       this.barrierHeld = true;
-      this.emit({ kind: "barrier-armed", from: null, to: 1, reason: "baseline executes first at one slot" });
+      this.emit({ kind: "barrier-armed", from: null, to: this.effectiveSlots, reason: `baseline executes first at ${this.effectiveSlots} slot(s)` });
     }
   }
 
   completeBaseline(): void {
     if (this.barrierHeld) {
       this.barrierHeld = false;
-      this.emit({ kind: "barrier-released", from: 1, to: this.effectiveSlots, reason: "baseline executions completed" });
+      this.emit({ kind: "barrier-released", from: this.effectiveSlots, to: this.effectiveSlots, reason: "baseline executions completed" });
       this.pump();
     }
   }
@@ -225,7 +225,7 @@ export class SlotScheduler {
   }
 
   private admissionCap(): number {
-    return this.barrierHeld ? 1 : this.effectiveSlots;
+    return this.effectiveSlots;
   }
 
   private canAdmit({ workClass }: { workClass: SlotWorkClass }): boolean {

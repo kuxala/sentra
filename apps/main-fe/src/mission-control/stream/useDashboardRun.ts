@@ -42,11 +42,11 @@ export function useDashboardRun(): DashboardRun {
     }
     if (connection.kind === "waiting") {
       installRegistry({ agents: [], findings: [] });
-      return { ...idle, state: emptyState({ title: "No runs yet", idleMessage: "No runs yet. Run npm test to start one." }), sourceKey: "waiting" };
+      return { ...idle, state: emptyState({ title: "No runs yet", idleMessage: "No runs yet. Run npm test to start one.", idleBusy: false }), sourceKey: "waiting" };
     }
     if (connection.kind === "error") {
       installRegistry({ agents: [], findings: [] });
-      return { ...idle, state: emptyState({ title: "API error", idleMessage: connection.message }), sourceKey: "error" };
+      return { ...idle, state: emptyState({ title: "API error", idleMessage: connection.message, idleBusy: false }), sourceKey: "error" };
     }
     if (!snapshot) {
       installRegistry({ agents: [], findings: [] });

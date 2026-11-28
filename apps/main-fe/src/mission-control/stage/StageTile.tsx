@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from "motion/react";
+import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
+import { Spinner } from "../../components/ui/Spinner";
 import { LifecycleTrack } from "../../components/ui/LifecycleTrack";
 import { SeverityBadge } from "../../components/ui/SeverityBadge";
 import { AgentScreen } from "../screens/AgentScreen";
@@ -39,8 +41,6 @@ export function StageTile({ runtime, time, focus, findings, onToggleFocus, onOpe
 
   return (
     <motion.div
-      layout
-      layoutId={`vm-${agent.id}`}
       initial={{ opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={TILE_SPRING}
@@ -59,12 +59,23 @@ export function StageTile({ runtime, time, focus, findings, onToggleFocus, onOpe
         elapsed={status === "queued" ? null : clock(Math.max(0, state.local))}
         progress={state.progress}
         findings={findingCount}
-        action={runtime.phase === "provisioning" ? "provisioning virtual computer…" : (runtime.action ?? "starting")}
+        action={runtime.action ?? (runtime.phase === "provisioning" ? "provisioning virtual computer…" : "starting")}
         onExpand={onOpenAgent}
         onSelect={onToggleFocus}
       >
         <SimScreen agent={agent} time={time} />
       </AgentScreen>
+      {runtime.phase === "provisioning" ? (
+        <span className="pointer-events-none absolute top-[9px] right-[84px] z-10 inline-flex items-center gap-1.5 font-mono text-2xs text-tertiary">
+          <Spinner sizeClass="size-3" />
+          queued
+        </span>
+      ) : null}
+      {runtime.phase === "done" ? (
+        <Badge tone={findingCount > 0 ? "danger" : "success"} icon={findingCount > 0 ? "x" : "check"} mono className="pointer-events-none absolute top-[9px] right-[84px] z-10">
+          {findingCount > 0 ? "FAIL" : "PASS"}
+        </Badge>
+      ) : null}
       <AnimatePresence>
         {focused && focus.kind === "finding" ? (
           <FindingCallout

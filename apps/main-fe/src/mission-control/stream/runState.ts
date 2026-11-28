@@ -28,6 +28,8 @@ export interface RunMeta {
   simulated: boolean;
   /** Shown on the stage while no agent exists yet. */
   idleMessage: string;
+  /** False when nothing is progressing (no runs yet, API error): the stage shows the message without a spinner. Default true. */
+  idleBusy?: boolean;
 }
 
 export interface RunState {

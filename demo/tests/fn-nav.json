@@ -1,0 +1,27 @@
+{
+  "name": "FN-NAV",
+  "profiles": [
+    "desktop-baseline",
+    "mobile-layout"
+  ],
+  "steps": [
+    {
+      "open": "/"
+    },
+    {
+      "expect": "Home"
+    },
+    {
+      "click": "nav-flow-a",
+      "expect": "Flow A: cart"
+    },
+    {
+      "click": "nav-flow-b",
+      "expect": "Flow B: gift card"
+    },
+    {
+      "click": "nav-home",
+      "expect": "Controlled fixture. Not a real app."
+    }
+  ]
+}

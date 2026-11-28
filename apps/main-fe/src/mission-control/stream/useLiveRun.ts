@@ -4,8 +4,11 @@ import { fetchRunDetail, fetchRunList, subscribeRunEvents } from "../../api/clie
 import { buildLiveRun } from "./liveRun";
 import type { LiveRunSnapshot } from "./liveRun";
 
-const LIST_POLL_MS = 3000;
+const LIST_POLL_MS = 1000;
 const CLOCK_TICK_MS = 250;
+/** Quiet time after the last step event before the run detail is fetched again. */
+const DETAIL_REFRESH_MS = 300;
+const DETAIL_SAFETY_REFRESH_MS = 500;
 /** How long the event stream stays open after the run ended, so the last lines still arrive. */
 const STREAM_LINGER_MS = 3000;
 
@@ -119,7 +122,7 @@ export function useLiveRun(): LiveRun {
   const [selection, dispatch] = useReducer(reduceSelection, null);
   const [playbackState, setPlaybackState] = useState<RunPlayback>({ runId: null, playback: { kind: "live" } });
   const [wallMs, setWallMs] = useState(() => Date.now());
-  const [pollTick, setPollTick] = useState(0);
+  const [detailTick, setDetailTick] = useState(0);
 
   const runId = selection?.item.runId ?? null;
   // Playback belongs to one run: a different (newer) run always opens at its live edge, a finished one at its end state.
@@ -154,7 +157,6 @@ export function useLiveRun(): LiveRun {
       }
       setConnection({ kind: "live", runId: newest.runId });
       dispatch({ type: "newest", item: newest });
-      setPollTick((tick) => tick + 1);
     };
     void poll();
     const timer = setInterval(() => void poll(), LIST_POLL_MS);
@@ -164,7 +166,21 @@ export function useLiveRun(): LiveRun {
     };
   }, []);
 
-  // Run detail: refetch while the run is active, and whenever the record changes.
+  // Run detail follows the event stream: a burst of step events triggers one refetch shortly after. Files the stream does
+  // not announce (plan.json, findings.md, opened browsers) are picked up by a slow safety refresh while the run is active.
+  const stepCount = selection?.stepsBySeq.size ?? 0;
+  useEffect(() => {
+    if (!runId || ended || stepCount === 0) return;
+    const timer = setTimeout(() => setDetailTick((tick) => tick + 1), DETAIL_REFRESH_MS);
+    return () => clearTimeout(timer);
+  }, [runId, ended, stepCount]);
+  useEffect(() => {
+    if (!runId || ended) return;
+    const poll = setInterval(() => setDetailTick((tick) => tick + 1), DETAIL_SAFETY_REFRESH_MS);
+    return () => clearInterval(poll);
+  }, [runId, ended]);
+
+  // Run detail: refetch when the record changes or the stream moved.
   useEffect(() => {
     if (!runId) return;
     let cancelled = false;
@@ -176,7 +192,7 @@ export function useLiveRun(): LiveRun {
     return () => {
       cancelled = true;
     };
-  }, [runId, updatedAt, reloadKey, ended ? 0 : pollTick]);
+  }, [runId, updatedAt, reloadKey, detailTick]);
 
   // Step stream. Kept open a little after the run ends.
   useEffect(() => {

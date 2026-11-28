@@ -5,10 +5,11 @@ import {
   RunMetricsSchema,
   RunResourcesSchema,
   RunRecordSchema,
+  ScenarioPlanSchema,
   TriageFileSchema,
   VerifyResultSchema,
 } from "@sentra/contracts";
-import type { Agent, FindingRow, FixRecord, RunMetrics, RunRecord, RunResources, TriageResult, VerifyState } from "@sentra/contracts";
+import type { Agent, FindingRow, FixRecord, RunMetrics, RunRecord, RunResources, ScenarioPlan, TriageResult, VerifyState } from "@sentra/contracts";
 import { parseBugNoteMarkdown, parseFindingsMarkdown } from "./run-folder.parsers";
 import type { ParsedBugNote } from "./run-folder.parsers";
 import { isValidRunId } from "./run-id";
@@ -134,6 +135,12 @@ export class RunFolderRepository {
   async readMetrics({ runId }: RunIdParams): Promise<RunMetrics | null> {
     const folder = this.runFolder(runId);
     return folder === null ? null : this.readJson({ path: join(folder, "metrics.json"), schema: RunMetricsSchema });
+  }
+
+  /** null until `plan compile` has written a valid `plan.json`. */
+  async readPlan({ runId }: RunIdParams): Promise<ScenarioPlan | null> {
+    const folder = this.runFolder(runId);
+    return folder === null ? null : this.readJson({ path: join(folder, "plan.json"), schema: ScenarioPlanSchema });
   }
 
   async readResources({ runId }: RunIdParams): Promise<RunResources | null> {

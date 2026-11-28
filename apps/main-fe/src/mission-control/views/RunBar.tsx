@@ -64,17 +64,17 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
   const status = state.finished ? "Complete" : state.stalled ? "Stopped" : playing ? "Running" : "Paused";
 
   return (
-    <header className="flex h-[48px] flex-none items-center gap-5 border-b border-subtle px-4">
+    <header className="flex h-[48px] min-w-0 flex-none items-center gap-3 border-b border-subtle px-3 sm:gap-5 sm:px-4">
       <nav className="flex min-w-0 items-center gap-2 text-base" aria-label="Breadcrumb">
         <span className="size-2 flex-none rounded-full bg-signal" />
         <span className="font-semibold text-primary">Sentra</span>
-        <span className="text-disabled">/</span>
-        <span className="text-tertiary">{state.meta.project}</span>
+        <span className="hidden text-disabled sm:inline">/</span>
+        <span className="hidden truncate text-tertiary sm:inline">{state.meta.project}</span>
         <span className="text-disabled">/</span>
         <button
           type="button"
           onClick={onHome}
-          className={`cursor-pointer rounded-xs font-medium focus-visible:shadow-focus ${detail ? "text-tertiary hover:text-primary" : "text-primary"}`}
+          className={`min-w-0 cursor-pointer truncate rounded-xs font-medium focus-visible:shadow-focus ${detail ? "text-tertiary hover:text-primary" : "text-primary"}`}
         >
           {state.meta.title}
         </button>
@@ -96,7 +96,7 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
 
       <span className="inline-flex items-center gap-2 text-sm">
         <StatusDot status={state.finished ? "success" : playing ? "live" : "paused"} pulse={playing && !state.finished && !state.stalled} />
-        <span className="text-secondary">{status}</span>
+        <span className="hidden text-secondary sm:inline">{status}</span>
         <span className="font-mono font-medium text-primary tabular-nums">{clock(time)}</span>
       </span>
       <Metric label={state.finished && !state.meta.simulated ? "Peak VMs" : "VMs"}>{live}</Metric>
@@ -135,7 +135,7 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
         <span className="hidden font-mono text-2xs text-disabled xl:inline">F</span>
       </button>
 
-      <span className="inline-flex items-center gap-0.5 border-l border-subtle pl-3">
+      <span className="inline-flex flex-none items-center gap-0.5 border-l border-subtle pl-3">
         <IconButton icon={playing ? "pause" : "play"} label={playing ? "Pause" : "Resume"} onClick={onTogglePlaying} disabled={state.finished} />
         <IconButton icon="rotate-ccw" label="Replay run" onClick={onRestart} />
         <IconButton icon={theme === "light" ? "moon" : "sun"} label={theme === "light" ? "Dark theme" : "Light theme"} onClick={onTheme} />

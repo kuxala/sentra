@@ -28,9 +28,9 @@ const CALIBRATION_BUDGETS: CapacityBudgets = {
 };
 const TOTALS_LINE = /^Scenario executions: .*$/m;
 
-const USAGE = `usage: sentra-runner test <files...> --app <url> --repo <path> [--name <name>] [--startCommand '<command with {port}>'] [--slots <n>] [--headed]`;
+const USAGE = `usage: sentra-runner test <files...> --app <url> --repo <path> [--name <name>] [--startCommand '<command with {port}>'] [--slots <n>] [--headed] [--recalibrate]`;
 
-const BOOLEAN_FLAGS: readonly string[] = ["headed"];
+const BOOLEAN_FLAGS: readonly string[] = ["headed", "recalibrate"];
 const VALUE_FLAGS: readonly string[] = ["app", "repo", "name", "startCommand", "slots"];
 
 interface TestOptions {
@@ -41,6 +41,7 @@ interface TestOptions {
   startCommand: string;
   requestedSlots: number;
   headed: boolean;
+  recalibrate: boolean;
 }
 
 type ParseTestArgsResult = { kind: "ok"; options: TestOptions } | { kind: "error"; message: string };
@@ -117,6 +118,7 @@ function parseTestArgs(argv: string[]): ParseTestArgsResult {
       startCommand: flags.get("startCommand") ?? DEFAULT_START_COMMAND,
       requestedSlots: headed ? Math.min(slots, HEADED_SLOT_CAP) : slots,
       headed,
+      recalibrate: flags.get("recalibrate") === "true",
     },
   };
 }
@@ -249,10 +251,11 @@ interface CalibrateParams {
   runId: string;
   fixture: FixtureDeclaration;
   requestedSlots: number;
+  recalibrate: boolean;
 }
 
 /** Runs `capacity calibrate` and prints the effective slot count. Any failure falls back to the measured cap (1) and says why. */
-async function calibrateCapacity({ run, runId, fixture, requestedSlots }: CalibrateParams): Promise<number> {
+async function calibrateCapacity({ run, runId, fixture, requestedSlots, recalibrate }: CalibrateParams): Promise<number> {
   if (requestedSlots === 1) {
     console.log("      effective browser slots: 1 (1 requested, calibration not needed)");
     return 1;
@@ -265,7 +268,7 @@ async function calibrateCapacity({ run, runId, fixture, requestedSlots }: Calibr
   try {
     const { capacity } = await run.call({
       command: "capacity calibrate",
-      fields: { runId, fixtureId: fixture.fixtureId, requestedCeiling: requestedSlots, budgets: CALIBRATION_BUDGETS },
+      fields: { runId, fixtureId: fixture.fixtureId, requestedCeiling: requestedSlots, budgets: CALIBRATION_BUDGETS, ...(recalibrate ? { recalibrate: true } : {}) },
     });
     printCalibration({ capacity, requestedSlots });
     return capacity.effectiveSlots;
@@ -289,6 +292,8 @@ function printCalibration({ capacity, requestedSlots }: { capacity: CapacityResu
     console.log(`      measured cap ${capacity.effectiveSlots} is below the ${requestedSlots} requested`);
   }
   console.log(`      effective browser slots: ${capacity.effectiveSlots} (requested ${requestedSlots})`);
+  const source = capacity.reusedFrom === undefined ? "measured now" : `cached from ${capacity.reusedFrom.measuredAt}`;
+  console.log(`      browser capacity: ${capacity.effectiveSlots} slots (${source})`);
 }
 
 interface ExecuteParams {
@@ -331,7 +336,7 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
   console.log(`      run ${runId}`);
 
   run.announce("calibrate browser capacity");
-  const effectiveSlots = await calibrateCapacity({ run, runId, fixture, requestedSlots: options.requestedSlots });
+  const effectiveSlots = await calibrateCapacity({ run, runId, fixture, requestedSlots: options.requestedSlots, recalibrate: options.recalibrate });
 
   run.announce("map the app");
   await run.call({ command: "run phase", fields: { runId, phase: "mapping" } });

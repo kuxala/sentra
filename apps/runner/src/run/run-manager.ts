@@ -7,6 +7,7 @@ import type {
   CapacityResult,
   FixtureDeclaration,
   PortBinding,
+  ProfileRef,
   RunConfig,
   RunRecord,
   RunnerCommand,
@@ -20,7 +21,8 @@ import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
 import { samePath } from "../instances/fs-paths";
 import { findFreePort, probeApp, startCommandProcess, substitutePort, waitForApp } from "./app-health";
-import { runCalibration } from "./calibration";
+import { calibrationWorkloadHash, runCalibration } from "./calibration";
+import { capacityCacheKey, findCachedCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
 import {
   collectMachine,
   computeCapacityFingerprint,
@@ -770,29 +772,47 @@ export class RunManager implements SessionRunAccess {
     if (profiles.length === 0) {
       return failure({ code: "profile-unsupported", message: "no accepted profile can run on this fixture" });
     }
+    const profileMix: ProfileRef[] = profiles.map((profile) => ({ id: profile.id, revision: profile.revision, resolvedHash: profile.resolvedHash }));
+    const cacheKey = capacityCacheKey({
+      headed: config.headed === true,
+      requestedBrowserSlots: config.requestedBrowserSlots,
+      requestedCeiling: request.requestedCeiling,
+      fixtureId: request.fixtureId,
+      workloadHash: calibrationWorkloadHash(),
+      profileMix,
+      budgets: request.budgets,
+    });
+    const cached = request.recalibrate === true ? null : findCachedCapacity({ repoPath: config.repoPath, key: cacheKey, now: this.now() });
     active.calibrating = true;
     try {
-      const capacity = await active.scheduler.runExclusive(() =>
-        runCalibration({
-          runId: config.runId,
-          repoPath: config.repoPath,
-          fixture: config.fixture as Extract<FixtureDeclaration, { declared: true }>,
-          startCommand: config.startCommand,
-          requestedCeiling: request.requestedCeiling,
-          requestedBrowserSlots: config.requestedBrowserSlots,
-          budgets: request.budgets,
-          profiles,
-          pool: this.pool,
-          sessions: this.sessions,
-          journal: active.journal,
-          signal: active.limits.signal,
-          now: this.now,
-        }),
-      );
+      const capacity =
+        cached !== null
+          ? reuseCapacityForRun({ cached, runId: config.runId, now: this.now() })
+          : await active.scheduler.runExclusive(() =>
+            runCalibration({
+              runId: config.runId,
+              repoPath: config.repoPath,
+              fixture: config.fixture as Extract<FixtureDeclaration, { declared: true }>,
+              startCommand: config.startCommand,
+              requestedCeiling: request.requestedCeiling,
+              requestedBrowserSlots: config.requestedBrowserSlots,
+              budgets: request.budgets,
+              profiles,
+              pool: this.pool,
+              sessions: this.sessions,
+              journal: active.journal,
+              signal: active.limits.signal,
+              now: this.now,
+            }),
+          );
+      if (cached === null) {
+        storeCachedCapacity({ repoPath: config.repoPath, key: cacheKey, capacity });
+      }
       writeCapacityFile({ path: active.paths.capacityJson, capacity });
       active.capacity = capacity;
       const slots = this.currentEffectiveSlots({ capacity, config });
-      active.scheduler.setEffectiveSlots({ slots, reason: `capacity calibration validated ${capacity.validatedSlots} slot(s)` });
+      const source = capacity.reusedFrom === undefined ? "measured now" : `reused from run ${capacity.reusedFrom.runId}, measured ${capacity.reusedFrom.measuredAt}`;
+      active.scheduler.setEffectiveSlots({ slots, reason: `capacity calibration validated ${capacity.validatedSlots} slot(s) (${source})` });
       this.pool.setSlotLimit(slots);
       this.restartPressureMonitor({ active, budgets: request.budgets });
       return success({ capacity });

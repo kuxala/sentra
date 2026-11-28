@@ -22,7 +22,7 @@ export function RetiredStrip({ agentIds, state, onOpenAgent }: RetiredStripProps
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 68, opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          className="flex flex-none items-stretch gap-2.5 overflow-x-auto overflow-y-hidden"
+          className="flex min-w-0 max-w-full flex-none items-stretch gap-2.5 overflow-x-auto overflow-y-hidden"
         >
           <span className="flex w-[44px] flex-none flex-col justify-center font-mono text-2xs leading-tight text-tertiary uppercase tracking-caps">
             Done

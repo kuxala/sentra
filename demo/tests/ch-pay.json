@@ -1,0 +1,19 @@
+{
+  "name": "CH-PAY",
+  "profiles": [
+    "desktop-baseline",
+    "slow-connection"
+  ],
+  "steps": [
+    {
+      "open": "/"
+    },
+    {
+      "expect": "Transport calibration"
+    },
+    {
+      "click": "payload-fetch",
+      "expect": "200000 bytes"
+    }
+  ]
+}

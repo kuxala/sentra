@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { RunnerCommandSchema, RunnerRequestSchema, RunnerResponseSchema } from "@sentra/contracts";
 import type { RunnerCommand, RunnerRequest, RunnerResponse } from "@sentra/contracts";
@@ -11,10 +12,15 @@ const USAGE = `sentra-runner <command> [--key value ...] [--json <object|@file|-
   profiles [id]          print the frozen built-in browser profiles (local, no daemon)
   daemon start [--port N] [--foreground]
   session open ... --profile <built-in id>   expands to the frozen profile
-  test <files...> --app <url> --repo <path> [--name <n>] [--startCommand '<cmd>']
+  run recover            --repoPath defaults to the git top level of the working directory
+  capacity calibrate ... [--recalibrate]   ignore the 24 h per-machine capacity cache
+  test <files...> --app <url> --repo <path> [--name <n>] [--startCommand '<cmd>'] [--recalibrate]
                          run hand-written test files end to end (composite of daemon commands, prints the report path)
   daemon port: SENTRA_RUNNER_PORT, else PORT, else 5182
   exit code: 0 ok, 1 command answered ok:false, 2 usage or transport error`;
+
+/** Flags that need no value: `--recalibrate` means true. */
+const BOOLEAN_FLAGS: readonly string[] = ["recalibrate"];
 
 interface ParsedArgs {
   command: RunnerCommand;
@@ -66,6 +72,10 @@ function parseArgs(argv: string[]): ParseResult {
     const [name = "", inlineValue] = flag.slice(2).split("=", 2) as [string, string | undefined];
     if (name === "foreground") {
       foreground = true;
+      continue;
+    }
+    if (BOOLEAN_FLAGS.includes(name) && inlineValue === undefined) {
+      fields[name] = true;
       continue;
     }
     const value = inlineValue ?? flags[(index += 1)];
@@ -123,6 +133,19 @@ function expandRunInitShorthand({ command, fields }: { command: RunnerCommand; f
   return expanded;
 }
 
+/** `run recover` without `--repoPath` cleans the repo the command is run from (git top level of the working directory). */
+function defaultRecoverRepoPath({ command, fields }: { command: RunnerCommand; fields: Record<string, unknown> }): Record<string, unknown> {
+  if (command !== "run recover" || fields.repoPath !== undefined) {
+    return fields;
+  }
+  try {
+    const toplevel = execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: process.env.INIT_CWD ?? process.cwd(), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    return toplevel === "" ? fields : { ...fields, repoPath: toplevel };
+  } catch {
+    return fields;
+  }
+}
+
 function envelope(response: RunnerResponse): string {
   return JSON.stringify(response, null, 2);
 }
@@ -164,7 +187,7 @@ async function run(argv: string[]): Promise<number> {
     return 2;
   }
   const { command, fields, foreground } = result.parsed;
-  const request = RunnerRequestSchema.safeParse({ ...expandProfileShorthand(expandRunInitShorthand({ command, fields })), command });
+  const request = RunnerRequestSchema.safeParse({ ...expandProfileShorthand(expandRunInitShorthand({ command, fields: defaultRecoverRepoPath({ command, fields }) })), command });
   if (!request.success) {
     const issue = request.error.issues[0];
     console.error(`invalid ${command} request: ${issue?.path.join(".") ?? ""} ${issue?.message ?? ""}`.trim());

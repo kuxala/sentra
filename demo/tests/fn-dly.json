@@ -1,0 +1,21 @@
+{
+  "name": "FN-DLY",
+  "profiles": [
+    "desktop-baseline"
+  ],
+  "steps": [
+    {
+      "open": "/flow-a?apiDelayMs=800"
+    },
+    {
+      "expect": "Flow A: cart"
+    },
+    {
+      "click": "catalog-load",
+      "expect": "loading"
+    },
+    {
+      "expect": "loaded 3"
+    }
+  ]
+}

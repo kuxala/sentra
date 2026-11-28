@@ -1,4 +1,4 @@
-import type { ActionTarget, Expectation, FindingRow, RunDetail, RunListItem, StepLogEntry } from "@sentra/contracts";
+import type { ActionTarget, Expectation, FindingRow, PlannedExecution, RunDetail, RunListItem, StepLogEntry } from "@sentra/contracts";
 import { runFileUrl } from "../../api/client";
 import type { Agent, Finding, Severity } from "../types";
 import type { Frame, RunEvent } from "./events";
@@ -18,7 +18,6 @@ const MIN_RUNNING_LOCAL = 0.05;
 const MIN_DONE_DURATION = 0.05;
 /** A run with no end marker and no step for this long is reported as stopped without finishing. */
 const STALL_MS = 2 * 60 * 1000;
-
 const ROLE_NAMES: Record<LiveRole, string> = { functional: "Functional", chaos: "Chaos user", visual: "Visual" };
 const ROLE_DESCRIPTIONS: Record<LiveRole, string> = {
   functional: "Hand-written functional checks",
@@ -371,14 +370,60 @@ function placeholderAgent({ finding, startMs, untilMs }: { finding: Finding; sta
   };
 }
 
-function metaOf(item: RunListItem): RunMeta {
+const QUEUED_ACTION = "queued";
+
+interface QueuedAgentParams {
+  execution: PlannedExecution;
+  /** Demo seconds at the view position. */
+  time: number;
+}
+
+/** A planned execution with no logged step yet. */
+function queuedAgent({ execution, time }: QueuedAgentParams): Agent {
+  return {
+    id: execution.executionKey,
+    platform: { os: "linux", icon: "linux", label: "Chromium", version: "Chromium", app: `${execution.profileId} (simulated)`, window: "browser" },
+    key: execution.agent,
+    name: ROLE_NAMES[execution.agent],
+    resp: ROLE_DESCRIPTIONS[execution.agent],
+    kind: "terminal",
+    url: execution.profileId,
+    start: time,
+    dur: MIN_DONE_DURATION,
+    actions: [QUEUED_ACTION],
+    log: [QUEUED_ACTION],
+    thoughts: [],
+  };
+}
+
+interface IdleMessageParams {
+  item: RunListItem;
+  detail: RunDetail | null;
+}
+
+/** What the stage says before the first execution exists, from the run's phase (and, in preparing, whether browsers were opened). */
+function idleMessageFor({ item, detail }: IdleMessageParams): string {
+  switch (item.phase) {
+    case "preparing":
+      // Calibration is the only preparing work that opens browser contexts.
+      return (detail?.browserContexts.length ?? 0) > 0 ? "Calibrating browsers…" : "Starting browsers…";
+    case "mapping":
+      return "Mapping the app…";
+    case "testing":
+      return "Starting executions…";
+    default:
+      return "Finishing up…";
+  }
+}
+
+function metaOf({ item, detail }: IdleMessageParams): RunMeta {
   let project = item.appUrl;
   try {
     project = new URL(item.appUrl).host;
   } catch {
     // Keep the raw URL.
   }
-  return { title: item.name, project, simulated: false, idleMessage: "Waiting for the first execution…" };
+  return { title: item.name, project, simulated: false, idleMessage: idleMessageFor({ item, detail }) };
 }
 
 interface StallParams {
@@ -447,6 +492,25 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
     if (done) log.push({ type: "agent_finished", at: toDemo(timeOf(last)), agentId: trace.key });
   }
 
+  // Planned executions that have not logged a step yet show as queued tiles, so the grid is full from the moment the plan exists.
+  const planned = detail?.plannedExecutions ?? [];
+  if (!finished && !testingOver) {
+    const startedKeys = new Set(traces.map((trace) => trace.key));
+    for (const execution of planned) {
+      if (startedKeys.has(execution.executionKey)) continue;
+      const queued = queuedAgent({ execution, time: toDemo(untilMs) });
+      agents.push(queued);
+      runtimes.push({ agentId: queued.id, phase: "provisioning", stepIndex: -1, action: QUEUED_ACTION, frame: { kind: "simulated" } });
+    }
+  }
+  if (planned.length > 0) {
+    // Plan order keeps every tile in its grid cell when it goes from queued to live.
+    const planIndex = new Map(planned.map((execution, index) => [execution.executionKey, index]));
+    const rank = (id: string) => planIndex.get(id) ?? planned.length;
+    agents.sort((a, b) => rank(a.id) - rank(b.id));
+    runtimes.sort((a, b) => rank(a.agentId) - rank(b.agentId));
+  }
+
   const knownAgentIds = new Set(agents.map((agent) => agent.id));
   for (const finding of findings) {
     if (!knownAgentIds.has(finding.agentId)) agents.push(placeholderAgent({ finding, startMs, untilMs }));
@@ -472,7 +536,7 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
     agents,
     findings,
     state: {
-      meta: metaOf(item),
+      meta: metaOf({ item, detail }),
       time: toDemo(untilMs),
       finished,
       stalled,
