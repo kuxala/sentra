@@ -21,27 +21,37 @@ function isInside({ parent, child }: { parent: string; child: string }): boolean
   return rel !== "" && !rel.startsWith("..") && !rel.startsWith(sep);
 }
 
-/** Directories that hold a tracked `package.json` and an installed `node_modules` in the developer checkout. */
-async function installedPackageDirs({ repoPath, commitSha }: { repoPath: string; commitSha: string }): Promise<string[]> {
+interface PackageDirs {
+  /** Every tracked directory with a `package.json` (installed or not): hoisted workspaces have no node_modules of their own. */
+  manifestDirs: string[];
+  /** The subset with an installed `node_modules` in the developer checkout. */
+  installedDirs: string[];
+}
+
+async function listPackageDirs({ repoPath, commitSha }: { repoPath: string; commitSha: string }): Promise<PackageDirs> {
   const listed = await runGit({ cwd: repoPath, args: ["ls-tree", "-r", "-z", "--name-only", commitSha] });
+  const result: PackageDirs = { manifestDirs: [], installedDirs: [] };
   if (!listed.ok) {
-    return [];
+    return result;
   }
-  const dirs: string[] = [];
   for (const path of listed.stdout.split("\0")) {
     if (path === "package.json" || path.endsWith("/package.json")) {
       const dir = path === "package.json" ? "" : path.slice(0, -"/package.json".length);
-      if (!dir.split("/").includes("node_modules") && existsSync(join(repoPath, dir, "node_modules"))) {
-        dirs.push(dir);
+      if (dir.split("/").includes("node_modules")) {
+        continue;
+      }
+      result.manifestDirs.push(dir);
+      if (existsSync(join(repoPath, dir, "node_modules"))) {
+        result.installedDirs.push(dir);
       }
     }
   }
-  return dirs;
+  return result;
 }
 
 /**
  * Compatible means the developer's installed dependencies were installed from the same manifests as the recorded
- * commit: every package.json and lockfile in the package directories is identical in the developer's working tree and
+ * commit: every package.json and lockfile in every tracked package directory (installed or hoisted) is identical in the developer's working tree and
  * at the commit. A dirty manifest means the installed tree may not match, so nothing is linked.
  */
 async function manifestsMatchCommit({ repoPath, commitSha, dirs }: { repoPath: string; commitSha: string; dirs: string[] }): Promise<string | null> {
@@ -126,6 +136,39 @@ function linkEntry({
 }
 
 /**
+ * `.bin` is a real directory of per-executable links. A wholesale link would let `.bin/<cli>` (a relative link into
+ * the developer's node_modules) reach the developer's workspace source; executables whose real file lives in the
+ * developer's own source tree are re-pointed at the worktree's copy instead.
+ */
+function linkBinDirectory({ context, sourceDir, targetDir, logicalDir }: { context: LinkContext; sourceDir: string; targetDir: string; logicalDir: string }): void {
+  mkdirSync(targetDir, { recursive: true });
+  const repoReal = realpathSync(context.repoPath);
+  for (const name of readdirSync(sourceDir)) {
+    const sourcePath = join(sourceDir, name);
+    const targetPath = join(targetDir, name);
+    const logicalName = join(logicalDir, name);
+    let real: string;
+    try {
+      real = realpathSync(sourcePath);
+    } catch {
+      continue; // dangling executable link
+    }
+    const sourceRelative = relative(repoReal, real);
+    if (isInside({ parent: repoReal, child: real }) && !sourceRelative.split(sep).includes("node_modules")) {
+      const inWorktree = join(context.worktreePath, sourceRelative);
+      if (existsSync(inWorktree)) {
+        const target = relative(dirname(targetPath), inWorktree);
+        symlinkSync(target, targetPath);
+        recordLink({ context, name: logicalName, target, kind: "workspace-package" });
+      }
+      continue;
+    }
+    symlinkSync(real, targetPath);
+    recordLink({ context, name: logicalName, target: real, kind: "root-entry" });
+  }
+}
+
+/**
  * Creates `<worktree>/<dir>/node_modules` as a REAL directory whose entries are per-entry symlinks into the developer's
  * installed tree (P0: a whole-directory link makes workspace packages resolve to the developer's tree and is unsafe).
  * Workspace packages link back into the worktree. Tool caches are not linked so nothing is written through a link.
@@ -142,11 +185,11 @@ export async function linkDependencies({
   commitSha: string;
   now: () => Date;
 }): Promise<DependencyLinkOutcome> {
-  const dirs = await installedPackageDirs({ repoPath, commitSha });
+  const { manifestDirs, installedDirs: dirs } = await listPackageDirs({ repoPath, commitSha });
   if (dirs.length === 0) {
     return { status: "none", links: [] };
   }
-  const mismatch = await manifestsMatchCommit({ repoPath, commitSha, dirs });
+  const mismatch = await manifestsMatchCommit({ repoPath, commitSha, dirs: manifestDirs });
   if (mismatch !== null) {
     return { status: "incompatible", links: [], reason: mismatch };
   }
@@ -160,6 +203,10 @@ export async function linkDependencies({
     mkdirSync(targetDir, { recursive: true });
     for (const name of readdirSync(sourceDir)) {
       if (WRITABLE_CACHE_ENTRIES.includes(name) || (name.startsWith(".") && name !== ".bin")) {
+        continue;
+      }
+      if (name === ".bin") {
+        linkBinDirectory({ context, sourceDir: join(sourceDir, name), targetDir: join(targetDir, name), logicalDir: join(dir, "node_modules", name) });
         continue;
       }
       linkEntry({ context, sourceDir, targetDir, name, logicalDir: join(dir, "node_modules") });

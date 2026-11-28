@@ -211,6 +211,13 @@ function classifyRepro({ attempts }: { attempts: ReproResult[] }): ReproClass {
   return { kind: "not-reproduced", reason: `${invalid.outcome}: ${invalid.executionErrorReason ?? "no reason recorded"}` };
 }
 
+/** The results file is append-only: earlier drafts (other `reproHash`) stay recorded but only the latest module's attempts count. */
+function currentDevAttempts({ attempts, bugId }: { attempts: ReproResult[]; bugId: string }): ReproResult[] {
+  const devAttempts = attempts.filter((attempt) => attempt.bugId === bugId && attempt.target === "dev");
+  const latest = devAttempts[devAttempts.length - 1];
+  return latest === undefined ? [] : devAttempts.filter((attempt) => attempt.reproHash === latest.reproHash);
+}
+
 function buildCost({ model }: { model: RunModel }): CostCoverage {
   const steps = model.steps.status === "ok" ? model.steps.value : [];
   const costed = steps.filter((step) => step.costUsd !== null);
@@ -266,7 +273,7 @@ export function summarizeRun({ model }: { model: RunModel }): RunSummary {
   for (const bug of confirmed) {
     reproByBug.set(
       bug.bugId,
-      classifyRepro({ attempts: reproAttempts.filter((attempt) => attempt.bugId === bug.bugId && attempt.target === "dev") }),
+      classifyRepro({ attempts: currentDevAttempts({ attempts: reproAttempts, bugId: bug.bugId }) }),
     );
   }
 

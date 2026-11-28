@@ -38,13 +38,23 @@ function mapTable({ summary }: { summary: RunSummary }): string {
   if (plan.status !== "ok") {
     return `Map unavailable: ${describeUnavailable({ read: plan })}`;
   }
-  const rows = plan.value.flows.map((flow) => [
-    flow.name,
-    String(plan.value.scenarios.filter((scenario) => scenario.flow === flow.name).length),
-    String(flow.routeIds.length),
+  // Coverage comes from the selected executions (plan.json validates they sit inside the scope), not from draft flow definitions.
+  const selectedFlowNames = [...new Set(plan.value.executions.map((execution) => execution.flow))];
+  const rows = selectedFlowNames.map((flowName) => {
+    const flowExecutions = plan.value.executions.filter((execution) => execution.flow === flowName);
+    return [
+      flowName,
+      String(new Set(flowExecutions.map((execution) => execution.scenarioId)).size),
+      String(new Set(flowExecutions.flatMap((execution) => execution.routeIds)).size),
+    ];
+  });
+  const coveredRoutes = new Set(plan.value.executions.flatMap((execution) => execution.routeIds));
+  const discoveredRoutes = summary.model.routes.status === "ok" ? summary.model.routes.value.routes.length : null;
+  rows.push([
+    "Total",
+    String(new Set(plan.value.executions.map((execution) => execution.scenarioId)).size),
+    discoveredRoutes === null ? String(coveredRoutes.size) : `${coveredRoutes.size} of ${discoveredRoutes}`,
   ]);
-  const allRoutes = new Set(plan.value.flows.flatMap((flow) => flow.routeIds));
-  rows.push(["Total", String(plan.value.scenarios.length), String(allRoutes.size)]);
   return markdownTable({ headers: ["Group", "Scenarios", "Routes covered (planned)"], rows });
 }
 

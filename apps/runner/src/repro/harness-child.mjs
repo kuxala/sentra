@@ -3,10 +3,22 @@
 // Not an operating-system sandbox: the parent reviews the module source and the loader hook refuses imports, but a
 // hostile module can still reach Node globals. The exit code is chosen here from the observation, never by the module.
 import { pathToFileURL } from "node:url";
+import { Worker } from "node:worker_threads";
 
 const EXIT = { expectedBehavior: 0, defectPresent: 1, unsupported: 20, observationError: 21, scriptError: 22, noCompletion: 23 };
 const MAX_WAIT_MS = 10_000;
 const MAX_PATTERN_CHARS = 200;
+
+// Lifetime bound independent of the parent: a watchdog thread kills this process even while the module spins in a
+// synchronous loop, and even after the daemon that forked it is gone.
+const lifetimeMs = Number(process.env.SENTRA_REPRO_LIFETIME_MS);
+if (Number.isFinite(lifetimeMs) && lifetimeMs > 0) {
+  const watchdog = new Worker("const { workerData } = require('node:worker_threads'); setTimeout(() => process.kill(workerData.pid, 'SIGKILL'), workerData.ms);", {
+    eval: true,
+    workerData: { pid: process.pid, ms: lifetimeMs },
+  });
+  watchdog.unref();
+}
 
 const realExit = process.exit.bind(process);
 const sendToParent = process.send.bind(process);

@@ -24,6 +24,8 @@ export interface EnvironmentEvidence {
   infrastructureError: string | null;
   policyDenials: string[];
   navigationRefused: string | null;
+  /** First browser action that failed (timeout, missing element...). A failed action is never evidence of a defect. */
+  failedAction: string | null;
   unshapedPageEventIds: string[];
   /** Expected-injection conditions of the profile that never fired. */
   unfiredInjections: string[];
@@ -140,6 +142,9 @@ export function decideOutcome({ end, report, stepsExecuted, expectedSignature, e
   }
   if (observation.result === "error") {
     return nonValid({ outcome: "script-error", end, reason: `module reported an error: ${observation.reason ?? "no reason given"}`, marker, observation: identity });
+  }
+  if (evidence.failedAction !== null) {
+    return nonValid({ outcome: "script-error", end, reason: `a browser action failed: ${evidence.failedAction}`, marker, observation: identity });
   }
   const wantExit = observation.result === "defect-present" ? CHILD_EXIT.defectPresent : CHILD_EXIT.expectedBehavior;
   if (exitCodeOf({ end }) !== wantExit) {

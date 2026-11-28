@@ -296,27 +296,32 @@ export interface CleanupParams {
 const DEFAULT_TERMINATE_GRACE_MS = 3_000;
 const DEFAULT_POLL_MS = 100;
 
-async function waitUntilGone({
-  pid,
-  startedAt,
-  control,
-  timeoutMs,
-  pollMs,
-}: {
+interface WaitUntilGoneParams {
   pid: number;
   startedAt: string;
+  /** When set, the whole group must also be empty: the leader exiting first does not mean its children did. */
+  processGroupId: number | null;
   control: ProcessControl;
   timeoutMs: number;
   pollMs: number;
-}): Promise<boolean> {
+}
+
+function isGone({ pid, startedAt, processGroupId, control }: Omit<WaitUntilGoneParams, "timeoutMs" | "pollMs">): boolean {
+  if (control.readIdentity({ pid })?.startedAt === startedAt) {
+    return false;
+  }
+  return processGroupId === null || !control.groupAlive({ processGroupId });
+}
+
+async function waitUntilGone({ pid, startedAt, processGroupId, control, timeoutMs, pollMs }: WaitUntilGoneParams): Promise<boolean> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (control.readIdentity({ pid })?.startedAt !== startedAt) {
+    if (isGone({ pid, startedAt, processGroupId, control })) {
       return true;
     }
     await control.sleep({ ms: pollMs });
   }
-  return control.readIdentity({ pid })?.startedAt !== startedAt;
+  return isGone({ pid, startedAt, processGroupId, control });
 }
 
 type ProcessOutcome =
@@ -349,14 +354,16 @@ async function cleanProcess({
   // Never signal the group this runner itself belongs to.
   const ownGroup = control.readIdentity({ pid: process.pid })?.processGroupId ?? null;
   const useGroup = owned.processGroupId !== null && owned.processGroupId === owned.pid && owned.processGroupId !== ownGroup;
+  const processGroupId = useGroup ? owned.processGroupId : null;
   control.signal({ pid: owned.pid, group: useGroup, signal: "SIGTERM" });
-  if (await waitUntilGone({ pid: owned.pid, startedAt: owned.startedAt, control, timeoutMs: terminateGraceMs, pollMs })) {
+  if (await waitUntilGone({ pid: owned.pid, startedAt: owned.startedAt, processGroupId, control, timeoutMs: terminateGraceMs, pollMs })) {
     return { kind: "cleaned" };
   }
+  // The leader may already be gone while group members survive; a live group id is still ours (the id cannot be reused while members exist).
   control.signal({ pid: owned.pid, group: useGroup, signal: "SIGKILL" });
-  return (await waitUntilGone({ pid: owned.pid, startedAt: owned.startedAt, control, timeoutMs: terminateGraceMs, pollMs }))
+  return (await waitUntilGone({ pid: owned.pid, startedAt: owned.startedAt, processGroupId, control, timeoutMs: terminateGraceMs, pollMs }))
     ? { kind: "cleaned" }
-    : { kind: "retained", reason: `process ${owned.pid} did not exit after SIGKILL` };
+    : { kind: "retained", reason: `process ${owned.pid}${useGroup ? ` or its process group ${owned.processGroupId}` : ""} did not exit after SIGKILL` };
 }
 
 /**

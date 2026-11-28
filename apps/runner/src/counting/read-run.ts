@@ -303,10 +303,16 @@ function readVerify({ record, verifyDir }: { record: RunRecord; verifyDir: strin
     .sort()
     .map((name) => {
       const path = join(verifyDir, name);
-      const result = readJsonArtifact({ record, path, phase: "verifying", schema: VerifyResultSchema });
+      const bugId = name.replace(/\.json$/, "");
+      const parsedResult = readJsonArtifact({ record, path, phase: "verifying", schema: VerifyResultSchema });
+      // A result copied under another bug's filename must not be attributed to that bug.
+      const result: ArtifactRead<VerifyResult> =
+        parsedResult.status === "ok" && parsedResult.value.bugId !== bugId
+          ? { status: "malformed", path, message: `file name says ${bugId} but the result is for ${parsedResult.value.bugId}` }
+          : parsedResult;
       return {
         path,
-        bugId: name.replace(/\.json$/, ""),
+        bugId,
         result,
         worktree: result.status === "ok" ? { status: existsSync(result.value.worktreePath) ? "present" : "absent", path: result.value.worktreePath } : null,
       };
