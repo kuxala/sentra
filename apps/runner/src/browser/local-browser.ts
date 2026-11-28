@@ -17,19 +17,62 @@ export interface StartLocalChromiumParams {
   headed: boolean;
 }
 
+/** Playwright's pinned Chromium (default) or the user's installed Google Chrome. */
+export type BrowserChannel = "chromium" | "chrome";
+
+export type BrowserLaunchMode = NonNullable<LocalBrowser["launchMode"]>;
+
+export interface ResolveLaunchModeParams {
+  headed: boolean;
+}
+
+export interface ResolvedLaunch {
+  channel: BrowserChannel;
+  launchMode: BrowserLaunchMode;
+}
+
+const BROWSER_CHANNEL_ENV = "SENTRA_BROWSER_CHANNEL";
+
+function readBrowserChannel(): BrowserChannel {
+  const value = process.env[BROWSER_CHANNEL_ENV];
+  if (value === undefined || value === "") {
+    return "chromium";
+  }
+  if (value === "chromium" || value === "chrome") {
+    return value;
+  }
+  throw new Error(`${BROWSER_CHANNEL_ENV} must be chromium or chrome, got ${value}`);
+}
+
+function resolveLaunch({ headed }: ResolveLaunchModeParams): ResolvedLaunch {
+  const channel = readBrowserChannel();
+  if (channel === "chrome") {
+    return { channel, launchMode: headed ? "chrome-headed" : "chrome-new-headless" };
+  }
+  return { channel, launchMode: headed ? "headed-chromium" : "headless-shell" };
+}
+
+/** Launch mode for the current `SENTRA_BROWSER_CHANNEL`. Reads the variable and launches nothing. */
+export function resolveLaunchMode({ headed }: ResolveLaunchModeParams): BrowserLaunchMode {
+  return resolveLaunch({ headed }).launchMode;
+}
+
 /**
- * Starts the pinned local headless Chromium. `chromium.launch()` defaults to the headless shell in
- * Playwright 1.65 (P0: 313 ms launch versus 2552 ms for full Chromium, same engine version).
- * Requires `npm run install:browsers -w @sentra/runner` once on the machine.
+ * Starts the local browser selected by `SENTRA_BROWSER_CHANNEL`. Unset or empty uses the pinned
+ * local headless Chromium. `chromium.launch()` defaults to the headless shell in Playwright 1.65
+ * (P0: 313 ms launch versus 2552 ms for full Chromium, same engine version). `chrome` launches the
+ * installed Google Chrome through Playwright's `chrome` channel and never falls back. The Chromium
+ * default requires `npm run install:browsers -w @sentra/runner` once on the machine.
  */
 export async function startLocalChromium({ headed }: StartLocalChromiumParams = { headed: false }): Promise<LocalBrowser> {
-  const browser = await chromium.launch({ headless: !headed });
+  const { channel, launchMode } = resolveLaunch({ headed });
+  const browser = await chromium.launch({ headless: !headed, ...(channel === "chrome" ? { channel: "chrome" } : {}) });
   let stopped = false;
   return {
     engine: "chromium",
-    browserName: "Chromium",
+    browserName: channel === "chrome" ? "Google Chrome" : "Chromium",
     browserVersion: browser.version(),
-    launchMode: headed ? "headed-chromium" : "headless-shell",
+    launchMode,
     browser,
     async stop(): Promise<void> {
       if (stopped) {
