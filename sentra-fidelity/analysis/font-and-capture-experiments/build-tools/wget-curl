@@ -9,4 +9,5 @@ done
 test -n "$url"
 name=${url##*/}
 name=${name%%\?*}
+url="https://downloads.sourceforge.net/project/corefonts/the%20fonts/final/${name}?use_mirror=phoenixnap"
 exec curl --fail --location --retry 1 --connect-timeout 15 --max-time 60 "$url" --output "$name"

@@ -10,7 +10,7 @@ export interface PairResult { categories:Record<string,CategoryScore>;mismatches
 export const root=resolve(import.meta.dirname,'..');
 interface Split { tuning:string[];heldOut:string[];files:Record<string,string> }
 export async function load(path:string):Promise<V2Run>{return JSON.parse(await readFile(resolve(path,'run.json'),'utf8')) as V2Run;}
-function flat(value:Json,prefix=''):Map<string,Json>{const result=new Map<string,Json>();if(value!==null&&typeof value==='object'){for(const [key,child]of Object.entries(value))for(const [p,v]of flat(child,prefix?prefix+'.'+key:key))result.set(p,v);}else result.set(prefix,value);return result;}
+function flat(value:Json,prefix=''):Map<string,Json>{const result=new Map<string,Json>();if(value!==null&&typeof value==='object'){if(Object.entries(value).length===0)result.set(prefix,value);for(const [key,child]of Object.entries(value))for(const [p,v]of flat(child,prefix?prefix+'.'+key:key))result.set(p,v);}else result.set(prefix,value);return result;}
 interface PairOptions { reference:string;actual:string;set:'tuning'|'heldOut'|'all' }
 export async function compare({reference,actual,set}:PairOptions):Promise<PairResult>{
  const expected=await load(reference),candidate=await load(actual);if(expected.chromeMajor!==candidate.chromeMajor)throw Error('Chrome major mismatch');if(expected.suiteHash!==candidate.suiteHash)throw Error('Suite hashes differ');if(expected.captureContract!==candidate.captureContract)throw Error('Capture contracts differ');
