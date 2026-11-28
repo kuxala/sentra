@@ -14,3 +14,11 @@ Registered before reading new genuine Windows results. No tuning on held-out.
 ## Implementation correction before final measurement
 
 The initial candidate had a working fontconfig system-ui alias but Chrome bypassed it and selected DejaVu Sans for CSS system-ui. Font proof, not scores, exposed this implementation failure. Added Chromium's existing documented `--system-font-family=Sentra Layout Sans` switch; a CDP assertion now requires the actual face on the system-ui node. This is a required-mechanism correction after viewing provisional held-out output, not a choice between tuned profiles. The earlier provisional candidate is retained separately and excluded from final results. Full suite is rerun after the correction; no further parameter selection follows.
+
+## Identity gate correction
+
+A subsequent candidate stopped before capture with a shared-worker identity mismatch (7/8). The existing auto-attach controller could finish initialization after the preflight had already read the worker. Added explicit per-target initialized records and a barrier before dedicated/shared/service-worker reads. Three subsequent independent URL runs passed 8/8. Gate scope is post-initialization consistency; worker startup identity is not guaranteed. This changes synchronization, not expected identity values or layout/text thresholds. The failed run is retained locally and excluded from score denominators.
+
+## Resource and shutdown constraint
+
+After the user requested thermal restraint, remaining jobs are sequential and capped at one Docker CPU and 3 GiB. The final report records shutdown of the development servers and Docker Desktop. Thermal checks use macOS pmset warning state, not a measured hardware temperature.

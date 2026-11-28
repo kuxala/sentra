@@ -16,7 +16,7 @@ When USE_TYPO_METRICS is off, hhea ascent/descent become usWinAscent/-usWinDesce
 
 Fontconfig maps Segoe UI and system-ui to `Sentra Layout Sans`, sans-serif to Arial, serif to Times New Roman and monospace to Courier New. Chrome additionally requires `--system-font-family=Sentra Layout Sans` for CSS system-ui; a CDP integration assertion checks the actual selected face. Chrome launches without Playwright's `--hide-scrollbars` default.
 
-Limits: no pixel matching, macOS, Chromium patches, Windows native-control geometry, OS dialogs or licensed-font reconstruction. Selawik is a substitute, not metrically identical Segoe UI. Microsoft core fonts do not include Consolas or Sylfaen; missing glyphs/scripts and emoji still fall back. Fonts inlined as `data:` URLs are not intercepted. The target context blocks service workers so HTTP font responses cannot bypass routing; service-worker application behavior is outside this profile. The identity preflight still checks a separate service-worker surface. Closed shadow trees, canvas text and pseudo-element-only font requests are outside the missing-family DOM audit. The reused identity controller has detectable worker getters; service-worker startup before its initialization barrier is not guaranteed to have overridden identity. The URL command measures layout; it does not issue a Windows fidelity verdict without a matching genuine Windows capture.
+Limits: no pixel matching, macOS, Chromium patches, Windows native-control geometry, OS dialogs or licensed-font reconstruction. Selawik is a substitute, not metrically identical Segoe UI. Microsoft core fonts do not include Consolas or Sylfaen; missing glyphs/scripts and emoji still fall back. Fonts inlined as `data:` URLs are not intercepted. The target context blocks service workers so HTTP font responses cannot bypass routing; service-worker application behavior is outside this profile. The identity preflight still checks a separate service-worker surface. Closed shadow trees, canvas text and pseudo-element-only font requests are outside the missing-family DOM audit. The reused identity controller has detectable worker getters; worker startup before its initialization barrier is not guaranteed to have overridden identity. The URL command measures layout; it does not issue a Windows fidelity verdict without a matching genuine Windows capture.
 
 ## Reproduce measurements
 
@@ -37,3 +37,16 @@ npx tsc -p tsconfig.windows-layout.json --noEmit
 The five Python tests cover legacy adjustment, byte no-ops for matching/typo metrics, advances, idempotence, TTF/OTF-CFF/WOFF/WOFF2, and family renaming. The browser integration test covers real font sanitization, cache replay, malformed-original fallback, system-ui actual face, and missing-family marks.
 
 Measured counts and all remaining mismatches are in `evidence/report.md` and `evidence/measurements.json`. These are narrow static-probe measurements, not application bug recall or a VMware-equivalence percentage. Root causes not isolated experimentally are explicitly labelled hypotheses or unknown.
+
+## Measured results
+
+| Set | Stock layout | windows-layout | Windows ceiling | Stock text | windows-layout text | Windows ceiling text |
+|---|---:|---:|---:|---:|---:|---:|
+| Tuning | 140/185 | 156/185 | 185/185 | 71/93 | 79/93 | 93/93 |
+| Held-out | 36/51 | 44/51 | 51/51 | 38/48 | 42/48 | 48/48 |
+| Eight web fonts | 28/32 | 32/32 | 32/32 | 23/24 | 24/24 | 24/24 |
+| Typo-bit control | 4/4 | 4/4 | 4/4 | 3/3 | 3/3 | 3/3 |
+
+Counts are observations, not independent bugs or whole-OS fidelity. No overall percentage is claimed. Every remaining layout/text miss is listed in [the report](evidence/report.md); unisolated causal explanations are labelled hypotheses.
+
+Test environment: Linux amd64 Docker under Docker Desktop on the ARM Mac; genuine x64 Windows 10.0.26100 in GitHub Actions. All use headless Chrome for Testing/stable 158.0.8127.88. No native-Linux bare-metal run, headed-mode run, other browser/version, real-application benchmark, pixel comparison or full monorepo unit-test suite was run for this feature. The URL smoke check is not an application correctness test.

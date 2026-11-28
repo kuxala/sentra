@@ -32,7 +32,7 @@ try {
     expected = { userAgent: profile.userAgent!.replaceAll('{{chromeVersion}}', version), platform: profile.platform!, userAgentMetadata: { ...profile.clientHints, wow64: false, brands: [{ brand: 'Google Chrome', version: version.split('.')[0] }, { brand: 'Chromium', version: version.split('.')[0] }], fullVersionList: [{ brand: 'Google Chrome', version }, { brand: 'Chromium', version }], formFactors: ['Desktop'] } };
   }
   control = await deepIdentity({ browser, override: expected, commandLine: owned.process().spawnargs, workerShim: true, resumeServiceWorker: true, workerHeaders: true, sharedFetch: true });
-  const gate = await preflight({ browser, expected, deep: true, alreadyControlled: true, extended: true, awaitTargets: control.waitForIdle });
+  const gate = await preflight({ browser, expected, deep: true, alreadyControlled: true, extended: true, awaitTargets: control.waitForIdle, awaitTarget: control.waitForTarget });
   await writeFile(resolve(output, 'identity-preflight.json'), JSON.stringify(gate, null, 2) + '\n');
   if (!(gate as { passed: boolean }).passed) throw new Error('All-surfaces preflight failed; target was not opened');
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: profile.viewport, deviceScaleFactor: profile.deviceScaleFactor });
@@ -45,7 +45,7 @@ try {
   await page.evaluate(async () => { await document.fonts.ready; });
   await fonts.audit(page);
   const elements = await page.locator('*').evaluateAll(nodes => nodes.map((node, index) => { const box = node.getBoundingClientRect(); return { key: node.id ? '#' + node.id : `${index}:${node.tagName.toLowerCase()}`, text: node.textContent?.slice(0, 200), box: { x: box.x, y: box.y, width: box.width, height: box.height } }; }));
-  await writeFile(resolve(output, 'results.json'), JSON.stringify({ profile: 'windows-layout', url: page.url(), httpStatus: response?.status(), chromeVersion: version, host: process.platform, image: process.env.SENTRA_IMAGE_ID, sourceRevision: process.env.SENTRA_SOURCE_REVISION ?? null, reference: argument('--baseline') ?? null, identityPreflight: gate, elements, limits: ['Layout measurements, not a Windows pass/fail verdict without a matching Windows capture', 'No pixel matching, native-control equivalence, macOS or licensed-font reconstruction', 'Existing detectable worker identity shim; service-worker startup identity before initialization is not guaranteed'] }, null, 2) + '\n');
+  await writeFile(resolve(output, 'results.json'), JSON.stringify({ profile: 'windows-layout', url: page.url(), httpStatus: response?.status(), chromeVersion: version, host: process.platform, image: process.env.SENTRA_IMAGE_ID, sourceRevision: process.env.SENTRA_SOURCE_REVISION ?? null, reference: argument('--baseline') ?? null, identityPreflight: gate, elements, limits: ['Layout measurements, not a Windows pass/fail verdict without a matching Windows capture', 'No pixel matching, native-control equivalence, macOS or licensed-font reconstruction', 'Existing detectable worker identity shim; worker startup identity before initialization is not guaranteed'] }, null, 2) + '\n');
   console.log(JSON.stringify({ output, results: resolve(output, 'results.json'), fonts: resolve(output, 'fonts.json') }));
 } finally {
   await fonts?.write(output);
