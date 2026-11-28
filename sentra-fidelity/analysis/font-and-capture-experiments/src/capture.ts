@@ -81,7 +81,7 @@ export async function run(options: RunOptions): Promise<string> {
   let expectedIdentity:IdentityOverride|null=null;
   if(profile&&reference){const ua=reference.observations.find(o=>o.probe==='identity-user-agent')!.value as Record<string,Json>;const platform=reference.observations.find(o=>o.probe==='identity-platform')!.value as Record<string,Json>;const hints=reference.observations.find(o=>o.probe==='identity-client-hints')!.value as Record<string,Json>;expectedIdentity={userAgent:String(ua.userAgent),platform:String(platform.platform),userAgentMetadata:hints as Record<string,unknown>};}
   const isDeep=options.experiment?.startsWith('E8')??false;if(isDeep&&expectedIdentity)deepControl=await deepIdentity({browser,override:expectedIdentity,commandLine:commandLine.arguments});
-  const identityPreflight=await preflight({browser,expected:expectedIdentity,deep:isDeep,alreadyControlled:Boolean(deepControl)});
+  const identityPreflight=await preflight({browser,expected:expectedIdentity,deep:isDeep,alreadyControlled:Boolean(deepControl)}).catch(e=>({passed:false,passedCount:0,total:8,checks:[],errors:[String(e)]}));
   await writeFile(resolve(output,'identity-preflight.json'),JSON.stringify(identityPreflight,null,2)+'\n');
   if(isDeep&&!(identityPreflight as {passed:boolean}).passed)throw Error('Identity preflight failed; no E8 profile observations were captured');
   const context=await browser.newContext({viewport,deviceScaleFactor,hasTouch:profile?.touch??false});
