@@ -28,8 +28,8 @@ try {
     await page.evaluate(async () => { await document.fonts.ready; });
     const cdp = await context.newCDPSession(page);
     await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
-    const document = await cdp.send('DOM.getDocument');
-    const node = await cdp.send('DOM.querySelector', { nodeId: document.root.nodeId, selector: '#system' });
+    const tree = await cdp.send('DOM.getDocument');
+    const node = await cdp.send('DOM.querySelector', { nodeId: tree.root.nodeId, selector: '#system' });
     const used = await cdp.send('CSS.getPlatformFontsForNode', { nodeId: node.nodeId });
     assert(used.fonts.some(font => font.familyName === 'Sentra Layout Sans'), 'system-ui must really use patched Selawik');
     await cdp.detach();

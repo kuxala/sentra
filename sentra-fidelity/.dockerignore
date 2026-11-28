@@ -12,3 +12,5 @@ windows-layout/results
 windows-layout/references-existing
 .cache
 images/windows-layout/chrome.deb
+
+windows-layout/native-artifact

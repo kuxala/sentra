@@ -34,7 +34,7 @@ export async function installWindowsFonts({ context, cacheDirectory }: InstallOp
     try {
       response = await route.fetch({ timeout: 30000 });
       original = await response.body();
-      if (!response.ok()) { await route.fulfill({ response, body: original }); return; }
+      if (!response.ok()) { report.unchanged.push({ url, status: 'unchanged', reason: 'HTTP ' + response.status() + ': not patched' }); await route.fulfill({ response, body: original }); return; }
       if (original.length > 32 * 1024 * 1024) throw new Error('Font exceeds 32 MiB patch limit');
       const sha256 = createHash('sha256').update(original).digest('hex');
       const key = sha256;

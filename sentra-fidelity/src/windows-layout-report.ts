@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { root } from './common.js';
-import type { Run, Observation, ElementBox, Json } from './types.js';
+import type { Run, Json } from './types.js';
 
 interface Counts { passed: number; total: number }
 interface Miss { category: 'layout' | 'text'; probe: string; field: string; expected: unknown; actual: unknown; cause: string; causeStatus: 'observed' | 'hypothesis' | 'unknown' }
@@ -22,6 +22,13 @@ function compare({ reference, actual, names, fonts }: PairOptions): Pair {
   if (reference.chromeVersion !== actual.chromeVersion || reference.suiteHash !== actual.suiteHash || reference.captureContract !== actual.captureContract) throw new Error('Incompatible captures: Chrome version, suite hash or capture contract');
   const result: Pair = { layout: { passed: 0, total: 0 }, text: { passed: 0, total: 0 }, misses: [] };
   function cause(probe: string): Pick<Miss, 'cause' | 'causeStatus'> {
+    if (probe === 'text-monospace' || probe === 'text-system-ui') return { cause: 'Frozen probe quotes the generic name, making it a named-family request. Windows falls back to Times New Roman; Linux fontconfig resolves that name through the requested alias. Probe unchanged.', causeStatus: 'observed' };
+    function used(run: Run): string[] {
+      const record = run as Run & { fontProof?: { probe: string; fonts: { fonts: { familyName: string }[] }[] }[] };
+      return [...new Set(record.fontProof?.find(proof => proof.probe === probe)?.fonts.flatMap(node => node.fonts.map(font => font.familyName)) ?? [])].sort();
+    }
+    const wanted = used(reference), selected = used(actual);
+    if (wanted.length && selected.length && JSON.stringify(wanted) !== JSON.stringify(selected)) return { cause: 'Measured font selection differs: Windows [' + wanted.join(', ') + '] versus candidate [' + selected.join(', ') + ']. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.', causeStatus: 'hypothesis' };
     const missing = fonts?.elements.filter(element => new URL(element.frame).pathname.endsWith('/' + probe + '.html')).flatMap(element => element.families) ?? [];
     if (missing.length) return { cause: 'Requested font unavailable: ' + [...new Set(missing)].join(', ') + '; fallback is observed, contribution to this mismatch not isolated', causeStatus: 'hypothesis' };
     if (/input|select|button|textarea|date|control/.test(probe)) return { cause: 'Native control geometry remains Linux; causal contribution has not been isolated', causeStatus: 'hypothesis' };
