@@ -1,0 +1,3 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="category" content="input"><title>input-profile-modifier</title><style>body{margin:24px;background:#fff;color:#111} .sample{margin:12px 0} </style></head><body><input id="editor" value="Alpha beta gamma delta"><div id="result">Keyboard selection</div><script>
+window.__probe = async () => { const e=document.querySelector('#editor');return {start:e.selectionStart,end:e.selectionEnd,selected:e.value.slice(e.selectionStart,e.selectionEnd)}; };
+</script></body></html>

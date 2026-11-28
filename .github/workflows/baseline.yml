@@ -1,26 +1,16 @@
-name: Sentra fidelity baselines
+name: Sentra fidelity v2 baselines
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'sentra-fidelity/**'
-      - '.github/workflows/baseline.yml'
 permissions:
   contents: read
 jobs:
-  baseline:
+  native:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: ubuntu-latest
-            os: linux
-          - runner: windows-latest
-            os: windows
-          - runner: macos-latest
-            os: macos
+        runner: [windows-latest, macos-latest]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: sentra-fidelity
@@ -29,59 +19,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
-          cache-dependency-path: sentra-fidelity/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chrome
-      - run: npm run typecheck
-      - run: npm run baseline
-      - run: npm run baseline -- --out runs/repeat-real-1
-      - run: npm run baseline -- --out runs/repeat-real-2
-      - run: npm run baseline -- --out runs/repeat-real-3
-      - run: npm run baseline -- --out runs/repeat-real-4
+      - run: npx playwright install chrome
+      - run: npx tsc -p analysis/font-and-capture-experiments/tsconfig.json --noEmit
+      - name: Genuine OS controls, both execution modes
+        run: node --import tsx analysis/font-and-capture-experiments/src/native.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fidelity-${{ matrix.os }}
-          path: |
-            sentra-fidelity/baselines/
-            sentra-fidelity/runs/
-            sentra-fidelity/reports/
-          if-no-files-found: error
-  compare:
-    needs: baseline
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: sentra-fidelity
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: sentra-fidelity/package-lock.json
-      - run: npm ci
-      - run: npx playwright install --with-deps chrome
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: fidelity-*
-          path: sentra-fidelity/references
-      - run: |
-          npx tsx src/import-baselines.ts references/fidelity-linux/baselines
-          npx tsx src/import-baselines.ts references/fidelity-windows/baselines
-          npx tsx src/import-baselines.ts references/fidelity-macos/baselines
-      - run: npm run typecheck
-      - run: npm run check
-      - run: npx tsx src/evaluate.ts references
-      - run: npx tsx src/tune.ts windows --calibration reports/calibration.json --unprofiled runs/linux-host --ceiling references/fidelity-windows/runs/repeat-real-4
-      - run: npx tsx src/tune.ts macos --calibration reports/calibration.json --unprofiled runs/linux-host --ceiling references/fidelity-macos/runs/repeat-real-4
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: fidelity-comparisons
-          path: |
-            sentra-fidelity/runs/
-            sentra-fidelity/reports/
+          name: v2-${{ matrix.runner }}
+          path: sentra-fidelity/baselines/v2/
           if-no-files-found: error
