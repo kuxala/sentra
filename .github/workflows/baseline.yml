@@ -87,3 +87,57 @@ jobs:
             sentra-fidelity/windows-layout/results/
             sentra-fidelity/windows-layout/probes/metrics-manifest.json
           if-no-files-found: error
+  windows-layout-linux:
+    if: ${{ inputs.windowsLayoutOnly }}
+    needs: windows-layout
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: sentra-fidelity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-layout-native
+          path: native-artifact
+      - name: Restore new genuine references and pinned stock Chrome installer
+        run: |
+          mkdir -p windows-layout/results analysis/font-and-capture-experiments/assets
+          cp -R ../native-artifact/results/native windows-layout/results/native
+          curl --fail --location --retry 2 https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_158.0.8127.88-1_amd64.deb -o analysis/font-and-capture-experiments/assets/chrome.deb
+          echo 'a656b2db00a8cb7f13a1d754f6aad91f84014906452c6dfb7f3ead93035da03b  analysis/font-and-capture-experiments/assets/chrome.deb' | sha256sum -c -
+      - name: Build layout image and generate exactly the registered OFL probes
+        run: |
+          docker build --platform linux/amd64 -t windows-layout-ci -f images/windows-layout/Dockerfile .
+          docker run --rm --cpus=1 --memory=3g --entrypoint python3 -v "$PWD:/work" windows-layout-ci tools/prepare-probes.py
+      - name: Build the unchanged stock Linux recipe
+        run: docker build --platform linux/amd64 -t windows-layout-stock-ci -f analysis/font-and-capture-experiments/Dockerfile .
+      - name: Capture stock Linux and layout profile sequentially
+        run: |
+          set -eu
+          STOCK_IMAGE=$(docker image inspect windows-layout-stock-ci --format '{{.Id}}')
+          LAYOUT_IMAGE=$(docker image inspect windows-layout-ci --format '{{.Id}}')
+          docker run --rm --cpus=1 --memory=3g --shm-size=1g --entrypoint node -v "$PWD/windows-layout/results:/work/windows-layout/results" -e "SENTRA_IMAGE_ID=$STOCK_IMAGE" -e "SENTRA_SOURCE_REVISION=$GITHUB_SHA" "$STOCK_IMAGE" --import tsx src/windows-layout-suite.ts stock
+          docker run --rm --cpus=1 --memory=3g --shm-size=1g --entrypoint node -v "$PWD/windows-layout/results:/work/windows-layout/results" -e "SENTRA_IMAGE_ID=$LAYOUT_IMAGE" -e "SENTRA_SOURCE_REVISION=$GITHUB_SHA" -e WINDOWS_BASELINE=/work/windows-layout/results/native/full/repeat-0 "$LAYOUT_IMAGE" --import tsx src/windows-layout-suite.ts profile
+      - name: Font unit tests, routing integration, types and final URL command
+        run: |
+          set -eu
+          LAYOUT_IMAGE=$(docker image inspect windows-layout-ci --format '{{.Id}}')
+          docker run --rm --cpus=1 --memory=3g --shm-size=1g --entrypoint sh -v "$PWD/windows-layout/results:/work/windows-layout/results" "$LAYOUT_IMAGE" -c 'python3 -m unittest discover -s tools/tests -v && node --import tsx tools/test-font-routing.ts && npx tsc -p tsconfig.windows-layout.json --noEmit'
+          mkdir -p windows-layout/results/url-command
+          docker run --rm --cpus=1 --memory=3g --shm-size=1g -v "$PWD/windows-layout/results/url-command:/results" -e "SENTRA_IMAGE_ID=$LAYOUT_IMAGE" -e "SENTRA_SOURCE_REVISION=$GITHUB_SHA" "$LAYOUT_IMAGE" --url https://example.com --out /results
+      - name: Score layout/text only and archive every remaining miss
+        run: |
+          set -eu
+          mkdir -p windows-layout/evidence
+          docker run --rm --cpus=1 --memory=3g --entrypoint node -v "$PWD/windows-layout/results:/work/windows-layout/results" windows-layout-ci --import tsx src/windows-layout-report.ts
+          docker run --rm --cpus=1 --memory=3g --entrypoint python3 -v "$PWD/windows-layout/results:/work/windows-layout/results" -v "$PWD/windows-layout/evidence:/work/windows-layout/evidence" -e "SENTRA_NATIVE_WORKFLOW=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" windows-layout-ci tools/archive-layout-evidence.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-layout-validation
+          path: |
+            sentra-fidelity/windows-layout/results/
+            sentra-fidelity/windows-layout/evidence/
+          if-no-files-found: error

@@ -22,3 +22,7 @@ A subsequent candidate stopped before capture with a shared-worker identity mism
 ## Resource and shutdown constraint
 
 After the user requested thermal restraint, remaining jobs are sequential and capped at one Docker CPU and 3 GiB. The final report records shutdown of the development servers and Docker Desktop. Thermal checks use macOS pmset warning state, not a measured hardware temperature.
+
+## Final validation moved to CI
+
+The user quit Docker during the final local rerun. Docker was not restarted. The interrupted local attempt is excluded. The existing baseline workflow now also builds stock and candidate Linux images on ubuntu-latest, runs both suites sequentially, the explicit font unit tests, routing integration, typecheck and final URL CLI, then archives geometry/font evidence. New genuine Windows captures and the Linux runs share the same source revision and pinned Chrome version. No new profile tuning is allowed.
