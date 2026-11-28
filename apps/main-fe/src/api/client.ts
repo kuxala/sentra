@@ -27,8 +27,11 @@ async function fetchParsed<T>({ path, schema }: FetchParsedParams<T>): Promise<A
   } catch (error) {
     return { kind: "unreachable", reason: error instanceof Error ? error.message : "network error" };
   }
-  // A dev proxy with no upstream answers 5xx; a static host without the proxy answers index.html.
-  if (response.status >= 500) return { kind: "unreachable", reason: `HTTP ${response.status}` };
+  // A dev proxy with no upstream answers 5xx; a static host without the proxy answers index.html
+  // or a JSON 404 (Vercel). Both mean "no API" so the dashboard can fall back to simulation.
+  if (response.status >= 500 || response.status === 404) {
+    return { kind: "unreachable", reason: `HTTP ${response.status}` };
+  }
   if (!(response.headers.get("content-type") ?? "").includes("json")) {
     return { kind: "unreachable", reason: "no JSON API behind /api" };
   }
