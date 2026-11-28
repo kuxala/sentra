@@ -1,0 +1,12 @@
+{
+  "source": "https://github.com/takoshonia/Breakpoint/actions/runs/46160514893",
+  "captureAndScoringCommit": "f8376103a380cd05a746fb64211b2884c55fe4b5",
+  "artifacts": [
+    "fidelity-linux",
+    "fidelity-windows",
+    "fidelity-macos",
+    "fidelity-comparisons"
+  ],
+  "captureContract": "fidelity-v3-visible-text-geometry",
+  "note": "Reference baseline and held-out repeat folders are byte-for-byte copies of genuine CI captures; no font files included. Calibration reads only repeats 1\u20133, held-out repeat 4 is not a calibration input."
+}

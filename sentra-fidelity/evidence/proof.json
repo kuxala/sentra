@@ -1,0 +1,32 @@
+{
+  "linuxRepeat": {
+    "layout": {
+      "passed": 98,
+      "total": 98,
+      "score": 100
+    },
+    "text": {
+      "passed": 12,
+      "total": 12,
+      "score": 100
+    },
+    "pixels": {
+      "passed": 28,
+      "total": 28,
+      "score": 100
+    },
+    "identity": {
+      "passed": 24,
+      "total": 24,
+      "score": 100
+    },
+    "input": {
+      "passed": 40,
+      "total": 40,
+      "score": 100
+    }
+  },
+  "substantiveLinuxWindowsMismatches": 29,
+  "calibrationHash": "83592e1580e2d81f131e0a1f514ecc0d1b735784f973a2980b5a1c362dd4495e",
+  "calibrationDecision": "Only nine genuine repeat pairs were read before profile capture. Fourth repeats are held out. Earlier provisional profile scores used a different, now retired fixed-pixel criterion."
+}

@@ -1,70 +1,204 @@
 # sentra-fidelity
 
-Measures selected observable differences between stock Chrome on genuine operating systems and configuration-only profiles. Node 22+, TypeScript, Playwright; no app/test/UI frameworks. `pngjs` decodes screenshots.
+Measures selected observable Chrome profile fidelity against genuine OS captures. Node 22+, TypeScript, Playwright and the `pngjs` PNG decoder; no application/test/UI frameworks. No Chromium patches or proprietary font files.
 
-## Run
+## Clean-clone commands
 
 ```sh
 cd sentra-fidelity
 npm ci
+# Install stock Chrome if absent; or set CHROME_PATH to a stock Chrome executable.
 npx playwright install --with-deps chrome
 npm run baseline
-npm run baseline -- --out runs/repeat-real
-npm run prove -- --repeat runs/repeat-real
 npm run profile -- windows
 npm run score
 ```
 
-Stock Google Chrome is required: `CHROME_PATH` can select its executable. Chromium is never silently substituted. Baselines are created at `baselines/<os>/<exact-chrome-version>/`; existing baseline directories cannot be overwritten. Repeats use a new `--out` path. Raw run JSON contains every probe result, all element boxes, screenshot paths, Chrome full version, OS/build/architecture and source hashes. Probe failures are saved and return nonzero. Outputs and dependencies are gitignored.
+The repository includes unchanged genuine Chrome-major-158 references, independent held-out repeats and frozen screenshot calibration, so these commands work without GitHub credentials when that Chrome major is installed. A different installed major is rejected: recapture all target OS baselines through CI and calibrate new controls rather than disguise a version mismatch.
 
-`npm run profile -- windows` reads `profiles/windows.json`; substitute `macos` for the other profile. Runs are in `runs/<profile>-<timestamp>/`. `npm run score` compares the last profile against its genuine same-major target baseline and writes `reports/<run>/report.json` and `report.html`. Without a target baseline, a profile capture can run but cannot be scored or establish target fidelity. Flags/CDP changes only: no CSS repainting, JS navigator shims, Chromium patches or proprietary fonts.
+`npm run baseline` captures stock Chrome with no platform/font/media overrides into `baselines/<os>/<full-version>/`. It refuses an existing directory; a repeat uses `npm run baseline -- --out runs/real-repeat-1`. `CHROME_PATH` selects an installed stock Chrome; Chromium is never silently substituted. Every run records full version, actual OS/build/architecture, profile settings, capture contract and source hashes. Each of 28 static offline HTML probes defines `window.__probe()`; output contains its JSON, every element box, visible text geometry and a screenshot. All app requests are restricted to the local probe server. Shared determinism controls are viewport 1280×900, DPR 1, disabled animation/caret, loaded fonts and fixed probe order.
 
-Explicit selection:
+`npm run profile -- windows` or `-- macos` applies the corresponding JSON profile, writes `runs/<profile>-<timestamp>/`, and records its target reference. `npm run score` uses the latest stock-host capture, latest profile and bundled target held-out repeat; it writes `report.json` and `report.html` under `reports/<profile-run>/`. Contexts and browser processes close on success/failure. A report's execution host is never inferred from its spoofed identity.
+
+Explicit comparison:
 
 ```sh
-npm run profile -- windows --out runs/windows-candidate --baseline baselines/windows/CHROME_VERSION
-npm run score -- --run runs/windows-candidate --baseline baselines/windows/CHROME_VERSION --out reports/windows-candidate
-npm run prove -- --repeat runs/linux-repeat --windows-baseline baselines/windows/CHROME_VERSION
+npm run score -- --run RUN_DIR --baseline BASELINE_DIR --unprofiled STOCK_HOST_RUN --ceiling HELD_OUT_TARGET_REAL_RUN --calibration calibration.json --out reports/comparison
+npm run baseline -- --out runs/real-repeat-1
+npm run prove -- --repeat runs/real-repeat-1 --calibration calibration.json
 npm run typecheck
 npm run check
 ```
 
-The profile's `useReferenceIdentity` copies observable UA/client hints from the selected baseline when available. This fits identity to known reference data; it is NOT independent OS validation. Without that baseline, configured identity uses the actual Chrome version. `fonts` configures only CDP's generic font-family choices; it cannot install Segoe UI, replace system-ui or supply missing emoji. `modifierKey` drives actual OS shortcuts; it does not fake selection/copy results. Fixed Control/Meta select-all and copy/paste are tested independently, with distinct clipboard sentinels; a separate probe tests the configured modifier. Real mode changes no platform/font/media settings; deterministic viewport/DPR and animation/caret suppression are shared measurement controls.
+## Current measured results — Linux execution host
 
-## Baseline CI
+[Source CI run](https://github.com/takoshonia/Breakpoint/actions/runs/46160514893), capture/scoring source `f8376103a380cd05a746fb64211b2884c55fe4b5`. These are Linux-hosted observations, not the earlier Mac-host prototype numbers. No overall score is computed. Counts are observations across 28 fixtures, not independent real-world samples. Identity is reference-fitted; it is not independent validation of the OS or rendering.
 
-`.github/workflows/baseline.yml` captures and repeats stock Chrome on `windows-latest`, `macos-latest`, `ubuntu-latest`. It installs Chrome, typechecks and proves repeatability on each genuine hosted OS. These are genuine CI OS environments, not physical device claims. Each artifact contains `baselines/<os>/<version>/`, repeat runs and proof reports. Capture times and full versions are recorded; differing majors are rejected, never normalized away.
+### Linux → windows profile
+
+Exact baseline/actual Chrome versions: `158.0.8127.89` / `158.0.8127.88`. [Full report and mismatch evidence](evidence/linux-profile-windows/report.html) · [JSON](evidence/linux-profile-windows/report.json).
+
+| Category | Stock Linux → target | Profiled Linux → target | Held-out target real → real | Profile gain |
+|---|---:|---:|---:|---:|
+| layout | 80.61% (79/98) | 80.61% (79/98) | 100.00% (98/98) | +0.00 pp |
+| text | 41.67% (5/12) | 41.67% (5/12) | 100.00% (12/12) | +0.00 pp |
+| pixels | 7.14% (2/28) | 7.14% (2/28) | 100.00% (28/28) | +0.00 pp |
+| identity | 75.00% (18/24) | 100.00% (24/24) | 100.00% (24/24) | +25.00 pp |
+| input | 100.00% (40/40) | 100.00% (40/40) | 100.00% (40/40) | +0.00 pp |
+
+Layout/text overlap: **19** rendered-box failures. **10** occur directly in text probes. Of all layout failures, **10** co-occur with different measured text geometry, **7** persist with matched text, and **2** have no comparable visible text measurement. Among matched-text boxes, layout passes **16/23**. This is conditioning/correlation, not proof that fonts caused the failures. Do not add layout and text failures together as independent defects.
+
+Named mismatches (all fields; expected/actual values and images are in the linked report):
+
+- `identity-client-hints` — pixels: `screenshot`.
+- `identity-platform` — pixels: `screenshot`.
+- `identity-touch` — pixels: `screenshot`.
+- `identity-user-agent` — pixels: `screenshot`.
+- `input-copy-control` — layout: `box.#source`, `box.#destination`.
+- `input-copy-control` — pixels: `screenshot`.
+- `input-copy-meta` — layout: `box.#source`, `box.#destination`.
+- `input-copy-meta` — pixels: `screenshot`.
+- `input-media-pointer` — pixels: `screenshot`.
+- `input-media-preferences` — pixels: `screenshot`.
+- `input-pointer-events` — pixels: `screenshot`.
+- `input-profile-modifier` — layout: `box.#editor`.
+- `input-profile-modifier` — pixels: `screenshot`.
+- `input-select-all-control` — layout: `box.#editor`.
+- `input-select-all-control` — pixels: `screenshot`.
+- `input-select-all-meta` — layout: `box.#editor`.
+- `input-select-all-meta` — pixels: `screenshot`.
+- `layout-button` — layout: `width`.
+- `layout-button` — pixels: `screenshot`.
+- `layout-date` — layout: `box.#control`, `width`.
+- `layout-date` — pixels: `screenshot`.
+- `layout-default-spacing` — pixels: `screenshot`.
+- `layout-line-height` — pixels: `screenshot`.
+- `layout-root-scrollbar` — pixels: `screenshot`.
+- `layout-scrollbar` — pixels: `screenshot`.
+- `layout-select` — pixels: `screenshot`.
+- `layout-text-input` — layout: `box.#control`, `width`.
+- `layout-text-input` — pixels: `screenshot`.
+- `text-arial` — pixels: `screenshot`.
+- `text-emoji` — layout: `box.0:html`, `box.7:body`, `box.#sample`.
+- `text-emoji` — pixels: `screenshot`.
+- `text-emoji` — text: `width`, `height`.
+- `text-helvetica` — pixels: `screenshot`.
+- `text-monospace` — layout: `box.#sample`.
+- `text-monospace` — pixels: `screenshot`.
+- `text-monospace` — text: `width`.
+- `text-segoe-ui` — layout: `box.0:html`, `box.7:body`, `box.#sample`.
+- `text-segoe-ui` — pixels: `screenshot`.
+- `text-segoe-ui` — text: `width`, `height`.
+- `text-system-ui` — layout: `box.0:html`, `box.7:body`, `box.#sample`.
+- `text-system-ui` — pixels: `screenshot`.
+- `text-system-ui` — text: `width`, `height`.
+
+Tuning: 6 candidates; scrollbar native/classic/overlay, plus declared/native generic font families where applicable. Pareto candidates: `candidate-windows-native-declared`, `candidate-windows-native-native`, `candidate-windows-classic-declared`, `candidate-windows-classic-native`, `candidate-windows-overlay-declared`, `candidate-windows-overlay-native`. [All category counts/configurations](evidence/tuning-linux-windows.json). This finite search does not establish a global optimum; profiles are fitted on these fixtures, not held-out apps.
+
+### Linux → macos profile
+
+Exact baseline/actual Chrome versions: `158.0.8127.89` / `158.0.8127.88`. [Full report and mismatch evidence](evidence/linux-profile-macos/report.html) · [JSON](evidence/linux-profile-macos/report.json).
+
+| Category | Stock Linux → target | Profiled Linux → target | Held-out target real → real | Profile gain |
+|---|---:|---:|---:|---:|
+| layout | 84.69% (83/98) | 84.69% (83/98) | 100.00% (98/98) | +0.00 pp |
+| text | 50.00% (6/12) | 50.00% (6/12) | 100.00% (12/12) | +0.00 pp |
+| pixels | 3.57% (1/28) | 3.57% (1/28) | 100.00% (28/28) | +0.00 pp |
+| identity | 70.83% (17/24) | 100.00% (24/24) | 100.00% (24/24) | +29.17 pp |
+| input | 72.09% (31/43) | 67.44% (29/43) | 100.00% (40/40) | -4.65 pp |
+
+Layout/text overlap: **15** rendered-box failures. **7** occur directly in text probes. Of all layout failures, **7** co-occur with different measured text geometry, **6** persist with matched text, and **2** have no comparable visible text measurement. Among matched-text boxes, layout passes **15/21**. This is conditioning/correlation, not proof that fonts caused the failures. Do not add layout and text failures together as independent defects.
+
+Named mismatches (all fields; expected/actual values and images are in the linked report):
+
+- `identity-client-hints` — pixels: `screenshot`.
+- `identity-platform` — pixels: `screenshot`.
+- `identity-touch` — pixels: `screenshot`.
+- `identity-user-agent` — pixels: `screenshot`.
+- `input-copy-control` — input: `pasted`, `events`, `events.0`, `events.1`.
+- `input-copy-control` — layout: `box.#source`, `box.#destination`.
+- `input-copy-control` — pixels: `screenshot`.
+- `input-copy-meta` — input: `pasted`, `events.0`, `events.1`, `events`.
+- `input-copy-meta` — layout: `box.#source`, `box.#destination`.
+- `input-copy-meta` — pixels: `screenshot`.
+- `input-media-pointer` — pixels: `screenshot`.
+- `input-media-preferences` — pixels: `screenshot`.
+- `input-pointer-events` — pixels: `screenshot`.
+- `input-profile-modifier` — input: `start`, `selected`.
+- `input-profile-modifier` — layout: `box.#editor`.
+- `input-profile-modifier` — pixels: `screenshot`.
+- `input-select-all-control` — input: `end`, `selected`.
+- `input-select-all-control` — layout: `box.#editor`.
+- `input-select-all-control` — pixels: `screenshot`.
+- `input-select-all-meta` — input: `start`, `selected`.
+- `input-select-all-meta` — layout: `box.#editor`.
+- `input-select-all-meta` — pixels: `screenshot`.
+- `layout-button` — layout: `width`.
+- `layout-button` — pixels: `screenshot`.
+- `layout-checkbox` — pixels: `screenshot`.
+- `layout-date` — layout: `width`.
+- `layout-date` — pixels: `screenshot`.
+- `layout-default-spacing` — layout: `heading.font`, `paragraph.font`, `list.font`.
+- `layout-default-spacing` — pixels: `screenshot`.
+- `layout-line-height` — layout: `normal.font`, `paragraph.font`.
+- `layout-line-height` — pixels: `screenshot`.
+- `layout-root-scrollbar` — pixels: `screenshot`.
+- `layout-scrollbar` — pixels: `screenshot`.
+- `layout-select` — pixels: `screenshot`.
+- `layout-text-input` — layout: `box.#control`, `width`.
+- `layout-text-input` — pixels: `screenshot`.
+- `text-arial` — pixels: `screenshot`.
+- `text-emoji` — layout: `box.0:html`, `box.7:body`, `box.#sample`.
+- `text-emoji` — pixels: `screenshot`.
+- `text-emoji` — text: `width`, `height`.
+- `text-helvetica` — layout: `box.#sample`.
+- `text-helvetica` — pixels: `screenshot`.
+- `text-helvetica` — text: `width`.
+- `text-monospace` — layout: `box.#sample`.
+- `text-monospace` — pixels: `screenshot`.
+- `text-monospace` — text: `width`.
+- `text-segoe-ui` — layout: `box.#sample`.
+- `text-segoe-ui` — pixels: `screenshot`.
+- `text-segoe-ui` — text: `width`.
+- `text-system-ui` — layout: `box.#sample`.
+- `text-system-ui` — pixels: `screenshot`.
+- `text-system-ui` — text: `width`.
+
+Tuning: 3 candidates; scrollbar native/classic/overlay, plus declared/native generic font families where applicable. Pareto candidates: `candidate-macos-native-native`, `candidate-macos-classic-native`, `candidate-macos-overlay-native`. [All category counts/configurations](evidence/tuning-linux-macos.json). This finite search does not establish a global optimum; profiles are fitted on these fixtures, not held-out apps.
+
+## Controls, calibration and scoring
+
+- Genuine Linux real-vs-real control: {"layout": {"passed": 98, "total": 98, "score": 100}, "text": {"passed": 12, "total": 12, "score": 100}, "pixels": {"passed": 28, "total": 28, "score": 100}, "identity": {"passed": 24, "total": 24, "score": 100}, "input": {"passed": 40, "total": 40, "score": 100}}. Negative control: **29** named layout/text/input mismatches against genuine Windows; identity alone cannot pass the negative control.
+- **Layout:** positive-area rendered boxes in either run. x/y/width/height must each be within 1 CSS pixel. Missing/extra rendered boxes fail. Zero-area elements remain in the raw dump but do not pad the denominator. Layout-probe JSON is named diagnostic evidence, not extra scored boxes.
+- **Text:** width/height only, 1 CSS pixel tolerance: 12 numeric observations across six text probes. Fixed sample strings and requested font names are diagnostics, not free scored passes.
+- **Identity/input:** exact JSON leaf values. Missing/extra fields fail. Control/Meta select-all and copy/paste have separate fixed probes with distinct sentinels; another probe exercises the profile-selected modifier. Touch uses real Playwright browser input events, not a navigator JavaScript shim.
+- **Pixels:** fixed per-pixel YIQ color-distance threshold 0.1. Per-probe pass cutoff is the largest changed-pixel count across three genuine repeats per OS, plus one physical pixel. **9 control pairs / 252 screenshot comparisons** calibrate cutoffs; repeat 4 on each target is held out for the ceiling. Calibration runs before any profiled capture in this CI run and reads no profile results. The old fixed-1%-viewport metric is retired.
+- Observed largest control noise: **0 pixels**. Frozen calibration SHA-256: `83592e1580e2d81f131e0a1f514ecc0d1b735784f973a2980b5a1c362dd4495e`. [Calibration data](evidence/calibration.json), including reference hashes and per-probe cutoffs; code verifies the sidecar hash before scoring. This small calibration estimates fixture noise, not all production rendering variability.
+- Overlap analysis conditions box layout on identical visible text and canvas width/ink-height agreement within 1 CSS pixel. Hidden element content and non-text input values (checkbox/range/date) are not presented as rendered text measurements. Each report contains the per-element conditioning list. No causality claim or combined score.
+
+All profile reports show actual Linux host plus stock/profiled/held-out-real columns with counts. HTML includes expected/actual/diff PNGs, including nonzero differences below cutoff. Residual differences are listed as `notSimulable`: not reproduced by the declared flags/CDP search, not a universal impossibility claim. Probe/capture errors are measurement errors, never app defects.
+
+## CI and immutable references
+
+`.github/workflows/baseline.yml` uses Windows/macOS/Ubuntu hosted OSes and stock Chrome. Each captures a baseline and four independent repeats. The Linux comparison job calibrates on repeats 1–3, checks a fresh real Linux run, scores the negative control, then captures/scores/tunes both profiles. Repeat 4 supplies the independent target ceiling. Exact versions, capture contract and probe hashes must match the declared comparison rules; different Chrome majors or suites stop scoring.
+
+`reference-baselines/` and `reference-ceilings/` contain unmodified copies of genuine CI artifacts. Their provenance and SHA256SUMS are included. Local captures take precedence only when they match the active contract/suite/major. Earlier development captures are not rewritten. No baseline is edited to improve a profile score; a changed measurement contract requires fresh captures. Source text hashes normalize CRLF/LF to prevent Windows checkout from falsely looking like a different probe suite.
 
 ```sh
-# From repository root, after this workflow exists on the chosen branch:
-gh workflow run baseline.yml --ref YOUR_BRANCH
-gh run list --workflow baseline.yml --branch YOUR_BRANCH
+# From repository root: inspect/re-run the workflow already registered by the branch push.
+gh run list --branch feat/sentra-fidelity-20261128
+gh run rerun 46160514893
 gh run watch RUN_ID --exit-status
 gh run download RUN_ID --name fidelity-linux --dir /tmp/fidelity-linux
 gh run download RUN_ID --name fidelity-windows --dir /tmp/fidelity-windows
 gh run download RUN_ID --name fidelity-macos --dir /tmp/fidelity-macos
-# Copy only new directories; never overwrite an existing capture.
-cp -Rn /tmp/fidelity-linux/baselines/* sentra-fidelity/baselines/
-cp -Rn /tmp/fidelity-windows/baselines/* sentra-fidelity/baselines/
-cp -Rn /tmp/fidelity-macos/baselines/* sentra-fidelity/baselines/
+gh run download RUN_ID --name fidelity-comparisons --dir /tmp/fidelity-comparisons
 ```
 
-If Actions cannot run, those commands are the handoff. A Linux fallback needs genuine stock Chrome inside a Linux host/container; macOS with a Linux user-agent is not a Linux baseline. On a Linux machine run the same install/baseline/repeat/prove commands. Do not invent Windows measurements when a Windows baseline is unavailable.
+For new analysis, keep artifacts separated and run `npx tsx src/calibrate.ts REFERENCES_DIR NEW_CALIBRATION.json` before profile captures; references must contain `fidelity-<os>/baselines/...` and `runs/repeat-real-1..4/`. Existing calibration files cannot be overwritten. `npx tsx src/import-baselines.ts ARTIFACT_BASELINES_DIR` refuses to overwrite local baseline folders. Once the workflow is on the default branch, `gh workflow run baseline.yml --ref BRANCH` is also available. No push to main or merge is needed for this feature branch's push-triggered workflow.
 
-## Fixed scoring contract
+## Limits
 
-- **Layout:** share of matched element boxes where x, y, width and height all differ by at most 1 CSS pixel. Missing/extra elements fail. Layout probe JSON is additional named diagnostics, not extra boxes in this denominator.
-- **Text:** share of scalar observations matched; numeric metrics tolerate at most 1 CSS pixel. Strings match exactly.
-- **Pixels:** share of screenshots passing a fixed YIQ perceptual pixel-difference threshold 0.1 and a per-probe changed-pixel cutoff calibrated from real-vs-real noise. Size differences count. Each report includes expected/actual/diff PNGs; the independent fourth repeat measures the ceiling rather than participating in calibration.
-- **Identity and input:** share of exact scalar observations matched; missing/extra JSON fields fail. No identity/version normalization.
-- There is no overall number. Probe failures are measurement errors, not platform defects. Residual profile mismatches are listed under `notSimulable`, meaning not reproduced by the declared flags/CDP configuration, not a proof of impossibility under all possible tools.
+Static offline development fixtures, not arbitrary apps or a whole-OS fidelity percentage. No Windows/macOS kernel/API compatibility, native dialogs, GPU equivalence, browser extensions, real touch hardware, Safari/WebKit, Firefox, Android or iOS. Headless results do not establish headed desktop fidelity. No proprietary fonts are redistributed; missing Segoe UI/Helvetica/system/emoji fonts and native rasterization can remain host-specific. Generic font-family and scrollbar controls may produce no improvement. Identity is deliberately fitted from a reference and can reach 100% without matching fonts/input.
 
-Geometry/text tolerances and pixel color distance are fixed in `experiment.json` and code. Screenshot cutoffs are frozen in a SHA-256 checked calibration artifact using only real controls, before new profile scores. Never loosen them or edit a baseline to improve a score. Different probe hashes or Chrome majors stop scoring. Full Chrome patch versions may differ within a major; they are reported and can still affect results.
-
-## Current evidence
-
-The initial fixed-1%-pixel results are provisional and retired. Revised Linux-hosted measurements are being collected with calibrated screenshot cutoffs, unprofiled/profiled/held-out ceiling columns, counts and layout/text overlap analysis. No real OS equivalence is claimed.
-
-## What these scores do not cover
-
-28 static offline pages, one behavior each. No arbitrary apps, server behavior, native OS APIs/dialogs, browser extensions, real touch hardware, mobile GPU/CPU, Safari/WebKit, Firefox, Android or iOS. Missing proprietary fonts and OS-specific rasterization cannot be solved by a UA flag. Runs are headless with fixed 1280×900 viewport and DPR 1 by default; they do not measure headed desktop fidelity. Clipboard and keyboard behaviors are observed through real browser events, not patched JavaScript return values. Baseline fonts, runner OS updates and Chrome patch changes can affect repeatability; no identical real-world performance is implied. Profile tuning uses these known fixtures (development data); held-out validation is not included.
+Scores apply to this **(Linux host, profile, Chrome versions, OS reference, fixture suite, calibration)** tuple. Browser patch versions and OS/font updates can still change results within a Chrome major. These are small dependent fixture counts, not a statistical population estimate. Profile tuning on the same fixtures can overfit; no held-out application validation or performance/financial savings are claimed. A separate local Mac smoke run verifies portability but is not the Linux fidelity claim.

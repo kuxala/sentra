@@ -5,6 +5,7 @@ import { score } from './score.js';
 function arg(name:string):string|undefined {const i=process.argv.indexOf(name);return i>=0?process.argv[i+1]:undefined;}
 const repeat=resolve(arg('--repeat')??(await readFile(resolve(root,'.last-real'),'utf8')).trim());
 const actual=await loadRun(repeat);const baseline=arg('--baseline')??await findBaseline({os:actual.hostOs,major:actual.chromeMajor});
+if(resolve(baseline)===resolve(repeat))throw new Error('Repeatability requires a separate real capture, not the baseline itself.');
 const report=await score({calibrationPath:arg('--calibration'),baseline,actual:repeat,out:resolve(root,'reports','proof-repeat-'+actual.hostOs)});
 const repeatPass=Object.values(report.categories).every(c=>c.score!==null&&c.score>=99)&&!report.mismatches.some(m=>m.classification==='measurement-error');
 let crossStatus='not run: supply --windows-baseline PATH on a genuine Linux real repeat';

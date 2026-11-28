@@ -1,0 +1,4188 @@
+{
+  "schema": 1,
+  "captureContract": "fidelity-v3-visible-text-geometry",
+  "id": "158.0.8127.89",
+  "capturedAt": "2026-11-28T15:34:32.024Z",
+  "mode": "real",
+  "hostOs": "windows",
+  "osRelease": "10.0.26100",
+  "architecture": "x64",
+  "chromeVersion": "158.0.8127.89",
+  "chromeMajor": 158,
+  "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "headless": true,
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "suiteHash": "9825ae106fc550dfdc477c0b40ab8c1fcac9a45e89ff4376d0070a50ab4ccbf4",
+  "harnessHash": "3b7506ac12539f7c7a811976f9b385802f2d83370d2ed0df64bb3b68d24a9358",
+  "suiteRevision": "f8376103a380cd05a746fb64211b2884c55fe4b5",
+  "profile": null,
+  "baselineSource": null,
+  "applied": [],
+  "limitations": [],
+  "observations": [
+    {
+      "probe": "identity-client-hints",
+      "category": "identity",
+      "value": {
+        "architecture": "x86",
+        "bitness": "64",
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158"
+          }
+        ],
+        "formFactors": [
+          "Desktop"
+        ],
+        "fullVersionList": [
+          {
+            "brand": "Chromium",
+            "version": "158.0.8127.89"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158.0.8127.89"
+          }
+        ],
+        "mobile": false,
+        "model": "",
+        "platform": "Windows",
+        "platformVersion": "19.0.0",
+        "wow64": false
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/identity-client-hints.png"
+    },
+    {
+      "probe": "identity-platform",
+      "category": "identity",
+      "value": {
+        "platform": "Win32"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/identity-platform.png"
+    },
+    {
+      "probe": "identity-touch",
+      "category": "identity",
+      "value": {
+        "maxTouchPoints": 0,
+        "ontouchstart": false
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/identity-touch.png"
+    },
+    {
+      "probe": "identity-user-agent",
+      "category": "identity",
+      "value": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/identity-user-agent.png"
+    },
+    {
+      "probe": "input-copy-control",
+      "category": "input",
+      "value": {
+        "pasted": "Clipboard sentinel control",
+        "events": [
+          "copy",
+          "paste"
+        ]
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 103
+          },
+          "textGeometry": {
+            "text": "Copy and paste via control keyboard chord",
+            "width": 275.4765625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 55
+          },
+          "textGeometry": {
+            "text": "Copy and paste via control keyboard chord",
+            "width": 275.4765625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#source",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 177,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Clipboard sentinel control",
+            "width": 150.41781616210938,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "#destination",
+          "tag": "input",
+          "box": {
+            "x": 201,
+            "y": 24,
+            "width": 177,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Clipboard sentinel control",
+            "width": 150.41781616210938,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "10:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 61,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Copy and paste via control keyboard chord",
+            "width": 275.4765625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "11:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-copy-control.png"
+    },
+    {
+      "probe": "input-copy-meta",
+      "category": "input",
+      "value": {
+        "pasted": "",
+        "events": []
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 103
+          },
+          "textGeometry": {
+            "text": "Copy and paste via meta keyboard chord",
+            "width": 261.25,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 55
+          },
+          "textGeometry": {
+            "text": "Copy and paste via meta keyboard chord",
+            "width": 261.25,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#source",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 177,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Clipboard sentinel meta",
+            "width": 140.0428466796875,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "#destination",
+          "tag": "input",
+          "box": {
+            "x": 201,
+            "y": 24,
+            "width": 177,
+            "height": 21
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "10:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 61,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Copy and paste via meta keyboard chord",
+            "width": 261.25,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "11:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-copy-meta.png"
+    },
+    {
+      "probe": "input-media-pointer",
+      "category": "input",
+      "value": {
+        "(hover: hover)": true,
+        "(hover: none)": false,
+        "(pointer: fine)": true,
+        "(pointer: coarse)": false,
+        "(any-hover: hover)": true,
+        "(any-pointer: coarse)": false
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "Pointer media queries",
+            "width": 139.515625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Pointer media queries",
+            "width": 139.515625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Pointer media queries",
+            "width": 139.515625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-media-pointer.png"
+    },
+    {
+      "probe": "input-media-preferences",
+      "category": "input",
+      "value": {
+        "(prefers-color-scheme: light)": true,
+        "(prefers-color-scheme: dark)": false,
+        "(prefers-reduced-motion: reduce)": false,
+        "(prefers-contrast: more)": false,
+        "(forced-colors: active)": false
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "Preference media queries",
+            "width": 161.6875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Preference media queries",
+            "width": 161.6875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Preference media queries",
+            "width": 161.6875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-media-preferences.png"
+    },
+    {
+      "probe": "input-pointer-events",
+      "category": "input",
+      "value": {
+        "events": [
+          {
+            "type": "pointerdown",
+            "pointerType": "mouse",
+            "isTrusted": true
+          },
+          {
+            "type": "mousedown",
+            "pointerType": null,
+            "isTrusted": true
+          },
+          {
+            "type": "pointerup",
+            "pointerType": "mouse",
+            "isTrusted": true
+          },
+          {
+            "type": "mouseup",
+            "pointerType": null,
+            "isTrusted": true
+          },
+          {
+            "type": "click",
+            "pointerType": "mouse",
+            "isTrusted": true
+          }
+        ]
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 148
+          },
+          "textGeometry": {
+            "text": "Pointer target",
+            "width": 86.3515625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 100
+          },
+          "textGeometry": {
+            "text": "Pointer target",
+            "width": 86.3515625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#target",
+          "tag": "button",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 220,
+            "height": 100
+          },
+          "textGeometry": {
+            "text": "Pointer target",
+            "width": 80.025390625,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "10:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-pointer-events.png"
+    },
+    {
+      "probe": "input-profile-modifier",
+      "category": "input",
+      "value": {
+        "start": 0,
+        "end": 22,
+        "selected": "Alpha beta gamma delta"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 87
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 39
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#editor",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 177,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Alpha beta gamma delta",
+            "width": 144.50137329101562,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "#result",
+          "tag": "div",
+          "box": {
+            "x": 24,
+            "y": 45,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "10:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-profile-modifier.png"
+    },
+    {
+      "probe": "input-select-all-control",
+      "category": "input",
+      "value": {
+        "start": 0,
+        "end": 22,
+        "selected": "Alpha beta gamma delta"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 87
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 39
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#editor",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 177,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Alpha beta gamma delta",
+            "width": 144.50137329101562,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "#result",
+          "tag": "div",
+          "box": {
+            "x": 24,
+            "y": 45,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "10:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-select-all-control.png"
+    },
+    {
+      "probe": "input-select-all-meta",
+      "category": "input",
+      "value": {
+        "start": 22,
+        "end": 22,
+        "selected": ""
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 87
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 39
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#editor",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 177,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Alpha beta gamma delta",
+            "width": 144.50137329101562,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "#result",
+          "tag": "div",
+          "box": {
+            "x": 24,
+            "y": 45,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "10:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-select-all-meta.png"
+    },
+    {
+      "probe": "layout-button",
+      "category": "layout",
+      "value": {
+        "width": 111.59375,
+        "height": 21,
+        "font": "Arial",
+        "fontSize": "13.3333px",
+        "lineHeight": "normal",
+        "padding": "1px 6px"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 69
+          },
+          "textGeometry": {
+            "text": "Submit changes",
+            "width": 101.765625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Submit changes",
+            "width": 101.765625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#control",
+          "tag": "button",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 111.59375,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Submit changes",
+            "width": 95.58792114257812,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-button.png"
+    },
+    {
+      "probe": "layout-checkbox",
+      "category": "layout",
+      "value": {
+        "width": 13,
+        "height": 13,
+        "font": "Arial",
+        "fontSize": "13.3333px",
+        "lineHeight": "normal",
+        "padding": "0px"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 68
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 20
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "#control",
+          "tag": "input",
+          "box": {
+            "x": 28,
+            "y": 27,
+            "width": 13,
+            "height": 13
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-checkbox.png"
+    },
+    {
+      "probe": "layout-date",
+      "category": "layout",
+      "value": {
+        "width": 116.328125,
+        "height": 21.328125,
+        "font": "monospace",
+        "fontSize": "13.3333px",
+        "lineHeight": "normal",
+        "padding": "0px 0px 0px 1px"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 69.328125
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 21.328125
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "#control",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 116.328125,
+            "height": 21.328125
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-date.png"
+    },
+    {
+      "probe": "layout-default-spacing",
+      "category": "layout",
+      "value": {
+        "heading": {
+          "margin": "21.44px 0px",
+          "padding": "0px",
+          "font": "\"Times New Roman\""
+        },
+        "paragraph": {
+          "margin": "16px 0px",
+          "padding": "0px",
+          "font": "\"Times New Roman\""
+        },
+        "list": {
+          "margin": "16px 0px",
+          "padding": "0px 0px 0px 40px",
+          "font": "\"Times New Roman\""
+        }
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 176.4375
+          },
+          "textGeometry": {
+            "text": "Default heading\n\nDefault paragraph\n\nOne\nTwo",
+            "width": 293.4296875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 128.4375
+          },
+          "textGeometry": {
+            "text": "Default heading\n\nDefault paragraph\n\nOne\nTwo",
+            "width": 293.4296875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#heading",
+          "tag": "h1",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 37
+          },
+          "textGeometry": {
+            "text": "Default heading",
+            "width": 217.796875,
+            "height": 28,
+            "font": "bold 32px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#paragraph",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 82.4375,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Default paragraph",
+            "width": 115.9375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#list",
+          "tag": "ul",
+          "box": {
+            "x": 24,
+            "y": 116.4375,
+            "width": 1232,
+            "height": 36
+          },
+          "textGeometry": {
+            "text": "One\nTwo",
+            "width": 58.8671875,
+            "height": 11,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "11:li",
+          "tag": "li",
+          "box": {
+            "x": 64,
+            "y": 116.4375,
+            "width": 1192,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "One",
+            "width": 26.65625,
+            "height": 11,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "12:li",
+          "tag": "li",
+          "box": {
+            "x": 64,
+            "y": 134.4375,
+            "width": 1192,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Two",
+            "width": 28.2109375,
+            "height": 11,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "13:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-default-spacing.png"
+    },
+    {
+      "probe": "layout-line-height",
+      "category": "layout",
+      "value": {
+        "normal": {
+          "height": 54,
+          "lineHeight": "normal",
+          "font": "\"Times New Roman\""
+        },
+        "paragraph": {
+          "height": 18,
+          "lineHeight": "normal",
+          "font": "\"Times New Roman\""
+        }
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 136
+          },
+          "textGeometry": {
+            "text": "First line\nSecond line\nThird line\n\nA paragraph with default browser margins.",
+            "width": 487.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 88
+          },
+          "textGeometry": {
+            "text": "First line\nSecond line\nThird line\n\nA paragraph with default browser margins.",
+            "width": 487.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#normal",
+          "tag": "div",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 54
+          },
+          "textGeometry": {
+            "text": "First line\nSecond line\nThird line",
+            "width": 203.96875,
+            "height": 11,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "9:br",
+          "tag": "br",
+          "box": {
+            "x": 81.34375,
+            "y": 24,
+            "width": 0,
+            "height": 17
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "10:br",
+          "tag": "br",
+          "box": {
+            "x": 99.09375,
+            "y": 42,
+            "width": 0,
+            "height": 17
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "#paragraph",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 94,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "A paragraph with default browser margins.",
+            "width": 275.1796875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "12:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-line-height.png"
+    },
+    {
+      "probe": "layout-range",
+      "category": "layout",
+      "value": {
+        "width": 129,
+        "height": 16,
+        "font": "Arial",
+        "fontSize": "13.3333px",
+        "lineHeight": "normal",
+        "padding": "0px"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 70
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 22
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "#control",
+          "tag": "input",
+          "box": {
+            "x": 26,
+            "y": 26,
+            "width": 129,
+            "height": 16
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-range.png"
+    },
+    {
+      "probe": "layout-root-scrollbar",
+      "category": "layout",
+      "value": {
+        "inner": 1280,
+        "client": 1280,
+        "gutter": 0,
+        "content": 1232
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 1248
+          },
+          "textGeometry": {
+            "text": "Viewport scrollbar width",
+            "width": 159.890625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 1200
+          },
+          "textGeometry": {
+            "text": "Viewport scrollbar width",
+            "width": 159.890625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "8:div",
+          "tag": "div",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 1200
+          },
+          "textGeometry": {
+            "text": "Viewport scrollbar width",
+            "width": 159.890625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#width",
+          "tag": "div",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Viewport scrollbar width",
+            "width": 159.890625,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "10:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-root-scrollbar.png"
+    },
+    {
+      "probe": "layout-scrollbar",
+      "category": "layout",
+      "value": {
+        "outer": 302,
+        "client": 300,
+        "scrollbar": 0,
+        "content": 300
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 200
+          },
+          "textGeometry": {
+            "text": "Scroll container",
+            "width": 101.7421875,
+            "height": 11,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 152
+          },
+          "textGeometry": {
+            "text": "Scroll container",
+            "width": 101.7421875,
+            "height": 11,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#scroll",
+          "tag": "div",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 302,
+            "height": 152
+          },
+          "textGeometry": {
+            "text": "Scroll container",
+            "width": 101.7421875,
+            "height": 11,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#content",
+          "tag": "div",
+          "box": {
+            "x": 25,
+            "y": 25,
+            "width": 300,
+            "height": 400
+          },
+          "textGeometry": {
+            "text": "Scroll container",
+            "width": 101.7421875,
+            "height": 11,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "10:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-scrollbar.png"
+    },
+    {
+      "probe": "layout-select",
+      "category": "layout",
+      "value": {
+        "width": 127,
+        "height": 19,
+        "font": "Arial",
+        "fontSize": "13.3333px",
+        "lineHeight": "normal",
+        "padding": "0px"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 67
+          },
+          "textGeometry": {
+            "text": "Choose an option\nSecond option",
+            "width": 207.984375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 19
+          },
+          "textGeometry": {
+            "text": "Choose an option\nSecond option",
+            "width": 207.984375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#control",
+          "tag": "select",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 127,
+            "height": 19
+          },
+          "textGeometry": {
+            "text": "Choose an option",
+            "width": 104.49842834472656,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "9:option",
+          "tag": "option",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "10:option",
+          "tag": "option",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "11:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-select.png"
+    },
+    {
+      "probe": "layout-text-input",
+      "category": "layout",
+      "value": {
+        "width": 177,
+        "height": 21,
+        "font": "Arial",
+        "fontSize": "13.3333px",
+        "lineHeight": "normal",
+        "padding": "1px 2px"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 69
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 21
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "#control",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 177,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Fixed input text",
+            "width": 90.39389038085938,
+            "height": 13,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/layout-text-input.png"
+    },
+    {
+      "probe": "text-arial",
+      "category": "text",
+      "value": {
+        "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+        "width": 524.328125,
+        "height": 28,
+        "font": "Arial"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 76
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "span",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 524.328125,
+            "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 524.3203125,
+            "height": 22,
+            "font": "24px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-arial.png"
+    },
+    {
+      "probe": "text-emoji",
+      "category": "text",
+      "value": {
+        "text": "😀 👩🏽‍💻 🏳️‍🌈 ❤️",
+        "width": 151.546875,
+        "height": 32,
+        "font": "\"system-ui\""
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 80
+          },
+          "textGeometry": {
+            "text": "😀 👩🏽‍💻 🏳️‍🌈 ❤️",
+            "width": 99.875,
+            "height": 17,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 32
+          },
+          "textGeometry": {
+            "text": "😀 👩🏽‍💻 🏳️‍🌈 ❤️",
+            "width": 99.875,
+            "height": 17,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "span",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 151.546875,
+            "height": 32
+          },
+          "textGeometry": {
+            "text": "😀 👩🏽‍💻 🏳️‍🌈 ❤️",
+            "width": 151.53515625,
+            "height": 25,
+            "font": "24px \"system-ui\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-emoji.png"
+    },
+    {
+      "probe": "text-helvetica",
+      "category": "text",
+      "value": {
+        "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+        "width": 524.328125,
+        "height": 28,
+        "font": "Helvetica"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 76
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "span",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 524.328125,
+            "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 524.3203125,
+            "height": 22,
+            "font": "24px Helvetica"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-helvetica.png"
+    },
+    {
+      "probe": "text-monospace",
+      "category": "text",
+      "value": {
+        "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+        "width": 489.921875,
+        "height": 27,
+        "font": "\"monospace\""
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 75
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 27
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "span",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 489.921875,
+            "height": 27
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 490.78125,
+            "height": 22,
+            "font": "24px \"monospace\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-monospace.png"
+    },
+    {
+      "probe": "text-segoe-ui",
+      "category": "text",
+      "value": {
+        "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+        "width": 519.21875,
+        "height": 32,
+        "font": "\"Segoe UI\""
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 80
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 32
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "span",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 519.21875,
+            "height": 32
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 519.2109375,
+            "height": 24,
+            "font": "24px \"Segoe UI\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-segoe-ui.png"
+    },
+    {
+      "probe": "text-system-ui",
+      "category": "text",
+      "value": {
+        "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+        "width": 519.21875,
+        "height": 32,
+        "font": "\"system-ui\""
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 80
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 32
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 327.1875,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "span",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 519.21875,
+            "height": 32
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 519.2109375,
+            "height": 24,
+            "font": "24px \"system-ui\""
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-system-ui.png"
+    }
+  ]
+}

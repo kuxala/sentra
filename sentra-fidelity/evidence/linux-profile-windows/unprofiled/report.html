@@ -1,0 +1,451 @@
+<!doctype html><meta charset="utf-8"><title>Sentra fidelity</title><style>body{font:15px system-ui;margin:32px;color:#17202b}table{border-collapse:collapse;width:100%;margin:20px 0}td,th{border:1px solid #ccd3dd;padding:8px;text-align:left;vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-width:380px}.images{display:flex;gap:12px}.images figure{margin:8px 0;flex:1;min-width:0}.images img{width:100%}summary{padding:10px;background:#eef2f6;cursor:pointer}li{margin:6px 0}</style><h1>Sentra fidelity</h1><p>Baseline: windows / Chrome 158.0.8127.89<br>Execution host: linux (x64, 7.0.0-1020-azure) / Chrome 158.0.8127.88 / stock real</p><p>No overall score. Fixed thresholds: {&quot;boxToleranceCssPx&quot;:1,&quot;textToleranceCssPx&quot;:1,&quot;perceptualYiqThreshold&quot;:0.1,&quot;noiseMarginPixels&quot;:1}</p><p>Frozen screenshot calibration: 83592e1580e2d81f131e0a1f514ecc0d1b735784f973a2980b5a1c362dd4495e</p><table><tr><th>Category</th><th>Match (passed / total)</th></tr><tr><td>layout</td><td>80.61% (79/98)</td></tr><tr><td>text</td><td>41.67% (5/12)</td></tr><tr><td>pixels</td><td>7.14% (2/28)</td></tr><tr><td>identity</td><td>75.00% (18/24)</td></tr><tr><td>input</td><td>100.00% (40/40)</td></tr></table><h2>Layout/text overlap</h2><p>Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap.</p><table><tr><th>Text metric condition</th><th>Boxes passing layout</th><th>Boxes failing layout</th></tr><tr><td>Text width/ink height match</td><td>16/23</td><td>7</td></tr><tr><td>Text metrics differ</td><td>53/63</td><td>10</td></tr><tr><td>No comparable visible text</td><td>See full box dump</td><td>2</td></tr></table><p>10 of 19 layout failures are in text probes and therefore directly overlap the text category. Layout counts rendered positive-area boxes; text counts width/height only. These observations come from 28 probes, not independent population samples. No scores are summed.</p><h2>Limits</h2><ul><li>Not-simulable means residual under these declared flags/CDP controls, not a proof of impossibility under all future implementations.</li><li>Profile identity may be copied from its training/reference baseline. Exact identity matching is not independent validation of rendering or OS behavior.</li><li>Scores are development-fixture observations, not whole-OS fidelity or real device coverage.</li><li>Screenshot thresholds were frozen from real-vs-real control noise only, before these profile scores; held-out repeats are not calibration inputs. Pixel color distance remains fixed YIQ 0.1.</li><li>Same Chrome major required; patch versions, OS builds and installed fonts can still differ.</li></ul><h2>Every mismatch (61)</h2><table><tr><th>Category</th><th>Probe / field</th><th>Expected</th><th>Actual</th><th>Classification / reason</th></tr><tr><td>identity</td><td>identity-client-hints<br>fullVersionList.0.version</td><td><pre>&quot;158.0.8127.89&quot;</pre></td><td><pre>&quot;158.0.8127.88&quot;</pre></td><td>not-simulable<br>Residual observable mismatch after the declared flags/CDP overrides; no Chromium patch or JavaScript identity shim used.</td></tr><tr><td>identity</td><td>identity-client-hints<br>fullVersionList.2.version</td><td><pre>&quot;158.0.8127.89&quot;</pre></td><td><pre>&quot;158.0.8127.88&quot;</pre></td><td>not-simulable<br>Residual observable mismatch after the declared flags/CDP overrides; no Chromium patch or JavaScript identity shim used.</td></tr><tr><td>identity</td><td>identity-client-hints<br>platform</td><td><pre>&quot;Windows&quot;</pre></td><td><pre>&quot;Linux&quot;</pre></td><td>not-simulable<br>Residual observable mismatch after the declared flags/CDP overrides; no Chromium patch or JavaScript identity shim used.</td></tr><tr><td>identity</td><td>identity-client-hints<br>platformVersion</td><td><pre>&quot;19.0.0&quot;</pre></td><td><pre>&quot;&quot;</pre></td><td>not-simulable<br>Residual observable mismatch after the declared flags/CDP overrides; no Chromium patch or JavaScript identity shim used.</td></tr><tr><td>pixels</td><td>identity-client-hints<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 592,
+  &quot;differentShare&quot;: 0.0005138888888888889,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>identity</td><td>identity-platform<br>platform</td><td><pre>&quot;Win32&quot;</pre></td><td><pre>&quot;Linux x86_64&quot;</pre></td><td>not-simulable<br>Residual observable mismatch after the declared flags/CDP overrides; no Chromium patch or JavaScript identity shim used.</td></tr><tr><td>pixels</td><td>identity-platform<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 516,
+  &quot;differentShare&quot;: 0.00044791666666666667,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>identity-touch<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 389,
+  &quot;differentShare&quot;: 0.00033767361111111113,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>identity</td><td>identity-user-agent<br>userAgent</td><td><pre>&quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36&quot;</pre></td><td><pre>&quot;Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36&quot;</pre></td><td>not-simulable<br>Residual observable mismatch after the declared flags/CDP overrides; no Chromium patch or JavaScript identity shim used.</td></tr><tr><td>pixels</td><td>identity-user-agent<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 511,
+  &quot;differentShare&quot;: 0.0004435763888888889,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>input-copy-control<br>box.#source</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 177,
+  &quot;height&quot;: 21
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 185,
+  &quot;height&quot;: 21
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>layout</td><td>input-copy-control<br>box.#destination</td><td><pre>{
+  &quot;x&quot;: 201,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 177,
+  &quot;height&quot;: 21
+}</pre></td><td><pre>{
+  &quot;x&quot;: 209,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 185,
+  &quot;height&quot;: 21
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>pixels</td><td>input-copy-control<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 2808,
+  &quot;differentShare&quot;: 0.0024375,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>input-copy-meta<br>box.#source</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 177,
+  &quot;height&quot;: 21
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 185,
+  &quot;height&quot;: 21
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>layout</td><td>input-copy-meta<br>box.#destination</td><td><pre>{
+  &quot;x&quot;: 201,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 177,
+  &quot;height&quot;: 21
+}</pre></td><td><pre>{
+  &quot;x&quot;: 209,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 185,
+  &quot;height&quot;: 21
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>pixels</td><td>input-copy-meta<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 1656,
+  &quot;differentShare&quot;: 0.0014375,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>input-media-pointer<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 587,
+  &quot;differentShare&quot;: 0.0005095486111111111,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>input-media-preferences<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 690,
+  &quot;differentShare&quot;: 0.0005989583333333333,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>input-pointer-events<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 246,
+  &quot;differentShare&quot;: 0.00021354166666666668,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>input-profile-modifier<br>box.#editor</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 177,
+  &quot;height&quot;: 21
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 185,
+  &quot;height&quot;: 21
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>pixels</td><td>input-profile-modifier<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 1067,
+  &quot;differentShare&quot;: 0.0009262152777777778,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>input-select-all-control<br>box.#editor</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 177,
+  &quot;height&quot;: 21
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 185,
+  &quot;height&quot;: 21
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>pixels</td><td>input-select-all-control<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 1067,
+  &quot;differentShare&quot;: 0.0009262152777777778,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>input-select-all-meta<br>box.#editor</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 177,
+  &quot;height&quot;: 21
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 185,
+  &quot;height&quot;: 21
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>pixels</td><td>input-select-all-meta<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 1061,
+  &quot;differentShare&quot;: 0.0009210069444444445,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>layout-button<br>width</td><td><pre>111.59375</pre></td><td><pre>111.578125</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>pixels</td><td>layout-button<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 346,
+  &quot;differentShare&quot;: 0.00030034722222222225,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>layout-date<br>box.#control</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 116.328125,
+  &quot;height&quot;: 21.328125
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 125.328125,
+  &quot;height&quot;: 21.328125
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>layout</td><td>layout-date<br>width</td><td><pre>116.328125</pre></td><td><pre>125.328125</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>pixels</td><td>layout-date<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 761,
+  &quot;differentShare&quot;: 0.0006605902777777777,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>layout-default-spacing<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 2186,
+  &quot;differentShare&quot;: 0.0018975694444444443,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>layout-line-height<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 2061,
+  &quot;differentShare&quot;: 0.0017890625,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>layout-root-scrollbar<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 721,
+  &quot;differentShare&quot;: 0.0006258680555555555,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>layout-scrollbar<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 437,
+  &quot;differentShare&quot;: 0.00037934027777777776,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>layout-select<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 394,
+  &quot;differentShare&quot;: 0.0003420138888888889,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>layout-text-input<br>box.#control</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 177,
+  &quot;height&quot;: 21
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 185,
+  &quot;height&quot;: 21
+}</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>layout</td><td>layout-text-input<br>width</td><td><pre>177</pre></td><td><pre>185</pre></td><td>not-simulable<br>Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings.</td></tr><tr><td>pixels</td><td>layout-text-input<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 335,
+  &quot;differentShare&quot;: 0.0002907986111111111,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>text-arial<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 1862,
+  &quot;differentShare&quot;: 0.0016163194444444445,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>text-emoji<br>box.0:html</td><td><pre>{
+  &quot;x&quot;: 0,
+  &quot;y&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 80
+}</pre></td><td><pre>{
+  &quot;x&quot;: 0,
+  &quot;y&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 76
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>layout</td><td>text-emoji<br>box.7:body</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 1232,
+  &quot;height&quot;: 32
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 1232,
+  &quot;height&quot;: 28
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>layout</td><td>text-emoji<br>box.#sample</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 151.546875,
+  &quot;height&quot;: 32
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 137.75,
+  &quot;height&quot;: 28
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>text</td><td>text-emoji<br>width</td><td><pre>151.546875</pre></td><td><pre>137.75</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>text</td><td>text-emoji<br>height</td><td><pre>32</pre></td><td><pre>28</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>pixels</td><td>text-emoji<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 2474,
+  &quot;differentShare&quot;: 0.0021475694444444446,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>pixels</td><td>text-helvetica<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 1862,
+  &quot;differentShare&quot;: 0.0016163194444444445,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>text-monospace<br>box.#sample</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 489.921875,
+  &quot;height&quot;: 27
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 621.328125,
+  &quot;height&quot;: 28
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>text</td><td>text-monospace<br>width</td><td><pre>489.921875</pre></td><td><pre>621.328125</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>pixels</td><td>text-monospace<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 5951,
+  &quot;differentShare&quot;: 0.0051657986111111115,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>text-segoe-ui<br>box.0:html</td><td><pre>{
+  &quot;x&quot;: 0,
+  &quot;y&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 80
+}</pre></td><td><pre>{
+  &quot;x&quot;: 0,
+  &quot;y&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 75
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>layout</td><td>text-segoe-ui<br>box.7:body</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 1232,
+  &quot;height&quot;: 32
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 1232,
+  &quot;height&quot;: 27
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>layout</td><td>text-segoe-ui<br>box.#sample</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 519.21875,
+  &quot;height&quot;: 32
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 489.921875,
+  &quot;height&quot;: 27
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>text</td><td>text-segoe-ui<br>width</td><td><pre>519.21875</pre></td><td><pre>489.921875</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>text</td><td>text-segoe-ui<br>height</td><td><pre>32</pre></td><td><pre>27</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>pixels</td><td>text-segoe-ui<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 5433,
+  &quot;differentShare&quot;: 0.0047161458333333335,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr><tr><td>layout</td><td>text-system-ui<br>box.0:html</td><td><pre>{
+  &quot;x&quot;: 0,
+  &quot;y&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 80
+}</pre></td><td><pre>{
+  &quot;x&quot;: 0,
+  &quot;y&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 76
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>layout</td><td>text-system-ui<br>box.7:body</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 1232,
+  &quot;height&quot;: 32
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 1232,
+  &quot;height&quot;: 28
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>layout</td><td>text-system-ui<br>box.#sample</td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 519.21875,
+  &quot;height&quot;: 32
+}</pre></td><td><pre>{
+  &quot;x&quot;: 24,
+  &quot;y&quot;: 24,
+  &quot;width&quot;: 592.125,
+  &quot;height&quot;: 28
+}</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>text</td><td>text-system-ui<br>width</td><td><pre>519.21875</pre></td><td><pre>592.125</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>text</td><td>text-system-ui<br>height</td><td><pre>32</pre></td><td><pre>28</pre></td><td>not-simulable<br>Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed.</td></tr><tr><td>pixels</td><td>text-system-ui<br>screenshot</td><td><pre>{
+  &quot;allowedDifferentPixels&quot;: 1,
+  &quot;maximumNoisePixels&quot;: 0,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td><pre>{
+  &quot;differentPixels&quot;: 6538,
+  &quot;differentShare&quot;: 0.005675347222222222,
+  &quot;width&quot;: 1280,
+  &quot;height&quot;: 900
+}</pre></td><td>not-simulable<br>Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used.</td></tr></table><h2>Screenshot differences</h2><details><summary>identity-client-hints: 0.051% different pixels (failed)</summary><div class="images"><figure><img src="images/identity-client-hints-expected.png" alt="images/identity-client-hints-expected.png"><figcaption>images/identity-client-hints-expected.png</figcaption></figure><figure><img src="images/identity-client-hints-actual.png" alt="images/identity-client-hints-actual.png"><figcaption>images/identity-client-hints-actual.png</figcaption></figure><figure><img src="images/identity-client-hints-diff.png" alt="images/identity-client-hints-diff.png"><figcaption>images/identity-client-hints-diff.png</figcaption></figure></div></details><details><summary>identity-platform: 0.045% different pixels (failed)</summary><div class="images"><figure><img src="images/identity-platform-expected.png" alt="images/identity-platform-expected.png"><figcaption>images/identity-platform-expected.png</figcaption></figure><figure><img src="images/identity-platform-actual.png" alt="images/identity-platform-actual.png"><figcaption>images/identity-platform-actual.png</figcaption></figure><figure><img src="images/identity-platform-diff.png" alt="images/identity-platform-diff.png"><figcaption>images/identity-platform-diff.png</figcaption></figure></div></details><details><summary>identity-touch: 0.034% different pixels (failed)</summary><div class="images"><figure><img src="images/identity-touch-expected.png" alt="images/identity-touch-expected.png"><figcaption>images/identity-touch-expected.png</figcaption></figure><figure><img src="images/identity-touch-actual.png" alt="images/identity-touch-actual.png"><figcaption>images/identity-touch-actual.png</figcaption></figure><figure><img src="images/identity-touch-diff.png" alt="images/identity-touch-diff.png"><figcaption>images/identity-touch-diff.png</figcaption></figure></div></details><details><summary>identity-user-agent: 0.044% different pixels (failed)</summary><div class="images"><figure><img src="images/identity-user-agent-expected.png" alt="images/identity-user-agent-expected.png"><figcaption>images/identity-user-agent-expected.png</figcaption></figure><figure><img src="images/identity-user-agent-actual.png" alt="images/identity-user-agent-actual.png"><figcaption>images/identity-user-agent-actual.png</figcaption></figure><figure><img src="images/identity-user-agent-diff.png" alt="images/identity-user-agent-diff.png"><figcaption>images/identity-user-agent-diff.png</figcaption></figure></div></details><details><summary>input-copy-control: 0.244% different pixels (failed)</summary><div class="images"><figure><img src="images/input-copy-control-expected.png" alt="images/input-copy-control-expected.png"><figcaption>images/input-copy-control-expected.png</figcaption></figure><figure><img src="images/input-copy-control-actual.png" alt="images/input-copy-control-actual.png"><figcaption>images/input-copy-control-actual.png</figcaption></figure><figure><img src="images/input-copy-control-diff.png" alt="images/input-copy-control-diff.png"><figcaption>images/input-copy-control-diff.png</figcaption></figure></div></details><details><summary>input-copy-meta: 0.144% different pixels (failed)</summary><div class="images"><figure><img src="images/input-copy-meta-expected.png" alt="images/input-copy-meta-expected.png"><figcaption>images/input-copy-meta-expected.png</figcaption></figure><figure><img src="images/input-copy-meta-actual.png" alt="images/input-copy-meta-actual.png"><figcaption>images/input-copy-meta-actual.png</figcaption></figure><figure><img src="images/input-copy-meta-diff.png" alt="images/input-copy-meta-diff.png"><figcaption>images/input-copy-meta-diff.png</figcaption></figure></div></details><details><summary>input-media-pointer: 0.051% different pixels (failed)</summary><div class="images"><figure><img src="images/input-media-pointer-expected.png" alt="images/input-media-pointer-expected.png"><figcaption>images/input-media-pointer-expected.png</figcaption></figure><figure><img src="images/input-media-pointer-actual.png" alt="images/input-media-pointer-actual.png"><figcaption>images/input-media-pointer-actual.png</figcaption></figure><figure><img src="images/input-media-pointer-diff.png" alt="images/input-media-pointer-diff.png"><figcaption>images/input-media-pointer-diff.png</figcaption></figure></div></details><details><summary>input-media-preferences: 0.060% different pixels (failed)</summary><div class="images"><figure><img src="images/input-media-preferences-expected.png" alt="images/input-media-preferences-expected.png"><figcaption>images/input-media-preferences-expected.png</figcaption></figure><figure><img src="images/input-media-preferences-actual.png" alt="images/input-media-preferences-actual.png"><figcaption>images/input-media-preferences-actual.png</figcaption></figure><figure><img src="images/input-media-preferences-diff.png" alt="images/input-media-preferences-diff.png"><figcaption>images/input-media-preferences-diff.png</figcaption></figure></div></details><details><summary>input-pointer-events: 0.021% different pixels (failed)</summary><div class="images"><figure><img src="images/input-pointer-events-expected.png" alt="images/input-pointer-events-expected.png"><figcaption>images/input-pointer-events-expected.png</figcaption></figure><figure><img src="images/input-pointer-events-actual.png" alt="images/input-pointer-events-actual.png"><figcaption>images/input-pointer-events-actual.png</figcaption></figure><figure><img src="images/input-pointer-events-diff.png" alt="images/input-pointer-events-diff.png"><figcaption>images/input-pointer-events-diff.png</figcaption></figure></div></details><details><summary>input-profile-modifier: 0.093% different pixels (failed)</summary><div class="images"><figure><img src="images/input-profile-modifier-expected.png" alt="images/input-profile-modifier-expected.png"><figcaption>images/input-profile-modifier-expected.png</figcaption></figure><figure><img src="images/input-profile-modifier-actual.png" alt="images/input-profile-modifier-actual.png"><figcaption>images/input-profile-modifier-actual.png</figcaption></figure><figure><img src="images/input-profile-modifier-diff.png" alt="images/input-profile-modifier-diff.png"><figcaption>images/input-profile-modifier-diff.png</figcaption></figure></div></details><details><summary>input-select-all-control: 0.093% different pixels (failed)</summary><div class="images"><figure><img src="images/input-select-all-control-expected.png" alt="images/input-select-all-control-expected.png"><figcaption>images/input-select-all-control-expected.png</figcaption></figure><figure><img src="images/input-select-all-control-actual.png" alt="images/input-select-all-control-actual.png"><figcaption>images/input-select-all-control-actual.png</figcaption></figure><figure><img src="images/input-select-all-control-diff.png" alt="images/input-select-all-control-diff.png"><figcaption>images/input-select-all-control-diff.png</figcaption></figure></div></details><details><summary>input-select-all-meta: 0.092% different pixels (failed)</summary><div class="images"><figure><img src="images/input-select-all-meta-expected.png" alt="images/input-select-all-meta-expected.png"><figcaption>images/input-select-all-meta-expected.png</figcaption></figure><figure><img src="images/input-select-all-meta-actual.png" alt="images/input-select-all-meta-actual.png"><figcaption>images/input-select-all-meta-actual.png</figcaption></figure><figure><img src="images/input-select-all-meta-diff.png" alt="images/input-select-all-meta-diff.png"><figcaption>images/input-select-all-meta-diff.png</figcaption></figure></div></details><details><summary>layout-button: 0.030% different pixels (failed)</summary><div class="images"><figure><img src="images/layout-button-expected.png" alt="images/layout-button-expected.png"><figcaption>images/layout-button-expected.png</figcaption></figure><figure><img src="images/layout-button-actual.png" alt="images/layout-button-actual.png"><figcaption>images/layout-button-actual.png</figcaption></figure><figure><img src="images/layout-button-diff.png" alt="images/layout-button-diff.png"><figcaption>images/layout-button-diff.png</figcaption></figure></div></details><details><summary>layout-date: 0.066% different pixels (failed)</summary><div class="images"><figure><img src="images/layout-date-expected.png" alt="images/layout-date-expected.png"><figcaption>images/layout-date-expected.png</figcaption></figure><figure><img src="images/layout-date-actual.png" alt="images/layout-date-actual.png"><figcaption>images/layout-date-actual.png</figcaption></figure><figure><img src="images/layout-date-diff.png" alt="images/layout-date-diff.png"><figcaption>images/layout-date-diff.png</figcaption></figure></div></details><details><summary>layout-default-spacing: 0.190% different pixels (failed)</summary><div class="images"><figure><img src="images/layout-default-spacing-expected.png" alt="images/layout-default-spacing-expected.png"><figcaption>images/layout-default-spacing-expected.png</figcaption></figure><figure><img src="images/layout-default-spacing-actual.png" alt="images/layout-default-spacing-actual.png"><figcaption>images/layout-default-spacing-actual.png</figcaption></figure><figure><img src="images/layout-default-spacing-diff.png" alt="images/layout-default-spacing-diff.png"><figcaption>images/layout-default-spacing-diff.png</figcaption></figure></div></details><details><summary>layout-line-height: 0.179% different pixels (failed)</summary><div class="images"><figure><img src="images/layout-line-height-expected.png" alt="images/layout-line-height-expected.png"><figcaption>images/layout-line-height-expected.png</figcaption></figure><figure><img src="images/layout-line-height-actual.png" alt="images/layout-line-height-actual.png"><figcaption>images/layout-line-height-actual.png</figcaption></figure><figure><img src="images/layout-line-height-diff.png" alt="images/layout-line-height-diff.png"><figcaption>images/layout-line-height-diff.png</figcaption></figure></div></details><details><summary>layout-root-scrollbar: 0.063% different pixels (failed)</summary><div class="images"><figure><img src="images/layout-root-scrollbar-expected.png" alt="images/layout-root-scrollbar-expected.png"><figcaption>images/layout-root-scrollbar-expected.png</figcaption></figure><figure><img src="images/layout-root-scrollbar-actual.png" alt="images/layout-root-scrollbar-actual.png"><figcaption>images/layout-root-scrollbar-actual.png</figcaption></figure><figure><img src="images/layout-root-scrollbar-diff.png" alt="images/layout-root-scrollbar-diff.png"><figcaption>images/layout-root-scrollbar-diff.png</figcaption></figure></div></details><details><summary>layout-scrollbar: 0.038% different pixels (failed)</summary><div class="images"><figure><img src="images/layout-scrollbar-expected.png" alt="images/layout-scrollbar-expected.png"><figcaption>images/layout-scrollbar-expected.png</figcaption></figure><figure><img src="images/layout-scrollbar-actual.png" alt="images/layout-scrollbar-actual.png"><figcaption>images/layout-scrollbar-actual.png</figcaption></figure><figure><img src="images/layout-scrollbar-diff.png" alt="images/layout-scrollbar-diff.png"><figcaption>images/layout-scrollbar-diff.png</figcaption></figure></div></details><details><summary>layout-select: 0.034% different pixels (failed)</summary><div class="images"><figure><img src="images/layout-select-expected.png" alt="images/layout-select-expected.png"><figcaption>images/layout-select-expected.png</figcaption></figure><figure><img src="images/layout-select-actual.png" alt="images/layout-select-actual.png"><figcaption>images/layout-select-actual.png</figcaption></figure><figure><img src="images/layout-select-diff.png" alt="images/layout-select-diff.png"><figcaption>images/layout-select-diff.png</figcaption></figure></div></details><details><summary>layout-text-input: 0.029% different pixels (failed)</summary><div class="images"><figure><img src="images/layout-text-input-expected.png" alt="images/layout-text-input-expected.png"><figcaption>images/layout-text-input-expected.png</figcaption></figure><figure><img src="images/layout-text-input-actual.png" alt="images/layout-text-input-actual.png"><figcaption>images/layout-text-input-actual.png</figcaption></figure><figure><img src="images/layout-text-input-diff.png" alt="images/layout-text-input-diff.png"><figcaption>images/layout-text-input-diff.png</figcaption></figure></div></details><details><summary>text-arial: 0.162% different pixels (failed)</summary><div class="images"><figure><img src="images/text-arial-expected.png" alt="images/text-arial-expected.png"><figcaption>images/text-arial-expected.png</figcaption></figure><figure><img src="images/text-arial-actual.png" alt="images/text-arial-actual.png"><figcaption>images/text-arial-actual.png</figcaption></figure><figure><img src="images/text-arial-diff.png" alt="images/text-arial-diff.png"><figcaption>images/text-arial-diff.png</figcaption></figure></div></details><details><summary>text-emoji: 0.215% different pixels (failed)</summary><div class="images"><figure><img src="images/text-emoji-expected.png" alt="images/text-emoji-expected.png"><figcaption>images/text-emoji-expected.png</figcaption></figure><figure><img src="images/text-emoji-actual.png" alt="images/text-emoji-actual.png"><figcaption>images/text-emoji-actual.png</figcaption></figure><figure><img src="images/text-emoji-diff.png" alt="images/text-emoji-diff.png"><figcaption>images/text-emoji-diff.png</figcaption></figure></div></details><details><summary>text-helvetica: 0.162% different pixels (failed)</summary><div class="images"><figure><img src="images/text-helvetica-expected.png" alt="images/text-helvetica-expected.png"><figcaption>images/text-helvetica-expected.png</figcaption></figure><figure><img src="images/text-helvetica-actual.png" alt="images/text-helvetica-actual.png"><figcaption>images/text-helvetica-actual.png</figcaption></figure><figure><img src="images/text-helvetica-diff.png" alt="images/text-helvetica-diff.png"><figcaption>images/text-helvetica-diff.png</figcaption></figure></div></details><details><summary>text-monospace: 0.517% different pixels (failed)</summary><div class="images"><figure><img src="images/text-monospace-expected.png" alt="images/text-monospace-expected.png"><figcaption>images/text-monospace-expected.png</figcaption></figure><figure><img src="images/text-monospace-actual.png" alt="images/text-monospace-actual.png"><figcaption>images/text-monospace-actual.png</figcaption></figure><figure><img src="images/text-monospace-diff.png" alt="images/text-monospace-diff.png"><figcaption>images/text-monospace-diff.png</figcaption></figure></div></details><details><summary>text-segoe-ui: 0.472% different pixels (failed)</summary><div class="images"><figure><img src="images/text-segoe-ui-expected.png" alt="images/text-segoe-ui-expected.png"><figcaption>images/text-segoe-ui-expected.png</figcaption></figure><figure><img src="images/text-segoe-ui-actual.png" alt="images/text-segoe-ui-actual.png"><figcaption>images/text-segoe-ui-actual.png</figcaption></figure><figure><img src="images/text-segoe-ui-diff.png" alt="images/text-segoe-ui-diff.png"><figcaption>images/text-segoe-ui-diff.png</figcaption></figure></div></details><details><summary>text-system-ui: 0.568% different pixels (failed)</summary><div class="images"><figure><img src="images/text-system-ui-expected.png" alt="images/text-system-ui-expected.png"><figcaption>images/text-system-ui-expected.png</figcaption></figure><figure><img src="images/text-system-ui-actual.png" alt="images/text-system-ui-actual.png"><figcaption>images/text-system-ui-actual.png</figcaption></figure><figure><img src="images/text-system-ui-diff.png" alt="images/text-system-ui-diff.png"><figcaption>images/text-system-ui-diff.png</figcaption></figure></div></details>

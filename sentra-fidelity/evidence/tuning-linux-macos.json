@@ -1,0 +1,2312 @@
+{
+  "search": "Predeclared scrollbar native/classic/overlay and declared/native generic fonts. No overall score. Pareto dominance across all category scores.",
+  "candidates": [
+    {
+      "name": "candidate-macos-native-native",
+      "profile": {
+        "name": "candidate-macos-native-native",
+        "targetOs": "macos",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "native",
+        "fonts": {},
+        "modifierKey": "Meta",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "MacIntel",
+        "clientHints": {
+          "platform": "macOS",
+          "platformVersion": "15.0.0",
+          "architecture": "arm",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 83,
+          "total": 98,
+          "score": 84.6938775510204
+        },
+        "text": {
+          "passed": 6,
+          "total": 12,
+          "score": 50
+        },
+        "pixels": {
+          "passed": 1,
+          "total": 28,
+          "score": 3.5714285714285716
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 29,
+          "total": 43,
+          "score": 67.44186046511628
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-macos-native-native",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 83,
+              "total": 98,
+              "score": 84.6938775510204
+            },
+            "profiled": {
+              "passed": 83,
+              "total": 98,
+              "score": 84.6938775510204
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 6,
+              "total": 12,
+              "score": 50
+            },
+            "profiled": {
+              "passed": 6,
+              "total": 12,
+              "score": 50
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 1,
+              "total": 28,
+              "score": 3.5714285714285716
+            },
+            "profiled": {
+              "passed": 1,
+              "total": 28,
+              "score": 3.5714285714285716
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 17,
+              "total": 24,
+              "score": 70.83333333333333
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 29.16666666666667
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 31,
+              "total": 43,
+              "score": 72.09302325581395
+            },
+            "profiled": {
+              "passed": 29,
+              "total": 43,
+              "score": 67.44186046511628
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": -4.6511627906976685
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 15,
+        "failuresInTextProbes": 7,
+        "failuresWithMatchedText": 6,
+        "failuresWithDifferentText": 7,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 15,
+          "total": 21,
+          "score": 71.42857142857143
+        },
+        "differentTextBoxes": {
+          "passed": 57,
+          "total": 64,
+          "score": 89.0625
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880479406-candidate-macos-native-native",
+      "mismatchCount": 70
+    },
+    {
+      "name": "candidate-macos-classic-native",
+      "profile": {
+        "name": "candidate-macos-classic-native",
+        "targetOs": "macos",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "classic",
+        "fonts": {},
+        "modifierKey": "Meta",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "MacIntel",
+        "clientHints": {
+          "platform": "macOS",
+          "platformVersion": "15.0.0",
+          "architecture": "arm",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 83,
+          "total": 98,
+          "score": 84.6938775510204
+        },
+        "text": {
+          "passed": 6,
+          "total": 12,
+          "score": 50
+        },
+        "pixels": {
+          "passed": 1,
+          "total": 28,
+          "score": 3.5714285714285716
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 29,
+          "total": 43,
+          "score": 67.44186046511628
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-macos-classic-native",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 83,
+              "total": 98,
+              "score": 84.6938775510204
+            },
+            "profiled": {
+              "passed": 83,
+              "total": 98,
+              "score": 84.6938775510204
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 6,
+              "total": 12,
+              "score": 50
+            },
+            "profiled": {
+              "passed": 6,
+              "total": 12,
+              "score": 50
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 1,
+              "total": 28,
+              "score": 3.5714285714285716
+            },
+            "profiled": {
+              "passed": 1,
+              "total": 28,
+              "score": 3.5714285714285716
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 17,
+              "total": 24,
+              "score": 70.83333333333333
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 29.16666666666667
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 31,
+              "total": 43,
+              "score": 72.09302325581395
+            },
+            "profiled": {
+              "passed": 29,
+              "total": 43,
+              "score": 67.44186046511628
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": -4.6511627906976685
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 15,
+        "failuresInTextProbes": 7,
+        "failuresWithMatchedText": 6,
+        "failuresWithDifferentText": 7,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 15,
+          "total": 21,
+          "score": 71.42857142857143
+        },
+        "differentTextBoxes": {
+          "passed": 57,
+          "total": 64,
+          "score": 89.0625
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880479406-candidate-macos-classic-native",
+      "mismatchCount": 70
+    },
+    {
+      "name": "candidate-macos-overlay-native",
+      "profile": {
+        "name": "candidate-macos-overlay-native",
+        "targetOs": "macos",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "overlay",
+        "fonts": {},
+        "modifierKey": "Meta",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "MacIntel",
+        "clientHints": {
+          "platform": "macOS",
+          "platformVersion": "15.0.0",
+          "architecture": "arm",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 83,
+          "total": 98,
+          "score": 84.6938775510204
+        },
+        "text": {
+          "passed": 6,
+          "total": 12,
+          "score": 50
+        },
+        "pixels": {
+          "passed": 1,
+          "total": 28,
+          "score": 3.5714285714285716
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 29,
+          "total": 43,
+          "score": 67.44186046511628
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-macos-overlay-native",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 83,
+              "total": 98,
+              "score": 84.6938775510204
+            },
+            "profiled": {
+              "passed": 83,
+              "total": 98,
+              "score": 84.6938775510204
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 6,
+              "total": 12,
+              "score": 50
+            },
+            "profiled": {
+              "passed": 6,
+              "total": 12,
+              "score": 50
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 1,
+              "total": 28,
+              "score": 3.5714285714285716
+            },
+            "profiled": {
+              "passed": 1,
+              "total": 28,
+              "score": 3.5714285714285716
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 17,
+              "total": 24,
+              "score": 70.83333333333333
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 29.16666666666667
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 31,
+              "total": 43,
+              "score": 72.09302325581395
+            },
+            "profiled": {
+              "passed": 29,
+              "total": 43,
+              "score": 67.44186046511628
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": -4.6511627906976685
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 15,
+        "failuresInTextProbes": 7,
+        "failuresWithMatchedText": 6,
+        "failuresWithDifferentText": 7,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 15,
+          "total": 21,
+          "score": 71.42857142857143
+        },
+        "differentTextBoxes": {
+          "passed": 57,
+          "total": 64,
+          "score": 89.0625
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880479406-candidate-macos-overlay-native",
+      "mismatchCount": 70
+    }
+  ],
+  "pareto": [
+    "candidate-macos-native-native",
+    "candidate-macos-classic-native",
+    "candidate-macos-overlay-native"
+  ],
+  "limitations": "Development-set tuning only; this finite search is not a proof of the best possible CDP configuration. No baseline or thresholds changed."
+}

@@ -1,0 +1,4631 @@
+{
+  "search": "Predeclared scrollbar native/classic/overlay and declared/native generic fonts. No overall score. Pareto dominance across all category scores.",
+  "candidates": [
+    {
+      "name": "candidate-windows-native-declared",
+      "profile": {
+        "name": "candidate-windows-native-declared",
+        "targetOs": "windows",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "native",
+        "fonts": {
+          "standard": "Times New Roman",
+          "serif": "Times New Roman",
+          "sansSerif": "Arial",
+          "fixed": "Courier New"
+        },
+        "modifierKey": "Control",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "Win32",
+        "clientHints": {
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "architecture": "x86",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 79,
+          "total": 98,
+          "score": 80.61224489795919
+        },
+        "text": {
+          "passed": 5,
+          "total": 12,
+          "score": 41.666666666666664
+        },
+        "pixels": {
+          "passed": 2,
+          "total": 28,
+          "score": 7.142857142857143
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 40,
+          "total": 40,
+          "score": 100
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-windows-native-declared",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "profiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "profiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "profiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 18,
+              "total": 24,
+              "score": 75
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 25
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "profiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 19,
+        "failuresInTextProbes": 10,
+        "failuresWithMatchedText": 7,
+        "failuresWithDifferentText": 10,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 16,
+          "total": 23,
+          "score": 69.56521739130434
+        },
+        "differentTextBoxes": {
+          "passed": 53,
+          "total": 63,
+          "score": 84.12698412698413
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880331207-candidate-windows-native-declared",
+      "mismatchCount": 55
+    },
+    {
+      "name": "candidate-windows-native-native",
+      "profile": {
+        "name": "candidate-windows-native-native",
+        "targetOs": "windows",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "native",
+        "fonts": {},
+        "modifierKey": "Control",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "Win32",
+        "clientHints": {
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "architecture": "x86",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 79,
+          "total": 98,
+          "score": 80.61224489795919
+        },
+        "text": {
+          "passed": 5,
+          "total": 12,
+          "score": 41.666666666666664
+        },
+        "pixels": {
+          "passed": 2,
+          "total": 28,
+          "score": 7.142857142857143
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 40,
+          "total": 40,
+          "score": 100
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-windows-native-native",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "profiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "profiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "profiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 18,
+              "total": 24,
+              "score": 75
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 25
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "profiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 19,
+        "failuresInTextProbes": 10,
+        "failuresWithMatchedText": 7,
+        "failuresWithDifferentText": 10,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 16,
+          "total": 23,
+          "score": 69.56521739130434
+        },
+        "differentTextBoxes": {
+          "passed": 53,
+          "total": 63,
+          "score": 84.12698412698413
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880331207-candidate-windows-native-native",
+      "mismatchCount": 55
+    },
+    {
+      "name": "candidate-windows-classic-declared",
+      "profile": {
+        "name": "candidate-windows-classic-declared",
+        "targetOs": "windows",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "classic",
+        "fonts": {
+          "standard": "Times New Roman",
+          "serif": "Times New Roman",
+          "sansSerif": "Arial",
+          "fixed": "Courier New"
+        },
+        "modifierKey": "Control",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "Win32",
+        "clientHints": {
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "architecture": "x86",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 79,
+          "total": 98,
+          "score": 80.61224489795919
+        },
+        "text": {
+          "passed": 5,
+          "total": 12,
+          "score": 41.666666666666664
+        },
+        "pixels": {
+          "passed": 2,
+          "total": 28,
+          "score": 7.142857142857143
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 40,
+          "total": 40,
+          "score": 100
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-windows-classic-declared",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "profiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "profiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "profiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 18,
+              "total": 24,
+              "score": 75
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 25
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "profiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 19,
+        "failuresInTextProbes": 10,
+        "failuresWithMatchedText": 7,
+        "failuresWithDifferentText": 10,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 16,
+          "total": 23,
+          "score": 69.56521739130434
+        },
+        "differentTextBoxes": {
+          "passed": 53,
+          "total": 63,
+          "score": 84.12698412698413
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880331207-candidate-windows-classic-declared",
+      "mismatchCount": 55
+    },
+    {
+      "name": "candidate-windows-classic-native",
+      "profile": {
+        "name": "candidate-windows-classic-native",
+        "targetOs": "windows",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "classic",
+        "fonts": {},
+        "modifierKey": "Control",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "Win32",
+        "clientHints": {
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "architecture": "x86",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 79,
+          "total": 98,
+          "score": 80.61224489795919
+        },
+        "text": {
+          "passed": 5,
+          "total": 12,
+          "score": 41.666666666666664
+        },
+        "pixels": {
+          "passed": 2,
+          "total": 28,
+          "score": 7.142857142857143
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 40,
+          "total": 40,
+          "score": 100
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-windows-classic-native",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "profiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "profiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "profiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 18,
+              "total": 24,
+              "score": 75
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 25
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "profiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 19,
+        "failuresInTextProbes": 10,
+        "failuresWithMatchedText": 7,
+        "failuresWithDifferentText": 10,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 16,
+          "total": 23,
+          "score": 69.56521739130434
+        },
+        "differentTextBoxes": {
+          "passed": 53,
+          "total": 63,
+          "score": 84.12698412698413
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880331207-candidate-windows-classic-native",
+      "mismatchCount": 55
+    },
+    {
+      "name": "candidate-windows-overlay-declared",
+      "profile": {
+        "name": "candidate-windows-overlay-declared",
+        "targetOs": "windows",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "overlay",
+        "fonts": {
+          "standard": "Times New Roman",
+          "serif": "Times New Roman",
+          "sansSerif": "Arial",
+          "fixed": "Courier New"
+        },
+        "modifierKey": "Control",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "Win32",
+        "clientHints": {
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "architecture": "x86",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 79,
+          "total": 98,
+          "score": 80.61224489795919
+        },
+        "text": {
+          "passed": 5,
+          "total": 12,
+          "score": 41.666666666666664
+        },
+        "pixels": {
+          "passed": 2,
+          "total": 28,
+          "score": 7.142857142857143
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 40,
+          "total": 40,
+          "score": 100
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-windows-overlay-declared",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "profiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "profiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "profiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 18,
+              "total": 24,
+              "score": 75
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 25
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "profiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 19,
+        "failuresInTextProbes": 10,
+        "failuresWithMatchedText": 7,
+        "failuresWithDifferentText": 10,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 16,
+          "total": 23,
+          "score": 69.56521739130434
+        },
+        "differentTextBoxes": {
+          "passed": 53,
+          "total": 63,
+          "score": 84.12698412698413
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880331207-candidate-windows-overlay-declared",
+      "mismatchCount": 55
+    },
+    {
+      "name": "candidate-windows-overlay-native",
+      "profile": {
+        "name": "candidate-windows-overlay-native",
+        "targetOs": "windows",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "deviceScaleFactor": 1,
+        "touch": false,
+        "scrollbarStyle": "overlay",
+        "fonts": {},
+        "modifierKey": "Control",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+        "platform": "Win32",
+        "clientHints": {
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "architecture": "x86",
+          "bitness": "64",
+          "model": "",
+          "mobile": false
+        },
+        "media": {
+          "colorScheme": "light",
+          "reducedMotion": "no-preference",
+          "forcedColors": "none"
+        },
+        "useReferenceIdentity": true
+      },
+      "categories": {
+        "layout": {
+          "passed": 79,
+          "total": 98,
+          "score": 80.61224489795919
+        },
+        "text": {
+          "passed": 5,
+          "total": 12,
+          "score": 41.666666666666664
+        },
+        "pixels": {
+          "passed": 2,
+          "total": 28,
+          "score": 7.142857142857143
+        },
+        "identity": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "input": {
+          "passed": 40,
+          "total": 40,
+          "score": 100
+        }
+      },
+      "comparison": {
+        "host": "linux",
+        "profile": "candidate-windows-overlay-native",
+        "unprofiledRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/linux-host",
+        "realVsRealRun": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-4",
+        "categories": {
+          "layout": {
+            "unprofiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "profiled": {
+              "passed": 79,
+              "total": 98,
+              "score": 80.61224489795919
+            },
+            "realVsReal": {
+              "passed": 98,
+              "total": 98,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "text": {
+            "unprofiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "profiled": {
+              "passed": 5,
+              "total": 12,
+              "score": 41.666666666666664
+            },
+            "realVsReal": {
+              "passed": 12,
+              "total": 12,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "pixels": {
+            "unprofiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "profiled": {
+              "passed": 2,
+              "total": 28,
+              "score": 7.142857142857143
+            },
+            "realVsReal": {
+              "passed": 28,
+              "total": 28,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          },
+          "identity": {
+            "unprofiled": {
+              "passed": 18,
+              "total": 24,
+              "score": 75
+            },
+            "profiled": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 24,
+              "total": 24,
+              "score": 100
+            },
+            "gainPercentagePoints": 25
+          },
+          "input": {
+            "unprofiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "profiled": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "realVsReal": {
+              "passed": 40,
+              "total": 40,
+              "score": 100
+            },
+            "gainPercentagePoints": 0
+          }
+        }
+      },
+      "layoutTextAnalysis": {
+        "totalLayoutFailures": 19,
+        "failuresInTextProbes": 10,
+        "failuresWithMatchedText": 7,
+        "failuresWithDifferentText": 10,
+        "failuresWithoutComparableText": 2,
+        "matchedTextBoxes": {
+          "passed": 16,
+          "total": 23,
+          "score": 69.56521739130434
+        },
+        "differentTextBoxes": {
+          "passed": 53,
+          "total": 63,
+          "score": 84.12698412698413
+        },
+        "detail": [
+          {
+            "probe": "identity-client-hints",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-client-hints",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-platform",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-touch",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "identity-user-agent",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "#destination",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-control",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#source",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "#destination",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-copy-meta",
+            "element": "10:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-pointer",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-media-preferences",
+            "element": "8:p",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-pointer-events",
+            "element": "#target",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-profile-modifier",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-control",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#editor",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "input-select-all-meta",
+            "element": "#result",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-button",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-checkbox",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-date",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": false
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#heading",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "#list",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "11:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-default-spacing",
+            "element": "12:li",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#normal",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-line-height",
+            "element": "#paragraph",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-range",
+            "element": "#control",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "8:div",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-root-scrollbar",
+            "element": "#width",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "0:html",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "7:body",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#scroll",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-scrollbar",
+            "element": "#content",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-select",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "0:html",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "7:body",
+            "textMatches": null,
+            "layoutMatches": true
+          },
+          {
+            "probe": "layout-text-input",
+            "element": "#control",
+            "textMatches": true,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-arial",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-arial",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-emoji",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-emoji",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-helvetica",
+            "element": "#sample",
+            "textMatches": true,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": true
+          },
+          {
+            "probe": "text-monospace",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-segoe-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "0:html",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "7:body",
+            "textMatches": false,
+            "layoutMatches": false
+          },
+          {
+            "probe": "text-system-ui",
+            "element": "#sample",
+            "textMatches": false,
+            "layoutMatches": false
+          }
+        ],
+        "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+      },
+      "report": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/runs/tune-1795880331207-candidate-windows-overlay-native",
+      "mismatchCount": 55
+    }
+  ],
+  "pareto": [
+    "candidate-windows-native-declared",
+    "candidate-windows-native-native",
+    "candidate-windows-classic-declared",
+    "candidate-windows-classic-native",
+    "candidate-windows-overlay-declared",
+    "candidate-windows-overlay-native"
+  ],
+  "limitations": "Development-set tuning only; this finite search is not a proof of the best possible CDP configuration. No baseline or thresholds changed."
+}
