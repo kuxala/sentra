@@ -373,6 +373,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
   const givenUrl = args.url ?? config.url ?? null;
   let app: StartedApp | null = null;
   let stack: LocalStack | null = null;
+  let declaresPortEnv = false;
   let appUrl: string;
   let startCommand: string;
 
@@ -413,6 +414,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       app = started;
       appUrl = started.url;
       startCommand = detection.app.startCommandTemplate;
+      declaresPortEnv = detection.app.portBinding === "env";
     }
 
     const browser = await ensureBrowser({ log: (message) => console.log(message) });
@@ -458,6 +460,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       requestedSlots: REQUESTED_SLOTS,
       headed: args.headed,
       recalibrate: args.recalibrate,
+      declaresPortEnv,
       printDemoHints: false,
       dashboardUrl: stack.dashboardUrl,
     });
