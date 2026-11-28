@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="category" content="text"><title>text-kerning</title><style>body{margin:24px;background:#fff;color:#111}span{display:inline-block;white-space:pre;font:32px sans-serif}</style></head><body>
+<span id="AV-normal" style="font-kerning:normal">AV</span><span id="AV-none" style="font-kerning:none">AV</span><br>
+<span id="To-normal" style="font-kerning:normal">To</span><span id="To-none" style="font-kerning:none">To</span><br>
+<span id="WA-normal" style="font-kerning:normal">WA</span><span id="WA-none" style="font-kerning:none">WA</span><br>
+<span id="LT-normal" style="font-kerning:normal">LT</span><span id="LT-none" style="font-kerning:none">LT</span><br>
+<span id="Yo-normal" style="font-kerning:normal">Yo</span><span id="Yo-none" style="font-kerning:none">Yo</span><br>
+<span id="fi-normal" style="font-kerning:normal">fi</span><span id="fi-none" style="font-kerning:none">fi</span>
+<script>
+window.__probe = async () => { const out = {}; for (const pair of ["AV","To","WA","LT","Yo","fi"]) for (const mode of ["normal","none"]) { const e = document.getElementById(pair + "-" + mode), b = e.getBoundingClientRect(); out[pair + "_" + mode] = { width:b.width, height:b.height }; } return out; };
+</script></body></html>

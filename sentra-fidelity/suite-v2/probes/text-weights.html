@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="category" content="text"><title>text-weights</title><style>body{margin:24px;background:#fff;color:#111}span{display:inline-block;white-space:pre;font-family:sans-serif;font-size:20px}</style></head><body>
+<span id="w300" style="font-weight:300">Hamburgefontsiv 0123456789 WWW iii</span><br>
+<span id="w400" style="font-weight:400">Hamburgefontsiv 0123456789 WWW iii</span><br>
+<span id="w600" style="font-weight:600">Hamburgefontsiv 0123456789 WWW iii</span><br>
+<span id="w700" style="font-weight:700">Hamburgefontsiv 0123456789 WWW iii</span>
+<script>
+window.__probe = async () => { const out = {}; for (const weight of [300,400,600,700]) { const e = document.getElementById("w" + weight), b = e.getBoundingClientRect(); out["weight" + weight] = { width:b.width, height:b.height }; } return out; };
+</script></body></html>

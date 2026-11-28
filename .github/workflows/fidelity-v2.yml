@@ -1,0 +1,87 @@
+name: fidelity v2 captures
+
+# Captures the v2 suite (37 probes) on all three operating systems, headless and headed.
+# Headed is best-effort per runner: the step is allowed to fail and the mode marker records
+# what actually happened, so a missing headed artifact is visible rather than inferred.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'sentra-fidelity/suite-v2/**'
+      - 'sentra-fidelity/src/v2/**'
+      - 'sentra-fidelity/docker/**'
+      - '.github/workflows/fidelity-v2.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            os: linux
+          - runner: windows-latest
+            os: windows
+          - runner: macos-latest
+            os: macos
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: sentra-fidelity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: sentra-fidelity/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chrome
+      - run: npm run typecheck
+      - name: Record chrome version
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then google-chrome --version | tee chrome-version.txt; fi
+          if [ "$RUNNER_OS" = "macOS" ]; then "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version | tee chrome-version.txt; fi
+          if [ "$RUNNER_OS" = "Windows" ]; then "/c/Program Files/Google/Chrome/Application/chrome.exe" --version | tee chrome-version.txt; fi
+      - name: Install xvfb (linux headed)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb x11-utils
+      - name: Headless baseline and four repeats
+        shell: bash
+        run: |
+          set -e
+          npx tsx src/v2/run.ts --real --out runs-v2/headless/baseline
+          for i in 1 2 3 4; do npx tsx src/v2/run.ts --real --out runs-v2/headless/repeat-$i; done
+          echo ok > runs-v2/headless/COMPLETE
+      - name: Headed baseline and four repeats
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -e
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a --server-args="-screen 0 1600x1200x24" npx tsx src/v2/run.ts --real --headed --out runs-v2/headed/baseline
+            for i in 1 2 3 4; do xvfb-run -a --server-args="-screen 0 1600x1200x24" npx tsx src/v2/run.ts --real --headed --out runs-v2/headed/repeat-$i; done
+          else
+            npx tsx src/v2/run.ts --real --headed --out runs-v2/headed/baseline
+            for i in 1 2 3 4; do npx tsx src/v2/run.ts --real --headed --out runs-v2/headed/repeat-$i; done
+          fi
+          echo ok > runs-v2/headed/COMPLETE
+      - name: Record headed outcome
+        if: always()
+        shell: bash
+        run: |
+          if [ -f runs-v2/headed/COMPLETE ]; then echo "headed=pass" >> runs-v2/MODES.txt; else echo "headed=fail" >> runs-v2/MODES.txt; fi
+          if [ -f runs-v2/headless/COMPLETE ]; then echo "headless=pass" >> runs-v2/MODES.txt; else echo "headless=fail" >> runs-v2/MODES.txt; fi
+          cat runs-v2/MODES.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fidelity-v2-${{ matrix.os }}
+          path: sentra-fidelity/runs-v2/
+          if-no-files-found: warn
+          retention-days: 14

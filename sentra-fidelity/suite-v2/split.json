@@ -1,0 +1,43 @@
+{
+  "tuning": [
+    "identity-client-hints",
+    "identity-platform",
+    "identity-touch",
+    "identity-user-agent",
+    "identity-surfaces",
+    "input-copy-control",
+    "input-copy-meta",
+    "input-media-pointer",
+    "input-media-preferences",
+    "input-pointer-events",
+    "input-profile-modifier",
+    "input-select-all-control",
+    "input-select-all-meta",
+    "layout-button",
+    "layout-checkbox",
+    "layout-date",
+    "layout-default-spacing",
+    "layout-line-height",
+    "layout-range",
+    "layout-root-scrollbar",
+    "layout-scrollbar",
+    "layout-select",
+    "layout-text-input",
+    "text-arial",
+    "text-emoji",
+    "text-helvetica",
+    "text-kerning",
+    "text-monospace",
+    "text-segoe-ui",
+    "text-sizes",
+    "text-system-ui",
+    "text-wrap"
+  ],
+  "heldOut": [
+    "layout-controls-text",
+    "text-cyrillic",
+    "text-georgian",
+    "text-mixed-scripts",
+    "text-weights"
+  ]
+}

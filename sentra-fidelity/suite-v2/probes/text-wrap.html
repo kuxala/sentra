@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="category" content="text"><title>text-wrap</title><style>body{margin:24px;background:#fff;color:#111}p{margin:0 0 12px 0;font:16px/1.5 sans-serif}</style></head><body>
+<p id="w180" style="width:180px">The quick brown fox jumps over the lazy dog while a slow red panda watches the river.</p>
+<p id="w240" style="width:240px">The quick brown fox jumps over the lazy dog while a slow red panda watches the river.</p>
+<p id="w320" style="width:320px">The quick brown fox jumps over the lazy dog while a slow red panda watches the river.</p>
+<script>
+function lines(element) { const range = document.createRange(); range.selectNodeContents(element); return range.getClientRects().length; }
+window.__probe = async () => { const out = {}; for (const width of [180,240,320]) { const e = document.getElementById("w" + width), b = e.getBoundingClientRect(); out["width" + width] = { width:b.width, height:b.height, lineCount:lines(e) }; } return out; };
+</script></body></html>

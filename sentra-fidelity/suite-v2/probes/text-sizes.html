@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="category" content="text"><title>text-sizes</title><style>body{margin:24px;background:#fff;color:#111}span{display:inline-block;white-space:pre}</style></head><body>
+<span id="s11" style="font:11px sans-serif">Hamburgefontsiv 0123456789 WWW iii</span><br>
+<span id="s13" style="font:13px sans-serif">Hamburgefontsiv 0123456789 WWW iii</span><br>
+<span id="s16" style="font:16px sans-serif">Hamburgefontsiv 0123456789 WWW iii</span><br>
+<span id="s20" style="font:20px sans-serif">Hamburgefontsiv 0123456789 WWW iii</span><br>
+<span id="s24" style="font:24px sans-serif">Hamburgefontsiv 0123456789 WWW iii</span><br>
+<span id="s32" style="font:32px sans-serif">Hamburgefontsiv 0123456789 WWW iii</span>
+<script>
+window.__probe = async () => { const out = {}; for (const size of [11,13,16,20,24,32]) { const e = document.getElementById("s" + size), b = e.getBoundingClientRect(); out["size" + size] = { width:b.width, height:b.height }; } return out; };
+</script></body></html>

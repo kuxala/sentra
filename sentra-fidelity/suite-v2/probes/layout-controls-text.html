@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="category" content="layout"><title>layout-controls-text</title><style>body{margin:24px;background:#fff;color:#111}div{margin:0 0 8px 0}</style></head><body>
+<div><input id="text" value="Sample text 0123"></div>
+<div><input id="search" type="search" value="Sample text 0123"></div>
+<div><input id="submit" type="submit" value="Sample text 0123"></div>
+<div><button id="button" type="button">Sample text 0123</button></div>
+<div><select id="select"><option>Sample text 0123</option></select></div>
+<div><textarea id="textarea">Sample text 0123</textarea></div>
+<script>
+window.__probe = async () => { const out = {}; for (const id of ["text","search","submit","button","select","textarea"]) { const e = document.getElementById(id), b = e.getBoundingClientRect(), s = getComputedStyle(e); out[id] = { width:b.width, height:b.height, font:s.fontFamily, fontSize:s.fontSize }; } return out; };
+</script></body></html>
