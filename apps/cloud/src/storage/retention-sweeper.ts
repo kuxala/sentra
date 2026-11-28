@@ -11,6 +11,10 @@ export interface RetentionSweeper {
   stop: () => void;
 }
 
+interface ErrorMessageParams {
+  error: unknown;
+}
+
 /**
  * Deletes runs whose `expiresAt` has passed: once immediately, then every `intervalMs`.
  * A failure on one run is logged and the sweep continues. The timer is unref'd, so it never
@@ -58,6 +62,6 @@ export function startRetentionSweeper({ storage, intervalMs, now, log }: Retenti
   };
 }
 
-function errorMessage({ error }: { error: unknown }): string {
+function errorMessage({ error }: ErrorMessageParams): string {
   return error instanceof Error ? error.message : String(error);
 }

@@ -21,6 +21,29 @@ interface StorageFixture {
   storage: DiskRunStorage;
 }
 
+interface CreateMetaParams {
+  cloudRunId: CloudRunId;
+  overrides?: Partial<CloudRunMeta>;
+}
+
+interface ErrnoParams {
+  error: unknown;
+  code: string;
+}
+
+interface PathExistsParams {
+  path: string;
+}
+
+interface WaitForParams {
+  check: () => Promise<boolean>;
+  timeoutMs?: number;
+}
+
+interface SleepParams {
+  ms: number;
+}
+
 async function createFixture(t: TestContext): Promise<StorageFixture> {
   const dataDir = await mkdtemp(join(tmpdir(), "sentra-cloud-storage-"));
   t.after(async () => {
@@ -33,7 +56,7 @@ function newCloudRunId(): CloudRunId {
   return `c${randomBytes(12).toString("hex")}`;
 }
 
-function createMeta({ cloudRunId, overrides }: { cloudRunId: CloudRunId; overrides?: Partial<CloudRunMeta> }): CloudRunMeta {
+function createMeta({ cloudRunId, overrides }: CreateMetaParams): CloudRunMeta {
   return {
     cloudRunId,
     ownerId: "1001",
@@ -64,7 +87,7 @@ function encode(text: string): Uint8Array {
   return new TextEncoder().encode(text);
 }
 
-function isErrno({ error, code }: { error: unknown; code: string }): boolean {
+function isErrno({ error, code }: ErrnoParams): boolean {
   return error instanceof Error && "code" in error && error.code === code;
 }
 
@@ -76,7 +99,7 @@ function isZodError(error: unknown): boolean {
   return error instanceof Error && error.name === "ZodError";
 }
 
-async function pathExists({ path }: { path: string }): Promise<boolean> {
+async function pathExists({ path }: PathExistsParams): Promise<boolean> {
   try {
     await stat(path);
     return true;
@@ -85,7 +108,7 @@ async function pathExists({ path }: { path: string }): Promise<boolean> {
   }
 }
 
-async function waitFor({ check, timeoutMs = 2000 }: { check: () => Promise<boolean>; timeoutMs?: number }): Promise<void> {
+async function waitFor({ check, timeoutMs = 2000 }: WaitForParams): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (await check()) {
@@ -98,7 +121,7 @@ async function waitFor({ check, timeoutMs = 2000 }: { check: () => Promise<boole
   throw new Error("condition was not met in time");
 }
 
-async function sleep({ ms }: { ms: number }): Promise<void> {
+async function sleep({ ms }: SleepParams): Promise<void> {
   await new Promise<void>((resolve) => {
     setTimeout(resolve, ms);
   });
@@ -190,6 +213,37 @@ describe("DiskRunStorage", () => {
       replaced,
       { area: "artifact", path: "run.json", bytes: first.byteLength, sha256: sha256(first) },
     ]);
+  });
+
+  it("keeps receipt paths canonical and one-to-one with the stored file", async (t) => {
+    const { dataDir, storage } = await createFixture(t);
+    const cloudRunId = newCloudRunId();
+    await storage.createRun({ meta: createMeta({ cloudRunId }) });
+    const artifacts = join(dataDir, "cloud-runs", cloudRunId, "artifacts");
+
+    await assert.rejects(
+      storage.putFile({ cloudRunId, area: "artifact", localRunId: null, path: "x%2Fy.txt", bytes: encode("encoded") }),
+      (error: unknown) => isUnsafePath(error),
+    );
+
+    const receipt = await storage.putFile({ cloudRunId, area: "artifact", localRunId: null, path: "x/y.txt", bytes: encode("plain") });
+    assert.equal(receipt.path, "x/y.txt");
+    assert.equal(await readFile(join(artifacts, receipt.path), "utf8"), "plain");
+    assert.deepEqual(await storage.listReceipts({ cloudRunId }), [receipt]);
+    assert.equal(await pathExists({ path: join(artifacts, "x%2Fy.txt") }), false);
+
+    const resolved = await storage.resolveArtifact({ cloudRunId, path: "x/y.txt" });
+    assert.ok(resolved !== null);
+    assert.equal(await readFile(resolved, "utf8"), "plain");
+
+    await assert.rejects(
+      storage.putFile({ cloudRunId, area: "artifact", localRunId: null, path: "%252e%252e/escape.txt", bytes: encode("x") }),
+      (error: unknown) => isUnsafePath(error),
+    );
+    await assert.rejects(
+      storage.resolveArtifact({ cloudRunId, path: "%252e%252e/escape.txt" }),
+      (error: unknown) => isUnsafePath(error),
+    );
   });
 
   it("rejects traversal paths before writing anything", async (t) => {

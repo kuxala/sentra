@@ -9,7 +9,7 @@ import {
   UploadAreaSchema,
   UploadReceiptSchema,
 } from "@sentra/contracts";
-import type { CloudFilePath, CloudRunId, CloudRunMeta, UploadReceipt } from "@sentra/contracts";
+import type { CloudFilePath, CloudRunId, CloudRunMeta, UploadArea, UploadReceipt } from "@sentra/contracts";
 import type {
   CreateRunParams,
   DeleteRunParams,
@@ -42,11 +42,50 @@ interface JsonSchema<Value> {
   safeParse(input: unknown): { success: true; data: Value } | { success: false };
 }
 
-interface ParsedFilePath {
-  /** As the client sent it; this is what the receipt records. */
-  original: CloudFilePath;
-  /** Percent-decoded, used for every filesystem call. */
-  decoded: CloudFilePath;
+interface CloudRunIdParams {
+  cloudRunId: CloudRunId;
+}
+
+interface WriteReceiptsParams {
+  cloudRunId: CloudRunId;
+  receipts: UploadReceipt[];
+}
+
+interface ReadJsonParams<Value> {
+  target: string;
+  schema: JsonSchema<Value>;
+}
+
+interface WriteJsonParams {
+  target: string;
+  value: unknown;
+}
+
+interface PathParams {
+  path: string;
+}
+
+interface TargetParams {
+  target: string;
+}
+
+interface ContainmentParams {
+  base: string;
+  target: string;
+}
+
+interface ReceiptKeyParams {
+  area: UploadArea;
+  path: CloudFilePath;
+}
+
+interface ParseFilePathParams {
+  path: CloudFilePath;
+}
+
+interface ErrnoParams {
+  error: unknown;
+  code: string;
 }
 
 interface ResolvedFile {
@@ -154,7 +193,7 @@ export class DiskRunStorage implements RunStorage {
     if (!isInside({ base: rootReal, target: baseReal })) {
       throw new UnsafePathError(`artifact root escapes the storage root: ${path}`);
     }
-    const fileReal = await realpathOrNull({ path: resolve(baseReal, parsed.decoded) });
+    const fileReal = await realpathOrNull({ path: resolve(baseReal, parsed) });
     if (fileReal === null) {
       return null;
     }
@@ -235,11 +274,11 @@ export class DiskRunStorage implements RunStorage {
   }
 
   /** Schema-validated run folder; callers never build a path from a raw id. */
-  private runFolder({ cloudRunId }: { cloudRunId: CloudRunId }): string {
+  private runFolder({ cloudRunId }: CloudRunIdParams): string {
     return join(this.cloudRunsRoot, CloudRunIdSchema.parse(cloudRunId));
   }
 
-  private async safeRunFolder({ cloudRunId }: { cloudRunId: CloudRunId }): Promise<string> {
+  private async safeRunFolder({ cloudRunId }: CloudRunIdParams): Promise<string> {
     const folder = this.runFolder({ cloudRunId });
     await this.assertContained({ base: this.cloudRunsRoot, target: folder });
     return folder;
@@ -263,20 +302,24 @@ export class DiskRunStorage implements RunStorage {
 
   private async resolveFile(params: FileLocationParams): Promise<ResolvedFile> {
     const base = this.areaBase(params);
-    const parsed = parseFilePath({ path: params.path });
-    const target = resolve(base, parsed.decoded);
+    const path = parseFilePath({ path: params.path });
+    const target = resolve(base, path);
     // Inside the area, and inside the storage root: the second check catches a symlinked
     // run or local-run folder, where the area's own real path is already outside the root.
     await this.assertContained({ base, target });
     await this.assertContained({ base: this.cloudRunsRoot, target });
-    return { base, target, path: parsed.original };
+    return { base, target, path };
   }
 
   /**
    * Lexical check, then realpath of the deepest existing ancestor of both paths. That catches a
    * symlinked parent without requiring the file itself to exist yet (uploads create it).
+   *
+   * This is check-then-act: a local process could swap a parent for a symlink between the check
+   * and the write. Only this process writes under `dataDir`, and a local symlink race is outside
+   * the remote threat model; the uploader cannot create symlinks through this API.
    */
-  private async assertContained({ base, target }: { base: string; target: string }): Promise<void> {
+  private async assertContained({ base, target }: ContainmentParams): Promise<void> {
     if (!isInside({ base, target })) {
       throw new UnsafePathError(`path escapes its storage root: ${target}`);
     }
@@ -287,7 +330,7 @@ export class DiskRunStorage implements RunStorage {
     }
   }
 
-  private async readReceipts({ cloudRunId }: { cloudRunId: CloudRunId }): Promise<UploadReceipt[]> {
+  private async readReceipts({ cloudRunId }: CloudRunIdParams): Promise<UploadReceipt[]> {
     const folder = await this.safeRunFolder({ cloudRunId });
     const raw = await this.readJsonUnknown({ target: join(folder, RECEIPTS_FILE) });
     if (!Array.isArray(raw)) {
@@ -303,12 +346,12 @@ export class DiskRunStorage implements RunStorage {
     return receipts;
   }
 
-  private async writeReceipts({ cloudRunId, receipts }: { cloudRunId: CloudRunId; receipts: UploadReceipt[] }): Promise<void> {
+  private async writeReceipts({ cloudRunId, receipts }: WriteReceiptsParams): Promise<void> {
     const folder = await this.safeRunFolder({ cloudRunId });
     await this.writeJson({ target: join(folder, RECEIPTS_FILE), value: receipts });
   }
 
-  private async readMetaForScan({ cloudRunId }: { cloudRunId: CloudRunId }): Promise<CloudRunMeta | null> {
+  private async readMetaForScan({ cloudRunId }: CloudRunIdParams): Promise<CloudRunMeta | null> {
     try {
       return await this.readMeta({ cloudRunId });
     } catch {
@@ -342,7 +385,7 @@ export class DiskRunStorage implements RunStorage {
     return join(this.idempotencyRoot, `${hash}.json`);
   }
 
-  private async removeIdempotencyEntries({ cloudRunId }: { cloudRunId: CloudRunId }): Promise<void> {
+  private async removeIdempotencyEntries({ cloudRunId }: CloudRunIdParams): Promise<void> {
     let names: string[];
     try {
       names = await readdir(this.idempotencyRoot);
@@ -361,7 +404,7 @@ export class DiskRunStorage implements RunStorage {
     }
   }
 
-  private async readJson<Value>({ target, schema }: { target: string; schema: JsonSchema<Value> }): Promise<Value | null> {
+  private async readJson<Value>({ target, schema }: ReadJsonParams<Value>): Promise<Value | null> {
     const raw = await this.readJsonUnknown({ target });
     if (raw === null) {
       return null;
@@ -370,7 +413,7 @@ export class DiskRunStorage implements RunStorage {
     return parsed.success ? parsed.data : null;
   }
 
-  private async readJsonUnknown({ target }: { target: string }): Promise<unknown | null> {
+  private async readJsonUnknown({ target }: TargetParams): Promise<unknown | null> {
     try {
       return JSON.parse(await readFile(target, "utf8")) as unknown;
     } catch {
@@ -378,11 +421,15 @@ export class DiskRunStorage implements RunStorage {
     }
   }
 
-  private async writeJson({ target, value }: { target: string; value: unknown }): Promise<void> {
+  private async writeJson({ target, value }: WriteJsonParams): Promise<void> {
     await this.atomicWrite({ target, data: `${JSON.stringify(value, null, 2)}\n` });
   }
 
-  /** Temp file in the same directory, then rename: readers never see a half-written file. */
+  /**
+   * Temp file in the same directory, then rename: readers never see a half-written file.
+   * The parent was containment-checked just before this write (check-then-act, see
+   * `assertContained`); only this process writes under `dataDir`.
+   */
   private async atomicWrite({ target, data }: AtomicWriteParams): Promise<void> {
     const folder = dirname(target);
     await mkdir(folder, { recursive: true });
@@ -396,7 +443,7 @@ export class DiskRunStorage implements RunStorage {
     }
   }
 
-  private async unlinkIfPresent({ target }: { target: string }): Promise<void> {
+  private async unlinkIfPresent({ target }: TargetParams): Promise<void> {
     try {
       await unlink(target);
     } catch (error) {
@@ -407,36 +454,34 @@ export class DiskRunStorage implements RunStorage {
   }
 }
 
-function parseFilePath({ path }: { path: CloudFilePath }): ParsedFilePath {
-  const original = CloudFilePathSchema.safeParse(path);
-  if (!original.success) {
+/**
+ * The single canonical path for a file: the schema-validated string is used unchanged for the
+ * filesystem lookup and the receipt. Percent-encoding is refused instead of decoded, so the
+ * receipt, the manifest and the file on disk can never name two different files. The HTTP layer
+ * decodes query values once, before it calls storage.
+ */
+function parseFilePath({ path }: ParseFilePathParams): CloudFilePath {
+  const parsed = CloudFilePathSchema.safeParse(path);
+  if (!parsed.success) {
     throw new UnsafePathError(`unsafe path: ${path}`);
   }
-  let decodedText = path;
-  try {
-    decodedText = decodeURIComponent(path);
-  } catch {
-    // Not a valid percent-encoding, so it carries no encoded traversal either.
-    decodedText = path;
+  if (parsed.data.includes("%")) {
+    throw new UnsafePathError(`percent-encoded path is not accepted: ${path}`);
   }
-  const decoded = CloudFilePathSchema.safeParse(decodedText);
-  if (!decoded.success) {
-    throw new UnsafePathError(`unsafe path: ${path}`);
-  }
-  return { original: original.data, decoded: decoded.data };
+  return parsed.data;
 }
 
 /** Receipts are unique per area and path; a re-upload replaces the previous line. */
-function receiptKey({ area, path }: { area: UploadReceipt["area"]; path: CloudFilePath }): string {
+function receiptKey({ area, path }: ReceiptKeyParams): string {
   return `${area}\n${path}`;
 }
 
-function isInside({ base, target }: { base: string; target: string }): boolean {
+function isInside({ base, target }: ContainmentParams): boolean {
   const path = relative(base, target);
   return path === "" || (!isAbsolute(path) && path !== ".." && !path.startsWith(`..${sep}`));
 }
 
-async function realpathOrNull({ path }: { path: string }): Promise<string | null> {
+async function realpathOrNull({ path }: PathParams): Promise<string | null> {
   try {
     return await realpath(path);
   } catch {
@@ -444,7 +489,7 @@ async function realpathOrNull({ path }: { path: string }): Promise<string | null
   }
 }
 
-async function realpathOfExistingAncestor({ path }: { path: string }): Promise<string | null> {
+async function realpathOfExistingAncestor({ path }: PathParams): Promise<string | null> {
   let current = path;
   for (;;) {
     const resolved = await realpathOrNull({ path: current });
@@ -459,6 +504,6 @@ async function realpathOfExistingAncestor({ path }: { path: string }): Promise<s
   }
 }
 
-function isErrno({ error, code }: { error: unknown; code: string }): boolean {
+function isErrno({ error, code }: ErrnoParams): boolean {
   return error instanceof Error && "code" in error && error.code === code;
 }
