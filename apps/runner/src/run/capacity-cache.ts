@@ -4,6 +4,7 @@ import os from "node:os";
 import { join } from "node:path";
 import { CapacityResultSchema } from "@sentra/contracts";
 import type { CapacityBudgets, CapacityResult, ProfileRef } from "@sentra/contracts";
+import { resolveLaunchMode } from "../browser/local-browser";
 import { collectMachine, computeCapacityFingerprint, validatedTierSlots } from "./capacity";
 import { sentraDirOf, writeJsonAtomic } from "./run-folder";
 
@@ -28,14 +29,13 @@ export interface CapacityCacheKeyParams {
   budgets: CapacityBudgets;
 }
 
-/** Machine (hostname, CPU count, total memory), engine, launch mode and requested slots, plus the workload inputs. */
+/** Machine (hostname, CPU count, total memory), real launch mode and requested slots, plus the workload inputs. */
 export function capacityCacheKey({ headed, requestedBrowserSlots, requestedCeiling, fixtureId, workloadHash, profileMix, budgets }: CapacityCacheKeyParams): string {
   const material = JSON.stringify({
     hostname: os.hostname(),
     logicalCpus: Math.max(1, os.cpus().length),
     memoryBytes: os.totalmem(),
-    engine: "chromium",
-    launchMode: headed ? "headed" : "headless",
+    launchMode: resolveLaunchMode({ headed }),
     requestedBrowserSlots,
     requestedCeiling,
     fixtureId,
