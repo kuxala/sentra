@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
+import type { Ref } from "react";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
@@ -14,6 +15,8 @@ import type { AgentRuntime, FindingRuntime } from "../stream/runState";
 import type { StageFocus } from "./stageLayout";
 
 export interface StageTileProps {
+  /** Forwarded to the root element: AnimatePresence popLayout measures it when the tile leaves. */
+  ref?: Ref<HTMLDivElement>;
   runtime: AgentRuntime;
   time: number;
   focus: StageFocus | null;
@@ -32,7 +35,7 @@ function tileStatus(runtime: AgentRuntime, time: number): AgentScreenStatus {
 }
 
 /** One virtual computer on the stage. Spans 2×2 cells while it holds the focus. */
-export function StageTile({ runtime, time, focus, findings, onToggleFocus, onOpenAgent, onOpenFinding }: StageTileProps) {
+export function StageTile({ ref, runtime, time, focus, findings, onToggleFocus, onOpenAgent, onOpenFinding }: StageTileProps) {
   const agent = findAgent(runtime.agentId);
   const state = agentState(agent, time);
   const focused = focus?.agentId === runtime.agentId;
@@ -41,8 +44,12 @@ export function StageTile({ runtime, time, focus, findings, onToggleFocus, onOpe
 
   return (
     <motion.div
+      ref={ref}
+      layout
+      layoutId={`stage-${agent.id}`}
       initial={{ opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.18 } }}
       transition={TILE_SPRING}
       className={`relative min-h-0 min-w-0 ${focused ? "z-10 col-span-2 row-span-2" : "z-0"}`}
     >

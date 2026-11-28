@@ -1,0 +1,32 @@
+{
+  "name": "FN-GIFT",
+  "profiles": [
+    "desktop-baseline",
+    "mobile-layout"
+  ],
+  "steps": [
+    {
+      "open": "/product/oak-riser"
+    },
+    {
+      "click": "add-to-cart",
+      "expect": "Added 1 to cart"
+    },
+    {
+      "open": "/checkout"
+    },
+    {
+      "expect": "$64.00"
+    },
+    {
+      "click": "giftcard-apply",
+      "expect": "applied"
+    },
+    {
+      "expect": "-$5.00"
+    },
+    {
+      "expect": "$59.00"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ export interface RetiredStripProps {
   onOpenAgent: (agentId: string) => void;
 }
 
-/** Finished agents, shrunk to thumbnails. Each one flies here from its stage tile (shared layoutId). */
+/** Finished agents, shrunk to thumbnails. Layout ids differ from the stage tiles on purpose: a tile is never rendered in both places, and sharing an id caused a ghost. */
 export function RetiredStrip({ agentIds, state, onOpenAgent }: RetiredStripProps) {
   return (
     <AnimatePresence initial={false}>
@@ -39,7 +39,7 @@ export function RetiredStrip({ agentIds, state, onOpenAgent }: RetiredStripProps
                 key={agentId}
                 type="button"
                 layout
-                layoutId={`vm-${agentId}`}
+                layoutId={`strip-${agentId}`}
                 transition={{ type: "spring", stiffness: 260, damping: 32 }}
                 onClick={() => onOpenAgent(agentId)}
                 style={style}

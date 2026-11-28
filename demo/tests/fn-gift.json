@@ -6,13 +6,27 @@
   ],
   "steps": [
     {
-      "open": "/flow-b"
+      "open": "/product/oak-riser"
     },
     {
-      "expect": "$30.00"
+      "click": "add-to-cart",
+      "expect": "Added 1 to cart"
     },
     {
-      "expect": "Redeem $5.00 gift card"
+      "open": "/checkout"
+    },
+    {
+      "expect": "$64.00"
+    },
+    {
+      "click": "giftcard-apply",
+      "expect": "applied"
+    },
+    {
+      "expect": "-$5.00"
+    },
+    {
+      "expect": "$59.00"
     }
   ]
 }

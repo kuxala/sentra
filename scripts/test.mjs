@@ -29,7 +29,7 @@ const ports = {
 
 // Same endpoints scripts/start.mjs waits on. `key` is the service name start.mjs knows (SENTRA_START_ONLY).
 const probes = [
-  { key: "app", label: "demo app", port: ports.app, url: `http://127.0.0.1:${ports.app}/__identity`, check: async (response) => (await response.json()).fixture === "sentra-verification-app" },
+  { key: "app", label: "demo app", port: ports.app, url: `http://127.0.0.1:${ports.app}/__identity`, check: async (response) => (await response.json()).fixture === "sentra-demo-shop" },
   { key: "runner", label: "runner daemon", port: ports.runner, url: `http://127.0.0.1:${ports.runner}/health` },
   { key: "api", label: "API", port: ports.api, url: `http://localhost:${ports.api}/health` },
   { key: "dashboard", label: "dashboard", port: ports.dashboard, url: `http://localhost:${ports.dashboard}/` },
@@ -56,7 +56,7 @@ const IS_WINDOWS = process.platform === "win32";
 const LOOKUP_TIMEOUT_MS = 15_000;
 const STOP_WAIT_MS = 5_000;
 // Command line (or cwd) fragments of Sentra services from ANY checkout. Used only by --replace-stale.
-const STALE_PATTERNS = ["apps/runner/src/server.ts", "apps/runner/src/cli.ts daemon", "scripts/start.mjs", "verification-app/server.mjs", ".demo/app/server.mjs"];
+const STALE_PATTERNS = ["apps/runner/src/server.ts", "apps/runner/src/cli.ts daemon", "scripts/start.mjs", "verification-app/server.mjs", "demo-shop/server.mjs", ".demo/app/server.mjs"];
 
 function run({ command, args }) {
   const result = spawnSync(command, args, { encoding: "utf8", timeout: LOOKUP_TIMEOUT_MS, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });

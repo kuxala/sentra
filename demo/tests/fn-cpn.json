@@ -5,26 +5,35 @@
   ],
   "steps": [
     {
-      "open": "/flow-a"
+      "open": "/product/oak-riser"
     },
     {
-      "expect": "Flow A: cart"
+      "click": "add-to-cart",
+      "expect": "Added 1 to cart"
     },
     {
-      "click": "catalog-load",
-      "expect": "loaded 3"
+      "open": "/product/pen-cup"
     },
     {
-      "click": "add-widget",
-      "expect": "Widget x1"
+      "click": "add-to-cart",
+      "expect": "Added 1 to cart"
     },
     {
-      "click": "add-gadget",
-      "expect": "$20.49"
+      "open": "/cart"
+    },
+    {
+      "expect": "$82.50"
+    },
+    {
+      "type": "coupon-input",
+      "text": "SAVE10"
     },
     {
       "click": "coupon-apply",
-      "expect": "$18.44"
+      "expect": "SAVE10 applied: 10% off"
+    },
+    {
+      "expect": "$74.25"
     }
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "name": "FN-SHOP",
+  "profiles": [
+    "desktop-baseline",
+    "mobile-layout"
+  ],
+  "steps": [
+    {
+      "open": "/shop"
+    },
+    {
+      "expect": "loaded 8"
+    },
+    {
+      "expect": "Oak Monitor Riser"
+    },
+    {
+      "expect": "$64.00"
+    },
+    {
+      "expect": "8 products"
+    }
+  ]
+}
