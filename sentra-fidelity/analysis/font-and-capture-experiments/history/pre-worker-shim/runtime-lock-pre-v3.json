@@ -1,0 +1,17 @@
+{
+  "registeredAt": "2026-11-28T16:57:59.548228+00:00",
+  "image": "sha256:f3936cbe98cb2f79699bf79d583bff910fb87051856c3a1e02e6a22c5b97bbd5",
+  "scope": "Constraint-corrected E7r and final identity supplement E8f",
+  "files": {
+    "src/capture.ts": "61b0dd788deb9a0f1fe0407dbed9d753d4ebf74287a4ce612ca9a2f7bcb5997f",
+    "src/identity.ts": "581f7f12598a2217131c5b42113bdf2d5b2b40256cd0fbf7057e822ede451211",
+    "config/base.conf": "279c4fa7ddff34201f3a2c12ee3dade9f834ed6dd28c07af4cf415ef9839aed9",
+    "config/clones.conf": "eee33d2a39ed3a28868af1dc50fac9ad3652bdddbe126d0a559a2ed55fc967e6",
+    "config/core.conf": "1e5f60e79dd7f6531ccd84a4881a062fc5afb3400fd3d45420d6747d4c7c2d99",
+    "config/none.conf": "9469c7a966841f3385639dc30a7b58ef719b9034c4e7f7ace0349438745d4841",
+    "config/slight.conf": "79b22941fecd2696fc8900994b9d593fb8872c63d91be38763c80cd4afe4fbeb",
+    "split.json": "689789fa8a35251855527adc07c491b2360e707935f81c0c99aec7b454edda68",
+    "build-tools/xvfb-ready": "e1730b514b173ccbba10c3f3d5b3c4360ca4c45485764faf829e7012d6673479",
+    "config/clones-scoped.conf": "d20553aabaff070aa8e5ae497daf4532466ef15b3556ed9708fc21e64f9a38af"
+  }
+}

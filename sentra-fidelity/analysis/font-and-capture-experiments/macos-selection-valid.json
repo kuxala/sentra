@@ -1,0 +1,8 @@
+{
+  "selected": {
+    "id": "E7r",
+    "config": "clones-scoped",
+    "commands": true
+  },
+  "reason": "Hard-constraint correction, not selected using held-out scores"
+}
