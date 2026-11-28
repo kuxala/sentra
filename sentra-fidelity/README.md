@@ -210,7 +210,7 @@ Run `./tools/windows-layout https://example.com ./windows-layout/results/example
 
 This layer reproduces selected Windows vertical font metrics and family choices. It does not reproduce pixels, Windows native controls, missing licensed fonts, macOS, or an entire Windows OS. Segoe UI/system-ui use renamed, patched Selawik; this remains a substitute. Microsoft core fonts download at build time and are not committed. Inlined `data:` fonts are not intercepted; target service workers are blocked to prevent fonts bypassing interception.
 
-[Usage, implementation, evidence and limits](windows-layout/README.md). [Genuine Windows CI](https://github.com/takoshonia/Breakpoint/actions/runs/46177229883). Frozen existing baselines, probes and thresholds are unchanged.
+[Usage, implementation, evidence and limits](windows-layout/README.md). [Genuine Windows CI](https://github.com/takoshonia/Breakpoint/actions/runs/46178912890). Frozen existing baselines, probes and thresholds are unchanged.
 
 | Set | Stock layout | windows-layout | Windows ceiling | Stock text | windows-layout text | Windows ceiling text |
 |---|---:|---:|---:|---:|---:|---:|
