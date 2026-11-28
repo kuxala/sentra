@@ -2,6 +2,10 @@ name: Sentra fidelity v2 baselines
 on:
   workflow_dispatch:
     inputs:
+      identityOnly:
+        type: boolean
+        default: false
+        description: Capture extended genuine identity consistency references
       settingsOnly:
         type: boolean
         default: false
@@ -17,6 +21,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       SETTINGS_ONLY: ${{ inputs.settingsOnly }}
+      IDENTITY_ONLY: ${{ inputs.identityOnly }}
     timeout-minutes: 25
     defaults:
       run:

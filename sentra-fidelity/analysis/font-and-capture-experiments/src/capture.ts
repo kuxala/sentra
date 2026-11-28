@@ -57,7 +57,7 @@ export async function run(options: RunOptions): Promise<string> {
  const flags: string[]=[];
  if(profile?.scrollbarStyle==='overlay') flags.push('--enable-features=OverlayScrollbar,FluentOverlayScrollbar');
  if(profile?.scrollbarStyle==='classic') flags.push('--disable-features=OverlayScrollbar,FluentOverlayScrollbar');
- if(options.experiment==='E5'||options.experiment==='E6'||options.experiment==='E7'||options.experiment==='E8-macos'){const i=flags.findIndex(f=>f.startsWith('--enable-features='));if(i>=0)flags.splice(i,1);flags.push('--enable-features=OverlayScrollbar');}
+ if(options.experiment==='E5'||options.experiment==='E6'||options.experiment==='E7'||(options.experiment?.startsWith('E8')&&profile?.targetOs==='macos')){const i=flags.findIndex(f=>f.startsWith('--enable-features='));if(i>=0)flags.splice(i,1);flags.push('--enable-features=OverlayScrollbar');}
  if(options.experiment?.startsWith('E8'))flags.push('--remote-debugging-port=0');
  const forced='--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4';
  const ownedServer=await chromium.launchServer({executablePath:executable,headless:!options.headed,args:flags,ignoreDefaultArgs:options.legacy?undefined:['--hide-scrollbars',forced]});
@@ -80,9 +80,9 @@ export async function run(options: RunOptions): Promise<string> {
   const viewport=profile?.viewport??{width:1280,height:900}; const deviceScaleFactor=profile?.deviceScaleFactor??1;
   let expectedIdentity:IdentityOverride|null=null;
   if(profile&&reference){const ua=reference.observations.find(o=>o.probe==='identity-user-agent')!.value as Record<string,Json>;const platform=reference.observations.find(o=>o.probe==='identity-platform')!.value as Record<string,Json>;const hints=reference.observations.find(o=>o.probe==='identity-client-hints')!.value as Record<string,Json>;expectedIdentity={userAgent:String(ua.userAgent),platform:String(platform.platform),userAgentMetadata:hints as Record<string,unknown>};}
-  const isDeep=options.experiment?.startsWith('E8')??false;if(isDeep&&expectedIdentity)deepControl=await deepIdentity({browser,override:expectedIdentity,commandLine:commandLine.arguments});
-  const identityPreflight=await preflight({browser,expected:expectedIdentity,deep:isDeep,alreadyControlled:Boolean(deepControl)}).catch(e=>({passed:false,passedCount:0,total:8,checks:[],errors:[String(e)]}));
-  await writeFile(resolve(output,'identity-preflight.json'),JSON.stringify(identityPreflight,null,2)+'\n');
+  const isDeep=options.experiment?.startsWith('E8')??false;if(isDeep&&expectedIdentity)deepControl=await deepIdentity({browser,override:expectedIdentity,commandLine:commandLine.arguments,workerShim:process.env.SENTRA_WORKER_IDENTITY_SHIM==='1'});
+  const identityPreflight=await preflight({browser,expected:expectedIdentity,deep:isDeep,alreadyControlled:Boolean(deepControl),extended:process.env.SENTRA_WORKER_IDENTITY_SHIM==='1'}).catch(e=>({passed:false,passedCount:0,total:8,checks:[],errors:[String(e)]}));
+  await writeFile(resolve(output,'identity-preflight.json'),JSON.stringify({...identityPreflight as Record<string,unknown>,attachedTargets:deepControl?.records??[]},null,2)+'\n');
   if(isDeep&&!(identityPreflight as {passed:boolean}).passed)throw Error('Identity preflight failed; no E8 profile observations were captured');
   const context=await browser.newContext({viewport,deviceScaleFactor,hasTouch:profile?.touch??false});
   await context.route('**/*',route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort('blockedbyclient'));
@@ -135,7 +135,7 @@ export async function run(options: RunOptions): Promise<string> {
    finally { await page.close(); }
   }
   let suiteRevision='unknown';try {suiteRevision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();}catch {/* Source archive without git metadata. */}
-  const result={schema:1,captureContract:'fidelity-v2-font-capture',commandLine,experimentalSettings:{experiment:options.experiment,commands:options.commands,legacy:options.legacy,imageId:process.env.SENTRA_IMAGE_ID??null,fontconfig:process.env.FONTCONFIG_FILE??null},fontPreferences,fontProof,identityPreflight,identityTargets:deepControl?.records??[],id:basename(output),capturedAt:new Date().toISOString(),mode:profile?'profile':'real',hostOs:hostOs(),osRelease:release(),architecture:arch(),chromeVersion,chromeMajor,executable,headless:!options.headed,viewport,deviceScaleFactor,suiteHash,harnessHash,suiteRevision,profile,baselineSource,applied,limitations,observations};
+  const result={schema:1,captureContract:'fidelity-v2-font-capture',commandLine,experimentalSettings:{workerShim:process.env.SENTRA_WORKER_IDENTITY_SHIM==='1',experiment:options.experiment,commands:options.commands,legacy:options.legacy,imageId:process.env.SENTRA_IMAGE_ID??null,fontconfig:process.env.FONTCONFIG_FILE??null},fontPreferences,fontProof,identityPreflight,identityTargets:deepControl?.records??[],id:basename(output),capturedAt:new Date().toISOString(),mode:profile?'profile':'real',hostOs:hostOs(),osRelease:release(),architecture:arch(),chromeVersion,chromeMajor,executable,headless:!options.headed,viewport,deviceScaleFactor,suiteHash,harnessHash,suiteRevision,profile,baselineSource,applied,limitations,observations};
   await writeFile(resolve(output,'run.json'),JSON.stringify(result,null,2)+'\n');
   // V1 latest pointers are deliberately untouched.
   console.log(JSON.stringify({output,chromeVersion,hostOs:hostOs(),probes:observations.length,errors:observations.filter(o=>o.error).length}));

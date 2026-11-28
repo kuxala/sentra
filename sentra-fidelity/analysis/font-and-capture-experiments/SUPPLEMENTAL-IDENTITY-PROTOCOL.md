@@ -1,0 +1,9 @@
+# Supplemental E8b — declared before execution and before operator unblinding
+
+The original native-CDP-only E8 failed (5/8): dedicated workers retained navigator.platform; shared/service workers retained userAgent and platform. Original failures and decisions remain immutable. Original automatic scoring produced sealed held-out files, but no held-out counts/values have been viewed by the operator or used to choose settings. Font/hinting selection stays frozen. No corpus, baseline or cutoff changes.
+
+Unlike original E8's deliberately native-only implementation, E8b tests an explicit, detectable JavaScript API shim in paused worker contexts. This is allowed by the task's no-Chromium-source-patch constraint, but is NOT native OS behavior or an undetectable fingerprint. The sole profile change from E8 is worker getters for userAgent/platform before worker application code resumes. CDP still sets network identity/client hints. Record target-attach/override errors and verify rather than assume effects.
+
+Strengthen the preflight for this supplement: compare UA/platform and all requested hint values (including brands/fullVersionList/formFactors), plus post-initialization fetch UA and low-entropy platform headers, on page, same/cross-origin frame, popup, second context, dedicated/shared/service worker. Any discrepancy fails before probe capture. Capture matching genuine extended-gate references on native Windows/macOS and stock Linux. Initial navigation/header races, additional navigator fields, anti-spoofing/property descriptors and full fingerprint equivalence are outside coverage.
+
+No font/profile choices may be changed using held-out results. This supplement addresses a known identity mechanism on an explicitly declared training/preflight surface set; it does not supply fresh held-out identity or input coverage. Preserve original E8 as failed, even if E8b succeeds.

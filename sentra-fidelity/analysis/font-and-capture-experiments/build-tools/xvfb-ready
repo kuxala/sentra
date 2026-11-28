@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+Xvfb :99 -screen 0 1400x1100x24 -nolisten tcp -ac >/tmp/sentra-xvfb.log 2>&1 &
+xvfb_pid=$!
+trap 'kill "$xvfb_pid" 2>/dev/null || true' EXIT INT TERM
+count=0
+while [ ! -S /tmp/.X11-unix/X99 ]; do
+ count=$((count+1))
+ if [ "$count" -ge 100 ]; then cat /tmp/sentra-xvfb.log >&2; exit 1; fi
+ kill -0 "$xvfb_pid"
+ sleep 0.1
+done
+export DISPLAY=:99
+"$@"

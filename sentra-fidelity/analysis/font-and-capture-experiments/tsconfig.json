@@ -1,1 +1,1 @@
-{"extends":"../../tsconfig.json","include":["src/**/*.ts"],"compilerOptions":{"noEmit":true}}
+{"extends":"../../tsconfig.json","include":["src/**/*.ts","reporting/**/*.ts"],"compilerOptions":{"noEmit":true}}
