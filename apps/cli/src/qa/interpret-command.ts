@@ -18,18 +18,18 @@ const EXPLAIN_MAX_CHARS = 80;
 const MAX_TEST_NAMES = 20;
 
 /** Keys are the words after punctuation is dropped (`double-click` becomes `doubleclick`). */
-const PROFILE_WORDS: Record<string, BuiltInProfileId> = {
-  desktop: "desktop-baseline",
-  mobile: "mobile-layout",
-  phone: "mobile-layout",
-  touch: "mobile-layout",
-  slow: "slow-connection",
-  outage: "service-failure",
-  error: "service-failure",
-  failure: "service-failure",
-  impatient: "impatient-user",
-  doubleclick: "impatient-user",
-};
+const PROFILE_WORDS = new Map<string, BuiltInProfileId>([
+  ["desktop", "desktop-baseline"],
+  ["mobile", "mobile-layout"],
+  ["phone", "mobile-layout"],
+  ["touch", "mobile-layout"],
+  ["slow", "slow-connection"],
+  ["outage", "service-failure"],
+  ["error", "service-failure"],
+  ["failure", "service-failure"],
+  ["impatient", "impatient-user"],
+  ["doubleclick", "impatient-user"],
+]);
 
 const IGNORED_WORDS = new Set(["on", "as", "the", "a", "an", "and", "with", "flow", "page"]);
 
@@ -111,7 +111,7 @@ function scopedCandidate({ text }: ScopedCandidateInput): ParsedCommand {
     if (word.length === 0) {
       continue;
     }
-    const profile = PROFILE_WORDS[word];
+    const profile = PROFILE_WORDS.get(word);
     if (profile !== undefined) {
       if (!profiles.includes(profile)) {
         profiles.push(profile);
