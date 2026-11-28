@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/takoshonia/Breakpoint/actions/runs/46159047168",
+  "sourceCommit": "964b50576aee1c41784d3d8587468a61eda5bf44",
+  "artifacts": [
+    "fidelity-linux",
+    "fidelity-windows",
+    "fidelity-macos"
+  ],
+  "purpose": "Unmodified genuine OS baselines distributed so profile and score commands work from a clean clone with Chrome major 158. No font files included."
+}

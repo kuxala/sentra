@@ -1,0 +1,243 @@
+{
+  "runId": "2026-11-28-partial",
+  "measuredAt": "2026-11-28T09:30:00.000Z",
+  "requestedCeiling": 10,
+  "hardCeiling": 50,
+  "tiers": [
+    {
+      "status": "validated",
+      "slots": 1,
+      "measured": {
+        "mix": [
+          "desktop-baseline"
+        ],
+        "wallMs": 1123,
+        "executions": 1,
+        "passed": 1,
+        "failed": 0,
+        "timeouts": 0,
+        "peakProcesses": 4,
+        "peakContexts": 1,
+        "peakPages": 1,
+        "idleRssMiB": 320,
+        "peakRssSumMiB": 471,
+        "cpuSecondsTotal": 0.33,
+        "meanCpuPercent": 29,
+        "peakIntervalCpuPercent": 20,
+        "execMsP50": 1123,
+        "execMsMax": 1123,
+        "throughputPerSecond": 0.89,
+        "swapUsedMiBBefore": 2440.69,
+        "swapUsedMiBAfter": 2440.69,
+        "sampleCount": 5
+      }
+    },
+    {
+      "status": "validated",
+      "slots": 2,
+      "measured": {
+        "mix": [
+          "desktop-baseline",
+          "mobile-layout"
+        ],
+        "wallMs": 1068,
+        "executions": 2,
+        "passed": 2,
+        "failed": 0,
+        "timeouts": 0,
+        "peakProcesses": 5,
+        "peakContexts": 2,
+        "peakPages": 2,
+        "idleRssMiB": 292,
+        "peakRssSumMiB": 565,
+        "cpuSecondsTotal": 0.53,
+        "meanCpuPercent": 50,
+        "peakIntervalCpuPercent": 34,
+        "execMsP50": 1068,
+        "execMsMax": 1068,
+        "throughputPerSecond": 1.87,
+        "swapUsedMiBBefore": 2440.69,
+        "swapUsedMiBAfter": 2440.69,
+        "sampleCount": 5
+      }
+    },
+    {
+      "status": "validated",
+      "slots": 5,
+      "measured": {
+        "mix": [
+          "desktop-baseline",
+          "mobile-layout",
+          "slow-connection",
+          "service-failure",
+          "impatient-user"
+        ],
+        "wallMs": 2606,
+        "executions": 5,
+        "passed": 5,
+        "failed": 0,
+        "timeouts": 0,
+        "peakProcesses": 8,
+        "peakContexts": 5,
+        "peakPages": 5,
+        "idleRssMiB": 340,
+        "peakRssSumMiB": 917,
+        "cpuSecondsTotal": 1.15,
+        "meanCpuPercent": 44,
+        "peakIntervalCpuPercent": 58,
+        "execMsP50": 1129,
+        "execMsMax": 2606,
+        "throughputPerSecond": 1.92,
+        "swapUsedMiBBefore": 2440.69,
+        "swapUsedMiBAfter": 2440.69,
+        "sampleCount": 7
+      }
+    },
+    {
+      "status": "validated",
+      "slots": 10,
+      "measured": {
+        "mix": [
+          "desktop-baseline",
+          "mobile-layout",
+          "slow-connection",
+          "service-failure",
+          "impatient-user"
+        ],
+        "wallMs": 2654,
+        "executions": 10,
+        "passed": 10,
+        "failed": 0,
+        "timeouts": 0,
+        "peakProcesses": 13,
+        "peakContexts": 10,
+        "peakPages": 10,
+        "idleRssMiB": 351,
+        "peakRssSumMiB": 1443,
+        "cpuSecondsTotal": 2.1,
+        "meanCpuPercent": 79,
+        "peakIntervalCpuPercent": 104,
+        "execMsP50": 1222,
+        "execMsMax": 2654,
+        "throughputPerSecond": 3.77,
+        "swapUsedMiBBefore": 2432.69,
+        "swapUsedMiBAfter": 2432.69,
+        "sampleCount": 7
+      }
+    },
+    {
+      "status": "validated",
+      "slots": 20,
+      "measured": {
+        "mix": [
+          "desktop-baseline",
+          "mobile-layout",
+          "slow-connection",
+          "service-failure",
+          "impatient-user"
+        ],
+        "wallMs": 2891,
+        "executions": 20,
+        "passed": 20,
+        "failed": 0,
+        "timeouts": 0,
+        "peakProcesses": 23,
+        "peakContexts": 20,
+        "peakPages": 20,
+        "idleRssMiB": 342,
+        "peakRssSumMiB": 2542,
+        "cpuSecondsTotal": 3.98,
+        "meanCpuPercent": 138,
+        "peakIntervalCpuPercent": 142,
+        "execMsP50": 1598,
+        "execMsMax": 2891,
+        "throughputPerSecond": 6.92,
+        "swapUsedMiBBefore": 2432.69,
+        "swapUsedMiBAfter": 2432.69,
+        "sampleCount": 8
+      }
+    },
+    {
+      "status": "untested",
+      "slots": 50,
+      "reason": "Admission rule stopped the ramp: projected peak RSS 5839 MiB exceeds the 5530 MiB limit (90% of the 6144 MiB budget). Not extrapolated."
+    }
+  ],
+  "validatedSlots": 20,
+  "effectiveSlots": 10,
+  "machine": {
+    "os": "macOS",
+    "osVersion": "26.6.2",
+    "arch": "arm64",
+    "cpuModel": "Apple M3",
+    "logicalCpus": 8,
+    "memoryBytes": 17179869184,
+    "node": "24.21.0",
+    "playwright": "1.65.1",
+    "engine": "chromium",
+    "engineVersion": "159.0.8154.6",
+    "launchMode": "headless-shell"
+  },
+  "profileMix": [
+    {
+      "id": "desktop-baseline",
+      "revision": 1,
+      "resolvedHash": "15e5235397f758a9"
+    },
+    {
+      "id": "mobile-layout",
+      "revision": 1,
+      "resolvedHash": "5ca746e87b4b48c3"
+    },
+    {
+      "id": "slow-connection",
+      "revision": 1,
+      "resolvedHash": "bdf64cd507375a0f"
+    },
+    {
+      "id": "service-failure",
+      "revision": 1,
+      "resolvedHash": "a419cba92c4073b5"
+    },
+    {
+      "id": "impatient-user",
+      "revision": 1,
+      "resolvedHash": "cf076efa5f587812"
+    }
+  ],
+  "fingerprint": "e07a91b3c44d5f26",
+  "workload": {
+    "id": "p0-fixture-v1",
+    "hash": "6c1d77e0a3f9b852",
+    "description": "navigate, load, assert, fill, submit, 200 kB fetch, screenshot, server-side side-effect count",
+    "fixtureId": "scratch-fixture",
+    "perExecutionSteps": 8
+  },
+  "topology": {
+    "browserProcesses": 1,
+    "contextsPerBrowser": 20,
+    "pagesPerContext": 1
+  },
+  "budgets": {
+    "maxPeakRssSumMiB": 6144,
+    "maxMeanCpuPercent": 600,
+    "stageDeadlineMs": 120000,
+    "actionTimeoutMs": 10000,
+    "maxSwapGrowthMiB": 256,
+    "admissionRssHeadroom": 0.9
+  },
+  "unsupportedTelemetry": [
+    {
+      "field": "per-context memory",
+      "reason": "not exposed by Chromium here"
+    },
+    {
+      "field": "GPU memory",
+      "reason": "not exposed"
+    },
+    {
+      "field": "host-wide CPU%",
+      "reason": "not sampled"
+    }
+  ]
+}

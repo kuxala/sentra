@@ -1,0 +1,62 @@
+{
+  "runId": "2026-11-28-zero",
+  "repoPath": "/Users/dev/militaryspend",
+  "owner": {
+    "identity": "runner-1",
+    "pid": 4242,
+    "startedAt": "2026-11-28T10:00:00.000Z",
+    "heartbeatAt": "2026-11-28T10:20:00.000Z"
+  },
+  "processes": [
+    {
+      "id": "p-engine",
+      "pid": 4300,
+      "processGroupId": 4300,
+      "startedAt": "2026-11-28T10:01:00.000Z",
+      "kind": "engine",
+      "command": "chrome-headless-shell"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "ctx-1",
+      "engine": "chromium",
+      "processId": "p-engine",
+      "attemptId": "attempt-1",
+      "pageCount": 1,
+      "openedAt": "2026-11-28T10:01:00.000Z",
+      "closedAt": "2026-11-28T10:01:05.000Z"
+    },
+    {
+      "id": "ctx-2",
+      "engine": "chromium",
+      "processId": "p-engine",
+      "attemptId": "attempt-2",
+      "pageCount": 1,
+      "openedAt": "2026-11-28T10:01:06.000Z",
+      "closedAt": "2026-11-28T10:01:20.000Z"
+    },
+    {
+      "id": "ctx-3",
+      "engine": "chromium",
+      "processId": "p-engine",
+      "attemptId": "attempt-3",
+      "pageCount": 1,
+      "openedAt": "2026-11-28T10:01:07.000Z",
+      "closedAt": "2026-11-28T10:01:25.000Z"
+    },
+    {
+      "id": "ctx-4",
+      "engine": "chromium",
+      "processId": "p-engine",
+      "attemptId": "attempt-4",
+      "pageCount": 1,
+      "openedAt": "2026-11-28T10:01:08.000Z",
+      "closedAt": "2026-11-28T10:01:30.000Z"
+    }
+  ],
+  "conditionControls": [],
+  "fixtureInstances": [],
+  "worktrees": [],
+  "ports": []
+}

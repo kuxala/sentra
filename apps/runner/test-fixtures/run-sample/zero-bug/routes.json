@@ -1,0 +1,65 @@
+{
+  "runId": "2026-11-28-zero",
+  "routes": [
+    {
+      "id": "route-cart",
+      "pathPattern": "/cart",
+      "concreteUrls": [
+        "http://localhost:5173/cart"
+      ],
+      "sources": [
+        "repo",
+        "crawl"
+      ],
+      "sourceFiles": [
+        "src/routes/Cart.tsx"
+      ],
+      "dependencyFiles": [
+        "src/lib/orders.ts"
+      ],
+      "mapping": {
+        "status": "complete"
+      }
+    },
+    {
+      "id": "route-checkout",
+      "pathPattern": "/checkout",
+      "concreteUrls": [
+        "http://localhost:5173/checkout"
+      ],
+      "sources": [
+        "repo"
+      ],
+      "sourceFiles": [
+        "src/routes/Checkout.tsx"
+      ],
+      "dependencyFiles": [],
+      "mapping": {
+        "status": "complete"
+      }
+    },
+    {
+      "id": "route-catalog",
+      "pathPattern": "/catalog/:id",
+      "concreteUrls": [],
+      "sources": [
+        "repo"
+      ],
+      "sourceFiles": [
+        "src/routes/Catalog.tsx"
+      ],
+      "dependencyFiles": [],
+      "mapping": {
+        "status": "unknown",
+        "reason": "dynamic import not resolved"
+      }
+    }
+  ],
+  "discoveryLimits": {
+    "maxPages": 50,
+    "maxDepth": 3,
+    "pagesVisited": 4,
+    "truncated": false
+  },
+  "unsupportedRouterDetails": []
+}

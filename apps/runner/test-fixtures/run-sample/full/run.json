@@ -1,0 +1,111 @@
+{
+  "config": {
+    "runId": "2026-11-28-full",
+    "name": "full",
+    "appUrl": "http://localhost:5173",
+    "repoPath": "/Users/dev/militaryspend",
+    "startCommand": "npm run dev -- --port {port}",
+    "portBinding": {
+      "kind": "placeholder"
+    },
+    "engines": [
+      "chromium"
+    ],
+    "profiles": [
+      {
+        "id": "desktop-baseline",
+        "revision": 1,
+        "resolvedHash": "15e5235397f758a9"
+      },
+      {
+        "id": "mobile-layout",
+        "revision": 1,
+        "resolvedHash": "5ca746e87b4b48c3"
+      },
+      {
+        "id": "slow-connection",
+        "revision": 1,
+        "resolvedHash": "bdf64cd507375a0f"
+      },
+      {
+        "id": "service-failure",
+        "revision": 1,
+        "resolvedHash": "a419cba92c4073b5"
+      },
+      {
+        "id": "impatient-user",
+        "revision": 1,
+        "resolvedHash": "cf076efa5f587812"
+      }
+    ],
+    "requestedBrowserSlots": 10,
+    "capacityArtifact": {
+      "path": ".sentra/runs/2026-11-28-full/capacity.json"
+    },
+    "fixture": {
+      "declared": true,
+      "fixtureId": "verification-app",
+      "instanceOwnership": "run-owned-disposable",
+      "stateSeed": "seed-checkout-1",
+      "allowedMutations": [
+        {
+          "method": "POST",
+          "relativePath": "/api/orders"
+        }
+      ]
+    },
+    "browserLocalState": {
+      "supported": true
+    },
+    "scope": {
+      "kind": "all"
+    },
+    "mode": "fix",
+    "agents": [
+      "functional",
+      "chaos",
+      "visual"
+    ],
+    "commitSha": "61b43ed0000000000000000000000000000000aa",
+    "gitStatus": " M src/App.jsx",
+    "sourceFingerprint": {
+      "hash": "a73c9d10e8b2f465",
+      "includesTracked": true,
+      "includesUntracked": true,
+      "exclusions": [
+        ".git",
+        ".sentra",
+        "node_modules",
+        "dist"
+      ]
+    },
+    "startedAt": "2026-11-28T10:00:00.000Z",
+    "executionDeadlineAt": "2026-11-28T10:30:00.000Z",
+    "limits": {
+      "executionBudgetMs": 1800000,
+      "cleanupGraceMs": 120000,
+      "actionTimeoutMs": 10000,
+      "startupTimeoutMs": 60000,
+      "reproTimeoutMs": 60000,
+      "fixAgentTimeoutMs": 300000,
+      "maxModelTestingRoles": 3,
+      "maxFixAuthors": 2
+    }
+  },
+  "state": {
+    "phase": "finished",
+    "endedAt": "2026-11-28T10:21:00.000Z"
+  },
+  "completedPhases": [
+    "preparing",
+    "mapping",
+    "testing",
+    "triage",
+    "reproducing",
+    "fixing",
+    "verifying",
+    "reporting"
+  ],
+  "sourceDrift": null,
+  "updatedAt": "2026-11-28T10:22:00.000Z"
+}

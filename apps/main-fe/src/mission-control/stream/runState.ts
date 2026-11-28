@@ -1,0 +1,80 @@
+import type { Frame, RunEvent, StreamMessage } from "./events";
+
+export type AgentPhase = "provisioning" | "running" | "done";
+
+export interface AgentRuntime {
+  agentId: string;
+  phase: AgentPhase;
+  /** -1 until the first step. */
+  stepIndex: number;
+  action: string | null;
+  frame: Frame;
+}
+
+export interface FindingRuntime {
+  findingId: string;
+  /** Highest lifecycle stage reached. */
+  stage: number;
+  /** When each stage was reached, by stage index. */
+  stageTimes: number[];
+}
+
+export interface RunState {
+  time: number;
+  finished: boolean;
+  /** Agents in provisioning order. */
+  agents: AgentRuntime[];
+  /** Findings in discovery order. */
+  findings: FindingRuntime[];
+  /** Run events received so far, newest first. */
+  log: RunEvent[];
+}
+
+export const INITIAL_RUN_STATE: RunState = { time: 0, finished: false, agents: [], findings: [], log: [] };
+
+const LOG_LIMIT = 60;
+
+function updateAgent(state: RunState, agentId: string, change: Partial<AgentRuntime>): AgentRuntime[] {
+  return state.agents.map((agent) => (agent.agentId === agentId ? { ...agent, ...change } : agent));
+}
+
+function applyEvent(state: RunState, event: RunEvent): RunState {
+  const log = [event, ...state.log].slice(0, LOG_LIMIT);
+  switch (event.type) {
+    case "agent_provisioning":
+      return {
+        ...state,
+        log,
+        agents: [...state.agents, { agentId: event.agentId, phase: "provisioning", stepIndex: -1, action: null, frame: { kind: "simulated" } }],
+      };
+    case "agent_started":
+      return { ...state, log, agents: updateAgent(state, event.agentId, { phase: "running" }) };
+    case "agent_step":
+      return { ...state, log, agents: updateAgent(state, event.agentId, { stepIndex: event.stepIndex, action: event.action, frame: event.frame }) };
+    case "agent_finished":
+      return { ...state, log, agents: updateAgent(state, event.agentId, { phase: "done" }) };
+    case "finding_stage": {
+      const existing = state.findings.find((finding) => finding.findingId === event.findingId);
+      if (!existing) {
+        return { ...state, log, findings: [...state.findings, { findingId: event.findingId, stage: event.stage, stageTimes: [event.at] }] };
+      }
+      const stageTimes = [...existing.stageTimes];
+      stageTimes[event.stage] = event.at;
+      return {
+        ...state,
+        log,
+        findings: state.findings.map((finding) =>
+          finding.findingId === event.findingId ? { ...finding, stage: Math.max(finding.stage, event.stage), stageTimes } : finding,
+        ),
+      };
+    }
+    case "run_finished":
+      return { ...state, log, finished: true };
+  }
+}
+
+export function runReducer(state: RunState, message: StreamMessage): RunState {
+  if (message.type === "reset") return INITIAL_RUN_STATE;
+  if (message.type === "clock") return { ...state, time: message.at };
+  return { ...applyEvent(state, message), time: Math.max(state.time, message.at) };
+}

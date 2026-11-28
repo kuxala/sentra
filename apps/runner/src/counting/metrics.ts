@@ -1,0 +1,156 @@
+import { RunMetricsSchema } from "@sentra/contracts";
+import type { Agent, ExecutionBreakdownRow, MissingArtifact, RunMetrics, RunResources } from "@sentra/contracts";
+import type { ArtifactRead } from "./read-run";
+import { countExecutions, runnerLabelFor } from "./summary";
+import type { RunSummary } from "./summary";
+
+export type BuildMetricsResult = { status: "ok"; metrics: RunMetrics } | { status: "failed"; code: string; message: string };
+
+function describeRead({ read }: { read: ArtifactRead<unknown> }): MissingArtifact | null {
+  if (read.status === "ok") {
+    return null;
+  }
+  if (read.status === "malformed") {
+    return { artifact: read.path, reason: `malformed: ${read.message}` };
+  }
+  switch (read.reason.kind) {
+    case "phase-not-reached":
+      return { artifact: read.path, reason: `phase not reached: ${read.reason.phase}` };
+    case "not-applicable":
+      return null;
+    case "missing":
+      return { artifact: read.path, reason: "missing although its phase completed" };
+  }
+}
+
+function missingArtifactsOf({ summary }: { summary: RunSummary }): MissingArtifact[] {
+  const { model } = summary;
+  const reads: ArtifactRead<unknown>[] = [
+    model.plan,
+    model.routes,
+    model.triage,
+    model.baseline,
+    model.capacity,
+    model.resources,
+    model.steps,
+    model.reproResults,
+    model.verify,
+    ...Object.values(model.findings),
+  ];
+  const worktrees: MissingArtifact[] =
+    model.verify.status === "ok"
+      ? model.verify.value.flatMap((entry) =>
+          entry.worktree?.status === "absent" ? [{ artifact: entry.worktree.path, reason: `retained fix worktree of ${entry.bugId} is not on disk` }] : [],
+        )
+      : [];
+  return [...reads.map((read) => describeRead({ read })).filter((entry): entry is MissingArtifact => entry !== null), ...worktrees];
+}
+
+interface Interval {
+  startMs: number;
+  endMs: number;
+  weight: number;
+}
+
+function peakOverlap({ intervals }: { intervals: Interval[] }): number {
+  const events = intervals.flatMap((interval) => [
+    { at: interval.startMs, delta: interval.weight },
+    { at: interval.endMs, delta: -interval.weight },
+  ]);
+  // Ends sort before starts at the same instant so back-to-back contexts do not count as overlapping.
+  events.sort((left, right) => left.at - right.at || left.delta - right.delta);
+  let current = 0;
+  let peak = 0;
+  for (const event of events) {
+    current += event.delta;
+    peak = Math.max(peak, current);
+  }
+  return peak;
+}
+
+/**
+ * P3 journals every context with open/close times in resources.json and never deletes closed entries, so context
+ * and page peaks are exact overlaps. Processes carry no end time, so the process peak is the number of distinct
+ * engine processes the run owned (journaled engines plus the process ids its contexts referenced).
+ */
+function peaksFrom({ resources, endedAtMs }: { resources: RunResources; endedAtMs: number }): { processes: number; contexts: number; pages: number } {
+  const intervals = resources.contexts.map((context) => ({
+    startMs: Date.parse(context.openedAt),
+    endMs: context.closedAt === null ? endedAtMs : Date.parse(context.closedAt),
+    pageCount: context.pageCount,
+  }));
+  return {
+    processes: new Set([
+      ...resources.processes.filter((process) => process.kind === "engine").map((process) => process.id),
+      ...resources.contexts.flatMap((context) => (context.processId === null ? [] : [context.processId])),
+    ]).size,
+    contexts: peakOverlap({ intervals: intervals.map((interval) => ({ ...interval, weight: 1 })) }),
+    pages: peakOverlap({ intervals: intervals.map((interval) => ({ ...interval, weight: interval.pageCount })) }),
+  };
+}
+
+export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetricsResult {
+  const { model, terminal } = summary;
+  if (terminal.status === "in-progress") {
+    return { status: "failed", code: "run-in-progress", message: `run is still in phase ${terminal.phase}; end or stop it first` };
+  }
+  const missingArtifacts = missingArtifactsOf({ summary });
+  const counts = countExecutions({ executions: summary.executions });
+
+  const groups = new Map<string, ExecutionBreakdownRow>();
+  const agents: { agent: Agent; runner: ReturnType<typeof runnerLabelFor> }[] = [];
+  for (const execution of summary.executions) {
+    const id = `${execution.agent}|${execution.engine}|${execution.profile.resolvedHash}`;
+    if (!groups.has(id)) {
+      const groupCounts = countExecutions({
+        executions: summary.executions.filter((other) => `${other.agent}|${other.engine}|${other.profile.resolvedHash}` === id),
+      });
+      groups.set(id, { agent: execution.agent, engine: execution.engine, profile: execution.profile, ...groupCounts });
+      agents.push({ agent: execution.agent, runner: runnerLabelFor({ summary, agentExecution: execution }) });
+    }
+  }
+
+  const capacity = model.capacity.status === "ok" ? model.capacity.value : null;
+  const endedAtMs = Date.parse(terminal.endedAt);
+  const peaks = model.resources.status === "ok" ? peaksFrom({ resources: model.resources.value, endedAtMs }) : { processes: 0, contexts: 0, pages: 0 };
+  const steps = model.steps.status === "ok" ? model.steps.value : [];
+  const testingAgents = new Set(steps.filter((step) => step.purpose === "test" && step.agent !== "runner").map((step) => step.agent));
+  // P8-A: one retained `fix-<bugId>` worktree per bug (idempotent create), journaled as kind "fix"; one author each.
+  const fixWorktrees = new Set(
+    model.resources.status === "ok" ? model.resources.value.worktrees.filter((entry) => entry.kind === "fix").map((entry) => entry.path) : [],
+  );
+
+  const metrics: RunMetrics = {
+    runId: model.record.config.runId,
+    startedAt: model.record.config.startedAt,
+    endedAt: terminal.endedAt,
+    terminalState: terminal.state,
+    terminalReason: terminal.reason,
+    missingArtifacts,
+    agents,
+    executions: counts,
+    breakdown: [...groups.values()],
+    distinctLogicalScenarios: new Set(summary.executions.map((execution) => execution.scenarioId)).size,
+    concurrency: {
+      requested: model.record.config.requestedBrowserSlots,
+      // Missing measurements imply one slot (contract rule for capacity.json).
+      validated: capacity?.validatedSlots ?? 1,
+      effective: Math.min(capacity?.effectiveSlots ?? 1, model.record.config.requestedBrowserSlots),
+      peakProcesses: peaks.processes,
+      peakContexts: peaks.contexts,
+      peakPages: peaks.pages,
+    },
+    modelRoles: { testingRolesUsed: testingAgents.size, fixAuthorsUsed: fixWorktrees.size },
+    confirmedBugs: summary.confirmed.length,
+    flakyFailures: summary.flaky.length,
+    inconclusiveRetries: summary.inconclusive.length,
+    reprosFailedAsExpected: [...summary.reproByBug.values()].filter((repro) => repro.kind === "fails-as-expected").length,
+    fixesVerified: summary.verifiedBugIds.length,
+    cost: summary.cost,
+  };
+  const parsed = RunMetricsSchema.safeParse(metrics);
+  if (!parsed.success) {
+    return { status: "failed", code: "metrics-invalid", message: parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ") };
+  }
+  return { status: "ok", metrics: parsed.data };
+}

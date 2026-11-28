@@ -1,0 +1,189 @@
+{
+  "runId": "2026-11-28-full",
+  "results": [
+    {
+      "runId": "2026-11-28-full",
+      "executionKey": "CH-DBLS-IU",
+      "scenarioId": "CH-DBLS",
+      "engine": "chromium",
+      "profile": {
+        "id": "impatient-user",
+        "revision": 1,
+        "resolvedHash": "cf076efa5f587812"
+      },
+      "conditionEvidence": [
+        {
+          "id": "ce-1",
+          "executionKey": "CH-DBLS-IU",
+          "attemptId": "CH-DBLS-IU-retry",
+          "profileHash": "cf076efa5f587812",
+          "condition": "api-delay",
+          "scheduledAt": "2026-11-28T10:05:01.000Z",
+          "firedAt": "2026-11-28T10:05:02.100Z",
+          "restoredAt": "2026-11-28T10:05:04.150Z",
+          "trigger": {
+            "kind": "after-step",
+            "stepIndex": 2
+          },
+          "requestMatch": {
+            "method": "POST",
+            "relativePath": "/api/orders",
+            "occurrence": 1
+          },
+          "measurements": [
+            {
+              "metric": "delay-ms",
+              "target": 2000,
+              "observed": 2049
+            }
+          ],
+          "origin": "expected-injection",
+          "cleanup": "restored"
+        }
+      ],
+      "initialObservation": {
+        "observed": "Two orders created after a double click",
+        "screenshotPath": "CH/CH-DBLS-IU-step1.png"
+      },
+      "reason": "retried once on a fresh context",
+      "outcome": "confirmed",
+      "retry": {
+        "attemptId": "CH-DBLS-IU-retry",
+        "evidence": "Order list shows 2 orders",
+        "screenshotPath": null,
+        "status": "fail"
+      },
+      "defectSignature": "duplicate-order-on-double-submit",
+      "bugId": "SN-1"
+    },
+    {
+      "runId": "2026-11-28-full",
+      "executionKey": "CH-DBLS-SC",
+      "scenarioId": "CH-DBLS",
+      "engine": "chromium",
+      "profile": {
+        "id": "slow-connection",
+        "revision": 1,
+        "resolvedHash": "bdf64cd507375a0f"
+      },
+      "conditionEvidence": [],
+      "initialObservation": {
+        "observed": "Failed on first run",
+        "screenshotPath": null
+      },
+      "reason": "retried once on a fresh context",
+      "outcome": "confirmed",
+      "retry": {
+        "attemptId": "CH-DBLS-SC-retry",
+        "evidence": "Order list shows 2 orders",
+        "screenshotPath": null,
+        "status": "fail"
+      },
+      "defectSignature": "duplicate-order-on-double-submit",
+      "bugId": "SN-1"
+    },
+    {
+      "runId": "2026-11-28-full",
+      "executionKey": "VS-CATP-ML",
+      "scenarioId": "VS-CATP",
+      "engine": "chromium",
+      "profile": {
+        "id": "mobile-layout",
+        "revision": 1,
+        "resolvedHash": "5ca746e87b4b48c3"
+      },
+      "conditionEvidence": [],
+      "initialObservation": {
+        "observed": "Grid overflows",
+        "screenshotPath": "VS/VS-CATP-ML-step1.png"
+      },
+      "reason": "retried once on a fresh context",
+      "outcome": "confirmed",
+      "retry": {
+        "attemptId": "VS-CATP-ML-retry",
+        "evidence": "scrollWidth 414 > 390",
+        "screenshotPath": null,
+        "status": "fail"
+      },
+      "defectSignature": "overflow:/catalog:390:.grid",
+      "bugId": "SN-2"
+    },
+    {
+      "runId": "2026-11-28-full",
+      "executionKey": "FN-OFAL-SF",
+      "scenarioId": "FN-OFAL",
+      "engine": "chromium",
+      "profile": {
+        "id": "service-failure",
+        "revision": 1,
+        "resolvedHash": "a419cba92c4073b5"
+      },
+      "conditionEvidence": [
+        {
+          "id": "ce-2",
+          "executionKey": "FN-OFAL-SF",
+          "attemptId": "FN-OFAL-SF-retry",
+          "profileHash": "a419cba92c4073b5",
+          "condition": "api-http-error",
+          "scheduledAt": "2026-11-28T10:05:01.000Z",
+          "firedAt": "2026-11-28T10:05:02.100Z",
+          "restoredAt": "2026-11-28T10:05:04.150Z",
+          "trigger": {
+            "kind": "request",
+            "match": {
+              "method": "GET",
+              "relativePath": "/api/orders",
+              "occurrence": 1
+            }
+          },
+          "requestMatch": {
+            "method": "GET",
+            "relativePath": "/api/orders",
+            "occurrence": 1
+          },
+          "measurements": [],
+          "origin": "expected-injection",
+          "cleanup": "restored"
+        }
+      ],
+      "initialObservation": {
+        "observed": "Orders list empty",
+        "screenshotPath": "FN/FN-OFAL-SF-step1.png"
+      },
+      "reason": "retried once on a fresh context",
+      "outcome": "flaky",
+      "retry": {
+        "attemptId": "FN-OFAL-SF-retry",
+        "evidence": "List recovered after the 503",
+        "screenshotPath": null,
+        "status": "pass"
+      },
+      "defectSignature": null
+    },
+    {
+      "runId": "2026-11-28-full",
+      "executionKey": "VS-FILT-ML",
+      "scenarioId": "VS-FILT",
+      "engine": "chromium",
+      "profile": {
+        "id": "mobile-layout",
+        "revision": 1,
+        "resolvedHash": "5ca746e87b4b48c3"
+      },
+      "conditionEvidence": [],
+      "initialObservation": {
+        "observed": "Filter bar clipped",
+        "screenshotPath": "VS/VS-FILT-ML-step1.png"
+      },
+      "reason": "retried once on a fresh context",
+      "outcome": "inconclusive",
+      "retry": {
+        "attemptId": "VS-FILT-ML-retry",
+        "evidence": "Page closed before geometry was measured",
+        "screenshotPath": null,
+        "status": "error"
+      },
+      "defectSignature": null
+    }
+  ]
+}

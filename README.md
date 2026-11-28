@@ -60,6 +60,7 @@ Hybrid subscription price: **~$197 / $296 / $591 per customer per month at 70 / 
 | `apps/main-fe/` | dashboard: React, Vite, Tailwind, JSON mocks (`npm run dev`, port 5180) |
 | `apps/api/` | HTTP API: Hono on Node, in-memory store (`npm run dev:api`, port 5181) |
 | `packages/contracts/` | Zod schemas shared by everything |
+| `apps/runner/` | `/sentra` runner: local daemon + CLI (`sentra-runner`, port 5182), pinned Playwright 1.65.1 / Chromium 159.0.8154.6; `npm run install:browsers -w @sentra/runner`, then `npm run cli -w @sentra/runner -- daemon start`. all contract commands registered incl. baseline/verify; no end-to-end or real MilitarySpend run proven |
 | `ml/` | all AI training + eval work; scripts run from inside `ml/` (`cd ml && ./.venv-vlm/bin/python step3_gui_eval/...`) |
 | `ml/step3_gui_eval/` | data capture, Claude/floor/oracle eval, MLX vision eval, report |
 | `ml/step4_gui_venus/` | UI-Venus fine-tuning data, RunPod control, pod job, grading |
