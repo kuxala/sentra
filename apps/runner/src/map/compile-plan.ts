@@ -84,6 +84,9 @@ function actionFor({ step }: { step: HandStep }): ScenarioAction {
   if ("click" in step) {
     return { kind: "click", target: { by: "selector", value: selectorFor({ testId: step.click }) }, instruction: `Click ${step.click}`, ...expectationFor({ text: step.expect }) };
   }
+  if ("clickText" in step) {
+    return { kind: "click", target: { by: "text", value: step.clickText }, instruction: `Click text "${step.clickText}"`, ...expectationFor({ text: step.expect }) };
+  }
   if ("type" in step) {
     return { kind: "type", target: { by: "selector", value: selectorFor({ testId: step.type }) }, text: step.text, instruction: `Type into ${step.type}`, ...expectationFor({ text: step.expect }) };
   }
