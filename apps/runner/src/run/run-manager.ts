@@ -405,7 +405,7 @@ export class RunManager implements SessionRunAccess {
       writeJsonAtomic({ path: paths.sourceManifestJson, value: manifest });
 
       journal = ResourceJournal.create({ path: paths.resourcesJson, runId, repoPath, owner, now: this.now });
-      const machine = collectMachine({ engineVersion: readPinnedChromiumVersion(), launchMode: "headless-shell" });
+      const machine = collectMachine({ engineVersion: readPinnedChromiumVersion(), launchMode: validated.headed ? "headed-chromium" : "headless-shell" });
       const capacity = createUncalibratedCapacity({
         runId,
         requestedCeiling: validated.requestedBrowserSlots,
@@ -439,6 +439,7 @@ export class RunManager implements SessionRunAccess {
           startedAt: startedAt.toISOString(),
           executionDeadlineAt: new Date(limits.executionDeadlineMs()).toISOString(),
           limits: validated.limits,
+          ...(validated.headed ? { headed: true } : {}),
         });
 
       const scheduler = new SlotScheduler({ effectiveSlots: 1, now: this.now, onEvent: (event) => this.appendAdmissionEvent({ paths, event }) });
@@ -465,6 +466,7 @@ export class RunManager implements SessionRunAccess {
         developerOwnedApp: false,
       };
       this.pool.setSlotLimit(1);
+      this.pool.setHeaded(validated.headed);
       this.active = active;
       this.startTimers({ active });
 
@@ -957,6 +959,7 @@ export class RunManager implements SessionRunAccess {
         this.active = null;
       }
       this.pool.setSlotLimit(1);
+      this.pool.setHeaded(false);
       return report;
     })();
     return active.finishing;

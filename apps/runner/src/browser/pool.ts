@@ -79,6 +79,7 @@ export class BrowserPool {
   private localBrowser: LocalBrowser | null = null;
   private starting: Promise<LocalBrowser> | null = null;
   private slotLimit = 1;
+  private headed = false;
   private openContexts = 0;
   private openPages = 0;
   private peakContexts = 0;
@@ -91,6 +92,11 @@ export class BrowserPool {
   /** P3 owns the effective limit. Lowering it never closes contexts already admitted. */
   setSlotLimit(limit: number): void {
     this.slotLimit = Math.max(1, Math.min(50, Math.floor(limit)));
+  }
+
+  /** Applies to the next browser launch only; a running browser keeps its mode. The run manager resets it per run. */
+  setHeaded(headed: boolean): void {
+    this.headed = headed;
   }
 
   stats(): PoolStats {
@@ -182,7 +188,7 @@ export class BrowserPool {
     if (this.localBrowser !== null) {
       return this.localBrowser;
     }
-    this.starting ??= startLocalChromium().then((local) => {
+    this.starting ??= startLocalChromium({ headed: this.headed }).then((local) => {
       this.localBrowser = local;
       local.browser.on("disconnected", () => {
         if (this.localBrowser === local) {

@@ -487,6 +487,8 @@ export const RunConfigSchema = z
     startedAt: TimestampSchema,
     executionDeadlineAt: TimestampSchema,
     limits: RunLimitsSchema,
+    /** Real browser windows instead of headless. Absent means headless. */
+    headed: z.boolean().optional(),
   })
   .superRefine((config, ctx) => {
     if (new Set(config.engines).size !== config.engines.length) {
@@ -607,7 +609,7 @@ export const RunnerLabelSchema = z.object({
   browserName: IdSchema,
   browserVersion: IdSchema,
   /** Chromium launch mode; null for engines without one. */
-  launchMode: z.enum(["headless-shell", "chromium-new-headless"]).nullable(),
+  launchMode: z.enum(["headless-shell", "chromium-new-headless", "headed-chromium"]).nullable(),
   /** Diagnostic host OS only. Never evidence of OS or device coverage. */
   os: IdSchema,
   viewport: ViewportSchema,
@@ -1105,7 +1107,7 @@ export const MachineSchema = z.object({
   playwright: IdSchema,
   engine: EngineSchema,
   engineVersion: IdSchema,
-  launchMode: z.enum(["headless-shell", "chromium-new-headless"]).nullable(),
+  launchMode: z.enum(["headless-shell", "chromium-new-headless", "headed-chromium"]).nullable(),
 });
 export type Machine = z.infer<typeof MachineSchema>;
 
@@ -2134,6 +2136,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     fixture: FixtureDeclarationSchema.optional(),
     /** Declares PORT-env support; accepted only after a startup check proves it. Otherwise `{port}` is required. */
     declaresPortEnv: z.boolean().optional(),
+    /** Launch visible Chromium windows instead of headless. Absent means headless. */
+    headed: z.boolean().optional(),
     /** Fixture-only reduced limits; values can only lower the locked defaults. */
     limits: RunLimitsSchema.partial().optional(),
     })

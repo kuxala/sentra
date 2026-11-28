@@ -26,7 +26,7 @@ export class RunFolderService {
     if (record === null) {
       return null;
     }
-    const [metrics, functional, chaos, visual, notes, triage, verifyStates, fixes] = await Promise.all([
+    const [metrics, functional, chaos, visual, notes, triage, verifyStates, fixes, resources] = await Promise.all([
       this.repository.readMetrics({ runId }),
       this.repository.readFindings({ runId, agent: "functional" }),
       this.repository.readFindings({ runId, agent: "chaos" }),
@@ -35,6 +35,7 @@ export class RunFolderService {
       this.repository.readTriage({ runId }),
       this.repository.readVerifyStates({ runId }),
       this.repository.readFixes({ runId }),
+      this.repository.readResources({ runId }),
     ]);
     const bugs: RunBug[] = notes.map(({ frontmatter, body }) => ({
       id: frontmatter.id,
@@ -42,7 +43,8 @@ export class RunFolderService {
       severity: frontmatter.severity,
       status: frontmatter.status,
     }));
-    return { record, metrics, findings: { functional, chaos, visual }, bugs, triage, verifyStates, fixes };
+    const browserContexts = (resources?.contexts ?? []).map(({ openedAt, closedAt }) => ({ openedAt, closedAt }));
+    return { record, metrics, findings: { functional, chaos, visual }, bugs, triage, verifyStates, fixes, browserContexts };
   }
 
   async runExists({ runId }: { runId: string }): Promise<boolean> {

@@ -31,6 +31,7 @@ export interface ValidatedInit {
   fixture: FixtureDeclaration;
   limits: RunLimits;
   declaresPortEnv: boolean;
+  headed: boolean;
 }
 
 export type ValidateInitResult = { ok: true; value: ValidatedInit } | Failure;
@@ -78,6 +79,7 @@ export function validateInitRequest({ request }: { request: RunInitRequest }): V
       fixture: request.fixture ?? { declared: false },
       limits,
       declaresPortEnv: request.declaresPortEnv === true,
+      headed: request.headed === true,
     },
   };
 }

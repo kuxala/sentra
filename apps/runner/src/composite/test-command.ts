@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { HandTestFileSchema, RunnerRequestSchema, ScenarioPlanSchema } from "@sentra/contracts";
-import type { HandTestFile, RunnerCommand, RunnerRequest } from "@sentra/contracts";
+import type { CapacityBudgets, CapacityResult, FixtureDeclaration, HandTestFile, RunnerCommand, RunnerRequest } from "@sentra/contracts";
 import { isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
 import type { OkResponse } from "./daemon-client";
 
@@ -11,10 +11,27 @@ const MAX_DEFERRED_ROUNDS = 5;
 const DEFERRED_RETRY_DELAY_MS = 500;
 const SAFE_RUN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const FRONT_END_DEFAULT_PORT = "5180";
-const TOTAL_STEPS = 11;
+const TOTAL_STEPS = 12;
+const DEFAULT_SLOTS = 4;
+/** Visible windows are heavy and hard to watch; headed runs never ask for more than this. */
+const HEADED_SLOT_CAP = 4;
+const MAX_SLOTS = 50;
+const IDENTITY_TIMEOUT_MS = 3000;
+/** Budgets from the P0 capacity findings (docs/sentra-run/teams/team-a/p0-findings.md). */
+const CALIBRATION_BUDGETS: CapacityBudgets = {
+  maxPeakRssSumMiB: 6144,
+  maxMeanCpuPercent: 600,
+  stageDeadlineMs: 120_000,
+  actionTimeoutMs: 10_000,
+  maxSwapGrowthMiB: 256,
+  admissionRssHeadroom: 0.9,
+};
 const TOTALS_LINE = /^Scenario executions: .*$/m;
 
-const USAGE = `usage: sentra-runner test <files...> --app <url> --repo <path> [--name <name>] [--startCommand '<command with {port}>']`;
+const USAGE = `usage: sentra-runner test <files...> --app <url> --repo <path> [--name <name>] [--startCommand '<command with {port}>'] [--slots <n>] [--headed]`;
+
+const BOOLEAN_FLAGS: readonly string[] = ["headed"];
+const VALUE_FLAGS: readonly string[] = ["app", "repo", "name", "startCommand", "slots"];
 
 interface TestOptions {
   files: string[];
@@ -22,6 +39,8 @@ interface TestOptions {
   repoPath: string;
   name: string;
   startCommand: string;
+  requestedSlots: number;
+  headed: boolean;
 }
 
 type ParseTestArgsResult = { kind: "ok"; options: TestOptions } | { kind: "error"; message: string };
@@ -58,13 +77,17 @@ function parseTestArgs(argv: string[]): ParseTestArgsResult {
       continue;
     }
     const [name = "", inlineValue] = word.slice(2).split("=", 2) as [string, string | undefined];
+    if (BOOLEAN_FLAGS.includes(name) && inlineValue === undefined) {
+      flags.set(name, "true");
+      continue;
+    }
     const value = inlineValue ?? argv[(index += 1)];
     if (value === undefined) {
       return { kind: "error", message: `--${name} needs a value` };
     }
     flags.set(name, value);
   }
-  const unknown = [...flags.keys()].filter((name) => !["app", "repo", "name", "startCommand"].includes(name));
+  const unknown = [...flags.keys()].filter((name) => ![...VALUE_FLAGS, ...BOOLEAN_FLAGS].includes(name));
   if (unknown.length > 0) {
     return { kind: "error", message: `unknown option: --${unknown.join(", --")}` };
   }
@@ -77,6 +100,12 @@ function parseTestArgs(argv: string[]): ParseTestArgsResult {
   if (!SAFE_RUN_NAME.test(name) || name.includes("..")) {
     return { kind: "error", message: `--name must match ${SAFE_RUN_NAME.source} (no ".."), got: ${name}` };
   }
+  const headed = flags.get("headed") === "true" || process.env.SENTRA_HEADED === "1";
+  const slotsRaw = flags.get("slots") ?? process.env.SENTRA_SLOTS ?? String(DEFAULT_SLOTS);
+  const slots = Number(slotsRaw);
+  if (!Number.isInteger(slots) || slots < 1 || slots > MAX_SLOTS) {
+    return { kind: "error", message: `--slots / SENTRA_SLOTS must be an integer 1-${MAX_SLOTS}, got: ${slotsRaw}` };
+  }
   const base = baseDirectory();
   return {
     kind: "ok",
@@ -86,6 +115,8 @@ function parseTestArgs(argv: string[]): ParseTestArgsResult {
       repoPath: resolve(base, repo),
       name,
       startCommand: flags.get("startCommand") ?? DEFAULT_START_COMMAND,
+      requestedSlots: headed ? Math.min(slots, HEADED_SLOT_CAP) : slots,
+      headed,
     },
   };
 }
@@ -182,6 +213,84 @@ function splitExecutionKeys({ planPath, executionKeys }: { planPath: string; exe
   };
 }
 
+interface IdentityBody {
+  fixture?: unknown;
+  seed?: unknown;
+}
+
+/**
+ * Calibration only runs on a declared disposable fixture. The app declares itself through `/__identity`
+ * (the verification fixture does); anything else stays undeclared and keeps one slot.
+ */
+async function declareFixtureFromIdentity({ appUrl }: { appUrl: string }): Promise<FixtureDeclaration> {
+  try {
+    const response = await fetch(new URL("/__identity", appUrl), { signal: AbortSignal.timeout(IDENTITY_TIMEOUT_MS) });
+    if (!response.ok) {
+      return { declared: false };
+    }
+    const body = (await response.json()) as IdentityBody;
+    if (typeof body.fixture !== "string" || body.fixture === "") {
+      return { declared: false };
+    }
+    return {
+      declared: true,
+      fixtureId: body.fixture,
+      instanceOwnership: "run-owned-disposable",
+      stateSeed: typeof body.seed === "string" && body.seed !== "" ? body.seed : "default",
+      allowedMutations: [],
+    };
+  } catch {
+    return { declared: false };
+  }
+}
+
+interface CalibrateParams {
+  run: TestRun;
+  runId: string;
+  fixture: FixtureDeclaration;
+  requestedSlots: number;
+}
+
+/** Runs `capacity calibrate` and prints the effective slot count. Any failure falls back to the measured cap (1) and says why. */
+async function calibrateCapacity({ run, runId, fixture, requestedSlots }: CalibrateParams): Promise<number> {
+  if (requestedSlots === 1) {
+    console.log("      effective browser slots: 1 (1 requested, calibration not needed)");
+    return 1;
+  }
+  if (!fixture.declared) {
+    console.log("      calibration skipped: the app does not declare a disposable fixture (/__identity), so capacity stays unmeasured");
+    console.log("      effective browser slots: 1");
+    return 1;
+  }
+  try {
+    const { capacity } = await run.call({
+      command: "capacity calibrate",
+      fields: { runId, fixtureId: fixture.fixtureId, requestedCeiling: requestedSlots, budgets: CALIBRATION_BUDGETS },
+    });
+    printCalibration({ capacity, requestedSlots });
+    return capacity.effectiveSlots;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    console.log(`      calibration failed, using the measured cap of 1 slot: ${reason}`);
+    console.log("      effective browser slots: 1");
+    return 1;
+  }
+}
+
+function printCalibration({ capacity, requestedSlots }: { capacity: CapacityResult; requestedSlots: number }): void {
+  for (const tier of capacity.tiers) {
+    if (tier.status !== "validated") {
+      console.log(`      tier ${tier.slots}: ${tier.status}: ${tier.reason}`);
+    }
+  }
+  const validated = capacity.tiers.filter((tier) => tier.status === "validated").map((tier) => tier.slots);
+  console.log(`      validated tiers: ${validated.length > 0 ? validated.join(", ") : "none"}`);
+  if (capacity.effectiveSlots < requestedSlots) {
+    console.log(`      measured cap ${capacity.effectiveSlots} is below the ${requestedSlots} requested`);
+  }
+  console.log(`      effective browser slots: ${capacity.effectiveSlots} (requested ${requestedSlots})`);
+}
+
 interface ExecuteParams {
   run: TestRun;
   options: TestOptions;
@@ -199,7 +308,8 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
   run.announce("recover stale run resources");
   await run.call({ command: "run recover", fields: { repoPath: options.repoPath } });
 
-  run.announce(`run init (${options.name}, report-only)`);
+  run.announce(`run init (${options.name}, report-only, ${options.headed ? "headed" : "headless"}, ${options.requestedSlots} slot(s) requested)`);
+  const fixture = await declareFixtureFromIdentity({ appUrl: options.appUrl });
   const init = await run.call({
     command: "run init",
     fields: {
@@ -211,11 +321,17 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
       mode: "report-only",
       agents: ["functional", "chaos"],
       engines: ["chromium"],
+      requestedBrowserSlots: options.requestedSlots,
+      fixture,
+      ...(options.headed ? { headed: true } : {}),
     },
   });
   const runId = init.record.config.runId;
   onRunInitialized(runId);
   console.log(`      run ${runId}`);
+
+  run.announce("calibrate browser capacity");
+  const effectiveSlots = await calibrateCapacity({ run, runId, fixture, requestedSlots: options.requestedSlots });
 
   run.announce("map the app");
   await run.call({ command: "run phase", fields: { runId, phase: "mapping" } });
@@ -237,7 +353,7 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
     executionKeys: compiled.executionKeys,
   });
   await runUntilSettled({ run, runId, executionKeys: baselineKeys });
-  run.announce("test: remaining profiles");
+  run.announce(`test: remaining profiles (up to ${effectiveSlots} in parallel)`);
   await runUntilSettled({ run, runId, executionKeys: otherKeys });
 
   run.announce("route coverage");
@@ -259,6 +375,7 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
   if (totals !== undefined) {
     console.log(totals);
   }
+  console.log(`Browser slots: effective ${effectiveSlots}, requested ${options.requestedSlots}, ${options.headed ? "headed" : "headless"}`);
   console.log("npm test does not triage failures (no model). FAIL rows stay failed; npm run demo:verify triages, reproduces, fixes and verifies the coupon bug.");
 
   run.announce("end run");

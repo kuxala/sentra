@@ -62,6 +62,11 @@ type Playback =
   | { kind: "replay"; startedWallMs: number }
   | { kind: "paused"; frozenMs: number; resumeAs: "live" | "replay" };
 
+interface RunPlayback {
+  runId: string | null;
+  playback: Playback;
+}
+
 export interface LiveRun {
   connection: LiveConnection;
   snapshot: LiveRunSnapshot | null;
@@ -112,11 +117,17 @@ function viewPositionMs(params: PositionParams): number {
 export function useLiveRun(): LiveRun {
   const [connection, setConnection] = useState<LiveConnection>({ kind: "loading" });
   const [selection, dispatch] = useReducer(reduceSelection, null);
-  const [playback, setPlayback] = useState<Playback>({ kind: "live" });
+  const [playbackState, setPlaybackState] = useState<RunPlayback>({ runId: null, playback: { kind: "live" } });
   const [wallMs, setWallMs] = useState(() => Date.now());
   const [pollTick, setPollTick] = useState(0);
 
   const runId = selection?.item.runId ?? null;
+  // Playback belongs to one run: a different (newer) run always opens at its live edge, a finished one at its end state.
+  const playback: Playback = playbackState.runId === runId ? playbackState.playback : { kind: "live" };
+  const setPlayback = useCallback(
+    (next: Playback) => setPlaybackState({ runId, playback: next }),
+    [runId],
+  );
   const updatedAt = selection?.item.updatedAt ?? null;
   const ended = selection ? selection.item.endedState !== null : false;
   const reloadKey = selection?.reloadKey ?? 0;
@@ -224,14 +235,14 @@ export function useLiveRun(): LiveRun {
     } else {
       setPlayback({ kind: "paused", frozenMs: positionMs, resumeAs: playback.kind });
     }
-  }, [playback, positionMs, selection]);
+  }, [playback, positionMs, selection, setPlayback]);
 
   const restart = useCallback(() => {
     const now = Date.now();
     setWallMs(now);
     dispatch({ type: "reload" });
     setPlayback({ kind: "replay", startedWallMs: now });
-  }, []);
+  }, [setPlayback]);
 
   const finished = snapshot?.state.finished ?? false;
   const playing = playback.kind !== "paused" && !finished;
