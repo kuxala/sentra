@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { HandTestFileSchema, RunnerRequestSchema, ScenarioPlanSchema } from "@sentra/contracts";
 import type { CapacityBudgets, CapacityResult, FixtureDeclaration, HandTestFile, RunnerCommand, RunnerRequest } from "@sentra/contracts";
+import { runPathsFor } from "../run/run-folder";
 import { isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
 import type { OkResponse } from "./daemon-client";
 
@@ -47,6 +48,26 @@ interface TestOptions {
 type ParseTestArgsResult = { kind: "ok"; options: TestOptions } | { kind: "error"; message: string };
 
 type LoadTestsResult = { kind: "ok"; tests: HandTestFile[] } | { kind: "error"; message: string };
+
+/** One hand-test run as a function call: the same sequence as `sentra-runner test`, without argv parsing. */
+export interface RunHandTestsParams {
+  tests: HandTestFile[];
+  appUrl: string;
+  repoPath: string;
+  name: string;
+  startCommand: string;
+  requestedSlots: number;
+  headed: boolean;
+  recalibrate: boolean;
+  /** Print the "npm test does not triage failures" hint; only the demo composite wants it. */
+  printDemoHints: boolean;
+  /** Printed as `Dashboard: <url>` after a successful run; null skips the line. */
+  dashboardUrl: string | null;
+}
+
+export type RunHandTestsResult =
+  | { kind: "ok"; runId: string; runFolder: string; reportPath: string | null; totalsLine: string | null; effectiveSlots: number }
+  | { kind: "failed"; code: string; message: string; runId: string | null };
 
 /** A runner command that answered `ok: false`, or a precondition of the composite that failed. */
 class CompositeError extends Error {
@@ -298,37 +319,43 @@ function printCalibration({ capacity, requestedSlots }: { capacity: CapacityResu
 
 interface ExecuteParams {
   run: TestRun;
-  options: TestOptions;
-  tests: HandTestFile[];
+  params: RunHandTestsParams;
   onRunInitialized: (runId: string) => void;
 }
 
-/** Runs the whole sequence; returns the absolute report path. */
-async function execute({ run, options, tests, onRunInitialized }: ExecuteParams): Promise<string | null> {
+interface ExecuteResult {
+  runId: string;
+  reportPath: string | null;
+  totalsLine: string | null;
+  effectiveSlots: number;
+}
+
+/** Runs the whole sequence; returns the run id, the absolute report path, the totals line and the measured slots. */
+async function execute({ run, params, onRunInitialized }: ExecuteParams): Promise<ExecuteResult> {
   run.announce("runner daemon");
   const daemon = await startDaemon({ port: resolveDaemonPort(), foreground: false });
   if (!daemon.ok) {
     throw new CompositeError({ code: daemon.error.code, message: daemon.error.message });
   }
   run.announce("recover stale run resources");
-  await run.call({ command: "run recover", fields: { repoPath: options.repoPath } });
+  await run.call({ command: "run recover", fields: { repoPath: params.repoPath } });
 
-  run.announce(`run init (${options.name}, report-only, ${options.headed ? "headed" : "headless"}, ${options.requestedSlots} slot(s) requested)`);
-  const fixture = await declareFixtureFromIdentity({ appUrl: options.appUrl });
+  run.announce(`run init (${params.name}, report-only, ${params.headed ? "headed" : "headless"}, ${params.requestedSlots} slot(s) requested)`);
+  const fixture = await declareFixtureFromIdentity({ appUrl: params.appUrl });
   const init = await run.call({
     command: "run init",
     fields: {
-      name: options.name,
-      appUrl: options.appUrl,
-      repoPath: options.repoPath,
-      startCommand: options.startCommand,
+      name: params.name,
+      appUrl: params.appUrl,
+      repoPath: params.repoPath,
+      startCommand: params.startCommand,
       scope: { kind: "all" },
       mode: "report-only",
       agents: ["functional", "chaos"],
       engines: ["chromium"],
-      requestedBrowserSlots: options.requestedSlots,
+      requestedBrowserSlots: params.requestedSlots,
       fixture,
-      ...(options.headed ? { headed: true } : {}),
+      ...(params.headed ? { headed: true } : {}),
     },
   });
   const runId = init.record.config.runId;
@@ -336,14 +363,14 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
   console.log(`      run ${runId}`);
 
   run.announce("calibrate browser capacity");
-  const effectiveSlots = await calibrateCapacity({ run, runId, fixture, requestedSlots: options.requestedSlots, recalibrate: options.recalibrate });
+  const effectiveSlots = await calibrateCapacity({ run, runId, fixture, requestedSlots: params.requestedSlots, recalibrate: params.recalibrate });
 
   run.announce("map the app");
   await run.call({ command: "run phase", fields: { runId, phase: "mapping" } });
   await run.call({ command: "map", fields: { runId } });
 
-  run.announce(`compile ${tests.length} hand-written test(s) into the plan`);
-  const compiled = await run.call({ command: "plan compile", fields: { runId, tests } });
+  run.announce(`compile ${params.tests.length} hand-written test(s) into the plan`);
+  const compiled = await run.call({ command: "plan compile", fields: { runId, tests: params.tests } });
   const validation = await run.call({ command: "plan validate", fields: { runId } });
   if (!validation.valid) {
     throw new CompositeError({ code: "plan-invalid", message: `plan validate: ${validation.issues.join("; ")}` });
@@ -354,7 +381,7 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
   run.announce("test: baseline executions first");
   await run.call({ command: "run phase", fields: { runId, phase: "testing" } });
   const { baselineKeys, otherKeys } = splitExecutionKeys({
-    planPath: isAbsolute(compiled.planPath) ? compiled.planPath : resolve(options.repoPath, compiled.planPath),
+    planPath: isAbsolute(compiled.planPath) ? compiled.planPath : resolve(params.repoPath, compiled.planPath),
     executionKeys: compiled.executionKeys,
   });
   await runUntilSettled({ run, runId, executionKeys: baselineKeys });
@@ -389,12 +416,14 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
   if (totals !== undefined) {
     console.log(totals);
   }
-  console.log(`Browser slots: effective ${effectiveSlots}, requested ${options.requestedSlots}, ${options.headed ? "headed" : "headless"}`);
-  console.log("npm test does not triage failures (no model). FAIL rows stay failed; npm run demo:verify triages, reproduces, fixes and verifies the coupon bug.");
+  console.log(`Browser slots: effective ${effectiveSlots}, requested ${params.requestedSlots}, ${params.headed ? "headed" : "headless"}`);
+  if (params.printDemoHints) {
+    console.log("npm test does not triage failures (no model). FAIL rows stay failed; npm run demo:verify triages, reproduces, fixes and verifies the coupon bug.");
+  }
 
   run.announce("end run");
   await run.call({ command: "run end", fields: { runId, state: "finished" } });
-  return reportPath === null ? null : resolve(reportPath);
+  return { runId, reportPath: reportPath === null ? null : resolve(reportPath), totalsLine: totals ?? null, effectiveSlots };
 }
 
 async function failRun({ run, runId, error }: { run: TestRun; runId: string | null; error: CompositeError }): Promise<void> {
@@ -410,6 +439,45 @@ async function failRun({ run, runId, error }: { run: TestRun; runId: string | nu
   }
 }
 
+/**
+ * Runs hand-written tests end to end and returns a typed result instead of exiting. The argv command
+ * (`runTestCommand`) and other workspaces (the CLI) share this sequence; it still prints its progress lines.
+ */
+export async function runHandTests(params: RunHandTestsParams): Promise<RunHandTestsResult> {
+  if (!SAFE_RUN_NAME.test(params.name) || params.name.includes("..")) {
+    return { kind: "failed", code: "invalid-request", message: `name must match ${SAFE_RUN_NAME.source} (no ".."), got: ${params.name}`, runId: null };
+  }
+  if (!Number.isInteger(params.requestedSlots) || params.requestedSlots < 1 || params.requestedSlots > MAX_SLOTS) {
+    return { kind: "failed", code: "invalid-request", message: `requestedSlots must be an integer 1-${MAX_SLOTS}, got: ${params.requestedSlots}`, runId: null };
+  }
+  const run = new TestRun(resolveDaemonPort(), TOTAL_STEPS);
+  let runId: string | null = null;
+  try {
+    const executed = await execute({
+      run,
+      params,
+      onRunInitialized: (initialized) => {
+        runId = initialized;
+      },
+    });
+    if (params.dashboardUrl !== null) {
+      console.log(`Dashboard: ${params.dashboardUrl}`);
+    }
+    return {
+      kind: "ok",
+      runId: executed.runId,
+      runFolder: runPathsFor({ repoPath: params.repoPath, runId: executed.runId }).runFolder,
+      reportPath: executed.reportPath,
+      totalsLine: executed.totalsLine,
+      effectiveSlots: executed.effectiveSlots,
+    };
+  } catch (error) {
+    const failure = error instanceof CompositeError ? error : new CompositeError({ code: "transport-error", message: error instanceof Error ? error.message : String(error) });
+    await failRun({ run, runId, error: failure });
+    return { kind: "failed", code: failure.code, message: failure.message, runId };
+  }
+}
+
 export async function runTestCommand(argv: string[]): Promise<number> {
   const parsed = parseTestArgs(argv);
   if (parsed.kind === "error") {
@@ -421,23 +489,21 @@ export async function runTestCommand(argv: string[]): Promise<number> {
     console.error(`invalid test file: ${loaded.message}`);
     return 2;
   }
-  const run = new TestRun(resolveDaemonPort(), TOTAL_STEPS);
-  let runId: string | null = null;
-  try {
-    const reportPath = await execute({
-      run,
-      options: parsed.options,
-      tests: loaded.tests,
-      onRunInitialized: (initialized) => {
-        runId = initialized;
-      },
-    });
-    console.log(`Dashboard: http://localhost:${process.env.FE_PORT ?? FRONT_END_DEFAULT_PORT}/`);
-    console.log(reportPath === null ? "Report: not built (Python 3 missing); results are in the run folder above" : `Report: ${reportPath}`);
-    return 0;
-  } catch (error) {
-    const failure = error instanceof CompositeError ? error : new CompositeError({ code: "transport-error", message: error instanceof Error ? error.message : String(error) });
-    await failRun({ run, runId, error: failure });
+  const result = await runHandTests({
+    tests: loaded.tests,
+    appUrl: parsed.options.appUrl,
+    repoPath: parsed.options.repoPath,
+    name: parsed.options.name,
+    startCommand: parsed.options.startCommand,
+    requestedSlots: parsed.options.requestedSlots,
+    headed: parsed.options.headed,
+    recalibrate: parsed.options.recalibrate,
+    printDemoHints: true,
+    dashboardUrl: `http://localhost:${process.env.FE_PORT ?? FRONT_END_DEFAULT_PORT}/`,
+  });
+  if (result.kind === "failed") {
     return 1;
   }
+  console.log(result.reportPath === null ? "Report: not built (Python 3 missing); results are in the run folder above" : `Report: ${result.reportPath}`);
+  return 0;
 }
