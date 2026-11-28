@@ -24,10 +24,11 @@ function parseProfile(value: unknown): Profile {
 async function driveInput(options: { page: Page; name: string; modifier: string; touch: boolean }): Promise<void> {
  const {page,name,modifier,touch}=options;
  if(name.startsWith('input-select-all-')) { await page.locator('#editor').focus(); await page.locator('#editor').evaluate((e: HTMLInputElement)=>e.setSelectionRange(e.value.length,e.value.length)); await page.keyboard.press(`${name.endsWith('control')?'Control':'Meta'}+a`); }
- if(name==='input-copy-paste') {
+ if(name==='input-copy-control' || name==='input-copy-meta') {
   await page.evaluate(()=>{ const w=window as unknown as {events:string[]};w.events=[];for(const t of ['copy','paste'])document.addEventListener(t,()=>w.events.push(t)); });
-  await page.locator('#source').focus(); await page.locator('#source').evaluate((e: HTMLInputElement)=>e.select()); await page.keyboard.press(`${modifier}+c`); await page.locator('#destination').focus(); await page.keyboard.press(`${modifier}+v`);
+  await page.locator('#source').focus(); await page.locator('#source').evaluate((e: HTMLInputElement)=>e.select()); await page.keyboard.press(`${name.endsWith('control')?'Control':'Meta'}+c`); await page.locator('#destination').focus(); await page.keyboard.press(`${name.endsWith('control')?'Control':'Meta'}+v`);
  }
+ if(name==='input-profile-modifier') { await page.locator('#editor').focus(); await page.locator('#editor').evaluate((e:HTMLInputElement)=>e.setSelectionRange(e.value.length,e.value.length)); await page.keyboard.press(`${modifier}+a`); }
  if(name==='input-pointer-events') { if(touch) await page.locator('#target').tap(); else await page.locator('#target').click(); }
 }
 export async function run(options: RunOptions): Promise<string> {
@@ -57,7 +58,7 @@ export async function run(options: RunOptions): Promise<string> {
   const viewport=profile?.viewport??{width:1280,height:900}; const deviceScaleFactor=profile?.deviceScaleFactor??1;
   const context=await browser.newContext({viewport,deviceScaleFactor,hasTouch:profile?.touch??false});
   await context.route('**/*',route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort('blockedbyclient'));
-  const applied: string[]=[]; const limitations: string[]=[];
+  const applied: string[]=flags.map(flag=>'launch: '+flag); const limitations: string[]=[];
   if(profile) { limitations.push('Platform identity is not OS equivalence; native OS keyboard bindings, system font rendering and native controls may remain host-specific.'); if(!reference)limitations.push('No same-major genuine target baseline available: this run cannot establish target fidelity.'); }
   const observations: Observation[]=[];
   for(const filename of names) {
