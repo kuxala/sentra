@@ -1,3 +1,5 @@
+import { preflight,deepIdentity } from './identity.js';
+import type { IdentityOverride } from './identity.js';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdir, readFile, readdir, writeFile, access } from 'node:fs/promises';
@@ -60,7 +62,7 @@ export async function run(options: RunOptions): Promise<string> {
  const browser=await chromium.launch({executablePath:executable,headless:!options.headed,args:flags,ignoreDefaultArgs:options.legacy?undefined:['--hide-scrollbars',forced]});
  const browserCdp=await browser.newBrowserCDPSession();const commandLine=await browserCdp.send('Browser.getBrowserCommandLine');
  let server: ReturnType<typeof createServer>|undefined;
- let output: string|undefined;
+ let output: string|undefined;let deepControl:Awaited<ReturnType<typeof deepIdentity>>|null=null;
  try {
   const chromeVersion=browser.version(); const chromeMajor=Number(chromeVersion.split('.')[0]);
   let baselineSource: string|null=null; let reference: Run|undefined;
@@ -75,6 +77,12 @@ export async function run(options: RunOptions): Promise<string> {
   const address=server.address(); if(!address || typeof address==='string') throw new Error('No probe server port');
   const origin=`http://127.0.0.1:${address.port}`;
   const viewport=profile?.viewport??{width:1280,height:900}; const deviceScaleFactor=profile?.deviceScaleFactor??1;
+  let expectedIdentity:IdentityOverride|null=null;
+  if(profile&&reference){const ua=reference.observations.find(o=>o.probe==='identity-user-agent')!.value as Record<string,Json>;const platform=reference.observations.find(o=>o.probe==='identity-platform')!.value as Record<string,Json>;const hints=reference.observations.find(o=>o.probe==='identity-client-hints')!.value as Record<string,Json>;expectedIdentity={userAgent:String(ua.userAgent),platform:String(platform.platform),userAgentMetadata:hints as Record<string,unknown>};}
+  const isDeep=options.experiment?.startsWith('E8')??false;if(isDeep&&expectedIdentity)deepControl=await deepIdentity(browser,expectedIdentity);
+  const identityPreflight=await preflight({browser,expected:expectedIdentity,deep:isDeep,alreadyControlled:Boolean(deepControl)});
+  await writeFile(resolve(output,'identity-preflight.json'),JSON.stringify(identityPreflight,null,2)+'\n');
+  if(isDeep&&!(identityPreflight as {passed:boolean}).passed)throw Error('Identity preflight failed; no E8 profile observations were captured');
   const context=await browser.newContext({viewport,deviceScaleFactor,hasTouch:profile?.touch??false});
   await context.route('**/*',route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort('blockedbyclient'));
   const applied: string[]=flags.map(flag=>'launch: '+flag); const limitations: string[]=[];
@@ -126,12 +134,12 @@ export async function run(options: RunOptions): Promise<string> {
    finally { await page.close(); }
   }
   let suiteRevision='unknown';try {suiteRevision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();}catch {/* Source archive without git metadata. */}
-  const result={schema:1,captureContract:'fidelity-v2-font-capture',commandLine,experimentalSettings:{experiment:options.experiment,commands:options.commands,legacy:options.legacy,imageId:process.env.SENTRA_IMAGE_ID??null,fontconfig:process.env.FONTCONFIG_FILE??null},fontPreferences,fontProof,id:basename(output),capturedAt:new Date().toISOString(),mode:profile?'profile':'real',hostOs:hostOs(),osRelease:release(),architecture:arch(),chromeVersion,chromeMajor,executable,headless:!options.headed,viewport,deviceScaleFactor,suiteHash,harnessHash,suiteRevision,profile,baselineSource,applied,limitations,observations};
+  const result={schema:1,captureContract:'fidelity-v2-font-capture',commandLine,experimentalSettings:{experiment:options.experiment,commands:options.commands,legacy:options.legacy,imageId:process.env.SENTRA_IMAGE_ID??null,fontconfig:process.env.FONTCONFIG_FILE??null},fontPreferences,fontProof,identityPreflight,identityTargets:deepControl?.records??[],id:basename(output),capturedAt:new Date().toISOString(),mode:profile?'profile':'real',hostOs:hostOs(),osRelease:release(),architecture:arch(),chromeVersion,chromeMajor,executable,headless:!options.headed,viewport,deviceScaleFactor,suiteHash,harnessHash,suiteRevision,profile,baselineSource,applied,limitations,observations};
   await writeFile(resolve(output,'run.json'),JSON.stringify(result,null,2)+'\n');
   // V1 latest pointers are deliberately untouched.
   console.log(JSON.stringify({output,chromeVersion,hostOs:hostOs(),probes:observations.length,errors:observations.filter(o=>o.error).length}));
   if(observations.some(o=>o.error)) throw new Error(`Probe failures saved in ${output}/run.json`);
   return output;
- } finally {await browser.close();if(server)await new Promise<void>((done,reject)=>server!.close(e=>e?reject(e):done()));}
+ } finally {await deepControl?.close().catch(()=>undefined);await browser.close();if(server)await new Promise<void>((done,reject)=>server!.close(e=>e?reject(e):done()));}
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) run({real:process.argv.includes('--real'),profileName:argument('--profile'),out:argument('--out'),baseline:argument('--baseline'),headed:process.argv.includes('--headed'),legacy:process.argv.includes('--legacy'),experiment:argument('--experiment'),commands:process.argv.includes('--commands')}).catch(error=>{console.error(String(error));process.exitCode=1;});
