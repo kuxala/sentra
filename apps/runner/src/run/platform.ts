@@ -168,7 +168,36 @@ export function fileOpenerCommand({ path }: { path: string }): OpenerCommand {
   return { command: "xdg-open", args: [path] };
 }
 
-/** Python 3 launcher name: Windows installs `python.exe` (`python3` there is often the Microsoft Store stub). */
-export function pythonCommand(): string {
-  return IS_WINDOWS ? "python" : "python3";
+export interface PythonCommand {
+  command: string;
+  args: string[];
+}
+
+const PYTHON_CANDIDATES: PythonCommand[] = [
+  { command: "python3", args: [] },
+  { command: "python", args: [] },
+  ...(IS_WINDOWS ? [{ command: "py", args: ["-3"] }] : []),
+];
+const PYTHON_PROBE_TIMEOUT_MS = 5_000;
+
+/**
+ * First working Python 3 launcher: `python3`, then `python`, then `py -3` on Windows. Each candidate must answer
+ * `--version` with "Python 3" (the Windows Store `python3` stub exits non-zero and is skipped). Null when none does.
+ */
+export async function resolvePythonCommand(): Promise<PythonCommand | null> {
+  for (const candidate of PYTHON_CANDIDATES) {
+    try {
+      const { stdout, stderr } = await execFileAsync(candidate.command, [...candidate.args, "--version"], {
+        encoding: "utf8",
+        timeout: PYTHON_PROBE_TIMEOUT_MS,
+        windowsHide: true,
+      });
+      if (/Python 3\./.test(`${stdout}${stderr}`)) {
+        return candidate;
+      }
+    } catch {
+      // Not installed or not runnable: try the next launcher.
+    }
+  }
+  return null;
 }

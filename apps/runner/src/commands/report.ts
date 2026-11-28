@@ -8,7 +8,7 @@ import type { RunLocator } from "../counting/load-summary";
 import { buildMetrics } from "../counting/metrics";
 import { AGENT_FOLDER } from "../counting/read-run";
 import { buildReportConfig, reportLocations, writeReportInputs } from "../counting/report-config";
-import { fileOpenerCommand, pythonCommand } from "../run/platform";
+import { fileOpenerCommand, resolvePythonCommand } from "../run/platform";
 import { writeJsonAtomic } from "../run/run-folder";
 import type { CommandHandler } from "./registry";
 
@@ -68,8 +68,15 @@ export function createReportHandler(locator: RunLocator): CommandHandler<"report
     if (script === null) {
       return { ok: false, error: { code: "report-script-missing", message: `qa-run-report build_report.py not found; config kept at ${locations.configPath}` } };
     }
+    const python = await resolvePythonCommand();
+    if (python === null) {
+      return {
+        ok: false,
+        error: { code: "python-missing", message: `install Python 3 to build the HTML report; test results are in ${paths.runFolder}` },
+      };
+    }
     try {
-      const { stdout } = await execFileAsync(pythonCommand(), [script, locations.configPath], {
+      const { stdout } = await execFileAsync(python.command, [...python.args, script, locations.configPath], {
         timeout: summary.model.record.config.limits.cleanupGraceMs,
         maxBuffer: BUILD_OUTPUT_LIMIT_BYTES,
       });

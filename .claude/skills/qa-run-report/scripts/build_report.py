@@ -103,24 +103,33 @@ def build_tagger(doc, keys):
     return tag
 
 
+_warned_uncompressed = False
+MIME_BY_EXT = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}
+
+
 def to_webp(path, cache, width):
+    """Returns (file, mime). Compresses to WebP with cwebp or Pillow; without either, embeds the original file."""
+    global _warned_uncompressed
     digest = hashlib.sha1((path + str(os.path.getmtime(path)) + str(width)).encode()).hexdigest()
     out = os.path.join(cache, digest + ".webp")
     if os.path.exists(out):
-        return out
+        return out, "image/webp"
     if shutil.which("cwebp"):
         r = subprocess.run(["cwebp", "-quiet", "-q", "72", "-resize", str(width), "0", path, "-o", out])
         if r.returncode == 0:
-            return out
+            return out, "image/webp"
     try:
         from PIL import Image
         im = Image.open(path)
         if im.width > width:
             im = im.resize((width, round(im.height * width / im.width)))
         im.convert("RGB").save(out, "WEBP", quality=72)
-        return out
+        return out, "image/webp"
     except ImportError:
-        sys.exit("Need cwebp (brew install webp) or Pillow (pip3 install pillow) to compress screenshots")
+        if not _warned_uncompressed:
+            print("warning: neither cwebp nor Pillow found; embedding original screenshots uncompressed (larger report)", file=sys.stderr)
+            _warned_uncompressed = True
+        return path, MIME_BY_EXT.get(os.path.splitext(path)[1].lower(), "application/octet-stream")
 
 
 def collect_images(cfg, scenarios):
@@ -132,8 +141,8 @@ def collect_images(cfg, scenarios):
 
     def add(path, doc_id, run_label, tag):
         iid = "i%d" % len(images)
-        wp = to_webp(path, cache, width)
-        images[iid] = dict(src="data:image/webp;base64," + base64.b64encode(open(wp, "rb").read()).decode(),
+        wp, mime = to_webp(path, cache, width)
+        images[iid] = dict(src="data:" + mime + ";base64," + base64.b64encode(open(wp, "rb").read()).decode(),
                            name=os.path.basename(path), rel=os.path.relpath(path, os.path.dirname(cfg["out"])),
                            run=run_label, tag=tag, doc=doc_id)
         runs.setdefault(run_label, []).append(iid)

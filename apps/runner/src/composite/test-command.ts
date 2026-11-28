@@ -299,7 +299,7 @@ interface ExecuteParams {
 }
 
 /** Runs the whole sequence; returns the absolute report path. */
-async function execute({ run, options, tests, onRunInitialized }: ExecuteParams): Promise<string> {
+async function execute({ run, options, tests, onRunInitialized }: ExecuteParams): Promise<string | null> {
   run.announce("runner daemon");
   const daemon = await startDaemon({ port: resolveDaemonPort(), foreground: false });
   if (!daemon.ok) {
@@ -368,7 +368,16 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
 
   run.announce("metrics and report");
   await run.call({ command: "metrics", fields: { runId } });
-  const report = await run.call({ command: "report", fields: { runId, open: false } });
+  let reportPath: string | null = null;
+  try {
+    const report = await run.call({ command: "report", fields: { runId, open: false } });
+    reportPath = report.reportPath;
+  } catch (error) {
+    if (!(error instanceof CompositeError) || error.code !== "python-missing") {
+      throw error;
+    }
+    console.error(`Report not built: ${error.message}`);
+  }
   const finalTable = await run.call({ command: "table", fields: { runId, phase: "final" } });
   console.log(`\n${finalTable.markdown}\n`);
   const totals = TOTALS_LINE.exec(finalTable.markdown)?.[0];
@@ -380,10 +389,7 @@ async function execute({ run, options, tests, onRunInitialized }: ExecuteParams)
 
   run.announce("end run");
   await run.call({ command: "run end", fields: { runId, state: "finished" } });
-  if (report.reportPath === null) {
-    throw new CompositeError({ code: "report-missing", message: "report answered without a report path" });
-  }
-  return resolve(report.reportPath);
+  return reportPath === null ? null : resolve(reportPath);
 }
 
 async function failRun({ run, runId, error }: { run: TestRun; runId: string | null; error: CompositeError }): Promise<void> {
@@ -422,7 +428,7 @@ export async function runTestCommand(argv: string[]): Promise<number> {
       },
     });
     console.log(`Dashboard: http://localhost:${process.env.FE_PORT ?? FRONT_END_DEFAULT_PORT}/`);
-    console.log(`Report: ${reportPath}`);
+    console.log(reportPath === null ? "Report: not built (Python 3 missing); results are in the run folder above" : `Report: ${reportPath}`);
     return 0;
   } catch (error) {
     const failure = error instanceof CompositeError ? error : new CompositeError({ code: "transport-error", message: error instanceof Error ? error.message : String(error) });
