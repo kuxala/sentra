@@ -19,7 +19,19 @@ export interface FindingRuntime {
   stageTimes: number[];
 }
 
+/** What the run bar and the empty stage say about where the run comes from. */
+export interface RunMeta {
+  /** Breadcrumb after the product name's project crumb. */
+  title: string;
+  project: string;
+  /** True for the offline simulation: its coverage and cost figures are fabricated, and the UI says so. */
+  simulated: boolean;
+  /** Shown on the stage while no agent exists yet. */
+  idleMessage: string;
+}
+
 export interface RunState {
+  meta: RunMeta;
   time: number;
   finished: boolean;
   /** Agents in provisioning order. */
@@ -30,7 +42,14 @@ export interface RunState {
   log: RunEvent[];
 }
 
-export const INITIAL_RUN_STATE: RunState = { time: 0, finished: false, agents: [], findings: [], log: [] };
+export const SIMULATED_RUN_META: RunMeta = {
+  title: "Run #482",
+  project: "acme/storefront",
+  simulated: true,
+  idleMessage: "Provisioning virtual computers…",
+};
+
+export const INITIAL_RUN_STATE: RunState = { meta: SIMULATED_RUN_META, time: 0, finished: false, agents: [], findings: [], log: [] };
 
 const LOG_LIMIT = 60;
 

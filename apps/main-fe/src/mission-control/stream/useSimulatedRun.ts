@@ -11,13 +11,14 @@ export interface SimulatedRun {
   restart: () => void;
 }
 
-/** Subscribes to the simulated stream. A live run swaps the stream for a WebSocket client with the same events. */
-export function useSimulatedRun(): SimulatedRun {
+/** Subscribes to the simulated stream while `enabled`. Offline fallback only: real runs come from the API. */
+export function useSimulatedRun({ enabled }: { enabled: boolean }): SimulatedRun {
   const [stream] = useState<SimulatedRunStream>(createSimulatedRunStream);
   const [state, dispatch] = useReducer(runReducer, INITIAL_RUN_STATE);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
+    if (!enabled) return;
     const unsubscribe = stream.subscribe(dispatch);
     stream.seek(0);
     stream.play();
@@ -25,8 +26,9 @@ export function useSimulatedRun(): SimulatedRun {
     return () => {
       stream.pause();
       unsubscribe();
+      setPlaying(false);
     };
-  }, [stream]);
+  }, [stream, enabled]);
 
   useEffect(() => {
     if (state.finished) setPlaying(false);

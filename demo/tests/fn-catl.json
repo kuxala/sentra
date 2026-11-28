@@ -1,0 +1,19 @@
+{
+  "name": "FN-CATL",
+  "profiles": [
+    "desktop-baseline",
+    "mobile-layout"
+  ],
+  "steps": [
+    {
+      "open": "/flow-a"
+    },
+    {
+      "expect": "Flow A: cart"
+    },
+    {
+      "click": "catalog-load",
+      "expect": "loaded 3"
+    }
+  ]
+}

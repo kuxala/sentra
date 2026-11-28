@@ -41,7 +41,7 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
                 animate={{ opacity: 1 }}
                 className="absolute inset-0 flex items-center justify-center font-mono text-sm text-tertiary"
               >
-                Provisioning virtual computers…
+                {state.meta.idleMessage}
               </motion.p>
             )
           ) : (

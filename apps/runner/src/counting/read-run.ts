@@ -3,6 +3,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import {
   BaselineFileSchema,
   CapacityResultSchema,
+  FixRecordSchema,
   FindingRowSchema,
   ReproResultSchema,
   RouteMapSchema,
@@ -20,6 +21,7 @@ import type {
   BaselineFile,
   CapacityResult,
   FindingRow,
+  FixRecord,
   ReproResult,
   RouteMap,
   RunRecord,
@@ -88,6 +90,8 @@ export interface RunModel {
   legacyFlakyNotes: LegacyFlakyNote[];
   reproResults: ArtifactRead<ReproResult[]>;
   verify: ArtifactRead<VerifyEntry[]>;
+  /** `fix/<bugId>.json` records written by `fix record`; an absent directory is an empty list, not a problem. */
+  fix: ArtifactRead<FixRecord[]>;
   /** Every malformed artifact, by path. Callers must surface these. */
   problems: ReadProblem[];
 }
@@ -320,6 +324,30 @@ function readVerify({ record, verifyDir }: { record: RunRecord; verifyDir: strin
   return { status: "ok", value: entries };
 }
 
+function readFixRecords({ fixDir }: { fixDir: string }): ArtifactRead<FixRecord[]> {
+  if (!existsSync(fixDir)) {
+    return { status: "ok", value: [] };
+  }
+  const records: FixRecord[] = [];
+  const problems: string[] = [];
+  for (const name of readdirSync(fixDir).filter((entry) => entry.endsWith(".json")).sort()) {
+    const path = join(fixDir, name);
+    try {
+      const parsed = FixRecordSchema.safeParse(JSON.parse(readFileSync(path, "utf8")));
+      if (!parsed.success) {
+        problems.push(`${name}: ${describeIssues({ error: parsed.error })}`);
+      } else if (`${parsed.data.bugId}.json` !== name) {
+        problems.push(`${name}: file name says ${name.replace(/\.json$/, "")} but the record is for ${parsed.data.bugId}`);
+      } else {
+        records.push(parsed.data);
+      }
+    } catch (error) {
+      problems.push(`${name}: invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return problems.length > 0 ? { status: "malformed", path: fixDir, message: problems.join(" | ") } : { status: "ok", value: records };
+}
+
 function collectProblems({ model }: { model: Omit<RunModel, "problems"> }): ReadProblem[] {
   const reads: ArtifactRead<unknown>[] = [
     model.plan,
@@ -332,6 +360,7 @@ function collectProblems({ model }: { model: Omit<RunModel, "problems"> }): Read
     model.bugNotes,
     model.reproResults,
     model.verify,
+    model.fix,
     ...Object.values(model.findings),
   ];
   if (model.verify.status === "ok") {
@@ -387,6 +416,7 @@ export function readRun({ paths }: { paths: RunPaths }): RunReadResult {
     // P7: repro/results.jsonl holds one ReproResult per attempt line, every target (results-store.ts).
     reproResults: readJsonlArtifact({ record, path: join(paths.reproDir, "results.jsonl"), phase: "reproducing", schema: ReproResultSchema }),
     verify: readVerify({ record, verifyDir: paths.verifyDir }),
+    fix: readFixRecords({ fixDir: paths.fixDir }),
   };
   return { status: "ok", model: { ...withoutProblems, problems: collectProblems({ model: withoutProblems }) } };
 }

@@ -33,3 +33,6 @@ sentra-fidelity/**/*.png
 sentra-fidelity/**/*.jpg
 sentra-fidelity/**/*.jpeg
 sentra-fidelity/**/*.webp
+
+# Demo throwaway app repo
+.demo/

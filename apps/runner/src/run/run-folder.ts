@@ -26,6 +26,8 @@ export interface RunPaths {
   bugsDir: string;
   reproDir: string;
   verifyDir: string;
+  /** One `<bugId>.json` FixRecord per bug (written by `fix record`). */
+  fixDir: string;
   /** Resolved frozen profiles and their capability assessment for this run (written by `run init`). */
   profilesJson: string;
   /** Per-file source hashes behind `config.sourceFingerprint`, so drift can name changed paths. */
@@ -80,6 +82,7 @@ export function runPathsFor({ repoPath, runId }: RunPathsParams): RunPaths {
     bugsDir: join(runFolder, "bugs"),
     reproDir: join(runFolder, "repro"),
     verifyDir: join(runFolder, "verify"),
+    fixDir: join(runFolder, "fix"),
     profilesJson: join(runFolder, "profiles.json"),
     sourceManifestJson: join(runFolder, "source-manifest.json"),
     admissionEventsJsonl: join(runFolder, "admission-events.jsonl"),
@@ -98,6 +101,7 @@ export function createRunFolderTree({ paths }: { paths: RunPaths }): void {
     paths.bugsDir,
     paths.reproDir,
     paths.verifyDir,
+    paths.fixDir,
     paths.reportDir,
   ];
   for (const directory of directories) {

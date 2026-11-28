@@ -1990,6 +1990,63 @@ export const WorktreeDependencyStatusSchema = z.discriminatedUnion("status", [
 ]);
 export type WorktreeDependencyStatus = z.infer<typeof WorktreeDependencyStatusSchema>;
 
+// ---------------------------------------------------------------------------
+// Hand-written tests (`plan compile`)
+// ---------------------------------------------------------------------------
+
+/** Ids of the profiles shipped with the runner (`apps/runner/src/browser/profiles.ts`). */
+export const BuiltInProfileIdSchema = z.enum([
+  "desktop-baseline",
+  "mobile-layout",
+  "slow-connection",
+  "service-failure",
+  "impatient-user",
+]);
+export type BuiltInProfileId = z.infer<typeof BuiltInProfileIdSchema>;
+
+const HandTestIdSchema = z.string().min(1);
+const HandExpectSchema = z.string().min(1);
+
+/** One step of a hand-written test. `click`/`type` name a `data-testid`; `expect` is text visible on the page. */
+export const HandStepSchema = z.union([
+  z.strictObject({ open: z.string().startsWith("/") }),
+  z.strictObject({ click: HandTestIdSchema, expect: HandExpectSchema.optional() }),
+  z.strictObject({ type: HandTestIdSchema, text: z.string(), expect: HandExpectSchema.optional() }),
+  z.strictObject({ press: z.string().min(1), expect: HandExpectSchema.optional() }),
+  z.strictObject({ expect: HandExpectSchema }),
+]);
+export type HandStep = z.infer<typeof HandStepSchema>;
+
+/** A hand-written test file (`demo/tests/*.json`). `name` is a scenario id such as `FN-CPN`; one execution per profile. */
+export const HandTestFileSchema = z.strictObject({
+  name: z.string().regex(SCENARIO_KEY_PATTERN),
+  profiles: z.array(BuiltInProfileIdSchema).min(1),
+  steps: z.array(HandStepSchema).min(1),
+});
+export type HandTestFile = z.infer<typeof HandTestFileSchema>;
+
+// ---------------------------------------------------------------------------
+// Fix record (`fix record`)
+// ---------------------------------------------------------------------------
+
+export const FixOutcomeSchema = z.enum(["patch-ready", "no-root-cause"]);
+export type FixOutcome = z.infer<typeof FixOutcomeSchema>;
+
+/** Persisted by `fix record` in the run folder as `fix/<bugId>.json`. */
+export const FixRecordSchema = z
+  .object({
+    bugId: IdSchema,
+    outcome: FixOutcomeSchema,
+    worktreePath: IdSchema.optional(),
+    reason: IdSchema.optional(),
+    recordedAt: TimestampSchema,
+  })
+  .refine((record) => record.outcome !== "no-root-cause" || record.reason !== undefined, {
+    message: "no-root-cause needs a reason",
+    path: ["reason"],
+  });
+export type FixRecord = z.infer<typeof FixRecordSchema>;
+
 export const RunnerCommandSchema = z.enum([
   "daemon start",
   "daemon stop",
@@ -2008,6 +2065,8 @@ export const RunnerCommandSchema = z.enum([
   "map",
   "plan validate",
   "plan render",
+  "plan compile",
+  "fix record",
   "scenario visited",
   "repro run",
   "repro check",
@@ -2167,6 +2226,20 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     /** Required for a confirmed defect that is not a duplicate. */
     bugNote: BugNoteBodySchema.extend({ severity: SeveritySchema, area: IdSchema }).optional(),
   }),
+  z.object({ command: z.literal("plan compile"), ...runScoped, tests: z.array(HandTestFileSchema).min(1) }),
+  z
+    .object({
+      command: z.literal("fix record"),
+      ...runScoped,
+      bugId: IdSchema,
+      outcome: FixOutcomeSchema,
+      worktreePath: IdSchema.optional(),
+      reason: IdSchema.optional(),
+    })
+    .refine((request) => request.outcome !== "no-root-cause" || request.reason !== undefined, {
+      message: "no-root-cause needs a reason",
+      path: ["reason"],
+    }),
   z.object({ command: z.literal("table"), ...runScoped, phase: TablePhaseSchema }),
   z.object({ command: z.literal("metrics"), ...runScoped }),
   z.object({ command: z.literal("report"), ...runScoped, open: z.boolean().optional() }),
@@ -2233,6 +2306,14 @@ const ScenarioOutcomeSchema = z
   });
 export type ScenarioOutcome = z.infer<typeof ScenarioOutcomeSchema>;
 
+/** An adverse execution held back while the baseline barrier is up; the caller resubmits it after the baselines. */
+const DeferredExecutionSchema = z.object({
+  executionKey: IdSchema,
+  code: z.literal("baseline-barrier-held"),
+  pending: z.array(IdSchema),
+});
+export type DeferredExecution = z.infer<typeof DeferredExecutionSchema>;
+
 const PlanValidationResultSchema = z.discriminatedUnion("valid", [
   z.object({ valid: z.literal(true), plan: ScenarioPlanSchema }),
   z.object({
@@ -2285,7 +2366,10 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   ),
   responseFor("capacity calibrate", z.object({ capacity: CapacityResultSchema })),
   responseFor("step", StepResultSchema),
-  responseFor("scenario run", z.object({ outcomes: z.array(ScenarioOutcomeSchema) })),
+  responseFor(
+    "scenario run",
+    z.object({ outcomes: z.array(ScenarioOutcomeSchema), deferred: z.array(DeferredExecutionSchema) }),
+  ),
   responseFor(
     "visual check",
     z.object({
@@ -2297,6 +2381,8 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   responseFor("map", z.object({ routeMap: RouteMapSchema })),
   responseFor("plan validate", PlanValidationResultSchema),
   responseFor("plan render", z.object({ path: IdSchema })),
+  responseFor("plan compile", z.object({ planPath: IdSchema, executionKeys: z.array(IdSchema) })),
+  responseFor("fix record", z.object({ bugId: IdSchema, outcome: FixOutcomeSchema })),
   responseFor("scenario visited", ScenarioVisitedResultSchema),
   responseFor("repro run", z.object({ result: ReproResultSchema })),
   responseFor("repro check", ReproCheckResultSchema),

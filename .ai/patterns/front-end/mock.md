@@ -5,7 +5,9 @@ description: How main-fe gets data before a backend exists.
 
 **Location:** `apps/main-fe/src/mocks/`
 
-The front end runs on JSON files. No MSW, no network handlers, no fake server.
+Mocks and the built-in simulation (`mission-control/sim.ts`) are fallbacks for offline development only. Real data comes from the API (`apps/api`) through the `/api` proxy, parsed with the contract schemas in `src/api/`. When the API is unreachable the dashboard falls back to the simulation and labels it "Simulated · API offline". Never present mock or simulated data as a real run.
+
+Mocks are JSON files. No MSW, no network handlers, no fake server.
 
 ## Rules
 
@@ -30,6 +32,6 @@ export const x = XSchema.parse(xJson);
 
 For a list, use `XSchema.array().parse(xJson)`.
 
-## Not decided
+## Real endpoints
 
-How mocks give way to real endpoints.
+Mocks give way to the API per resource: add the client in `src/api/`, parse the response with the contract schema, and keep the mock only as the offline fallback. The run dashboard is already on the API (`GET /runs`, `GET /runs/:id`, SSE `GET /runs/:id/events`).

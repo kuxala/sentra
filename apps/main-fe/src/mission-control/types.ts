@@ -53,6 +53,8 @@ export interface Agent {
   actions: string[];
   log?: string[];
   thoughts: string[];
+  /** Live runs: URL of the execution's latest screenshot. When set, it replaces the simulated screen. */
+  screenshotUrl?: string | null;
 }
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
@@ -85,6 +87,8 @@ export interface Finding {
   file?: string;
   diff?: DiffLine[];
   checks?: VerificationCheck[];
+  /** Live runs: URL of the screenshot of the failing step. */
+  screenshotUrl?: string | null;
 }
 
 export type AgentStatus = "queued" | "running" | "found" | "done";

@@ -19,7 +19,7 @@ export function RunSummary({ state, onOpenFindings }: RunSummaryProps) {
       transition={{ delay: 0.4, type: "spring", stiffness: 220, damping: 28 }}
       className="absolute inset-0 flex flex-col items-center justify-center gap-5 text-center"
     >
-      <span className="font-mono text-xs tracking-caps text-tertiary uppercase">Run #482 complete · {clock(state.time)}</span>
+      <span className="font-mono text-xs tracking-caps text-tertiary uppercase">{state.meta.title} complete · {clock(state.time)}</span>
       <p className="text-3xl leading-tight font-semibold tracking-display text-primary">
         {state.findings.length} findings, {verified} fix verified
       </p>

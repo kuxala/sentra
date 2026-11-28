@@ -155,6 +155,8 @@ function fixTable({ summary }: { summary: RunSummary }): string {
     switch (fix?.kind) {
       case "patch-ready":
         return [bug.bugId, fix.worktreePresent ? fix.worktreePath : `${fix.worktreePath} (unavailable: worktree not on disk)`, "Patch ready"];
+      case "no-root-cause":
+        return [bug.bugId, "", `No root cause: ${fix.reason}`];
       case "ineligible":
         return [bug.bugId, "", `Ineligible: ${fix.reason}`];
       case "blocked":

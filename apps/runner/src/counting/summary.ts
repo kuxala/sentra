@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type {
   Agent,
   BrowserProfile,
@@ -58,6 +59,7 @@ export type ReproClass =
 export type FixView =
   | { kind: "skipped-report-only" }
   | { kind: "patch-ready"; worktreePath: string; worktreePresent: boolean }
+  | { kind: "no-root-cause"; reason: string }
   | { kind: "ineligible"; reason: string }
   | { kind: "blocked"; reason: string };
 
@@ -302,22 +304,26 @@ export function summarizeRun({ model }: { model: RunModel }): RunSummary {
 
   const baselines = model.baseline.status === "ok" ? model.baseline.value.results : [];
   const fixByBug = new Map<string, FixView>();
+  const fixRecords = model.fix.status === "ok" ? model.fix.value : [];
   for (const bug of confirmed) {
     const verify = verifyByBug.get(bug.bugId);
     const baseline = baselines.find((candidate) => candidate.bugId === bug.bugId);
+    const recorded = fixRecords.find((candidate) => candidate.bugId === bug.bugId);
     if (model.record.config.mode === "report-only") {
       fixByBug.set(bug.bugId, { kind: "skipped-report-only" });
+    } else if (recorded?.outcome === "no-root-cause") {
+      fixByBug.set(bug.bugId, { kind: "no-root-cause", reason: recorded.reason ?? "no reason recorded" });
     } else if (verify?.kind === "result") {
       fixByBug.set(bug.bugId, {
         kind: "patch-ready",
         worktreePath: verify.result.worktreePath,
         worktreePresent: verifyEntries.find((entry) => entry.bugId === bug.bugId)?.worktree?.status === "present",
       });
+    } else if (recorded?.outcome === "patch-ready" && recorded.worktreePath !== undefined) {
+      fixByBug.set(bug.bugId, { kind: "patch-ready", worktreePath: recorded.worktreePath, worktreePresent: existsSync(recorded.worktreePath) });
     } else if (baseline !== undefined && !baseline.eligibility.eligible) {
       fixByBug.set(bug.bugId, { kind: "ineligible", reason: baseline.eligibility.reason });
     } else {
-      // Neither P8 nor the contracts record "No root cause"; it is a fixer-agent outcome P10's orchestrator records.
-      // Until it does, a bug with no fix or verify artifact is shown as Blocked.
       fixByBug.set(bug.bugId, { kind: "blocked", reason: "no fix or verification artifact recorded" });
     }
   }

@@ -1,0 +1,315 @@
+import { readFileSync } from "node:fs";
+import { isAbsolute, resolve } from "node:path";
+import { HandTestFileSchema, RunnerRequestSchema, ScenarioPlanSchema } from "@sentra/contracts";
+import type { HandTestFile, RunnerCommand, RunnerRequest } from "@sentra/contracts";
+import { isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
+import type { OkResponse } from "./daemon-client";
+
+const DEFAULT_START_COMMAND = "node server.mjs --port {port}";
+const BASELINE_PROFILE_ID = "desktop-baseline";
+const MAX_DEFERRED_ROUNDS = 5;
+const DEFERRED_RETRY_DELAY_MS = 500;
+const SAFE_RUN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const FRONT_END_DEFAULT_PORT = "5180";
+const TOTAL_STEPS = 11;
+const TOTALS_LINE = /^Scenario executions: .*$/m;
+
+const USAGE = `usage: sentra-runner test <files...> --app <url> --repo <path> [--name <name>] [--startCommand '<command with {port}>']`;
+
+interface TestOptions {
+  files: string[];
+  appUrl: string;
+  repoPath: string;
+  name: string;
+  startCommand: string;
+}
+
+type ParseTestArgsResult = { kind: "ok"; options: TestOptions } | { kind: "error"; message: string };
+
+type LoadTestsResult = { kind: "ok"; tests: HandTestFile[] } | { kind: "error"; message: string };
+
+/** A runner command that answered `ok: false`, or a precondition of the composite that failed. */
+class CompositeError extends Error {
+  readonly code: string;
+
+  constructor({ code, message }: { code: string; message: string }) {
+    super(message);
+    this.code = code;
+  }
+}
+
+function baseDirectory(): string {
+  return process.env.INIT_CWD ?? process.cwd();
+}
+
+function defaultRunName(): string {
+  const now = new Date();
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  return `demo-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+}
+
+function parseTestArgs(argv: string[]): ParseTestArgsResult {
+  const files: string[] = [];
+  const flags = new Map<string, string>();
+  for (let index = 0; index < argv.length; index += 1) {
+    const word = argv[index] ?? "";
+    if (!word.startsWith("--")) {
+      files.push(word);
+      continue;
+    }
+    const [name = "", inlineValue] = word.slice(2).split("=", 2) as [string, string | undefined];
+    const value = inlineValue ?? argv[(index += 1)];
+    if (value === undefined) {
+      return { kind: "error", message: `--${name} needs a value` };
+    }
+    flags.set(name, value);
+  }
+  const unknown = [...flags.keys()].filter((name) => !["app", "repo", "name", "startCommand"].includes(name));
+  if (unknown.length > 0) {
+    return { kind: "error", message: `unknown option: --${unknown.join(", --")}` };
+  }
+  const appUrl = flags.get("app");
+  const repo = flags.get("repo");
+  if (files.length === 0 || appUrl === undefined || repo === undefined) {
+    return { kind: "error", message: "needs at least one test file, --app and --repo" };
+  }
+  const name = flags.get("name") ?? defaultRunName();
+  if (!SAFE_RUN_NAME.test(name) || name.includes("..")) {
+    return { kind: "error", message: `--name must match ${SAFE_RUN_NAME.source} (no ".."), got: ${name}` };
+  }
+  const base = baseDirectory();
+  return {
+    kind: "ok",
+    options: {
+      files: files.map((file) => resolve(base, file)),
+      appUrl,
+      repoPath: resolve(base, repo),
+      name,
+      startCommand: flags.get("startCommand") ?? DEFAULT_START_COMMAND,
+    },
+  };
+}
+
+function loadTests({ files }: { files: string[] }): LoadTestsResult {
+  const tests: HandTestFile[] = [];
+  for (const file of files) {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(readFileSync(file, "utf8"));
+    } catch (error) {
+      return { kind: "error", message: `${file}: ${error instanceof Error ? error.message : String(error)}` };
+    }
+    const parsed = HandTestFileSchema.safeParse(raw);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      return { kind: "error", message: `${file}: ${issue?.path.join(".") || "(root)"} ${issue?.message ?? "invalid test file"}` };
+    }
+    tests.push(parsed.data);
+  }
+  return { kind: "ok", tests };
+}
+
+/** Request fields of one command (everything but the `command` discriminator). */
+interface CallParams<Command extends RunnerCommand> {
+  command: Command;
+  fields: Omit<Extract<RunnerRequest, { command: Command }>, "command">;
+}
+
+class TestRun {
+  private step = 0;
+
+  constructor(
+    private readonly port: number,
+    private readonly total: number,
+  ) {}
+
+  announce(text: string): void {
+    this.step += 1;
+    console.log(`[${this.step}/${this.total}] ${text}`);
+  }
+
+  /** One daemon request; `ok: false` becomes a CompositeError carrying the runner's code and message. */
+  async call<Command extends RunnerCommand>({ command, fields }: CallParams<Command>): Promise<OkResponse<Command>["result"]> {
+    const request = RunnerRequestSchema.parse({ ...fields, command });
+    const response = await postCommand({ port: this.port, request });
+    if (!isOkResponseFor(response, command)) {
+      if (response.ok) {
+        throw new CompositeError({ code: "unexpected-reply", message: `${command} answered as ${response.command}` });
+      }
+      throw new CompositeError({ code: response.error.code, message: `${command}: ${response.error.message}` });
+    }
+    // The guard proves `response` is the ok reply of `command`; TS cannot index that union by a generic key.
+    return response.result as OkResponse<Command>["result"];
+  }
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((done) => setTimeout(done, ms));
+}
+
+/** Submits keys, then resubmits the ones the runner deferred behind the baseline barrier until none remain. */
+async function runUntilSettled({ run, runId, executionKeys }: { run: TestRun; runId: string; executionKeys: string[] }): Promise<void> {
+  let remaining = executionKeys;
+  for (let round = 1; remaining.length > 0; round += 1) {
+    const result = await run.call({ command: "scenario run", fields: { runId, executionKeys: remaining } });
+    remaining = result.deferred.map((entry) => entry.executionKey);
+    if (remaining.length === 0) {
+      return;
+    }
+    if (round >= MAX_DEFERRED_ROUNDS) {
+      const pending = result.deferred[0]?.pending.join(", ") ?? "unknown";
+      throw new CompositeError({
+        code: "deferred-stuck",
+        message: `${remaining.length} execution(s) still deferred behind the baseline barrier after ${MAX_DEFERRED_ROUNDS} submissions (${remaining.join(", ")}); baselines pending: ${pending}`,
+      });
+    }
+    console.log(`      ${remaining.length} execution(s) deferred behind the baseline barrier, resubmitting (${round}/${MAX_DEFERRED_ROUNDS})`);
+    await sleep(DEFERRED_RETRY_DELAY_MS);
+  }
+}
+
+interface SplitKeys {
+  baselineKeys: string[];
+  otherKeys: string[];
+}
+
+function splitExecutionKeys({ planPath, executionKeys }: { planPath: string; executionKeys: string[] }): SplitKeys {
+  const plan = ScenarioPlanSchema.parse(JSON.parse(readFileSync(planPath, "utf8")));
+  const baselineKeys = new Set(plan.executions.filter((execution) => execution.profile.id === BASELINE_PROFILE_ID).map((execution) => execution.executionKey));
+  return {
+    baselineKeys: executionKeys.filter((key) => baselineKeys.has(key)),
+    otherKeys: executionKeys.filter((key) => !baselineKeys.has(key)),
+  };
+}
+
+interface ExecuteParams {
+  run: TestRun;
+  options: TestOptions;
+  tests: HandTestFile[];
+  onRunInitialized: (runId: string) => void;
+}
+
+/** Runs the whole sequence; returns the absolute report path. */
+async function execute({ run, options, tests, onRunInitialized }: ExecuteParams): Promise<string> {
+  run.announce("runner daemon");
+  const daemon = await startDaemon({ port: resolveDaemonPort(), foreground: false });
+  if (!daemon.ok) {
+    throw new CompositeError({ code: daemon.error.code, message: daemon.error.message });
+  }
+  run.announce("recover stale run resources");
+  await run.call({ command: "run recover", fields: { repoPath: options.repoPath } });
+
+  run.announce(`run init (${options.name}, report-only)`);
+  const init = await run.call({
+    command: "run init",
+    fields: {
+      name: options.name,
+      appUrl: options.appUrl,
+      repoPath: options.repoPath,
+      startCommand: options.startCommand,
+      scope: { kind: "all" },
+      mode: "report-only",
+      agents: ["functional", "chaos"],
+      engines: ["chromium"],
+    },
+  });
+  const runId = init.record.config.runId;
+  onRunInitialized(runId);
+  console.log(`      run ${runId}`);
+
+  run.announce("map the app");
+  await run.call({ command: "run phase", fields: { runId, phase: "mapping" } });
+  await run.call({ command: "map", fields: { runId } });
+
+  run.announce(`compile ${tests.length} hand-written test(s) into the plan`);
+  const compiled = await run.call({ command: "plan compile", fields: { runId, tests } });
+  const validation = await run.call({ command: "plan validate", fields: { runId } });
+  if (!validation.valid) {
+    throw new CompositeError({ code: "plan-invalid", message: `plan validate: ${validation.issues.join("; ")}` });
+  }
+  await run.call({ command: "plan render", fields: { runId } });
+  console.log(`      ${compiled.executionKeys.length} execution(s): ${compiled.executionKeys.join(", ")}`);
+
+  run.announce("test: baseline executions first");
+  await run.call({ command: "run phase", fields: { runId, phase: "testing" } });
+  const { baselineKeys, otherKeys } = splitExecutionKeys({
+    planPath: isAbsolute(compiled.planPath) ? compiled.planPath : resolve(options.repoPath, compiled.planPath),
+    executionKeys: compiled.executionKeys,
+  });
+  await runUntilSettled({ run, runId, executionKeys: baselineKeys });
+  run.announce("test: remaining profiles");
+  await runUntilSettled({ run, runId, executionKeys: otherKeys });
+
+  run.announce("route coverage");
+  await run.call({ command: "scenario visited", fields: { runId } });
+  const testTable = await run.call({ command: "table", fields: { runId, phase: "test" } });
+  console.log(`\n${testTable.markdown}\n`);
+
+  run.announce("close phases (report-only: no model triage, no fixes)");
+  await run.call({ command: "run phase", fields: { runId, phase: "triage" } });
+  await run.call({ command: "run phase", fields: { runId, phase: "reproducing" } });
+  await run.call({ command: "run phase", fields: { runId, phase: "reporting" } });
+
+  run.announce("metrics and report");
+  await run.call({ command: "metrics", fields: { runId } });
+  const report = await run.call({ command: "report", fields: { runId, open: false } });
+  const finalTable = await run.call({ command: "table", fields: { runId, phase: "final" } });
+  console.log(`\n${finalTable.markdown}\n`);
+  const totals = TOTALS_LINE.exec(finalTable.markdown)?.[0];
+  if (totals !== undefined) {
+    console.log(totals);
+  }
+  console.log("npm test does not triage failures (no model). FAIL rows stay failed; npm run demo:verify triages, reproduces, fixes and verifies the coupon bug.");
+
+  run.announce("end run");
+  await run.call({ command: "run end", fields: { runId, state: "finished" } });
+  if (report.reportPath === null) {
+    throw new CompositeError({ code: "report-missing", message: "report answered without a report path" });
+  }
+  return resolve(report.reportPath);
+}
+
+async function failRun({ run, runId, error }: { run: TestRun; runId: string | null; error: CompositeError }): Promise<void> {
+  console.error(`FAILED [${error.code}] ${error.message}`);
+  if (runId === null) {
+    return;
+  }
+  try {
+    await run.call({ command: "run end", fields: { runId, state: "failed", reason: `test composite: ${error.code}: ${error.message}`.slice(0, 500) } });
+    console.error(`run ${runId} ended as failed`);
+  } catch (endError) {
+    console.error(`could not end run ${runId}: ${endError instanceof Error ? endError.message : String(endError)}`);
+  }
+}
+
+export async function runTestCommand(argv: string[]): Promise<number> {
+  const parsed = parseTestArgs(argv);
+  if (parsed.kind === "error") {
+    console.error(`${parsed.message}\n${USAGE}`);
+    return 2;
+  }
+  const loaded = loadTests({ files: parsed.options.files });
+  if (loaded.kind === "error") {
+    console.error(`invalid test file: ${loaded.message}`);
+    return 2;
+  }
+  const run = new TestRun(resolveDaemonPort(), TOTAL_STEPS);
+  let runId: string | null = null;
+  try {
+    const reportPath = await execute({
+      run,
+      options: parsed.options,
+      tests: loaded.tests,
+      onRunInitialized: (initialized) => {
+        runId = initialized;
+      },
+    });
+    console.log(`Dashboard: http://localhost:${process.env.FE_PORT ?? FRONT_END_DEFAULT_PORT}/`);
+    console.log(`Report: ${reportPath}`);
+    return 0;
+  } catch (error) {
+    const failure = error instanceof CompositeError ? error : new CompositeError({ code: "transport-error", message: error instanceof Error ? error.message : String(error) });
+    await failRun({ run, runId, error: failure });
+    return 1;
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "CH-SLOW",
+  "profiles": [
+    "desktop-baseline",
+    "slow-connection"
+  ],
+  "steps": [
+    {
+      "open": "/flow-a"
+    },
+    {
+      "expect": "Flow A: cart"
+    },
+    {
+      "click": "catalog-load",
+      "expect": "loaded 3"
+    }
+  ]
+}

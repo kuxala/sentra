@@ -1,0 +1,70 @@
+import * as z from "zod";
+import {
+  BugNoteSchema,
+  FindingRowSchema,
+  FixRecordSchema,
+  RunMetricsSchema,
+  RunPhaseSchema,
+  TerminalStateSchema,
+  RunRecordSchema,
+  StepLogEntrySchema,
+  TriageResultSchema,
+  VerifyStateSchema,
+} from "./run.js";
+
+/**
+ * Dashboard read model. `apps/api` builds these from the run folder (every file parsed with the
+ * run contracts) and the dashboard parses them again at the network boundary.
+ */
+
+/** One row of `GET /runs`. `endedState` is null while the run is still active. */
+export const RunListItemSchema = z.object({
+  runId: z.string().min(1),
+  name: z.string().min(1),
+  appUrl: z.url(),
+  phase: RunPhaseSchema,
+  startedAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  endedState: TerminalStateSchema.nullable(),
+});
+export type RunListItem = z.infer<typeof RunListItemSchema>;
+
+export const RunListSchema = z.array(RunListItemSchema);
+export type RunList = z.infer<typeof RunListSchema>;
+
+/** `findings.md` rows per agent. Empty array when that agent has not written findings. */
+export const RunFindingsSchema = z.object({
+  functional: z.array(FindingRowSchema),
+  chaos: z.array(FindingRowSchema),
+  visual: z.array(FindingRowSchema),
+});
+export type RunFindings = z.infer<typeof RunFindingsSchema>;
+
+/** Bug list entry derived from a `BugNote`: id, title, severity and status. */
+export const RunBugSchema = z.object({
+  id: BugNoteSchema.shape.frontmatter.shape.id,
+  title: BugNoteSchema.shape.body.shape.title,
+  severity: BugNoteSchema.shape.frontmatter.shape.severity,
+  status: BugNoteSchema.shape.frontmatter.shape.status,
+});
+export type RunBug = z.infer<typeof RunBugSchema>;
+
+/** `GET /runs/:id`. */
+export const RunDetailSchema = z.object({
+  record: RunRecordSchema,
+  metrics: RunMetricsSchema.nullable(),
+  findings: RunFindingsSchema,
+  bugs: z.array(RunBugSchema),
+  triage: z.array(TriageResultSchema),
+  /** Keyed by bug id. A bug without an entry has not reached verification. */
+  verifyStates: z.record(z.string(), VerifyStateSchema),
+  fixes: z.array(FixRecordSchema),
+});
+export type RunDetail = z.infer<typeof RunDetailSchema>;
+
+/** SSE payload of `GET /runs/:id/events`: one `steps.jsonl` line plus its 0-based position. */
+export const RunEventSchema = z.object({
+  seq: z.number().int().nonnegative(),
+  entry: StepLogEntrySchema,
+});
+export type RunEvent = z.infer<typeof RunEventSchema>;

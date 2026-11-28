@@ -1,21 +1,19 @@
 #!/usr/bin/env tsx
-import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { RunnerCommandSchema, RunnerRequestSchema, RunnerResponseSchema } from "@sentra/contracts";
 import type { RunnerCommand, RunnerRequest, RunnerResponse } from "@sentra/contracts";
 import { getBuiltInProfile, listBuiltInProfiles } from "./browser/profiles";
-import type { HealthResponse } from "./server";
-
-const DEFAULT_PORT = 5182;
-const HOST = "127.0.0.1";
-const START_TIMEOUT_MS = 15_000;
+import { fetchHealth, postCommand, resolveDaemonPort, startDaemon } from "./composite/daemon-client";
+import { runTestCommand } from "./composite/test-command";
 
 const USAGE = `sentra-runner <command> [--key value ...] [--json <object|@file|->]
   commands: ${RunnerCommandSchema.options.join(", ")}
   profiles [id]          print the frozen built-in browser profiles (local, no daemon)
   daemon start [--port N] [--foreground]
   session open ... --profile <built-in id>   expands to the frozen profile
+  test <files...> --app <url> --repo <path> [--name <n>] [--startCommand '<cmd>']
+                         run hand-written test files end to end (composite of daemon commands, prints the report path)
+  daemon port: SENTRA_RUNNER_PORT, else PORT, else 5182
   exit code: 0 ok, 1 command answered ok:false, 2 usage or transport error`;
 
 interface ParsedArgs {
@@ -125,67 +123,8 @@ function expandRunInitShorthand({ command, fields }: { command: RunnerCommand; f
   return expanded;
 }
 
-async function fetchHealth(port: number): Promise<HealthResponse | null> {
-  try {
-    const response = await fetch(`http://${HOST}:${port}/health`, { signal: AbortSignal.timeout(1500) });
-    return response.ok ? ((await response.json()) as HealthResponse) : null;
-  } catch {
-    return null;
-  }
-}
-
-async function postCommand({ port, request }: { port: number; request: RunnerRequest }): Promise<RunnerResponse> {
-  const response = await fetch(`http://${HOST}:${port}/command`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(request),
-  });
-  const body: unknown = await response.json();
-  const parsed = RunnerResponseSchema.safeParse(body);
-  if (!parsed.success) {
-    throw new Error(`runner answered ${response.status}: ${JSON.stringify(body)}`);
-  }
-  return parsed.data;
-}
-
 function envelope(response: RunnerResponse): string {
   return JSON.stringify(response, null, 2);
-}
-
-async function startDaemon({ port, foreground }: { port: number; foreground: boolean }): Promise<RunnerResponse> {
-  const running = await fetchHealth(port);
-  if (running !== null) {
-    return { command: "daemon start", ok: true, result: { port: running.port, pid: running.pid } };
-  }
-  if (foreground) {
-    const { startRunnerServer } = await import("./server");
-    const server = await startRunnerServer({ port });
-    process.once("SIGINT", () => void server.shutdown());
-    process.once("SIGTERM", () => void server.shutdown());
-    console.error(`runner listening on http://${HOST}:${server.port} (pid ${server.pid}), Ctrl-C to stop`);
-    await server.closed;
-    process.exit(0);
-  }
-  const serverPath = fileURLToPath(new URL("./server.ts", import.meta.url));
-  const child = spawn(process.execPath, ["--import", import.meta.resolve("tsx"), serverPath], {
-    detached: true,
-    stdio: "ignore",
-    env: { ...process.env, PORT: String(port) },
-  });
-  child.unref();
-  const deadline = Date.now() + START_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    const health = await fetchHealth(port);
-    if (health !== null) {
-      return { command: "daemon start", ok: true, result: { port: health.port, pid: health.pid } };
-    }
-    await new Promise((resolve) => setTimeout(resolve, 150));
-  }
-  return {
-    command: "daemon start",
-    ok: false,
-    error: { code: "daemon-start-timeout", message: `runner did not answer on port ${port} within ${START_TIMEOUT_MS} ms` },
-  };
 }
 
 function daemonNotRunning(request: RunnerRequest, port: number): RunnerResponse {
@@ -212,6 +151,9 @@ async function run(argv: string[]): Promise<number> {
     console.log(JSON.stringify(profiles, null, 2));
     return 0;
   }
+  if (argv[0] === "test") {
+    return runTestCommand(argv.slice(1));
+  }
   if (argv.length === 0 || argv[0] === "--help" || argv[0] === "-h") {
     console.log(USAGE);
     return argv.length === 0 ? 2 : 0;
@@ -228,7 +170,7 @@ async function run(argv: string[]): Promise<number> {
     console.error(`invalid ${command} request: ${issue?.path.join(".") ?? ""} ${issue?.message ?? ""}`.trim());
     return 2;
   }
-  const port = request.data.command === "daemon start" ? (request.data.port ?? defaultPort()) : defaultPort();
+  const port = request.data.command === "daemon start" ? (request.data.port ?? resolveDaemonPort()) : resolveDaemonPort();
   const response =
     request.data.command === "daemon start"
       ? await startDaemon({ port, foreground })
@@ -237,10 +179,6 @@ async function run(argv: string[]): Promise<number> {
         : await postCommand({ port, request: request.data });
   console.log(envelope(response));
   return response.ok ? 0 : 1;
-}
-
-function defaultPort(): number {
-  return Number(process.env.PORT ?? DEFAULT_PORT);
 }
 
 run(process.argv.slice(2)).then(
