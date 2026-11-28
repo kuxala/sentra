@@ -170,6 +170,11 @@ interface ArtifactUrlParams {
   path: CloudFilePath;
 }
 
+interface RemoveRunAreaFilesParams {
+  cloudRunId: CloudRunId;
+  localRunId: LocalRunId;
+}
+
 interface UploadLocationCheckParams {
   area: UploadArea;
   localRunId: LocalRunId | null;
@@ -291,6 +296,14 @@ export class CloudRunService {
         message: "area run needs a localRunId and area artifact forbids one.",
       });
     }
+    // One run folder per cloud run: the first run-area upload fixes it, and `complete` must name
+    // the same id. Artifacts live outside `runs/` and are not affected.
+    if (area === "run" && localRunId !== null && meta.localRunId !== null && meta.localRunId !== localRunId) {
+      return this.error({
+        code: "manifest_mismatch",
+        message: `Files already belong to local run ${meta.localRunId}, not ${localRunId}.`,
+      });
+    }
 
     const receipts = await this.storage.listReceipts({ cloudRunId: meta.cloudRunId });
     const fits = this.uploadFits({ receipts, bytes: bytes.byteLength, limits: this.plans.uploadLimits });
@@ -322,6 +335,9 @@ export class CloudRunService {
         message: `Uploaded bytes do not match x-sentra-sha256: ${receipt.path}`,
       });
     }
+    if (area === "run" && localRunId !== null && meta.localRunId === null) {
+      await this.storage.writeMeta({ meta: { ...meta, localRunId } });
+    }
     return { status: "ok", receipt };
   }
 
@@ -336,6 +352,22 @@ export class CloudRunService {
     }
 
     const receipts = await this.storage.listReceipts({ cloudRunId: meta.cloudRunId });
+    // The manifest must name the run folder that actually holds the uploaded files. A different id
+    // can never complete: the run-area files are removed so the failed attempt leaves no orphans.
+    if (meta.localRunId !== null && meta.localRunId !== manifest.localRunId) {
+      if (meta.status === "ready") {
+        return this.error({
+          code: "run_not_uploading",
+          message: "Run is already ready and the manifest differs from the upload.",
+        });
+      }
+      await this.removeRunAreaFiles({ cloudRunId: meta.cloudRunId, localRunId: meta.localRunId });
+      return this.error({
+        code: "manifest_mismatch",
+        message: `Manifest localRunId ${manifest.localRunId} does not match the uploaded run ${meta.localRunId}.`,
+      });
+    }
+
     const verified = verifyManifest({ manifest, receipts });
     if (meta.status === "ready") {
       if (verified.status === "error") {
@@ -350,6 +382,9 @@ export class CloudRunService {
       return verified;
     }
 
+    // Run-area receipts are deleted under the id the files were uploaded with, never under a
+    // manifest id that was not used; at this point both are the same.
+    const runAreaLocalRunId = meta.localRunId ?? manifest.localRunId;
     const manifestPaths = new Set(manifest.files.map((item) => receiptKey({ area: item.area, path: item.path })));
     for (const receipt of receipts) {
       if (manifestPaths.has(receiptKey({ area: receipt.area, path: receipt.path }))) {
@@ -358,7 +393,7 @@ export class CloudRunService {
       await this.storage.deleteFile({
         cloudRunId: meta.cloudRunId,
         area: receipt.area,
-        localRunId: receipt.area === "run" ? manifest.localRunId : null,
+        localRunId: receipt.area === "run" ? runAreaLocalRunId : null,
         path: receipt.path,
       });
     }
@@ -393,8 +428,18 @@ export class CloudRunService {
     return this.usage.summary({ identity });
   }
 
-  private async findOwnedRun({ identity, cloudRunId }: FindOwnedRunParams): Promise<FindOwnedRunResult> {
-    const parsedId = CloudRunIdSchema.safeParse(cloudRunId);
+  /** Every stored file of the run area, deleted under the id it was uploaded with. */
+  private async removeRunAreaFiles({ cloudRunId, localRunId }: RemoveRunAreaFilesParams): Promise<void> {
+    const receipts = await this.storage.listReceipts({ cloudRunId });
+    for (const receipt of receipts) {
+      if (receipt.area !== "run") {
+        continue;
+      }
+      await this.storage.deleteFile({ cloudRunId, area: "run", localRunId, path: receipt.path });
+    }
+  }
+
+  private async findOwnedRun({ identity, cloudRunId }: FindOwnedRunParams): Promise<FindOwnedRunResult> {    const parsedId = CloudRunIdSchema.safeParse(cloudRunId);
     if (!parsedId.success) {
       return this.error({ code: "invalid_request", message: "cloudRunId must be c plus 24 lowercase hex characters." });
     }
@@ -503,6 +548,18 @@ export class CloudRunService {
 function verifyManifest({ manifest, receipts }: VerifyManifestParams): VerifyManifestResult {
   const stored = new Map(receipts.map((receipt) => [receiptKey(receipt), receipt]));
   let totalBytes = 0;
+
+  // `run.json` is what the hosted dashboard reads: it must be listed in the manifest, not merely
+  // present as a receipt, or the cleanup below would delete it after the run became ready.
+  const runJsonEntry = manifest.files.some((entry) => entry.area === "run" && entry.path === RUN_JSON_PATH);
+  if (!runJsonEntry) {
+    return {
+      status: "error",
+      code: "run_json_missing",
+      message: "The manifest does not list runs/<localRunId>/run.json.",
+    };
+  }
+
   for (const entry of manifest.files) {
     const found = stored.get(receiptKey({ area: entry.area, path: entry.path }));
     if (found === undefined || found.bytes !== entry.bytes || found.sha256 !== entry.sha256) {
@@ -515,24 +572,19 @@ function verifyManifest({ manifest, receipts }: VerifyManifestParams): VerifyMan
     totalBytes += entry.bytes;
   }
 
-  if (!stored.has(receiptKey({ area: "run", path: RUN_JSON_PATH }))) {
-    return {
-      status: "error",
-      code: "run_json_missing",
-      message: "runs/<localRunId>/run.json was not uploaded.",
-    };
-  }
-
+  // A report or replay path links to an artifact, so it has to be one of the manifest's artifact
+  // entries: a receipt alone is not enough because the cleanup would delete it after completion.
   const artifacts = [manifest.reportPath, manifest.replayPath];
   for (const artifactPath of artifacts) {
     if (artifactPath === null) {
       continue;
     }
-    if (!stored.has(receiptKey({ area: "artifact", path: artifactPath }))) {
+    const listed = manifest.files.some((entry) => entry.area === "artifact" && entry.path === artifactPath);
+    if (!listed) {
       return {
         status: "error",
         code: "manifest_mismatch",
-        message: `Manifest artifact was not uploaded: ${artifactPath}`,
+        message: `Manifest artifact is not listed in files: ${artifactPath}`,
       };
     }
   }

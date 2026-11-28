@@ -1,10 +1,11 @@
 /// <reference types="node" />
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, before, describe, it } from "node:test";
+import type { Stats } from "node:fs";
 import { PlansConfigSchema } from "@sentra/contracts";
 import type {
   CloudRunId,
@@ -176,19 +177,21 @@ interface UploadCompleteRunParams {
   harness: Harness;
   identity: GithubIdentity;
   cloudRunId: CloudRunId;
+  localRunId?: string;
 }
 
 async function uploadCompleteRun({
   harness,
   identity: uploader,
   cloudRunId,
+  localRunId = LOCAL_RUN_ID,
 }: UploadCompleteRunParams): Promise<UploadFixture> {
   const runJsonBytes = bytesOf('{"runId":"2026-11-15-demo"}');
   const runJsonResult = await harness.service.putFile({
     identity: uploader,
     cloudRunId,
     area: "run",
-    localRunId: LOCAL_RUN_ID,
+    localRunId,
     path: "run.json",
     bytes: runJsonBytes,
     declaredSha256: sha256(runJsonBytes),
@@ -226,6 +229,33 @@ function manifestFor({
   replayPath = null,
 }: ManifestForParams): UploadManifest {
   return { localRunId, files, reportPath, replayPath };
+}
+
+interface StatOrNullParams {
+  path: string;
+}
+
+/** `stat` with ENOENT as null; any other failure is a real test failure. */
+async function statOrNull({ path }: StatOrNullParams): Promise<Stats | null> {
+  try {
+    return await stat(path);
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+interface RunFilePathParams {
+  harness: Harness;
+  cloudRunId: CloudRunId;
+  localRunId: string;
+  path: string;
+}
+
+async function runFilePath({ harness, cloudRunId, localRunId, path }: RunFilePathParams): Promise<string> {
+  return join(await harness.storage.localRunsRoot({ cloudRunId }), localRunId, path);
 }
 
 describe("CloudRunService start", () => {
@@ -532,6 +562,42 @@ describe("CloudRunService putFile", () => {
       "unsafe_path",
     );
   });
+
+  it("fixes the run folder on the first run-area upload and refuses a second one", async () => {
+    const harness = await createHarness();
+    const grant = expectGrant(await harness.service.start({ identity: identity(), request: startRequest() }));
+    const uploaded = await uploadCompleteRun({
+      harness,
+      identity: identity(),
+      cloudRunId: grant.cloudRunId,
+      localRunId: "run-a",
+    });
+
+    const stored = await harness.storage.readMeta({ cloudRunId: grant.cloudRunId });
+    assert.equal(stored?.localRunId, "run-a");
+
+    const bytes = bytesOf("{}");
+    const error = expectError(
+      await harness.service.putFile({
+        identity: identity(),
+        cloudRunId: grant.cloudRunId,
+        area: "run",
+        localRunId: "run-b",
+        path: "summary.json",
+        bytes,
+        declaredSha256: sha256(bytes),
+      }),
+      "manifest_mismatch",
+    );
+    assert.match(error.message, /run-a/);
+
+    const receipts = await harness.storage.listReceipts({ cloudRunId: grant.cloudRunId });
+    assert.deepEqual(
+      receipts.map((receipt) => `${receipt.area}:${receipt.path}`).sort(),
+      ["artifact:report.html", "run:run.json"],
+    );
+    assert.equal(uploaded.runJson.path, "run.json");
+  });
 });
 
 describe("CloudRunService complete", () => {
@@ -661,7 +727,7 @@ describe("CloudRunService complete", () => {
     assert.match(error.message, /run\.json/);
   });
 
-  it("refuses a report path that is not an artifact receipt", async () => {
+  it("refuses a report path that is not an artifact manifest entry", async () => {
     const harness = await createHarness();
     const grant = expectGrant(await harness.service.start({ identity: identity(), request: startRequest() }));
     const uploaded = await uploadCompleteRun({ harness, identity: identity(), cloudRunId: grant.cloudRunId });
@@ -677,6 +743,128 @@ describe("CloudRunService complete", () => {
       }),
       "manifest_mismatch",
     );
+  });
+
+  it("refuses a manifest that omits run.json and keeps the uploaded run files", async () => {
+    const harness = await createHarness();
+    const grant = expectGrant(await harness.service.start({ identity: identity(), request: startRequest() }));
+    const uploaded = await uploadCompleteRun({ harness, identity: identity(), cloudRunId: grant.cloudRunId });
+
+    const error = expectError(
+      await harness.service.complete({
+        identity: identity(),
+        cloudRunId: grant.cloudRunId,
+        manifest: manifestFor({ files: [uploaded.report], reportPath: "report.html" }),
+      }),
+      "run_json_missing",
+    );
+    assert.match(error.message, /run\.json/);
+
+    const stored = await harness.storage.readMeta({ cloudRunId: grant.cloudRunId });
+    assert.equal(stored?.status, "uploading");
+    const runJsonPath = await runFilePath({
+      harness,
+      cloudRunId: grant.cloudRunId,
+      localRunId: LOCAL_RUN_ID,
+      path: "run.json",
+    });
+    assert.notEqual(await statOrNull({ path: runJsonPath }), null, "run.json must stay on disk");
+    const receipts = await harness.storage.listReceipts({ cloudRunId: grant.cloudRunId });
+    assert.ok(receipts.some((receipt) => receipt.area === "run" && receipt.path === "run.json"));
+  });
+
+  it("refuses a report path outside manifest.files and keeps the artifact", async () => {
+    const harness = await createHarness();
+    const grant = expectGrant(await harness.service.start({ identity: identity(), request: startRequest() }));
+    const uploaded = await uploadCompleteRun({ harness, identity: identity(), cloudRunId: grant.cloudRunId });
+
+    const error = expectError(
+      await harness.service.complete({
+        identity: identity(),
+        cloudRunId: grant.cloudRunId,
+        manifest: manifestFor({ files: [uploaded.runJson], reportPath: "report.html" }),
+      }),
+      "manifest_mismatch",
+    );
+    assert.match(error.message, /report\.html/);
+
+    const stored = await harness.storage.readMeta({ cloudRunId: grant.cloudRunId });
+    assert.equal(stored?.status, "uploading");
+    assert.notEqual(
+      await harness.storage.resolveArtifact({ cloudRunId: grant.cloudRunId, path: "report.html" }),
+      null,
+      "the unlisted report must not be deleted",
+    );
+  });
+
+  it("refuses a complete for a different local run id and removes the mismatched run files", async () => {
+    const harness = await createHarness();
+    const grant = expectGrant(await harness.service.start({ identity: identity(), request: startRequest() }));
+    const uploaded = await uploadCompleteRun({
+      harness,
+      identity: identity(),
+      cloudRunId: grant.cloudRunId,
+      localRunId: "run-a",
+    });
+
+    const error = expectError(
+      await harness.service.complete({
+        identity: identity(),
+        cloudRunId: grant.cloudRunId,
+        manifest: manifestFor({
+          localRunId: "run-b",
+          files: [uploaded.runJson, uploaded.report],
+          reportPath: "report.html",
+        }),
+      }),
+      "manifest_mismatch",
+    );
+    assert.match(error.message, /run-b/);
+
+    const stored = await harness.storage.readMeta({ cloudRunId: grant.cloudRunId });
+    assert.equal(stored?.status, "uploading");
+    assert.equal(stored?.localRunId, "run-a");
+    for (const localRunId of ["run-a", "run-b"]) {
+      const path = await runFilePath({ harness, cloudRunId: grant.cloudRunId, localRunId, path: "run.json" });
+      assert.equal(await statOrNull({ path }), null, `runs/${localRunId}/run.json must not exist`);
+    }
+    const receipts = await harness.storage.listReceipts({ cloudRunId: grant.cloudRunId });
+    assert.deepEqual(
+      receipts.map((receipt) => `${receipt.area}:${receipt.path}`),
+      ["artifact:report.html"],
+    );
+  });
+
+  it("refuses a ready run re-completed with only the local run id changed", async () => {
+    const harness = await createHarness();
+    const grant = expectGrant(await harness.service.start({ identity: identity(), request: startRequest() }));
+    const uploaded = await uploadCompleteRun({ harness, identity: identity(), cloudRunId: grant.cloudRunId });
+    expectCompleteOk(
+      await harness.service.complete({
+        identity: identity(),
+        cloudRunId: grant.cloudRunId,
+        manifest: manifestFor({ files: [uploaded.runJson, uploaded.report], reportPath: "report.html" }),
+      }),
+    );
+
+    const result = await harness.service.complete({
+      identity: identity(),
+      cloudRunId: grant.cloudRunId,
+      manifest: manifestFor({
+        localRunId: "run-b",
+        files: [uploaded.runJson, uploaded.report],
+        reportPath: "report.html",
+      }),
+    });
+    assert.equal(result.status, "error", "a changed localRunId must not answer 200");
+    if (result.status !== "error") {
+      assert.fail("expected an error");
+    }
+    assert.equal(result.code, "run_not_uploading");
+
+    const stored = await harness.storage.readMeta({ cloudRunId: grant.cloudRunId });
+    assert.equal(stored?.status, "ready");
+    assert.equal(stored?.localRunId, LOCAL_RUN_ID);
   });
 });
 
