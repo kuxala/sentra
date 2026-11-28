@@ -3,11 +3,12 @@ import { join, resolve, sep } from "node:path";
 import {
   FixRecordSchema,
   RunMetricsSchema,
+  RunResourcesSchema,
   RunRecordSchema,
   TriageFileSchema,
   VerifyResultSchema,
 } from "@sentra/contracts";
-import type { Agent, FindingRow, FixRecord, RunMetrics, RunRecord, TriageResult, VerifyState } from "@sentra/contracts";
+import type { Agent, FindingRow, FixRecord, RunMetrics, RunRecord, RunResources, TriageResult, VerifyState } from "@sentra/contracts";
 import { parseBugNoteMarkdown, parseFindingsMarkdown } from "./run-folder.parsers";
 import type { ParsedBugNote } from "./run-folder.parsers";
 import { isValidRunId } from "./run-id";
@@ -133,6 +134,11 @@ export class RunFolderRepository {
   async readMetrics({ runId }: RunIdParams): Promise<RunMetrics | null> {
     const folder = this.runFolder(runId);
     return folder === null ? null : this.readJson({ path: join(folder, "metrics.json"), schema: RunMetricsSchema });
+  }
+
+  async readResources({ runId }: RunIdParams): Promise<RunResources | null> {
+    const folder = this.runFolder(runId);
+    return folder === null ? null : this.readJson({ path: join(folder, "resources.json"), schema: RunResourcesSchema });
   }
 
   /** Empty array when the agent has not written findings or the file is unparseable. */

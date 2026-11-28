@@ -36,6 +36,11 @@ export interface RunState {
   finished: boolean;
   /** Live run with no end marker and no step activity for a while: it will not finish on its own. */
   stalled: boolean;
+  /**
+   * Real runs: browsers running at once (live, or at the replay position) or, once finished, the run's peak.
+   * Absent for the simulation, whose running agents are counted instead.
+   */
+  concurrentBrowsers?: number;
   /** Agents in provisioning order. */
   agents: AgentRuntime[];
   /** Findings in discovery order. */

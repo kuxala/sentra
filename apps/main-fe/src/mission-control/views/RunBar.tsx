@@ -57,7 +57,7 @@ function Metric({ label, children }: MetricProps) {
 /** One line of run chrome: where you are, how the run is going, and the controls. */
 export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onToggleDrawer, onTogglePlaying, onRestart, onTheme }: RunBarProps) {
   const time = state.time;
-  const live = state.agents.filter((agent) => agent.phase === "running").length;
+  const live = state.concurrentBrowsers ?? state.agents.filter((agent) => agent.phase === "running").length;
   const coverage = Math.min(78.2, 8 + time * 2.1);
   const critical = state.findings.some((finding) => findFinding(finding.findingId).sev === "critical");
   const verified = state.findings.filter((finding) => finding.stage >= 4).length;
@@ -99,7 +99,7 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
         <span className="text-secondary">{status}</span>
         <span className="font-mono font-medium text-primary tabular-nums">{clock(time)}</span>
       </span>
-      <Metric label="VMs">{live}</Metric>
+      <Metric label={state.finished && !state.meta.simulated ? "Peak VMs" : "VMs"}>{live}</Metric>
       {state.meta.simulated ? (
         <>
           <Metric label="Coverage">

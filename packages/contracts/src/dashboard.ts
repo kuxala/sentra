@@ -7,6 +7,7 @@ import {
   RunPhaseSchema,
   TerminalStateSchema,
   RunRecordSchema,
+  RunResourcesSchema,
   StepLogEntrySchema,
   TriageResultSchema,
   VerifyStateSchema,
@@ -49,6 +50,13 @@ export const RunBugSchema = z.object({
 });
 export type RunBug = z.infer<typeof RunBugSchema>;
 
+/** When one browser context was open (`resources.json`). `closedAt` is null while it is still open. */
+export const BrowserContextSpanSchema = z.object({
+  openedAt: RunResourcesSchema.shape.contexts.element.shape.openedAt,
+  closedAt: RunResourcesSchema.shape.contexts.element.shape.closedAt,
+});
+export type BrowserContextSpan = z.infer<typeof BrowserContextSpanSchema>;
+
 /** `GET /runs/:id`. */
 export const RunDetailSchema = z.object({
   record: RunRecordSchema,
@@ -59,6 +67,8 @@ export const RunDetailSchema = z.object({
   /** Keyed by bug id. A bug without an entry has not reached verification. */
   verifyStates: z.record(z.string(), VerifyStateSchema),
   fixes: z.array(FixRecordSchema),
+  /** Every browser context the run opened (calibration, map and tests included). Empty when `resources.json` is unreadable. */
+  browserContexts: z.array(BrowserContextSpanSchema).default([]),
 });
 export type RunDetail = z.infer<typeof RunDetailSchema>;
 

@@ -160,6 +160,68 @@ function indexRows(detail: RunDetail | null): Map<string, FindingRow> {
   return rows;
 }
 
+interface ExecutionSpan {
+  key: string;
+  firstMs: number;
+  lastMs: number;
+}
+
+/** First and last logged step of every execution, over the whole log. */
+function executionSpans({ steps }: { steps: StepLogEntry[] }): ExecutionSpan[] {
+  const spans = new Map<string, ExecutionSpan>();
+  for (const entry of steps) {
+    if (entry.executionKey === null) continue;
+    const at = timeOf(entry);
+    const span = spans.get(entry.executionKey);
+    if (span) {
+      span.firstMs = Math.min(span.firstMs, at);
+      span.lastMs = Math.max(span.lastMs, at);
+    } else {
+      spans.set(entry.executionKey, { key: entry.executionKey, firstMs: at, lastMs: at });
+    }
+  }
+  return [...spans.values()];
+}
+
+interface ContextSpanMs {
+  openedMs: number;
+  /** null while the context is open. */
+  closedMs: number | null;
+}
+
+function contextSpans({ detail }: { detail: RunDetail | null }): ContextSpanMs[] {
+  return (detail?.browserContexts ?? []).map((context) => ({
+    openedMs: Date.parse(context.openedAt),
+    closedMs: context.closedAt === null ? null : Date.parse(context.closedAt),
+  }));
+}
+
+function openAt({ spans, atMs }: { spans: ContextSpanMs[]; atMs: number }): number {
+  return spans.filter((span) => span.openedMs <= atMs && (span.closedMs === null || atMs < span.closedMs)).length;
+}
+
+/** Most browser contexts open at the same moment. */
+function peakOpen({ spans }: { spans: ContextSpanMs[] }): number {
+  return Math.max(0, ...spans.map((span) => openAt({ spans, atMs: span.openedMs })));
+}
+
+interface ConcurrentBrowsersParams {
+  detail: RunDetail | null;
+  untilMs: number;
+  finished: boolean;
+  runningAgents: number;
+}
+
+/**
+ * Finished: the run's peak (metrics.json, else the peak of the journaled contexts). Otherwise the contexts open at the
+ * view position; without a context journal, the executions that are still running.
+ */
+function concurrentBrowsers({ detail, untilMs, finished, runningAgents }: ConcurrentBrowsersParams): number {
+  const spans = contextSpans({ detail });
+  if (finished) return detail?.metrics?.concurrency.peakContexts ?? peakOpen({ spans });
+  return spans.length > 0 ? openAt({ spans, atMs: untilMs }) : runningAgents;
+}
+
 function endOfRunMs({ item, detail }: Pick<LiveRunInput, "item" | "detail">): number | null {
   if (item.endedState === null) return null;
   const state = detail?.record.state;
@@ -346,6 +408,8 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
   const rows = indexRows(detail);
   const testingOver = !TESTING_PHASES.has(item.phase);
   const traces = groupExecutions({ steps, untilMs });
+  const spans = executionSpans({ steps });
+  const lastStepByKey = new Map(spans.map((span) => [span.key, span.lastMs]));
   const traceByKey = new Map(traces.map((trace) => [trace.key, trace]));
 
   const findingResults: BuiltFinding[] = [];
@@ -367,7 +431,8 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
   for (const trace of traces) {
     const last = trace.steps[trace.steps.length - 1];
     if (!last) continue;
-    const done = rows.has(trace.key) || testingOver || finished || stalled;
+    // A finished run is replayed by time: an execution is done once the position passes its last logged step.
+    const done = endMs !== null ? finished || untilMs >= (lastStepByKey.get(trace.key) ?? 0) : rows.has(trace.key) || testingOver || stalled;
     const agent = buildAgent({ runId: item.runId, trace, done, foundAtDemo: foundAtByKey.get(trace.key) ?? null, startMs, untilMs });
     agents.push(agent);
     const shot = latestScreenshot({ runId: item.runId, steps: trace.steps });
@@ -406,6 +471,20 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
   return {
     agents,
     findings,
-    state: { meta: metaOf(item), time: toDemo(untilMs), finished, stalled, agents: runtimes, findings: findingRuntimes, log: newestFirst },
+    state: {
+      meta: metaOf(item),
+      time: toDemo(untilMs),
+      finished,
+      stalled,
+      concurrentBrowsers: concurrentBrowsers({
+        detail,
+        untilMs,
+        finished,
+        runningAgents: runtimes.filter((runtime) => runtime.phase === "running").length,
+      }),
+      agents: runtimes,
+      findings: findingRuntimes,
+      log: newestFirst,
+    },
   };
 }
