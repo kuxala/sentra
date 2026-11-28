@@ -37,6 +37,15 @@ const ports = {
   api: readPort({ name: "API_PORT", fallback: 5181 }),
   dashboard: readPort({ name: "FE_PORT", fallback: 5180 }),
 };
+// SENTRA_START_ONLY=runner,api starts just those services (npm test uses it to reuse what already runs).
+const allServiceKeys = Object.keys(ports);
+const startOnlyRaw = (process.env.SENTRA_START_ONLY ?? "").split(",").map((key) => key.trim()).filter((key) => key !== "");
+const unknownKeys = startOnlyRaw.filter((key) => !allServiceKeys.includes(key));
+if (unknownKeys.length > 0) {
+  console.error(`[start] SENTRA_START_ONLY has unknown services: ${unknownKeys.join(", ")} (valid: ${allServiceKeys.join(", ")})`);
+  process.exit(1);
+}
+const selectedKeys = startOnlyRaw.length > 0 ? startOnlyRaw : allServiceKeys;
 const portEnvNames = { app: "DEMO_APP_PORT", runner: "SENTRA_RUNNER_PORT", api: "API_PORT", dashboard: "FE_PORT" };
 const serviceLabels = { app: "demo app", runner: "runner daemon", api: "API", dashboard: "dashboard" };
 
@@ -107,6 +116,7 @@ async function preflightPorts() {
   const seen = new Map();
   let failed = false;
   for (const [key, port] of Object.entries(ports)) {
+    if (!selectedKeys.includes(key)) continue;
     if (seen.has(port)) {
       console.error(`[start] ${serviceLabels[key]} and ${serviceLabels[seen.get(port)]} both use port ${port}.`);
       failed = true;
@@ -257,46 +267,46 @@ async function main() {
   checkChromium();
 
   const absoluteDemoApp = demoAppDir;
-  spawnService({
-    key: "app",
-    command: process.execPath,
-    args: ["server.mjs", "--port", String(ports.app)],
-    cwd: demoAppDir,
-    env: {},
-  });
-  spawnService({
-    key: "runner",
-    command: process.execPath,
-    args: ["--import", tsxLoader, path.join("apps", "runner", "src", "cli.ts"), "daemon", "start", "--foreground", "--port", String(ports.runner)],
-    cwd: rootDir,
-    env: { SENTRA_RUNNER_PORT: String(ports.runner), PORT: String(ports.runner) },
-  });
-  spawnService({
-    key: "api",
-    command: process.execPath,
-    args: ["--import", tsxLoader, path.join("src", "index.ts")],
-    cwd: path.join(rootDir, "apps", "api"),
-    env: { PORT: String(ports.api), SENTRA_REPO: absoluteDemoApp },
-  });
-  spawnService({
-    key: "dashboard",
-    command: process.execPath,
-    args: [viteBin],
-    cwd: path.join(rootDir, "apps", "main-fe"),
-    env: { FE_PORT: String(ports.dashboard), API_PORT: String(ports.api) },
-  });
-
-  const [app, runner, api, dashboard] = children;
-  await Promise.all([
-    waitHealthy({
-      entry: app,
+  const serviceSpecs = {
+    app: {
+      command: process.execPath,
+      // Absolute paths below keep the repo root in every command line, so npm test can tell these services are ours (no cwd lookup on Windows).
+      args: [path.join(demoAppDir, "server.mjs"), "--port", String(ports.app)],
+      cwd: demoAppDir,
+      env: {},
       url: `http://127.0.0.1:${ports.app}/__identity`,
       check: async (response) => (await response.json()).fixture === "sentra-verification-app",
-    }),
-    waitHealthy({ entry: runner, url: `http://127.0.0.1:${ports.runner}/health` }),
-    waitHealthy({ entry: api, url: `http://localhost:${ports.api}/health` }),
-    waitHealthy({ entry: dashboard, url: `http://localhost:${ports.dashboard}/` }),
-  ]);
+    },
+    runner: {
+      command: process.execPath,
+      args: ["--import", tsxLoader, path.join(rootDir, "apps", "runner", "src", "cli.ts"), "daemon", "start", "--foreground", "--port", String(ports.runner)],
+      cwd: rootDir,
+      env: { SENTRA_RUNNER_PORT: String(ports.runner), PORT: String(ports.runner) },
+      url: `http://127.0.0.1:${ports.runner}/health`,
+    },
+    api: {
+      command: process.execPath,
+      args: ["--import", tsxLoader, path.join(rootDir, "apps", "api", "src", "index.ts")],
+      cwd: path.join(rootDir, "apps", "api"),
+      env: { PORT: String(ports.api), SENTRA_REPO: absoluteDemoApp },
+      url: `http://localhost:${ports.api}/health`,
+    },
+    dashboard: {
+      command: process.execPath,
+      args: [viteBin],
+      cwd: path.join(rootDir, "apps", "main-fe"),
+      env: { FE_PORT: String(ports.dashboard), API_PORT: String(ports.api) },
+      url: `http://localhost:${ports.dashboard}/`,
+    },
+  };
+  for (const key of allServiceKeys) {
+    if (!selectedKeys.includes(key)) continue;
+    const { url, check, ...spawnOptions } = serviceSpecs[key];
+    spawnService({ key, ...spawnOptions });
+  }
+  await Promise.all(
+    children.map((entry) => waitHealthy({ entry, url: serviceSpecs[entry.key].url, check: serviceSpecs[entry.key].check })),
+  );
   if (shuttingDown) return;
 
   console.log(`
