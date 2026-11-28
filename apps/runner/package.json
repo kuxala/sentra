@@ -6,6 +6,10 @@
   "bin": {
     "sentra-runner": "src/cli.ts"
   },
+  "exports": {
+    "./public": "./src/public.ts",
+    "./test-command": "./src/composite/test-command.ts"
+  },
   "scripts": {
     "daemon": "tsx src/server.ts",
     "cli": "tsx src/cli.ts",
