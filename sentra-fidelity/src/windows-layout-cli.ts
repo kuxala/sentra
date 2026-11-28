@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { root, loadRun } from './common.js';
@@ -13,8 +13,8 @@ const url = argument('--url');
 if (!url || !/^https?:\/\//.test(url)) throw new Error('Usage: --url https://example.com [--out /results] [--baseline directory]');
 if (process.platform !== 'linux' || !process.env.SENTRA_IMAGE_ID) throw new Error('Run windows-layout inside its Linux Docker image');
 const output = resolve(argument('--out') ?? 'results/windows-layout-' + Date.now());
-await mkdir(resolve(output, '..'), { recursive: true });
-await mkdir(output, { recursive: false });
+await mkdir(output, { recursive: true });
+if ((await readdir(output)).length) throw new Error('Output directory must be empty');
 const profile = JSON.parse(await readFile(resolve(root, 'profiles/windows-layout.json'), 'utf8')) as Profile;
 const owned = await chromium.launchServer({ executablePath: await chromeExecutable(), headless: true, ignoreDefaultArgs: ['--hide-scrollbars'], args: ['--remote-debugging-port=0', '--disable-features=OverlayScrollbar,FluentOverlayScrollbar'] });
 const browser = await chromium.connect(owned.wsEndpoint());
@@ -45,7 +45,7 @@ try {
   await page.evaluate(async () => { await document.fonts.ready; });
   await fonts.audit(page);
   const elements = await page.locator('*').evaluateAll(nodes => nodes.map((node, index) => { const box = node.getBoundingClientRect(); return { key: node.id ? '#' + node.id : `${index}:${node.tagName.toLowerCase()}`, text: node.textContent?.slice(0, 200), box: { x: box.x, y: box.y, width: box.width, height: box.height } }; }));
-  await writeFile(resolve(output, 'results.json'), JSON.stringify({ profile: 'windows-layout', url: page.url(), httpStatus: response?.status(), chromeVersion: version, host: process.platform, image: process.env.SENTRA_IMAGE_ID, reference: argument('--baseline') ?? null, identityPreflight: gate, elements, limits: ['Layout measurements, not a Windows pass/fail verdict without a matching Windows capture', 'No pixel matching, native-control equivalence, macOS or licensed-font reconstruction'] }, null, 2) + '\n');
+  await writeFile(resolve(output, 'results.json'), JSON.stringify({ profile: 'windows-layout', url: page.url(), httpStatus: response?.status(), chromeVersion: version, host: process.platform, image: process.env.SENTRA_IMAGE_ID, reference: argument('--baseline') ?? null, identityPreflight: gate, elements, limits: ['Layout measurements, not a Windows pass/fail verdict without a matching Windows capture', 'No pixel matching, native-control equivalence, macOS or licensed-font reconstruction', 'Existing detectable worker identity shim; service-worker startup identity before initialization is not guaranteed'] }, null, 2) + '\n');
   console.log(JSON.stringify({ output, results: resolve(output, 'results.json'), fonts: resolve(output, 'fonts.json') }));
 } finally {
   await fonts?.write(output);

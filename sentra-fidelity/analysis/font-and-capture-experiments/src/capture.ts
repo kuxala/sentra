@@ -46,6 +46,11 @@ async function driveInput(options: { page: Page; name: string; modifier: string;
  if(name==='input-profile-modifier') { await page.locator('#editor').focus(); await page.locator('#editor').evaluate((e:HTMLInputElement)=>e.setSelectionRange(e.value.length,e.value.length)); await page.keyboard.press(`${modifier}+a`); }
  if(name==='input-pointer-events') { if(touch) await page.locator('#target').tap(); else await page.locator('#target').click(); }
 }
+async function webFontSuiteHash(directory:string):Promise<string>{
+ const hash=createHash('sha256');
+ async function visit(path:string):Promise<void>{for(const entry of (await readdir(path,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){hash.update(entry.name);if(entry.isDirectory())await visit(resolve(path,entry.name));else {const bytes=await readFile(resolve(path,entry.name));hash.update(entry.name.endsWith('.ttf')?bytes:bytes.toString('utf8').replaceAll('\r\n','\n'));}}}
+ await visit(directory);return hash.digest('hex');
+}
 export async function run(options: RunOptions): Promise<string> {
  const probeRoot=options.probeDirectory??resolve(root,'probes');
  const splitBytes=await readFile(resolve(root,'split.json'));if(createHash('sha256').update(splitBytes).digest('hex')!==(await readFile(resolve(root,'split.json.sha256'),'utf8')).trim())throw Error('Split checksum changed');
@@ -70,7 +75,7 @@ export async function run(options: RunOptions): Promise<string> {
   const chromeVersion=browser.version(); const chromeMajor=Number(chromeVersion.split('.')[0]);
   let baselineSource: string|null=null; let reference: Run|undefined;
   if(profile) { baselineSource=options.baseline ? resolve(options.baseline) : await findBaseline({os:profile.targetOs,major:chromeMajor}).catch(()=>null); if(baselineSource) { reference=await loadRun(baselineSource); if(reference.mode!=='real'||reference.hostOs!==profile.targetOs||reference.chromeMajor!==chromeMajor) throw new Error('Profile reference must be a genuine target OS baseline of the same Chrome major'); } }
-  const suiteHash=await filesHash(probeRoot); const harnessHash=await filesHash(resolve(root,'src'));
+  const suiteHash=options.probeDirectory?await webFontSuiteHash(probeRoot):await filesHash(probeRoot); const harnessHash=await filesHash(resolve(root,'src'));
   output=options.out ? resolve(options.out) : options.real ? resolve(root,'baselines',hostOs(),chromeVersion) : resolve(root,'runs',`${profile!.name}-${Date.now()}`);
   // mkdir without recursive on the final directory prevents accidental baseline overwrite.
   await mkdir(resolve(output,'..'),{recursive:true}); await mkdir(output); await mkdir(resolve(output,'screenshots'));

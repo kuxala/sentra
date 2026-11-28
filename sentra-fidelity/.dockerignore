@@ -8,3 +8,7 @@ analysis/font-and-capture-experiments/artifacts
 analysis/font-and-capture-experiments/evidence
 
 .cache/
+windows-layout/results
+windows-layout/references-existing
+.cache
+images/windows-layout/chrome.deb

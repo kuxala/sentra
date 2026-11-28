@@ -56,10 +56,13 @@ export async function installWindowsFonts({ context, cacheDirectory }: InstallOp
             const result = await execute('python3', [resolve(root, 'tools/patch-metrics.py'), source, destination], { timeout: 15000, maxBuffer: 1024 * 1024 });
             const metadata = JSON.parse(result.stdout) as PatchResult;
             const bytes = await readFile(destination);
-            await writeFile(resolve(scratch, 'metadata.json'), JSON.stringify(metadata));
-            // Concurrent processes may replace identical content; neither sees partial bytes.
-            await rename(destination, dataPath).catch(async () => { await writeFile(dataPath, bytes); });
-            await writeFile(metadataPath, JSON.stringify(metadata));
+            const cacheScratch = await mkdtemp(resolve(directory, 'pending-'));
+            try {
+              await writeFile(resolve(cacheScratch, 'font'), bytes);
+              await writeFile(resolve(cacheScratch, 'metadata'), JSON.stringify(metadata));
+              await rename(resolve(cacheScratch, 'font'), dataPath);
+              await rename(resolve(cacheScratch, 'metadata'), metadataPath);
+            } finally { await rm(cacheScratch, { recursive: true, force: true }); }
             return bytes;
           } finally { await rm(scratch, { recursive: true, force: true }); }
         })();
@@ -88,13 +91,11 @@ export async function installWindowsFonts({ context, cacheDirectory }: InstallOp
           const webFamilies = new Set(Array.from(document.fonts).filter(font => font.status === 'loaded').map(font => font.family.replace(/^["']|["']$/g, '').toLowerCase()));
           return Array.from(document.querySelectorAll('*')).filter(element => element.textContent?.trim()).map((element, index) => ({ selector: element.id ? '#' + element.id : `${index}:${element.tagName.toLowerCase()}`, families: getComputedStyle(element).fontFamily.split(',').map(family => family.trim().replace(/^["']|["']$/g, '')).filter(family => !webFamilies.has(family.toLowerCase())) }));
         });
-        const marks: string[] = [];
         for (const request of requests) {
           const missing = request.families.filter(family => !installed.has(family.toLowerCase()));
           if (!missing.length) continue;
           for (const family of missing) if (!report.missingFamilies.includes(family)) report.missingFamilies.push(family);
           report.elements.push({ frame: frame.url(), selector: request.selector, families: missing, reliability: 'layout not reliable' });
-          marks.push(request.selector);
         }
         // Results identify elements without injecting layout-affecting styles.
       }
