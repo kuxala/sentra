@@ -23,7 +23,7 @@ export async function chromeExecutable(): Promise<string> {
 interface EditingCommand { key:string; command:string }
 async function editingCommand(page:Page,options:EditingCommand):Promise<void>{const {key,command}=options;const cdp=await page.context().newCDPSession(page);try{await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key,code:'Key'+key.toUpperCase(),modifiers:4,windowsVirtualKeyCode:key.toUpperCase().charCodeAt(0),commands:[command]});await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key,code:'Key'+key.toUpperCase(),modifiers:4});}finally{await cdp.detach();}}
 async function readFontPreferences(context:BrowserContext):Promise<unknown>{
- const page=await context.newPage();try{await page.goto('chrome://settings/fonts');return await page.evaluate("new Promise(resolve=>{if(!globalThis.chrome?.settingsPrivate)return resolve({unsupported:true});chrome.settingsPrivate.getAllPrefs(prefs=>resolve(prefs.filter(p=>/font/i.test(p.key))))})");}catch(e){return {error:String(e)};}finally{await page.close();}
+ const page=await context.newPage();try{await page.goto('chrome://settings/fonts');return await Promise.race([page.evaluate("new Promise(resolve=>{if(!globalThis.chrome?.settingsPrivate)return resolve({unsupported:true});const done=prefs=>resolve(prefs.filter(p=>/font/i.test(p.key)));const p=chrome.settingsPrivate.getAllPrefs(done);if(p?.then)p.then(done)})"),new Promise((_,reject)=>setTimeout(()=>reject(Error('Chrome font-settings read timeout')),4000))]);}catch(e){return {error:String(e)};}finally{await page.close();}
 }
 async function fontEvidence(page:Page):Promise<unknown>{
  const cdp=await page.context().newCDPSession(page);try{await cdp.send('DOM.enable');await cdp.send('CSS.enable');const doc=await cdp.send('DOM.getDocument');const ids=await cdp.send('DOM.querySelectorAll',{nodeId:doc.root.nodeId,selector:'[id]'});const values:unknown[]=[];for(const nodeId of ids.nodeIds){try{values.push({nodeId,...await cdp.send('CSS.getPlatformFontsForNode',{nodeId})});}catch{/* Non-text controls may have no platform font node. */}}return values;}finally{await cdp.detach();}
@@ -58,6 +58,7 @@ export async function run(options: RunOptions): Promise<string> {
  if(profile?.scrollbarStyle==='overlay') flags.push('--enable-features=OverlayScrollbar,FluentOverlayScrollbar');
  if(profile?.scrollbarStyle==='classic') flags.push('--disable-features=OverlayScrollbar,FluentOverlayScrollbar');
  if(options.experiment==='E5'||options.experiment==='E6'||options.experiment==='E7'||options.experiment==='E8-macos'){const i=flags.findIndex(f=>f.startsWith('--enable-features='));if(i>=0)flags.splice(i,1);flags.push('--enable-features=OverlayScrollbar');}
+ if(options.experiment?.startsWith('E8'))flags.push('--remote-debugging-port=0');
  const forced='--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4';
  const browser=await chromium.launch({executablePath:executable,headless:!options.headed,args:flags,ignoreDefaultArgs:options.legacy?undefined:['--hide-scrollbars',forced]});
  const browserCdp=await browser.newBrowserCDPSession();const commandLine=await browserCdp.send('Browser.getBrowserCommandLine');
