@@ -46,3 +46,51 @@ jobs:
             sentra-fidelity/runs/
             sentra-fidelity/reports/
           if-no-files-found: error
+  compare:
+    needs: baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: sentra-fidelity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: sentra-fidelity/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chrome
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fidelity-*
+          path: sentra-fidelity/references
+      - run: |
+          npx tsx src/import-baselines.ts references/fidelity-linux/baselines
+          npx tsx src/import-baselines.ts references/fidelity-windows/baselines
+          npx tsx src/import-baselines.ts references/fidelity-macos/baselines
+      - run: npm run typecheck
+      - run: npm run check
+      - run: npm run baseline -- --out runs/linux-host
+      - run: |
+          WINDOWS=$(node --import tsx --input-type=module -e "import {findBaseline} from './src/common.ts'; console.log(await findBaseline({os:'windows'}))")
+          npm run prove -- --repeat runs/linux-host --windows-baseline "$WINDOWS"
+          npm run score -- --run runs/linux-host --baseline "$WINDOWS" --out reports/floor-windows
+      - run: |
+          MACOS=$(node --import tsx --input-type=module -e "import {findBaseline} from './src/common.ts'; console.log(await findBaseline({os:'macos'}))")
+          npm run score -- --run runs/linux-host --baseline "$MACOS" --out reports/floor-macos
+      - run: npm run profile -- windows --out runs/linux-profile-windows
+      - run: npm run score -- --out reports/linux-profile-windows
+      - run: npm run profile -- macos --out runs/linux-profile-macos
+      - run: npm run score -- --out reports/linux-profile-macos
+      - run: npx tsx src/tune.ts windows
+      - run: npx tsx src/tune.ts macos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fidelity-comparisons
+          path: |
+            sentra-fidelity/runs/
+            sentra-fidelity/reports/
+          if-no-files-found: error
