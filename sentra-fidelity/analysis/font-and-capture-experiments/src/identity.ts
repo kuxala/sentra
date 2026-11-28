@@ -7,8 +7,9 @@ interface Pending { resolve:(v:Record<string,unknown>)=>void; reject:(e:Error)=>
 interface TargetRecord { type:string; url:string; applied:string[]; errors:string[] }
 interface DeepControl { records:TargetRecord[]; close:()=>Promise<void> }
 interface Endpoint { send:(method:string,params:Record<string,unknown>)=>Promise<Record<string,unknown>>; event:(method:string,params:Record<string,unknown>)=>void }
-export async function deepIdentity(browser:Browser,override:IdentityOverride):Promise<DeepControl>{
- const cdp=await browser.newBrowserCDPSession();const args=(await cdp.send('Browser.getBrowserCommandLine')).arguments;await cdp.detach();const dir=args.find(a=>a.startsWith('--user-data-dir='))?.slice('--user-data-dir='.length);if(!dir)throw Error('No owned Chrome user-data directory');
+interface DeepOptions {browser:Browser;override:IdentityOverride;commandLine:string[]}
+export async function deepIdentity({override,commandLine}:DeepOptions):Promise<DeepControl>{
+ const dir=commandLine.find(a=>a.startsWith('--user-data-dir='))?.slice('--user-data-dir='.length);if(!dir)throw Error('No owned Chrome user-data directory');
  const {readFile}=await import('node:fs/promises');const [port,path]=String(await readFile(dir+'/DevToolsActivePort')).trim().split('\n');if(!port||!path)throw Error('Missing owned Chrome debug endpoint');
  const socket=new WebSocket('ws://127.0.0.1:'+port+path);await new Promise<void>((resolve,reject)=>{socket.addEventListener('open',()=>resolve(),{once:true});socket.addEventListener('error',()=>reject(Error('Owned CDP socket failed')),{once:true});});
  let next=0;const pending=new Map<number,Pending>();const records:TargetRecord[]=[];
@@ -28,7 +29,7 @@ interface GateOptions { browser:Browser; expected:IdentityOverride|null; deep:bo
 export async function preflight({browser,expected,deep,alreadyControlled}:GateOptions):Promise<unknown>{
  const server=createServer((req,res)=>{res.setHeader('Cache-Control','no-store');const path=(req.url??'').split('?')[0];if(path==='/worker.js'||path==='/shared.js'||path==='/service.js'){res.setHeader('Content-Type','text/javascript');res.end(path==='/worker.js'?`onmessage=async()=>postMessage(await ${read})`:path==='/shared.js'?`onconnect=e=>{const p=e.ports[0];p.onmessage=async()=>p.postMessage(await ${read});p.start();}`:`oninstall=e=>self.skipWaiting();onactivate=e=>e.waitUntil(clients.claim());onmessage=async e=>e.ports[0].postMessage(await ${read});`);return;}res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Identity preflight</title><body>Identity surface</body>');});
  await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));const address=server.address();if(!address||typeof address==='string')throw Error('Identity server port');const origin=`http://127.0.0.1:${address.port}`,cross=`http://localhost:${address.port}`;
- const controller=deep&&expected&&!alreadyControlled?await deepIdentity(browser,expected):null;
+ const controller=deep&&expected&&!alreadyControlled?await deepIdentity({browser,override:expected,commandLine:[]}):null;
  const contexts=[];const surfaces:Record<string,Json>={};const errors:string[]=[];
  try{
  const context=await browser.newContext({viewport:{width:1280,height:900}});contexts.push(context);const page=await context.newPage();page.setDefaultTimeout(5000);await page.goto(origin);

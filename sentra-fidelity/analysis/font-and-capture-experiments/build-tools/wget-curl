@@ -1,0 +1,12 @@
+#!/bin/sh
+# Debian's core-font installer still verifies its packaged CAB SHA256s.
+# curl replaces only its failing GnuTLS transfer, not verification/extraction.
+set -eu
+url=''
+for argument in "$@"; do
+ case "$argument" in https://*|http://*) url="$argument";; esac
+done
+test -n "$url"
+name=${url##*/}
+name=${name%%\?*}
+exec curl --fail --location --retry 1 --connect-timeout 15 --max-time 60 "$url" --output "$name"

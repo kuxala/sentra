@@ -60,8 +60,8 @@ export async function run(options: RunOptions): Promise<string> {
  if(options.experiment==='E5'||options.experiment==='E6'||options.experiment==='E7'||options.experiment==='E8-macos'){const i=flags.findIndex(f=>f.startsWith('--enable-features='));if(i>=0)flags.splice(i,1);flags.push('--enable-features=OverlayScrollbar');}
  if(options.experiment?.startsWith('E8'))flags.push('--remote-debugging-port=0');
  const forced='--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4';
- const browser=await chromium.launch({executablePath:executable,headless:!options.headed,args:flags,ignoreDefaultArgs:options.legacy?undefined:['--hide-scrollbars',forced]});
- const browserCdp=await browser.newBrowserCDPSession();const commandLine=await browserCdp.send('Browser.getBrowserCommandLine');
+ const ownedServer=await chromium.launchServer({executablePath:executable,headless:!options.headed,args:flags,ignoreDefaultArgs:options.legacy?undefined:['--hide-scrollbars',forced]});
+ const browser=await chromium.connect(ownedServer.wsEndpoint());const commandLine={arguments:ownedServer.process().spawnargs};
  let server: ReturnType<typeof createServer>|undefined;
  let output: string|undefined;let deepControl:Awaited<ReturnType<typeof deepIdentity>>|null=null;
  try {
@@ -80,7 +80,7 @@ export async function run(options: RunOptions): Promise<string> {
   const viewport=profile?.viewport??{width:1280,height:900}; const deviceScaleFactor=profile?.deviceScaleFactor??1;
   let expectedIdentity:IdentityOverride|null=null;
   if(profile&&reference){const ua=reference.observations.find(o=>o.probe==='identity-user-agent')!.value as Record<string,Json>;const platform=reference.observations.find(o=>o.probe==='identity-platform')!.value as Record<string,Json>;const hints=reference.observations.find(o=>o.probe==='identity-client-hints')!.value as Record<string,Json>;expectedIdentity={userAgent:String(ua.userAgent),platform:String(platform.platform),userAgentMetadata:hints as Record<string,unknown>};}
-  const isDeep=options.experiment?.startsWith('E8')??false;if(isDeep&&expectedIdentity)deepControl=await deepIdentity(browser,expectedIdentity);
+  const isDeep=options.experiment?.startsWith('E8')??false;if(isDeep&&expectedIdentity)deepControl=await deepIdentity({browser,override:expectedIdentity,commandLine:commandLine.arguments});
   const identityPreflight=await preflight({browser,expected:expectedIdentity,deep:isDeep,alreadyControlled:Boolean(deepControl)});
   await writeFile(resolve(output,'identity-preflight.json'),JSON.stringify(identityPreflight,null,2)+'\n');
   if(isDeep&&!(identityPreflight as {passed:boolean}).passed)throw Error('Identity preflight failed; no E8 profile observations were captured');
@@ -141,6 +141,6 @@ export async function run(options: RunOptions): Promise<string> {
   console.log(JSON.stringify({output,chromeVersion,hostOs:hostOs(),probes:observations.length,errors:observations.filter(o=>o.error).length}));
   if(observations.some(o=>o.error)) throw new Error(`Probe failures saved in ${output}/run.json`);
   return output;
- } finally {await deepControl?.close().catch(()=>undefined);await browser.close();if(server)await new Promise<void>((done,reject)=>server!.close(e=>e?reject(e):done()));}
+ } finally {await deepControl?.close().catch(()=>undefined);await browser.close();await ownedServer.close();if(server)await new Promise<void>((done,reject)=>server!.close(e=>e?reject(e):done()));}
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) run({real:process.argv.includes('--real'),profileName:argument('--profile'),out:argument('--out'),baseline:argument('--baseline'),headed:process.argv.includes('--headed'),legacy:process.argv.includes('--legacy'),experiment:argument('--experiment'),commands:process.argv.includes('--commands')}).catch(error=>{console.error(String(error));process.exitCode=1;});
