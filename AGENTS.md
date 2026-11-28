@@ -104,6 +104,44 @@ Use the matching skill before starting a task it covers. Each is a folder with a
 - `.ai/skills` is the source. `.claude/skills` is a copy made by hand: after changing a skill, copy its folder across (`cp -R .ai/skills/<name> .claude/skills/`).
 - Where a skill and a pattern disagree, the pattern wins. Example: mocks here are JSON files, not network handlers.
 
+## Subagent Delegation
+
+Your job is to plan and delegate, not type code. If you catch yourself writing code in main chat, stop and spawn a subagent.
+
+**Delegate when:** more than one file is touched, or the output exceeds ~100 lines, or more than three files must be read.
+**Main chat only:** planning, coordination, replying to the user, single-file edits under 20 lines.
+
+### Flow
+
+1. Produce a checklist: files, changes per file, acceptance criteria. No code, no prose.
+2. Spawn N subagents in parallel, one per independent slice. Each gets its checklist slice verbatim, the pattern files to read, and the skill to invoke.
+3. N independent slices means N subagents in ONE message. Never sequential.
+4. If a slice comes back thin, re-spawn that slice on the strong tier.
+
+### Model rules
+
+Ask for a capability tier, then map it to whatever harness and provider you are running in:
+
+- **Strong tier** — only when: reasoning spans BE + FE + schema or several layers; requirements are ambiguous and need interpretation; quality depends on trade-offs; debugging has no root cause; PR or security review; heavy planning; test writing.
+- **Default tier** — everything else: code generation, refactors, CRUD, translations, straightforward tests.
+- **Fast tier** — read-only exploration only (search, summarisation, finding usages). Never code generation. Never spend the strong tier on exploration.
+
+Mapping (always pass the model explicitly, never rely on the harness default):
+
+| Tier | Claude Code | OpenCode / DeepSeek |
+|---|---|---|
+| Strong | `opus` | `kimi-k3.1-pro`, `qwen4-max` or the strongest listed reasoning model |
+| Default | `sonnet` | `deepseek-v4.1-flash` |
+| Fast | `haiku` | `deepseek-v4.1-flash` / `minimax-m3.1-flash` |
+
+- If the harness exposes only one model, still split the work across parallel subagents on that same model, one per slice. Never do a multi-file job as one long sequential main-chat run.
+- If the harness cannot spawn subagents, say so and ask before doing multi-file work in main chat.
+- Escalation: a rejected or thin default-tier result is retried on the strong tier with the feedback quoted.
+
+### Every subagent prompt includes
+
+skill (if any) · pattern files to read · input and output paths · the files it owns · success criteria · the rule *"do not reinterpret; report back if ambiguous"*.
+
 ## Conventions
 
 ### TypeScript

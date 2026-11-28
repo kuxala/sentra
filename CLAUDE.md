@@ -10,11 +10,10 @@ Project skills load from `.claude/skills`. If one named in `AGENTS.md` is missin
 
 ### Subagent Delegation
 
-- Check for a matching skill first. Put the skill's content and the pattern files to read in the subagent prompt.
-- Always pass `model`:
-  - `sonnet`: all coding tasks (default).
-  - `opus`: reasoning across five or more files or several layers, ambiguous requirements, debugging with no obvious cause, reviews, test writing.
-  - `haiku`: read-only exploration only. Never code generation.
-- Send independent slices in parallel, in one message.
-- If a `sonnet` result is rejected, retry on `opus` with the feedback quoted.
-- Every subagent prompt states the files it owns and its success criteria, and tells the agent to report back when something is ambiguous instead of reinterpreting it.
+Follow `## Subagent Delegation` in `AGENTS.md`. Claude Code specifics:
+
+- Skills load from `.claude/skills`. If one named in `AGENTS.md` is missing there, copy it from `.ai/skills`.
+- Task tool: one `Task` call per slice, all in one message.
+- `model`: `sonnet` default, `opus` strong tier, `haiku` read-only exploration only.
+- Subagent agent type: `general-purpose` for code slices, `Explore` for read-only slices (never `Explore` on `opus`).
+- If a `sonnet` result is rejected or thin, retry that slice on `opus` with the feedback quoted.
