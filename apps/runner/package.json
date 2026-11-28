@@ -1,0 +1,26 @@
+{
+  "name": "@sentra/runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "sentra-runner": "src/cli.ts"
+  },
+  "scripts": {
+    "daemon": "tsx src/server.ts",
+    "cli": "tsx src/cli.ts",
+    "install:browsers": "playwright install chromium",
+    "typecheck": "tsc -p .",
+    "test": "node --import tsx --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@sentra/contracts": "*",
+    "hono": "^4.13.23",
+    "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
+  }
+}

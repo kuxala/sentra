@@ -1,0 +1,272 @@
+import type { ConditionEvent, FixtureDeclaration, PlanExecution, ReproTarget, ScenarioAction, ScenarioOutcome } from "@sentra/contracts";
+import { releaseFixtureInstance, startFixtureInstance } from "../run/fixture-instances";
+import type { FixtureInstanceHandle } from "../run/fixture-instances";
+import type { ActiveRunView } from "../run/run-manager";
+import type { SlotLease, SlotWorkClass } from "../run/scheduler";
+import { SchedulerError } from "../run/scheduler";
+import type { StepExecutor, StepIdentity } from "./execute-step";
+import { assessProfile } from "./profiles";
+import type { SessionManager } from "./session-manager";
+
+/**
+ * Deterministic execution of one planned scenario under its frozen profile: fresh context, B's typed
+ * setup -> actions -> checks, one step-log line and screenshot per action. No model call per action.
+ * Each execution holds exactly one scheduler lease from before its context opens until after cleanup; the
+ * step executor and every helper reuse it (no nested slot requests).
+ */
+
+export interface ExecuteScenarioParams {
+  execution: PlanExecution;
+  run: ActiveRunView;
+  sessions: SessionManager;
+  executor: StepExecutor;
+  attemptId: string;
+  targetInstance: ReproTarget;
+  /** Where this execution's browser goes. For `dev` with a fixture requirement a run-owned instance is started instead. */
+  targetBaseUrl: string;
+  now?: () => Date;
+}
+
+const NO_USAGE = { inputTokens: null, outputTokens: null, costUsd: null } as const;
+
+type ScenarioOutcomeBody = Omit<ScenarioOutcome, "attemptId">;
+
+function outcome({
+  execution,
+  status,
+  observed,
+  firedConditionIds = [],
+  blockedReason = null,
+  unshapedPageEventIds = [],
+}: {
+  execution: PlanExecution;
+  status: ScenarioOutcome["status"];
+  observed: string;
+  firedConditionIds?: string[];
+  blockedReason?: string | null;
+  unshapedPageEventIds?: string[];
+}): ScenarioOutcomeBody {
+  return { executionKey: execution.executionKey, status, observed, firedConditionIds, blockedReason, unshapedPageEventIds };
+}
+
+function blocked({ execution, reason, firedConditionIds }: { execution: PlanExecution; reason: string; firedConditionIds?: string[] }): ScenarioOutcomeBody {
+  return outcome({ execution, status: "BLOCKED", observed: `BLOCKED: ${reason}`, blockedReason: reason, ...(firedConditionIds === undefined ? {} : { firedConditionIds }) });
+}
+
+export function workClassFor({ execution }: { execution: PlanExecution }): SlotWorkClass {
+  return execution.profile.id === "desktop-baseline" ? "baseline" : "adverse";
+}
+
+/** Overlap rule: a step followed by the profile's refresh/back-while-pending action must not wait out the pending request. */
+function nextActionOverlaps({ execution, next }: { execution: PlanExecution; next: ScenarioAction | undefined }): boolean {
+  if (next === undefined) {
+    return false;
+  }
+  const { user } = execution.profile;
+  return (user.kind === "refresh-while-pending" && next.kind === "reload") || (user.kind === "back-while-pending" && next.kind === "back");
+}
+
+interface PlannedStep {
+  phase: "setup" | "action" | "check";
+  action: ScenarioAction;
+}
+
+function plannedSteps({ execution }: { execution: PlanExecution }): PlannedStep[] {
+  return [
+    ...execution.setup.map((action): PlannedStep => ({ phase: "setup", action })),
+    ...execution.actions.map((action): PlannedStep => ({ phase: "action", action })),
+    ...execution.checks.map(
+      (check): PlannedStep => ({ phase: "check", action: { kind: "check", instruction: check.description, expectation: check.expectation } }),
+    ),
+  ];
+}
+
+function isExpectedInjection(event: ConditionEvent): boolean {
+  return event.origin === "expected-injection";
+}
+
+export async function executeScenario(params: ExecuteScenarioParams): Promise<ScenarioOutcome> {
+  return { ...(await executeScenarioAttempt(params)), attemptId: params.attemptId };
+}
+
+async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<ScenarioOutcomeBody> {
+  const { execution, run, sessions, executor, attemptId, targetInstance } = params;
+  const now = params.now ?? ((): Date => new Date());
+  if (execution.support.status === "blocked") {
+    return blocked({ execution, reason: execution.support.reason });
+  }
+  if (execution.support.status === "untested") {
+    return outcome({ execution, status: "SKIPPED", observed: `SKIPPED: untested, ${execution.support.reason}` });
+  }
+  const fixtureRequired = execution.fixture.required;
+  const runFixture = run.config.fixture;
+  if (execution.fixture.required && (!runFixture.declared || runFixture.fixtureId !== execution.fixture.fixtureId)) {
+    return blocked({ execution, reason: `execution needs disposable fixture ${execution.fixture.fixtureId}, which this run did not declare` });
+  }
+  // A real (non-fixture) app is read-only: mutations are only ever allowed on a run-owned fixture instance.
+  const sessionFixture: FixtureDeclaration = fixtureRequired ? runFixture : { declared: false };
+  const assessment = assessProfile({ profile: execution.profile, fixture: sessionFixture });
+  if (assessment.status === "rejected") {
+    return blocked({ execution, reason: `${assessment.code}: ${assessment.reason}` });
+  }
+
+  const { limits } = run;
+  const actionTimeoutMs = Math.min(execution.timings.actionTimeoutMs, limits.limits.actionTimeoutMs);
+  let lease: SlotLease;
+  try {
+    lease = await run.scheduler.acquire({ workClass: workClassFor({ execution }), signal: limits.signal });
+  } catch (error) {
+    if (error instanceof SchedulerError) {
+      return blocked({ execution, reason: `no browser slot: ${error.message}` });
+    }
+    throw error;
+  }
+
+  let instance: FixtureInstanceHandle | null = null;
+  let sessionId: string | null = null;
+  try {
+    let baseUrl = params.targetBaseUrl;
+    if (fixtureRequired && targetInstance === "dev" && runFixture.declared) {
+      const started = await startFixtureInstance({
+        journal: run.journal,
+        repoPath: run.config.repoPath,
+        startCommand: run.config.startCommand,
+        stateSeed: runFixture.stateSeed,
+        attemptId,
+        startupTimeoutMs: limits.limits.startupTimeoutMs,
+        signal: limits.signal,
+        now,
+      });
+      if (!started.ok) {
+        return blocked({ execution, reason: `fixture instance did not start: ${started.reason}` });
+      }
+      instance = started.handle;
+      baseUrl = started.handle.baseUrl;
+    }
+
+    const session = await sessions.open({
+      runId: run.config.runId,
+      attemptId,
+      executionKey: execution.executionKey,
+      targetInstance,
+      baseUrl,
+      profile: execution.profile,
+      fixture: sessionFixture,
+    });
+    sessionId = session.sessionId;
+
+    const identity: StepIdentity = {
+      runId: run.config.runId,
+      agent: execution.agent,
+      scenarioId: execution.scenarioId,
+      executionKey: execution.executionKey,
+      scenarioKey: execution.executionKey,
+      purpose: "test",
+      attemptId,
+      bugId: undefined,
+      targetInstance,
+      inRepro: false,
+    };
+    const steps = plannedSteps({ execution });
+    const failures: string[] = [];
+    let setupFailed = false;
+    let navigationRefused = false;
+    let executedSteps = 0;
+    const deadlineAt = Date.now() + execution.timings.executionTimeoutMs;
+    let stoppedBy: string | null = null;
+
+    for (const [index, step] of steps.entries()) {
+      if (limits.signal.aborted) {
+        stoppedBy = "run stopped or its deadline passed";
+        break;
+      }
+      if (Date.now() >= deadlineAt) {
+        stoppedBy = `execution timeout of ${execution.timings.executionTimeoutMs} ms`;
+        break;
+      }
+      const result = await executor.execute({
+        session,
+        paths: run.paths,
+        identity,
+        action: step.action,
+        caller: { modelLabel: null, usage: { ...NO_USAGE } },
+        actionTimeoutMs,
+        canonicalBaseUrl: run.config.appUrl,
+        settle: nextActionOverlaps({ execution, next: steps[index + 1]?.action }) ? "none" : "full",
+      });
+      executedSteps += 1;
+      const { entry } = result;
+      const label = `${step.phase} step ${entry.stepIndex} (${entry.actionKind}: ${entry.instruction})`;
+      if (entry.errorText?.startsWith("navigation refused") === true) {
+        navigationRefused = true;
+      }
+      if (entry.errorText !== null) {
+        failures.push(`${label}: ${entry.errorText}`);
+        if (step.phase === "setup") {
+          setupFailed = true;
+          break;
+        }
+        if (step.phase === "action") {
+          break;
+        }
+      } else if (entry.expectationMet === false) {
+        failures.push(`${label}: expectation not met`);
+        if (step.phase !== "check") {
+          break;
+        }
+      }
+    }
+
+    const events = session.conditionEvents();
+    const firedConditionIds = events.filter((event) => isExpectedInjection(event) && event.firedAt !== null).map((event) => event.id);
+    const unshapedPageEventIds = events.filter((event) => event.condition === "unshaped-page").map((event) => event.id);
+    const unfired = events.filter((event) => isExpectedInjection(event) && event.firedAt === null);
+
+    if (stoppedBy !== null) {
+      return blocked({ execution, reason: stoppedBy, firedConditionIds });
+    }
+    if (unshapedPageEventIds.length > 0) {
+      return outcome({
+        execution,
+        status: "BLOCKED",
+        observed: "BLOCKED: an extra page opened during a shaped or CPU-slowed profile and was closed, so the profile no longer applied to it",
+        firedConditionIds,
+        blockedReason: "unshaped page during shaped/CPU profile",
+        unshapedPageEventIds,
+      });
+    }
+    if (navigationRefused) {
+      return blocked({ execution, reason: `off-origin navigation refused: ${failures.join("; ")}`, firedConditionIds });
+    }
+    if (setupFailed) {
+      return blocked({ execution, reason: `setup could not complete: ${failures.join("; ")}`, firedConditionIds });
+    }
+    if (unfired.length > 0) {
+      return blocked({
+        execution,
+        reason: `injected condition did not fire, so the scenario cannot count as tested under it: ${unfired.map((event) => `${event.condition} ${event.id}`).join(", ")}`,
+        firedConditionIds,
+      });
+    }
+    if (failures.length > 0) {
+      return outcome({ execution, status: "FAIL", observed: `FAIL: ${failures.join("; ")}`, firedConditionIds });
+    }
+    return outcome({
+      execution,
+      status: "PASS",
+      observed: `PASS: ${executedSteps} steps, ${execution.checks.length} checks met under profile ${execution.profile.id} r${execution.profile.revision}`,
+      firedConditionIds,
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
+    return blocked({ execution, reason: `infrastructure error: ${reason ?? "unknown"}` });
+  } finally {
+    if (sessionId !== null) {
+      await sessions.close(sessionId).catch(() => undefined);
+    }
+    if (instance !== null) {
+      await releaseFixtureInstance({ journal: run.journal, handle: instance, now }).catch(() => undefined);
+    }
+    lease.release();
+  }
+}

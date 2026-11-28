@@ -1,0 +1,320 @@
+import os from "node:os";
+import type { BrowserContext, CDPSession, Page } from "playwright";
+import type {
+  BrowserProfile,
+  ConditionEvent,
+  ConditionSettingRecord,
+  ConditionTrigger,
+  FixtureDeclaration,
+  ObservedError,
+  ReproTarget,
+  RunnerLabel,
+  UserBehavior,
+} from "@sentra/contracts";
+import { ApiFaultController } from "./api-faults";
+import type { ApiFaultRuleStatus } from "./api-faults";
+import { ConditionEventRecorder } from "./condition-events";
+import { applyCpuCondition } from "./cpu-conditions";
+import { ErrorCapture } from "./error-capture";
+import { buildRunnerLabel, describeScreenMismatch } from "./label";
+import type { AppliedScreen } from "./label";
+import { applyNetworkConditions } from "./network-conditions";
+import { NetworkPolicy, ignoreClosedTarget } from "./network-policy";
+import { installRedirectGuard } from "./redirect-guard";
+import type { PolicyDenial } from "./network-policy";
+import type { BrowserPool } from "./pool";
+import { TriggerHub } from "./triggers";
+
+export class ConditionNotAppliedError extends Error {
+  constructor(reason: string) {
+    super(`condition could not be applied: ${reason}`);
+    this.name = "ConditionNotAppliedError";
+  }
+}
+
+export interface OpenExecutionSessionParams {
+  pool: BrowserPool;
+  sessionId: string;
+  runId: string | null;
+  attemptId: string;
+  /** Null for sessions outside a plan (map, calibration, spikes). */
+  executionKey: string | null;
+  targetInstance: ReproTarget;
+  baseUrl: string;
+  profile: BrowserProfile;
+  fixture: FixtureDeclaration;
+}
+
+/** Everything a closed execution leaves behind for P4 to persist. */
+export interface ExecutionSummary {
+  conditionEvents: ConditionEvent[];
+  faultStatus: ApiFaultRuleStatus[];
+  policyDenials: PolicyDenial[];
+  errors: ObservedError[];
+}
+
+/**
+ * One live execution: a fresh context holding exactly one page, the frozen profile applied, the origin
+ * policy installed, and condition/error evidence collected. P4 drives `page` through its step executor.
+ */
+export interface ExecutionSession {
+  readonly sessionId: string;
+  readonly runId: string | null;
+  readonly attemptId: string;
+  readonly executionKey: string | null;
+  readonly targetInstance: ReproTarget;
+  readonly baseUrl: string;
+  readonly profile: BrowserProfile;
+  readonly label: RunnerLabel;
+  readonly conditions: ConditionSettingRecord[];
+  readonly context: BrowserContext;
+  readonly page: Page;
+  /** Arms `after-step` triggers (API faults, scheduled offline). Call after each completed step. */
+  stepCompleted(stepIndex: number): void;
+  conditionEvents(): ConditionEvent[];
+  /** Ordinary event creation for P4 (user actions): same recorder, same ids, same profile hash. */
+  readonly recorder: ConditionEventRecorder;
+  /**
+   * Id of the `user-action` event scheduled at open for a non-normal user axis (null for `normal`). The step
+   * executor marks it fired when it performs the declared behavior; an unfired one is `not-required` at close.
+   */
+  readonly userActionEventId: string | null;
+  /** Calls `callback` once when the trigger is satisfied (immediately if it already is). Request counts run from open. */
+  whenTriggered(params: { trigger: ConditionTrigger; callback: () => void }): void;
+  faultStatus(): ApiFaultRuleStatus[];
+  policyDenials(): PolicyDenial[];
+  /** Errors captured since the last drain. */
+  drainErrors(): ObservedError[];
+  /** Restores every condition, closes the context and frees the slot. Idempotent. */
+  close(): Promise<ExecutionSummary>;
+}
+
+function describeUserBehavior(user: UserBehavior): string {
+  switch (user.kind) {
+    case "normal":
+      return "normal";
+    case "repeat-action":
+      return `${user.action} x${user.count}, ${user.intervalMs} ms apart`;
+    case "refresh-while-pending":
+      return "refresh while a request is pending";
+    case "back-while-pending":
+      return "back while a request is pending";
+  }
+}
+
+function describeNetwork(profile: BrowserProfile): string {
+  const { network } = profile;
+  switch (network.mode) {
+    case "normal":
+      return "normal";
+    case "throttled":
+      return `${network.addedLatencyMs} ms latency, ${network.downloadKbitPerSecond} kbit/s down, ${network.uploadKbitPerSecond} kbit/s up`;
+    case "scheduled-offline":
+      return `offline for ${network.offlineDurationMs} ms at a recorded trigger`;
+  }
+}
+
+function describeApiRules(profile: BrowserProfile): string {
+  if (profile.apiRules.length === 0) {
+    return "none";
+  }
+  return profile.apiRules
+    .map((rule) => `${rule.id}: ${rule.fault.kind} on ${rule.match.method} ${rule.match.relativePath} #${rule.match.occurrence}`)
+    .join("; ");
+}
+
+/**
+ * Reads the emulated screen back from a blank page that declares a device-width viewport, so the value is the
+ * emulation setting itself (a mobile context lays out at 980 CSS px without that meta tag, like a real phone).
+ */
+async function readBackScreen(page: Page): Promise<AppliedScreen> {
+  await page.setContent('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">');
+  return page.evaluate(() => ({
+    innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
+    devicePixelRatio: window.devicePixelRatio,
+    maxTouchPoints: navigator.maxTouchPoints,
+    pointerCoarse: window.matchMedia("(pointer: coarse)").matches,
+  }));
+}
+
+export async function openExecutionSession(params: OpenExecutionSessionParams): Promise<ExecutionSession> {
+  const { pool, profile, fixture, baseUrl, attemptId } = params;
+  const pooled = await pool.openContext({ profile, attemptId });
+  const { context } = pooled;
+  const restorers: Array<() => Promise<void>> = [];
+  let closed = false;
+  let summary: ExecutionSummary | null = null;
+
+  const recorder = new ConditionEventRecorder({
+    executionKey: params.executionKey ?? attemptId,
+    attemptId,
+    profileHash: profile.resolvedHash,
+  });
+  const triggers = new TriggerHub();
+  let lastCompletedStep = 0;
+  let primaryPage: Page | null = null;
+  const shapedOrSlowed = profile.network.mode === "throttled" || profile.cpuSlowdownRate !== null;
+
+  context.on("page", (page) => {
+    pool.pageOpened();
+    page.on("close", () => pool.pageClosed());
+    if (primaryPage === null) {
+      primaryPage = page;
+      return;
+    }
+    if (shapedOrSlowed) {
+      recorder.recordInstant({
+        condition: "unshaped-page",
+        trigger: { kind: "after-step", stepIndex: lastCompletedStep },
+        measurements: [],
+        origin: "unexpected-error",
+        cleanup: "not-required",
+      });
+      void page.close().catch(ignoreClosedTarget);
+    }
+  });
+
+  const closeAll = async (): Promise<ExecutionSummary> => {
+    if (summary !== null) {
+      return summary;
+    }
+    closed = true;
+    for (const restore of restorers.reverse()) {
+      await restore().catch(() => undefined);
+    }
+    await pooled.close();
+    summary = {
+      conditionEvents: recorder.list(),
+      faultStatus: faults === null ? [] : faults.status(),
+      policyDenials: policy === null ? [] : policy.denials(),
+      errors: errors === null ? [] : errors.all(),
+    };
+    return summary;
+  };
+
+  let policy: NetworkPolicy | null = null;
+  let faults: ApiFaultController | null = null;
+  let errors: ErrorCapture | null = null;
+
+  try {
+    policy = await NetworkPolicy.install({ context, targetOrigin: new URL(baseUrl).origin, fixture });
+    faults = await ApiFaultController.install({ context, rules: profile.apiRules, fixture, recorder, triggers });
+    const faultController = faults;
+    restorers.push(() => faultController.reset());
+    // Registered last, so it runs first: counts the request, arming triggers before faults evaluate it.
+    await context.route("**/*", (route) => {
+      const request = route.request();
+      triggers.requestObserved({ method: request.method(), relativePath: new URL(request.url()).pathname });
+      return route.fallback().catch(ignoreClosedTarget);
+    });
+
+    const page = await context.newPage();
+    const cdp: CDPSession = await context.newCDPSession(page);
+    await installRedirectGuard({
+      context,
+      cdp,
+      primaryPage: page,
+      policy,
+      targetOrigin: new URL(baseUrl).origin,
+      fixture,
+    });
+    errors = new ErrorCapture({ page, injection: faults, denials: policy });
+
+    const network = await applyNetworkConditions({ context, cdp, profile, recorder, triggers });
+    restorers.push(() => network.reset());
+    const cpu = await applyCpuCondition({ cdp, profile, recorder });
+    restorers.push(() => cpu.reset());
+
+    const appliedScreen = await readBackScreen(page);
+    const mismatch = describeScreenMismatch({ profile, appliedScreen });
+    if (mismatch !== null) {
+      throw new ConditionNotAppliedError(`screen ${mismatch}`);
+    }
+    const label = buildRunnerLabel({
+      profile,
+      browserName: pooled.browserName,
+      browserVersion: pooled.engineVersion,
+      launchMode: pooled.launchMode,
+      hostOs: `${os.platform()} ${os.release()} ${os.arch()}`,
+      appliedScreen,
+    });
+
+    const { viewport, deviceScaleFactor, touch } = profile.screen;
+    const userText = describeUserBehavior(profile.user);
+    const conditions: ConditionSettingRecord[] = [
+      {
+        axis: "screen",
+        requested: `${viewport.width}x${viewport.height} @${deviceScaleFactor}x ${touch ? "touch" : "mouse"}`,
+        applied: `${appliedScreen.innerWidth}x${appliedScreen.innerHeight} @${appliedScreen.devicePixelRatio}x, maxTouchPoints ${appliedScreen.maxTouchPoints} (read back from the page)`,
+      },
+      { axis: "network", requested: describeNetwork(profile), applied: network.transportApplied ?? "normal" },
+      {
+        axis: "api",
+        requested: describeApiRules(profile),
+        applied: profile.apiRules.length === 0 ? "none" : `armed on fixture ${fixture.declared ? fixture.fixtureId : "none"}, context-scoped`,
+      },
+      profile.user.kind === "normal"
+        ? { axis: "user", requested: userText, applied: userText }
+        : {
+            axis: "user",
+            requested: userText,
+            applied: null,
+            status: "armed",
+            reason: "configured at open; executed by the step executor when the declared action runs",
+          },
+      { axis: "cpu", requested: profile.cpuSlowdownRate === null ? "off" : `${profile.cpuSlowdownRate}x`, applied: cpu.applied ?? "off" },
+      { axis: "cache", requested: profile.cachePolicy.httpCache, applied: network.cacheApplied },
+    ];
+
+    let userActionEventId: string | null = null;
+    if (profile.user.kind !== "normal") {
+      const eventId = recorder.schedule({
+        condition: "user-action",
+        trigger: profile.user.trigger,
+        measurements: [],
+        origin: "expected-injection",
+      });
+      userActionEventId = eventId;
+      restorers.push(async () => {
+        if (recorder.isFired(eventId)) {
+          recorder.markRestored(eventId);
+        } else {
+          recorder.markNotRequired(eventId);
+        }
+      });
+    }
+
+    const session: ExecutionSession = {
+      sessionId: params.sessionId,
+      runId: params.runId,
+      attemptId,
+      executionKey: params.executionKey,
+      targetInstance: params.targetInstance,
+      baseUrl,
+      profile,
+      label,
+      conditions,
+      context,
+      page,
+      recorder,
+      userActionEventId,
+      whenTriggered: ({ trigger, callback }) => triggers.onTrigger({ trigger, callback }),
+      stepCompleted(stepIndex: number): void {
+        lastCompletedStep = Math.max(lastCompletedStep, stepIndex);
+        triggers.stepCompleted(stepIndex);
+      },
+      conditionEvents: () => recorder.list(),
+      faultStatus: () => faultController.status(),
+      policyDenials: () => policy?.denials() ?? [],
+      drainErrors: () => errors?.drain() ?? [],
+      close: closeAll,
+    };
+    return session;
+  } catch (error) {
+    if (!closed) {
+      await closeAll().catch(() => undefined);
+    }
+    throw error;
+  }
+}

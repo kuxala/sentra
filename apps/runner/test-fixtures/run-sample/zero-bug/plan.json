@@ -1,0 +1,329 @@
+{
+  "runId": "2026-11-28-zero",
+  "flows": [
+    {
+      "name": "Checkout",
+      "routeIds": [
+        "route-cart",
+        "route-checkout"
+      ]
+    },
+    {
+      "name": "Catalog",
+      "routeIds": [
+        "route-catalog"
+      ]
+    }
+  ],
+  "scope": {
+    "kind": "all"
+  },
+  "scenarios": [
+    {
+      "id": "FN-CART",
+      "agent": "functional",
+      "flow": "Checkout",
+      "title": "Place an order from the cart"
+    },
+    {
+      "id": "FN-OFAL",
+      "agent": "functional",
+      "flow": "Checkout",
+      "title": "Orders list survives a failing order request"
+    }
+  ],
+  "executions": [
+    {
+      "executionKey": "FN-CART-DB",
+      "scenarioId": "FN-CART",
+      "engine": "chromium",
+      "profile": {
+        "id": "desktop-baseline",
+        "revision": 1,
+        "resolvedHash": "15e5235397f758a9",
+        "engine": "chromium",
+        "screen": {
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "touch": false,
+          "input": "mouse"
+        },
+        "network": {
+          "mode": "normal"
+        },
+        "apiRules": [],
+        "user": {
+          "kind": "normal"
+        },
+        "cpuSlowdownRate": null,
+        "cachePolicy": {
+          "httpCache": "default",
+          "serviceWorkers": "block"
+        },
+        "pagesPerContext": 1,
+        "support": {
+          "status": "supported"
+        },
+        "capabilityGaps": []
+      },
+      "agent": "functional",
+      "flow": "Checkout",
+      "setup": [
+        {
+          "kind": "open",
+          "path": "/cart",
+          "instruction": "Open the cart"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "click",
+          "target": {
+            "by": "text",
+            "value": "Place order"
+          },
+          "instruction": "Submit the order",
+          "expectation": {
+            "kind": "text-visible",
+            "text": "Order placed"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "description": "Confirmation is shown",
+          "expectation": {
+            "kind": "url-contains",
+            "text": "/confirmation"
+          }
+        }
+      ],
+      "timings": {
+        "actionTimeoutMs": 10000,
+        "executionTimeoutMs": 60000
+      },
+      "triggers": [],
+      "expectedResult": {},
+      "routeIds": [
+        "route-cart",
+        "route-checkout"
+      ],
+      "fixture": {
+        "required": false
+      },
+      "support": {
+        "status": "supported"
+      }
+    },
+    {
+      "executionKey": "FN-CART-SC",
+      "scenarioId": "FN-CART",
+      "engine": "chromium",
+      "profile": {
+        "id": "slow-connection",
+        "revision": 1,
+        "resolvedHash": "bdf64cd507375a0f",
+        "engine": "chromium",
+        "screen": {
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "touch": false,
+          "input": "mouse"
+        },
+        "network": {
+          "mode": "throttled",
+          "scope": "page",
+          "addedLatencyMs": 150,
+          "downloadKbitPerSecond": 1500,
+          "uploadKbitPerSecond": 750
+        },
+        "apiRules": [],
+        "user": {
+          "kind": "normal"
+        },
+        "cpuSlowdownRate": null,
+        "cachePolicy": {
+          "httpCache": "disabled",
+          "serviceWorkers": "block"
+        },
+        "pagesPerContext": 1,
+        "support": {
+          "status": "supported"
+        },
+        "capabilityGaps": [
+          {
+            "capability": "popup-transport-unshaped",
+            "status": "unsupported",
+            "reason": "Shaping is per page target; a popup or extra page is unshaped, so the execution is BLOCKED"
+          }
+        ]
+      },
+      "agent": "functional",
+      "flow": "Checkout",
+      "setup": [
+        {
+          "kind": "open",
+          "path": "/cart",
+          "instruction": "Open the cart"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "click",
+          "target": {
+            "by": "text",
+            "value": "Place order"
+          },
+          "instruction": "Submit the order",
+          "expectation": {
+            "kind": "text-visible",
+            "text": "Order placed"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "description": "Confirmation is shown",
+          "expectation": {
+            "kind": "url-contains",
+            "text": "/confirmation"
+          }
+        }
+      ],
+      "timings": {
+        "actionTimeoutMs": 10000,
+        "executionTimeoutMs": 60000
+      },
+      "triggers": [],
+      "expectedResult": {
+        "loading": "Spinner visible while pending",
+        "recovery": "Page recovers without reload"
+      },
+      "routeIds": [
+        "route-cart",
+        "route-checkout"
+      ],
+      "fixture": {
+        "required": false
+      },
+      "support": {
+        "status": "supported"
+      }
+    },
+    {
+      "executionKey": "FN-OFAL-SF",
+      "scenarioId": "FN-OFAL",
+      "engine": "chromium",
+      "profile": {
+        "id": "service-failure",
+        "revision": 1,
+        "resolvedHash": "a419cba92c4073b5",
+        "engine": "chromium",
+        "screen": {
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "touch": false,
+          "input": "mouse"
+        },
+        "network": {
+          "mode": "normal"
+        },
+        "apiRules": [
+          {
+            "id": "orders-503",
+            "match": {
+              "method": "GET",
+              "relativePath": "/api/orders",
+              "occurrence": 1
+            },
+            "trigger": {
+              "kind": "after-step",
+              "stepIndex": 0
+            },
+            "fixtureOnly": true,
+            "fault": {
+              "kind": "http-error",
+              "status": 503,
+              "body": null
+            }
+          }
+        ],
+        "user": {
+          "kind": "normal"
+        },
+        "cpuSlowdownRate": null,
+        "cachePolicy": {
+          "httpCache": "default",
+          "serviceWorkers": "block"
+        },
+        "pagesPerContext": 1,
+        "support": {
+          "status": "supported"
+        },
+        "capabilityGaps": []
+      },
+      "agent": "functional",
+      "flow": "Checkout",
+      "setup": [
+        {
+          "kind": "open",
+          "path": "/cart",
+          "instruction": "Open the cart"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "click",
+          "target": {
+            "by": "text",
+            "value": "Place order"
+          },
+          "instruction": "Submit the order",
+          "expectation": {
+            "kind": "text-visible",
+            "text": "Order placed"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "description": "Confirmation is shown",
+          "expectation": {
+            "kind": "url-contains",
+            "text": "/confirmation"
+          }
+        }
+      ],
+      "timings": {
+        "actionTimeoutMs": 10000,
+        "executionTimeoutMs": 60000
+      },
+      "triggers": [],
+      "expectedResult": {
+        "loading": "Spinner visible while pending",
+        "recovery": "Page recovers without reload"
+      },
+      "routeIds": [
+        "route-cart",
+        "route-checkout"
+      ],
+      "fixture": {
+        "required": true,
+        "fixtureId": "verification-app",
+        "stateSeed": "seed-checkout-1"
+      },
+      "support": {
+        "status": "supported"
+      }
+    }
+  ]
+}

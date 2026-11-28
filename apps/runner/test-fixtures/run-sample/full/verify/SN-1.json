@@ -1,0 +1,374 @@
+{
+  "bugId": "SN-1",
+  "worktreePath": "/Users/dev/militaryspend/.sentra/worktrees/2026-11-28-full/fix-SN-1",
+  "patchFingerprint": "d2f6a0c85b19e743",
+  "changedFiles": [
+    "src/routes/Cart.tsx"
+  ],
+  "reproBefore": {
+    "status": "recorded",
+    "attempts": [
+      {
+        "bugId": "SN-1",
+        "target": "worktree-before",
+        "baseUrl": "http://127.0.0.1:5301",
+        "exitCode": 1,
+        "outcome": "bug-present",
+        "durationMs": 4210,
+        "outputTail": "",
+        "attemptId": "vb-1",
+        "reproHash": "b81f5c0a99d2e317",
+        "engine": "chromium",
+        "profile": {
+          "id": "impatient-user",
+          "revision": 1,
+          "resolvedHash": "cf076efa5f587812"
+        },
+        "faultSelectors": [
+          {
+            "method": "POST",
+            "relativePath": "/api/orders",
+            "occurrence": 1
+          }
+        ],
+        "firedConditions": [
+          {
+            "id": "ce-vb-1",
+            "executionKey": "CH-DBLS-IU",
+            "attemptId": "vb-1",
+            "profileHash": "cf076efa5f587812",
+            "condition": "api-delay",
+            "scheduledAt": "2026-11-28T10:05:01.000Z",
+            "firedAt": "2026-11-28T10:05:02.100Z",
+            "restoredAt": "2026-11-28T10:05:04.150Z",
+            "trigger": {
+              "kind": "after-step",
+              "stepIndex": 2
+            },
+            "requestMatch": {
+              "method": "POST",
+              "relativePath": "/api/orders",
+              "occurrence": 1
+            },
+            "measurements": [
+              {
+                "metric": "delay-ms",
+                "target": 2000,
+                "observed": 2049
+              }
+            ],
+            "origin": "expected-injection",
+            "cleanup": "restored"
+          }
+        ],
+        "fixture": {
+          "fixtureId": "verification-app",
+          "stateSeed": "seed-checkout-1",
+          "resetId": "reset-vb-1"
+        },
+        "defectSignature": "duplicate-order-on-double-submit",
+        "expectedObservation": "exactly one order exists",
+        "completionMarker": {
+          "status": "valid",
+          "observation": {
+            "result": "defect-present",
+            "defectSignature": "duplicate-order-on-double-submit",
+            "expectedObservation": "exactly one order exists",
+            "measuredActual": {
+              "orderCount": 2
+            },
+            "expectationCheck": {
+              "matched": false,
+              "detail": "orderCount === 1"
+            },
+            "defectCheck": {
+              "matched": true,
+              "detail": "orderCount > 1"
+            }
+          }
+        },
+        "setupState": "ready",
+        "executionErrorReason": null
+      },
+      {
+        "bugId": "SN-1",
+        "target": "worktree-before",
+        "baseUrl": "http://127.0.0.1:5301",
+        "exitCode": 1,
+        "outcome": "bug-present",
+        "durationMs": 4210,
+        "outputTail": "",
+        "attemptId": "vb-2",
+        "reproHash": "b81f5c0a99d2e317",
+        "engine": "chromium",
+        "profile": {
+          "id": "impatient-user",
+          "revision": 1,
+          "resolvedHash": "cf076efa5f587812"
+        },
+        "faultSelectors": [
+          {
+            "method": "POST",
+            "relativePath": "/api/orders",
+            "occurrence": 1
+          }
+        ],
+        "firedConditions": [
+          {
+            "id": "ce-vb-2",
+            "executionKey": "CH-DBLS-IU",
+            "attemptId": "vb-2",
+            "profileHash": "cf076efa5f587812",
+            "condition": "api-delay",
+            "scheduledAt": "2026-11-28T10:05:01.000Z",
+            "firedAt": "2026-11-28T10:05:02.100Z",
+            "restoredAt": "2026-11-28T10:05:04.150Z",
+            "trigger": {
+              "kind": "after-step",
+              "stepIndex": 2
+            },
+            "requestMatch": {
+              "method": "POST",
+              "relativePath": "/api/orders",
+              "occurrence": 1
+            },
+            "measurements": [
+              {
+                "metric": "delay-ms",
+                "target": 2000,
+                "observed": 2049
+              }
+            ],
+            "origin": "expected-injection",
+            "cleanup": "restored"
+          }
+        ],
+        "fixture": {
+          "fixtureId": "verification-app",
+          "stateSeed": "seed-checkout-1",
+          "resetId": "reset-vb-2"
+        },
+        "defectSignature": "duplicate-order-on-double-submit",
+        "expectedObservation": "exactly one order exists",
+        "completionMarker": {
+          "status": "valid",
+          "observation": {
+            "result": "defect-present",
+            "defectSignature": "duplicate-order-on-double-submit",
+            "expectedObservation": "exactly one order exists",
+            "measuredActual": {
+              "orderCount": 2
+            },
+            "expectationCheck": {
+              "matched": false,
+              "detail": "orderCount === 1"
+            },
+            "defectCheck": {
+              "matched": true,
+              "detail": "orderCount > 1"
+            }
+          }
+        },
+        "setupState": "ready",
+        "executionErrorReason": null
+      }
+    ]
+  },
+  "reproAfter": {
+    "status": "recorded",
+    "attempts": [
+      {
+        "bugId": "SN-1",
+        "target": "worktree-after",
+        "baseUrl": "http://127.0.0.1:5301",
+        "exitCode": 0,
+        "outcome": "bug-absent",
+        "durationMs": 4210,
+        "outputTail": "",
+        "attemptId": "va-1",
+        "reproHash": "b81f5c0a99d2e317",
+        "engine": "chromium",
+        "profile": {
+          "id": "impatient-user",
+          "revision": 1,
+          "resolvedHash": "cf076efa5f587812"
+        },
+        "faultSelectors": [
+          {
+            "method": "POST",
+            "relativePath": "/api/orders",
+            "occurrence": 1
+          }
+        ],
+        "firedConditions": [
+          {
+            "id": "ce-va-1",
+            "executionKey": "CH-DBLS-IU",
+            "attemptId": "va-1",
+            "profileHash": "cf076efa5f587812",
+            "condition": "api-delay",
+            "scheduledAt": "2026-11-28T10:05:01.000Z",
+            "firedAt": "2026-11-28T10:05:02.100Z",
+            "restoredAt": "2026-11-28T10:05:04.150Z",
+            "trigger": {
+              "kind": "after-step",
+              "stepIndex": 2
+            },
+            "requestMatch": {
+              "method": "POST",
+              "relativePath": "/api/orders",
+              "occurrence": 1
+            },
+            "measurements": [
+              {
+                "metric": "delay-ms",
+                "target": 2000,
+                "observed": 2049
+              }
+            ],
+            "origin": "expected-injection",
+            "cleanup": "restored"
+          }
+        ],
+        "fixture": {
+          "fixtureId": "verification-app",
+          "stateSeed": "seed-checkout-1",
+          "resetId": "reset-va-1"
+        },
+        "defectSignature": "duplicate-order-on-double-submit",
+        "expectedObservation": "exactly one order exists",
+        "completionMarker": {
+          "status": "valid",
+          "observation": {
+            "result": "expected-behavior",
+            "defectSignature": "duplicate-order-on-double-submit",
+            "expectedObservation": "exactly one order exists",
+            "measuredActual": {
+              "orderCount": 1
+            },
+            "expectationCheck": {
+              "matched": true,
+              "detail": "orderCount === 1"
+            },
+            "defectCheck": {
+              "matched": false,
+              "detail": "orderCount > 1"
+            }
+          }
+        },
+        "setupState": "ready",
+        "executionErrorReason": null
+      },
+      {
+        "bugId": "SN-1",
+        "target": "worktree-after",
+        "baseUrl": "http://127.0.0.1:5301",
+        "exitCode": 0,
+        "outcome": "bug-absent",
+        "durationMs": 4210,
+        "outputTail": "",
+        "attemptId": "va-2",
+        "reproHash": "b81f5c0a99d2e317",
+        "engine": "chromium",
+        "profile": {
+          "id": "impatient-user",
+          "revision": 1,
+          "resolvedHash": "cf076efa5f587812"
+        },
+        "faultSelectors": [
+          {
+            "method": "POST",
+            "relativePath": "/api/orders",
+            "occurrence": 1
+          }
+        ],
+        "firedConditions": [
+          {
+            "id": "ce-va-2",
+            "executionKey": "CH-DBLS-IU",
+            "attemptId": "va-2",
+            "profileHash": "cf076efa5f587812",
+            "condition": "api-delay",
+            "scheduledAt": "2026-11-28T10:05:01.000Z",
+            "firedAt": "2026-11-28T10:05:02.100Z",
+            "restoredAt": "2026-11-28T10:05:04.150Z",
+            "trigger": {
+              "kind": "after-step",
+              "stepIndex": 2
+            },
+            "requestMatch": {
+              "method": "POST",
+              "relativePath": "/api/orders",
+              "occurrence": 1
+            },
+            "measurements": [
+              {
+                "metric": "delay-ms",
+                "target": 2000,
+                "observed": 2049
+              }
+            ],
+            "origin": "expected-injection",
+            "cleanup": "restored"
+          }
+        ],
+        "fixture": {
+          "fixtureId": "verification-app",
+          "stateSeed": "seed-checkout-1",
+          "resetId": "reset-va-2"
+        },
+        "defectSignature": "duplicate-order-on-double-submit",
+        "expectedObservation": "exactly one order exists",
+        "completionMarker": {
+          "status": "valid",
+          "observation": {
+            "result": "expected-behavior",
+            "defectSignature": "duplicate-order-on-double-submit",
+            "expectedObservation": "exactly one order exists",
+            "measuredActual": {
+              "orderCount": 1
+            },
+            "expectationCheck": {
+              "matched": true,
+              "detail": "orderCount === 1"
+            },
+            "defectCheck": {
+              "matched": false,
+              "detail": "orderCount > 1"
+            }
+          }
+        },
+        "setupState": "ready",
+        "executionErrorReason": null
+      }
+    ]
+  },
+  "otherRepros": {
+    "requiredBugIds": [],
+    "results": []
+  },
+  "impactedScenarios": [
+    {
+      "executionKey": "CH-DBLS-IU",
+      "selectionReason": "bug's own scenario",
+      "ownScenario": true,
+      "baselineStatus": "FAIL",
+      "patchedStatus": "PASS",
+      "baselineDefectSignature": "duplicate-order-on-double-submit",
+      "patchedDefectSignature": null
+    },
+    {
+      "executionKey": "FN-CART-DB",
+      "selectionReason": "Cart.tsx is a source file of route-cart",
+      "ownScenario": false,
+      "baselineStatus": "PASS",
+      "patchedStatus": "PASS",
+      "baselineDefectSignature": null,
+      "patchedDefectSignature": null
+    }
+  ],
+  "incompleteReasons": [],
+  "state": {
+    "status": "verified"
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "runId": "2026-11-28-partial",
+  "flows": [
+    {
+      "name": "Checkout",
+      "routeIds": [
+        "route-cart",
+        "route-checkout"
+      ]
+    },
+    {
+      "name": "Catalog",
+      "routeIds": [
+        "route-catalog"
+      ]
+    }
+  ],
+  "scope": {
+    "kind": "all"
+  },
+  "scenarios": [
+    {
+      "id": "FN-CART",
+      "agent": "functional",
+      "flow": "Checkout",
+      "title": "Place an order from the cart"
+    },
+    {
+      "id": "CH-DBLS",
+      "agent": "chaos",
+      "flow": "Checkout",
+      "title": "Double submit while the order request is pending"
+    },
+    {
+      "id": "VS-CATP",
+      "agent": "visual",
+      "flow": "Catalog",
+      "title": "Catalog grid fits a phone screen"
+    }
+  ],
+  "executions": [
+    {
+      "executionKey": "FN-CART-DB",
+      "scenarioId": "FN-CART",
+      "engine": "chromium",
+      "profile": {
+        "id": "desktop-baseline",
+        "revision": 1,
+        "resolvedHash": "15e5235397f758a9",
+        "engine": "chromium",
+        "screen": {
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "touch": false,
+          "input": "mouse"
+        },
+        "network": {
+          "mode": "normal"
+        },
+        "apiRules": [],
+        "user": {
+          "kind": "normal"
+        },
+        "cpuSlowdownRate": null,
+        "cachePolicy": {
+          "httpCache": "default",
+          "serviceWorkers": "block"
+        },
+        "pagesPerContext": 1,
+        "support": {
+          "status": "supported"
+        },
+        "capabilityGaps": []
+      },
+      "agent": "functional",
+      "flow": "Checkout",
+      "setup": [
+        {
+          "kind": "open",
+          "path": "/cart",
+          "instruction": "Open the cart"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "click",
+          "target": {
+            "by": "text",
+            "value": "Place order"
+          },
+          "instruction": "Submit the order",
+          "expectation": {
+            "kind": "text-visible",
+            "text": "Order placed"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "description": "Confirmation is shown",
+          "expectation": {
+            "kind": "url-contains",
+            "text": "/confirmation"
+          }
+        }
+      ],
+      "timings": {
+        "actionTimeoutMs": 10000,
+        "executionTimeoutMs": 60000
+      },
+      "triggers": [],
+      "expectedResult": {},
+      "routeIds": [
+        "route-cart",
+        "route-checkout"
+      ],
+      "fixture": {
+        "required": false
+      },
+      "support": {
+        "status": "supported"
+      }
+    },
+    {
+      "executionKey": "FN-CART-SC",
+      "scenarioId": "FN-CART",
+      "engine": "chromium",
+      "profile": {
+        "id": "slow-connection",
+        "revision": 1,
+        "resolvedHash": "bdf64cd507375a0f",
+        "engine": "chromium",
+        "screen": {
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "touch": false,
+          "input": "mouse"
+        },
+        "network": {
+          "mode": "throttled",
+          "scope": "page",
+          "addedLatencyMs": 150,
+          "downloadKbitPerSecond": 1500,
+          "uploadKbitPerSecond": 750
+        },
+        "apiRules": [],
+        "user": {
+          "kind": "normal"
+        },
+        "cpuSlowdownRate": null,
+        "cachePolicy": {
+          "httpCache": "disabled",
+          "serviceWorkers": "block"
+        },
+        "pagesPerContext": 1,
+        "support": {
+          "status": "supported"
+        },
+        "capabilityGaps": [
+          {
+            "capability": "popup-transport-unshaped",
+            "status": "unsupported",
+            "reason": "Shaping is per page target; a popup or extra page is unshaped, so the execution is BLOCKED"
+          }
+        ]
+      },
+      "agent": "functional",
+      "flow": "Checkout",
+      "setup": [
+        {
+          "kind": "open",
+          "path": "/cart",
+          "instruction": "Open the cart"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "click",
+          "target": {
+            "by": "text",
+            "value": "Place order"
+          },
+          "instruction": "Submit the order",
+          "expectation": {
+            "kind": "text-visible",
+            "text": "Order placed"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "description": "Confirmation is shown",
+          "expectation": {
+            "kind": "url-contains",
+            "text": "/confirmation"
+          }
+        }
+      ],
+      "timings": {
+        "actionTimeoutMs": 10000,
+        "executionTimeoutMs": 60000
+      },
+      "triggers": [],
+      "expectedResult": {
+        "loading": "Spinner visible while pending",
+        "recovery": "Page recovers without reload"
+      },
+      "routeIds": [
+        "route-cart",
+        "route-checkout"
+      ],
+      "fixture": {
+        "required": false
+      },
+      "support": {
+        "status": "supported"
+      }
+    },
+    {
+      "executionKey": "CH-DBLS-IU",
+      "scenarioId": "CH-DBLS",
+      "engine": "chromium",
+      "profile": {
+        "id": "impatient-user",
+        "revision": 1,
+        "resolvedHash": "cf076efa5f587812",
+        "engine": "chromium",
+        "screen": {
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "deviceScaleFactor": 1,
+          "touch": false,
+          "input": "mouse"
+        },
+        "network": {
+          "mode": "normal"
+        },
+        "apiRules": [
+          {
+            "id": "submit-delay",
+            "match": {
+              "method": "POST",
+              "relativePath": "/api/orders",
+              "occurrence": 1
+            },
+            "trigger": {
+              "kind": "after-step",
+              "stepIndex": 0
+            },
+            "fixtureOnly": true,
+            "fault": {
+              "kind": "delay",
+              "delayMs": 2000
+            }
+          }
+        ],
+        "user": {
+          "kind": "repeat-action",
+          "action": "double-click",
+          "count": 2,
+          "intervalMs": 50,
+          "trigger": {
+            "kind": "pending-request",
+            "match": {
+              "method": "POST",
+              "relativePath": "/api/orders",
+              "occurrence": 1
+            }
+          }
+        },
+        "cpuSlowdownRate": null,
+        "cachePolicy": {
+          "httpCache": "default",
+          "serviceWorkers": "block"
+        },
+        "pagesPerContext": 1,
+        "support": {
+          "status": "supported"
+        },
+        "capabilityGaps": []
+      },
+      "agent": "chaos",
+      "flow": "Checkout",
+      "setup": [
+        {
+          "kind": "open",
+          "path": "/cart",
+          "instruction": "Open the cart"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "double-click",
+          "target": {
+            "by": "text",
+            "value": "Place order"
+          },
+          "instruction": "Double-click Place order while pending"
+        }
+      ],
+      "checks": [
+        {
+          "description": "Confirmation is shown",
+          "expectation": {
+            "kind": "url-contains",
+            "text": "/confirmation"
+          }
+        }
+      ],
+      "timings": {
+        "actionTimeoutMs": 10000,
+        "executionTimeoutMs": 60000
+      },
+      "triggers": [],
+      "expectedResult": {
+        "loading": "Spinner visible while pending",
+        "recovery": "Page recovers without reload"
+      },
+      "routeIds": [
+        "route-cart",
+        "route-checkout"
+      ],
+      "fixture": {
+        "required": true,
+        "fixtureId": "verification-app",
+        "stateSeed": "seed-checkout-1"
+      },
+      "support": {
+        "status": "supported"
+      }
+    },
+    {
+      "executionKey": "VS-CATP-ML",
+      "scenarioId": "VS-CATP",
+      "engine": "chromium",
+      "profile": {
+        "id": "mobile-layout",
+        "revision": 1,
+        "resolvedHash": "5ca746e87b4b48c3",
+        "engine": "chromium",
+        "screen": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 2,
+          "touch": true,
+          "input": "touch"
+        },
+        "network": {
+          "mode": "normal"
+        },
+        "apiRules": [],
+        "user": {
+          "kind": "normal"
+        },
+        "cpuSlowdownRate": null,
+        "cachePolicy": {
+          "httpCache": "default",
+          "serviceWorkers": "block"
+        },
+        "pagesPerContext": 1,
+        "support": {
+          "status": "supported"
+        },
+        "capabilityGaps": []
+      },
+      "agent": "visual",
+      "flow": "Catalog",
+      "setup": [
+        {
+          "kind": "open",
+          "path": "/cart",
+          "instruction": "Open the cart"
+        }
+      ],
+      "actions": [
+        {
+          "kind": "click",
+          "target": {
+            "by": "text",
+            "value": "Place order"
+          },
+          "instruction": "Submit the order",
+          "expectation": {
+            "kind": "text-visible",
+            "text": "Order placed"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "description": "Confirmation is shown",
+          "expectation": {
+            "kind": "url-contains",
+            "text": "/confirmation"
+          }
+        }
+      ],
+      "timings": {
+        "actionTimeoutMs": 10000,
+        "executionTimeoutMs": 60000
+      },
+      "triggers": [],
+      "expectedResult": {},
+      "routeIds": [
+        "route-catalog"
+      ],
+      "fixture": {
+        "required": false
+      },
+      "support": {
+        "status": "supported"
+      }
+    }
+  ]
+}

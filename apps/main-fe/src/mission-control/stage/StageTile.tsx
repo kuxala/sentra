@@ -1,0 +1,138 @@
+import { AnimatePresence, motion } from "motion/react";
+import { Button } from "../../components/ui/Button";
+import { Icon } from "../../components/ui/Icon";
+import { LifecycleTrack } from "../../components/ui/LifecycleTrack";
+import { SeverityBadge } from "../../components/ui/SeverityBadge";
+import { AgentScreen } from "../screens/AgentScreen";
+import type { AgentScreenStatus } from "../screens/AgentScreen";
+import type { CssVars } from "../screens/cssVars";
+import { SimScreen } from "../screens/SimScreen";
+import { agentState, clock, findAgent, findFinding } from "../sim";
+import type { AgentRuntime, FindingRuntime } from "../stream/runState";
+import type { StageFocus } from "./stageLayout";
+
+export interface StageTileProps {
+  runtime: AgentRuntime;
+  time: number;
+  focus: StageFocus | null;
+  findings: FindingRuntime[];
+  onToggleFocus: () => void;
+  onOpenAgent: () => void;
+  onOpenFinding: (findingId: string) => void;
+}
+
+const TILE_SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
+
+function tileStatus(runtime: AgentRuntime, time: number): AgentScreenStatus {
+  if (runtime.phase === "provisioning") return "queued";
+  if (runtime.phase === "done") return "done";
+  return agentState(findAgent(runtime.agentId), time).status;
+}
+
+/** One virtual computer on the stage. Spans 2×2 cells while it holds the focus. */
+export function StageTile({ runtime, time, focus, findings, onToggleFocus, onOpenAgent, onOpenFinding }: StageTileProps) {
+  const agent = findAgent(runtime.agentId);
+  const state = agentState(agent, time);
+  const focused = focus?.agentId === runtime.agentId;
+  const findingCount = findings.filter((finding) => findFinding(finding.findingId).agentId === agent.id).length;
+  const status = tileStatus(runtime, time);
+
+  return (
+    <motion.div
+      layout
+      layoutId={`vm-${agent.id}`}
+      initial={{ opacity: 0, scale: 0.92 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={TILE_SPRING}
+      className={`relative min-h-0 min-w-0 ${focused ? "z-10 col-span-2 row-span-2" : "z-0"}`}
+    >
+      <AgentScreen
+        fill
+        expanded={focused}
+        selected={focus?.kind === "pinned" && focused}
+        agent={agent.key}
+        id={agent.id}
+        name={focused ? `${agent.name} agent` : undefined}
+        url={agent.url}
+        platform={agent.platform}
+        status={status}
+        elapsed={status === "queued" ? null : clock(Math.max(0, state.local))}
+        progress={state.progress}
+        findings={findingCount}
+        action={runtime.phase === "provisioning" ? "provisioning virtual computer…" : (runtime.action ?? "starting")}
+        onExpand={onOpenAgent}
+        onSelect={onToggleFocus}
+      >
+        <SimScreen agent={agent} time={time} />
+      </AgentScreen>
+      <AnimatePresence>
+        {focused && focus.kind === "finding" ? (
+          <FindingCallout
+            key={focus.findingId}
+            findingId={focus.findingId}
+            stage={findings.find((finding) => finding.findingId === focus.findingId)?.stage ?? 0}
+            remaining={Math.max(0, focus.until - time)}
+            onOpen={() => onOpenFinding(focus.findingId)}
+          />
+        ) : null}
+        {focused && focus.kind === "pinned" ? (
+          <motion.span
+            key="pinned"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="pointer-events-none absolute top-[52px] right-3 inline-flex items-center gap-1.5 rounded-sm bg-overlay px-2 py-1 font-mono text-2xs text-secondary shadow-md"
+          >
+            pinned · click or Esc to release
+          </motion.span>
+        ) : null}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+interface FindingCalloutProps {
+  findingId: string;
+  stage: number;
+  /** Seconds until the next queued bug takes the stage. */
+  remaining: number;
+  onOpen: () => void;
+}
+
+function FindingCallout({ findingId, stage, remaining, onOpen }: FindingCalloutProps) {
+  const finding = findFinding(findingId);
+  const countdownStyle: CssVars = { "--remaining": `${Math.min(1, remaining / 6) * 100}%` };
+  return (
+    <motion.aside
+      initial={{ opacity: 0, y: 16, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 8 }}
+      transition={{ type: "spring", stiffness: 320, damping: 30, delay: 0.25 }}
+      onClick={(event) => event.stopPropagation()}
+      className="absolute bottom-[46px] left-4 w-[min(380px,calc(100%-32px))] overflow-hidden rounded-lg bg-overlay shadow-lg"
+    >
+      <div className="flex flex-col gap-2.5 p-3.5">
+        <div className="flex items-center gap-2">
+          <SeverityBadge level={finding.sev} />
+          <span className="font-mono text-xs text-tertiary">{finding.id}</span>
+          <span className="flex-1" />
+          <span className="inline-flex items-center gap-1 font-mono text-2xs text-tertiary">
+            <Icon name="mouse-pointer-2" size={10} />
+            {finding.location}
+          </span>
+        </div>
+        <p className="text-md leading-snug font-semibold text-primary">{finding.title}</p>
+        <p className="line-clamp-2 text-sm leading-normal text-secondary">{finding.actual}</p>
+        <LifecycleTrack stage={stage} compact />
+        <div className="flex items-center gap-2 pt-0.5">
+          <Button size="sm" variant="secondary" iconRight="chevron-right" onClick={onOpen}>
+            Evidence &amp; fix
+          </Button>
+          <span className="flex-1" />
+          <span className="font-mono text-2xs text-tertiary">back to grid in {Math.ceil(remaining)}s</span>
+        </div>
+      </div>
+      <span className="block h-[2px] w-(--remaining) bg-danger transition-[width] duration-300 ease-linear" style={countdownStyle} />
+    </motion.aside>
+  );
+}

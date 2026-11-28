@@ -1,0 +1,30 @@
+{
+  "runId": "2026-11-28-zero",
+  "results": [
+    {
+      "runId": "2026-11-28-zero",
+      "executionKey": "FN-OFAL-SF",
+      "scenarioId": "FN-OFAL",
+      "engine": "chromium",
+      "profile": {
+        "id": "service-failure",
+        "revision": 1,
+        "resolvedHash": "a419cba92c4073b5"
+      },
+      "conditionEvidence": [],
+      "initialObservation": {
+        "observed": "Failed on first run",
+        "screenshotPath": null
+      },
+      "reason": "retried once on a fresh context",
+      "outcome": "flaky",
+      "retry": {
+        "attemptId": "FN-OFAL-SF-retry",
+        "evidence": "List recovered",
+        "screenshotPath": null,
+        "status": "pass"
+      },
+      "defectSignature": null
+    }
+  ]
+}
