@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // `npm test`: makes sure the demo stack is up (starts scripts/start.mjs detached when nothing is running),
 // opens the dashboard, then runs the runner's `test` composite. The stack keeps running afterwards.
-// Everything resolves from the repo root, whatever the current directory is.
+// Everything resolves from the repo root, whatever the current directory is. Cross-platform: no shell, no POSIX glob,
+// no npx (the runner CLI runs as `node --import tsx`, so Windows needs no .cmd shim).
 import { spawn } from "node:child_process";
 import { closeSync, mkdirSync, openSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -56,6 +57,7 @@ async function startStack() {
     cwd: rootDir,
     env: process.env,
     detached: true,
+    windowsHide: true,
     stdio: ["ignore", log, log],
   });
   closeSync(log);
@@ -86,10 +88,11 @@ function openDashboard({ url }) {
     process.platform === "darwin"
       ? { command: "open", args: [url] }
       : process.platform === "win32"
-        ? { command: "cmd", args: ["/c", "start", "", url] }
+        ? // explorer.exe hands the URL to the default browser without a cmd.exe parse step.
+          { command: "explorer.exe", args: [url] }
         : { command: "xdg-open", args: [url] };
   try {
-    const child = spawn(opener.command, opener.args, { stdio: "ignore", detached: true });
+    const child = spawn(opener.command, opener.args, { stdio: "ignore", detached: true, windowsHide: true });
     child.on("error", () => console.log(`[test] could not open a browser; open ${url} yourself`));
     child.unref();
   } catch {
@@ -105,7 +108,11 @@ async function main() {
     console.log("[test] no services running, starting the demo stack (scripts/start.mjs)");
     const pid = await startStack();
     console.log(`[test] stack up (pid ${pid}, log ${path.relative(rootDir, logPath)}). It keeps running after the tests.`);
-    console.log(`[test] stop it with: kill -INT ${pid}   (Windows: taskkill /PID ${pid} /T /F)`);
+    console.log(
+      process.platform === "win32"
+        ? `[test] stop it with: taskkill /PID ${pid} /T /F`
+        : `[test] stop it with: kill -INT ${pid}`,
+    );
   } else if (down.length > 0) {
     console.error(`[test] part of the stack is running; not running: ${down.join(", ")}. Stop the rest or start it with npm start, then retry.`);
     process.exit(1);
@@ -120,11 +127,20 @@ async function main() {
     .filter((name) => name.endsWith(".json"))
     .sort()
     .map((name) => path.join(testsDir, name));
-  const npx = process.platform === "win32" ? "npx.cmd" : "npx";
+  if (testFiles.length === 0) {
+    throw new Error(`no *.json test files in ${testsDir}`);
+  }
+  let tsxLoader;
+  try {
+    tsxLoader = import.meta.resolve("tsx");
+  } catch {
+    throw new Error("tsx is not installed. Run: npm install");
+  }
   const child = spawn(
-    npx,
+    process.execPath,
     [
-      "tsx",
+      "--import",
+      tsxLoader,
       path.join(rootDir, "apps", "runner", "src", "cli.ts"),
       "test",
       ...testFiles,
@@ -134,7 +150,7 @@ async function main() {
       path.join(rootDir, ".demo", "app"),
       ...process.argv.slice(2),
     ],
-    { cwd: rootDir, stdio: "inherit", env: { ...process.env, INIT_CWD: rootDir } },
+    { cwd: rootDir, stdio: "inherit", windowsHide: true, env: { ...process.env, INIT_CWD: rootDir } },
   );
   const code = await new Promise((resolve) => child.on("exit", (exitCode) => resolve(exitCode ?? 1)));
   process.exit(code);
