@@ -1,6 +1,11 @@
 name: Sentra fidelity v2 baselines
 on:
   workflow_dispatch:
+    inputs:
+      settingsOnly:
+        type: boolean
+        default: false
+        description: Capture genuine default font preferences only
 permissions:
   contents: read
 jobs:
@@ -10,6 +15,8 @@ jobs:
       matrix:
         runner: [windows-latest, macos-latest]
     runs-on: ${{ matrix.runner }}
+    env:
+      SETTINGS_ONLY: ${{ inputs.settingsOnly }}
     timeout-minutes: 25
     defaults:
       run:
