@@ -4,7 +4,7 @@ import { platform } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Os, Run } from './types.js';
-export const CAPTURE_CONTRACT='fidelity-v2-text-geometry';
+export const CAPTURE_CONTRACT='fidelity-v3-visible-text-geometry';
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export function hostOs(): Os { const os = platform(); if (os === 'darwin') return 'macos'; if (os === 'win32') return 'windows'; if (os === 'linux') return 'linux'; throw new Error(`Unsupported host ${os}`); }
 export async function filesHash(directory: string): Promise<string> { const hash = createHash('sha256'); for (const name of (await readdir(directory)).sort()) { hash.update(name); hash.update((await readFile(resolve(directory, name),'utf8')).replaceAll('\r\n','\n')); } return hash.digest('hex'); }

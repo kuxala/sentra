@@ -89,7 +89,7 @@ export async function run(options: RunOptions): Promise<string> {
      const b=e.getBoundingClientRect(),style=getComputedStyle(e);
      let textGeometry=null;
      if(b.width>0&&b.height>0&&e instanceof HTMLElement) {
-      const text=e instanceof HTMLInputElement?e.value:e instanceof HTMLSelectElement?e.selectedOptions[0]?.textContent??'':e.innerText;
+      const text=e instanceof HTMLInputElement?(['text','search','url','tel','email','number'].includes(e.type)?e.value:''):e instanceof HTMLSelectElement?e.selectedOptions[0]?.textContent??'':e.innerText;
       if(text?.trim()) {
        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
        if(ctx) {ctx.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;const m=ctx.measureText(text);textGeometry={text,width:m.width,height:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent,font:ctx.font};}
