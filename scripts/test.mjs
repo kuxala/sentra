@@ -184,8 +184,16 @@ async function startStack({ missing }) {
   throw new Error(`stack not healthy within ${STACK_TIMEOUT_MS / 1000}s; see ${logPath}`);
 }
 
+/** Agents run in linked git worktrees; only the main checkout auto-opens a browser tab. */
+function isLinkedWorktree() {
+  const result = spawnSync("git", ["rev-parse", "--git-dir", "--git-common-dir"], { cwd: rootDir, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+  if (result.status !== 0) return false;
+  const [gitDir, commonDir] = result.stdout.trim().split(/\r?\n/).map((dir) => path.resolve(rootDir, dir));
+  return gitDir !== commonDir;
+}
+
 function openDashboard({ url }) {
-  if (process.env.CI === "true" || process.env.SENTRA_NO_OPEN === "1") {
+  if (process.env.CI === "true" || process.env.SENTRA_NO_OPEN === "1" || isLinkedWorktree()) {
     return;
   }
   const opener =
