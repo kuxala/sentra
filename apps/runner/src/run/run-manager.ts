@@ -16,6 +16,7 @@ import type {
   SourceDriftObservation,
   TerminalState,
 } from "@sentra/contracts";
+import { resolveLaunchMode } from "../browser/local-browser";
 import type { BrowserPool, PoolHooks } from "../browser/pool";
 import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
@@ -407,7 +408,7 @@ export class RunManager implements SessionRunAccess {
       writeJsonAtomic({ path: paths.sourceManifestJson, value: manifest });
 
       journal = ResourceJournal.create({ path: paths.resourcesJson, runId, repoPath, owner, now: this.now });
-      const machine = collectMachine({ engineVersion: readPinnedChromiumVersion(), launchMode: validated.headed ? "headed-chromium" : "headless-shell" });
+      const machine = collectMachine({ engineVersion: readPinnedChromiumVersion(), launchMode: resolveLaunchMode({ headed: validated.headed }) });
       const capacity = createUncalibratedCapacity({
         runId,
         requestedCeiling: validated.requestedBrowserSlots,
