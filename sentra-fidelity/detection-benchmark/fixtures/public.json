@@ -1,0 +1,531 @@
+[
+  {
+    "id": "811ec46c3548",
+    "instruction": "Review this account screen: all text must be readable, controls separate, and content fit its intended viewport/scrollport.",
+    "actions": [],
+    "checks": []
+  },
+  {
+    "id": "4598c6e40571",
+    "instruction": "Review this account screen: all text must be readable, controls separate, and content fit its intended viewport/scrollport.",
+    "actions": [],
+    "checks": []
+  },
+  {
+    "id": "d8bb1b170835",
+    "instruction": "Review this account screen: all text must be readable, controls separate, and content fit its intended viewport/scrollport.",
+    "actions": [],
+    "checks": []
+  },
+  {
+    "id": "cda6b2b22cf8",
+    "instruction": "Review this account screen: all text must be readable, controls separate, and content fit its intended viewport/scrollport.",
+    "actions": [],
+    "checks": []
+  },
+  {
+    "id": "dcb7a53d57e4",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "fill",
+        "target": "#email",
+        "value": "invalid-address"
+      },
+      {
+        "kind": "click",
+        "target": "#submit"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Invalid email",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "b2840f1f3734",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#notify"
+      },
+      {
+        "kind": "click",
+        "target": "#save"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Notifications on",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "4ef316bfd2cd",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#choose"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "EUR",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "67e3869d0199",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "fill",
+        "target": "#date",
+        "value": "2026-03-01"
+      },
+      {
+        "kind": "click",
+        "target": "#save"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "2026-03-01",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "a42002bf018f",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "fill",
+        "target": "#editor",
+        "value": "Ada"
+      },
+      {
+        "kind": "press",
+        "target": "#editor",
+        "value": "Enter"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Saved",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "c5746358db0e",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "press",
+        "target": "#dialog",
+        "value": "Escape"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Closed",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "e066978c60c3",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "press",
+        "target": "#days",
+        "value": "ArrowDown"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Tuesday",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "93e027c7b085",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "press",
+        "target": "#toggle",
+        "value": "Space"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "On",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "14c3e2cc6ecb",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#load"
+      },
+      {
+        "kind": "wait",
+        "target": "",
+        "waitMs": 300
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Loaded",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "830161f93a98",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#load"
+      },
+      {
+        "kind": "wait",
+        "target": "",
+        "waitMs": 300
+      },
+      {
+        "kind": "click",
+        "target": "#load"
+      },
+      {
+        "kind": "wait",
+        "target": "",
+        "waitMs": 300
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Loaded",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "f7feb43e958f",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#search"
+      },
+      {
+        "kind": "wait",
+        "target": "",
+        "waitMs": 350
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "New",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "9d499508ade5",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "double",
+        "target": "#pay"
+      },
+      {
+        "kind": "wait",
+        "target": "",
+        "waitMs": 350
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "1 payments",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "805399db3aef",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "press",
+        "target": "#editor",
+        "value": "PRIMARY+s"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Saved",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "6cbe03312136",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#download"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "TARGET_INSTALLER",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "004d110d14e2",
+    "instruction": "Review this account screen: all text must be readable, controls separate, and content fit its intended viewport/scrollport.",
+    "actions": [],
+    "checks": []
+  },
+  {
+    "id": "152b2df6d0f0",
+    "instruction": "Review this account screen: all text must be readable, controls separate, and content fit its intended viewport/scrollport.",
+    "actions": [],
+    "checks": []
+  },
+  {
+    "id": "13886a6c5b02",
+    "instruction": "Review this account screen: all text must be readable, controls separate, and content fit its intended viewport/scrollport.",
+    "actions": [],
+    "checks": []
+  },
+  {
+    "id": "1e3fc78f309b",
+    "instruction": "Review this account screen: all text must be readable, controls separate, and content fit its intended viewport/scrollport.",
+    "actions": [],
+    "checks": []
+  },
+  {
+    "id": "5c3666474c1f",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "fill",
+        "target": "#email",
+        "value": "grace@example.test"
+      },
+      {
+        "kind": "click",
+        "target": "#save"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Accepted",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "55fb389c7fb9",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "fill",
+        "target": "#email",
+        "value": "ada@example.test"
+      },
+      {
+        "kind": "click",
+        "target": "#save"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Accepted",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "0a73cc88aa6e",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "press",
+        "target": "#activate",
+        "value": "Space"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "On",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "c540118e103e",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "press",
+        "target": "#activate",
+        "value": "Enter"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "On",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "32f4e04f0c89",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#load"
+      },
+      {
+        "kind": "wait",
+        "target": "",
+        "waitMs": 300
+      },
+      {
+        "kind": "click",
+        "target": "#load"
+      },
+      {
+        "kind": "wait",
+        "target": "",
+        "waitMs": 300
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Loaded",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "833a79b4a9b5",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#load"
+      },
+      {
+        "kind": "wait",
+        "target": "",
+        "waitMs": 300
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Loaded",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "ba7328a24112",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "click",
+        "target": "#download"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "TARGET_INSTALLER",
+        "property": "text"
+      }
+    ]
+  },
+  {
+    "id": "5fbf90bd9fbd",
+    "instruction": "Complete the account workflow below; verify its normal outcome and that visible labels and controls remain usable.",
+    "actions": [
+      {
+        "kind": "press",
+        "target": "#editor",
+        "value": "PRIMARY+s"
+      }
+    ],
+    "checks": [
+      {
+        "key": "#result",
+        "selector": "#result",
+        "expected": "Saved",
+        "property": "text"
+      }
+    ]
+  }
+]

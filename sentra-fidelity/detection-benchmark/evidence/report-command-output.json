@@ -1,0 +1,268 @@
+{
+  "status": "INCOMPLETE / NOT ESTABLISHED",
+  "runs": 2,
+  "comparisons": [
+    {
+      "host": "macos",
+      "target": "macos",
+      "chromeVersion": "158.0.8127.88",
+      "referenceVersion": "158.0.8127.88",
+      "patchMismatch": false,
+      "architectures": {
+        "host": "arm64",
+        "reference": "arm64"
+      },
+      "stock": {
+        "matched": 17,
+        "denominator": 17,
+        "recall": 1,
+        "wilson95": [
+          0.8156818649911483,
+          1
+        ],
+        "misses": [],
+        "matchedIds": [
+          "SYN-01",
+          "SYN-02",
+          "SYN-03",
+          "SYN-04",
+          "SYN-05",
+          "SYN-06",
+          "SYN-07",
+          "SYN-08",
+          "SYN-09",
+          "SYN-10",
+          "SYN-11",
+          "SYN-12",
+          "SYN-13",
+          "SYN-14",
+          "SYN-15",
+          "SYN-16",
+          "SYN-17"
+        ]
+      },
+      "profile": {
+        "matched": 17,
+        "denominator": 17,
+        "recall": 1,
+        "wilson95": [
+          0.8156818649911483,
+          1
+        ],
+        "misses": [],
+        "matchedIds": [
+          "SYN-01",
+          "SYN-02",
+          "SYN-03",
+          "SYN-04",
+          "SYN-05",
+          "SYN-06",
+          "SYN-07",
+          "SYN-08",
+          "SYN-09",
+          "SYN-10",
+          "SYN-11",
+          "SYN-12",
+          "SYN-13",
+          "SYN-14",
+          "SYN-15",
+          "SYN-16",
+          "SYN-17"
+        ]
+      },
+      "gainPercentagePoints": 0,
+      "realVsRealReference": [
+        "SYN-01",
+        "SYN-02",
+        "SYN-03",
+        "SYN-04",
+        "SYN-05",
+        "SYN-06",
+        "SYN-07",
+        "SYN-08",
+        "SYN-09",
+        "SYN-10",
+        "SYN-11",
+        "SYN-12",
+        "SYN-13",
+        "SYN-14",
+        "SYN-15",
+        "SYN-16",
+        "SYN-17"
+      ],
+      "categoryComparisons": [
+        {
+          "category": "layout-text",
+          "referenceDetected": 4,
+          "stockMatched": 4,
+          "profileMatched": 4
+        },
+        {
+          "category": "forms",
+          "referenceDetected": 4,
+          "stockMatched": 4,
+          "profileMatched": 4
+        },
+        {
+          "category": "keyboard",
+          "referenceDetected": 4,
+          "stockMatched": 4,
+          "profileMatched": 4
+        },
+        {
+          "category": "async",
+          "referenceDetected": 4,
+          "stockMatched": 4,
+          "profileMatched": 4
+        },
+        {
+          "category": "platform",
+          "referenceDetected": 1,
+          "stockMatched": 1,
+          "profileMatched": 1
+        }
+      ],
+      "primaryEligible": false,
+      "verdict": "INCOMPLETE: production Sentra agents and comparable environment cost not measured; missing primary Linux host and/or target captures may also apply"
+    },
+    {
+      "host": "macos",
+      "target": "windows",
+      "chromeVersion": "158.0.8127.88",
+      "referenceVersion": null,
+      "patchMismatch": null,
+      "architectures": {
+        "host": "arm64",
+        "reference": null
+      },
+      "stock": {
+        "matched": null,
+        "denominator": null,
+        "recall": null,
+        "wilson95": null,
+        "misses": null
+      },
+      "profile": {
+        "matched": null,
+        "denominator": null,
+        "recall": null,
+        "wilson95": null,
+        "misses": null
+      },
+      "gainPercentagePoints": null,
+      "realVsRealReference": null,
+      "categoryComparisons": [
+        {
+          "category": "layout-text",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        },
+        {
+          "category": "forms",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        },
+        {
+          "category": "keyboard",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        },
+        {
+          "category": "async",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        },
+        {
+          "category": "platform",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        }
+      ],
+      "primaryEligible": false,
+      "verdict": "INCOMPLETE: production Sentra agents and comparable environment cost not measured; missing primary Linux host and/or target captures may also apply"
+    }
+  ],
+  "costs": [
+    {
+      "run": "results/local-macos-campaign",
+      "host": "macos",
+      "mode": "campaign",
+      "attempts": 360,
+      "chrome": "158.0.8127.88",
+      "architecture": "arm64",
+      "wallMs": 307119.83583399997,
+      "startupMs": 3140.1106649999974,
+      "closeMs": 447.8183739999404,
+      "contextResetTotalMs": 39228.92986899983,
+      "caseWallTotalMs": 302803.8504229997,
+      "maxConcurrency": 1,
+      "peakOwnedChromeRssBytes": 745799680,
+      "peakOwnedChromeProcesses": 9,
+      "peakLifetimeAverageCpuPercent": 163.60000000000002,
+      "runnerCpuMs": 13040.275,
+      "telemetryErrors": [],
+      "apiUsage": {
+        "model": null,
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "usd": 0,
+        "scope": "scripted detector only"
+      },
+      "financial": {
+        "newRentalTransactionsUsd": 0,
+        "newLicenceTransactionsUsd": 0,
+        "existingHardwareAllocationUsd": null,
+        "licenceAllocationUsd": null,
+        "energyUsd": null,
+        "environmentBootMs": null,
+        "dependencyInstallMs": null,
+        "savings": null
+      },
+      "fatalError": null
+    },
+    {
+      "run": "results/local-macos-truth",
+      "host": "macos",
+      "mode": "ground-truth",
+      "attempts": 180,
+      "chrome": "158.0.8127.88",
+      "architecture": "arm64",
+      "wallMs": 98116.927166,
+      "startupMs": 917.2208759999962,
+      "closeMs": 106.80029200000718,
+      "contextResetTotalMs": 14724.52128400004,
+      "caseWallTotalMs": 96884.42557799998,
+      "maxConcurrency": 1,
+      "peakOwnedChromeRssBytes": 714129408,
+      "peakOwnedChromeProcesses": 7,
+      "peakLifetimeAverageCpuPercent": 152.50000000000003,
+      "runnerCpuMs": 5957.002,
+      "telemetryErrors": [],
+      "apiUsage": {
+        "model": null,
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "usd": 0,
+        "scope": "scripted detector only"
+      },
+      "financial": {
+        "newRentalTransactionsUsd": 0,
+        "newLicenceTransactionsUsd": 0,
+        "existingHardwareAllocationUsd": null,
+        "licenceAllocationUsd": null,
+        "energyUsd": null,
+        "environmentBootMs": null,
+        "dependencyInstallMs": null,
+        "savings": null
+      },
+      "fatalError": null
+    }
+  ]
+}

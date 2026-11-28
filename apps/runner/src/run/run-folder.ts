@@ -53,7 +53,15 @@ export function runsDirOf({ repoPath }: { repoPath: string }): string {
   return join(sentraDirOf({ repoPath }), "runs");
 }
 
+/** A run id is a folder name under `.sentra/runs`; a separator or `..` would escape the run tree. */
+export function isSafeRunId(runId: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/.test(runId) && !runId.includes("..");
+}
+
 export function runPathsFor({ repoPath, runId }: RunPathsParams): RunPaths {
+  if (!isSafeRunId(runId)) {
+    throw new Error(`unsafe run id ${JSON.stringify(runId)}: run ids are safe folder names`);
+  }
   const sentraDir = sentraDirOf({ repoPath });
   const runFolder = join(runsDirOf({ repoPath }), runId);
   return {

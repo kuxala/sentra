@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>surfaces</title>
+<style>body{margin:0;padding:16px;font:12px monospace}iframe{width:360px;height:80px;border:1px solid #000}</style></head><body>
+<div id="host"></div>
+<input id="editor" value="Alpha beta gamma delta">
+<button id="open" onclick="window.__openPopup()">open</button>
+<script>
+const SELF = () => {
+  const data = navigator.userAgentData;
+  return {
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    uaDataPlatform: data ? data.platform : null,
+    uaDataMobile: data ? data.mobile : null,
+    maxTouchPoints: navigator.maxTouchPoints,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    language: navigator.language,
+    dpr: window.devicePixelRatio,
+    screenWidth: screen.width,
+    screenHeight: screen.height
+  };
+};
+function frame(origin, token) {
+  return new Promise(resolve => {
+    const iframe = document.createElement("iframe");
+    iframe.src = origin + "/surface-child.html?token=" + token;
+    const timer = setTimeout(() => resolve({ timeout:true, origin }), 4000);
+    window.addEventListener("message", function onMessage(event) {
+      if (!event.data || event.data.probe !== "surface-child" || event.data.token !== token) return;
+      clearTimeout(timer);
+      window.removeEventListener("message", onMessage);
+      resolve({ origin, value: event.data.value });
+    });
+    document.body.append(iframe);
+  });
+}
+function dedicatedWorker() {
+  return new Promise(resolve => {
+    const source = "postMessage({userAgent:navigator.userAgent,platform:navigator.platform,uaDataPlatform:navigator.userAgentData?navigator.userAgentData.platform:null,uaDataMobile:navigator.userAgentData?navigator.userAgentData.mobile:null,maxTouchPoints:navigator.maxTouchPoints,hardwareConcurrency:navigator.hardwareConcurrency});";
+    const worker = new Worker(URL.createObjectURL(new Blob([source], { type:"text/javascript" })));
+    const timer = setTimeout(() => resolve({ timeout:true }), 4000);
+    worker.onmessage = event => { clearTimeout(timer); resolve({ value: event.data }); worker.terminate(); };
+    worker.onerror = event => { clearTimeout(timer); resolve({ error: String(event.message) }); };
+  });
+}
+function sharedWorker() {
+  return new Promise(resolve => {
+    try {
+      const source = "onconnect=e=>{const p=e.ports[0];p.postMessage({userAgent:navigator.userAgent,platform:navigator.platform,uaDataPlatform:navigator.userAgentData?navigator.userAgentData.platform:null,maxTouchPoints:navigator.maxTouchPoints});p.start();};";
+      const worker = new SharedWorker(URL.createObjectURL(new Blob([source], { type:"text/javascript" })));
+      const timer = setTimeout(() => resolve({ timeout:true }), 4000);
+      worker.port.onmessage = event => { clearTimeout(timer); resolve({ value: event.data }); worker.port.close(); };
+      worker.onerror = event => { clearTimeout(timer); resolve({ error: String(event.message) }); };
+      worker.port.start();
+    } catch (error) { resolve({ error: String(error) }); }
+  });
+}
+function serviceWorker() {
+  return new Promise(resolve => {
+    if (!navigator.serviceWorker) return resolve({ unavailable:"navigator.serviceWorker missing" });
+    const timer = setTimeout(() => resolve({ timeout:true }), 5000);
+    navigator.serviceWorker.addEventListener("message", event => { clearTimeout(timer); resolve({ value: event.data }); });
+    navigator.serviceWorker.register("/sw.js").then(registration => {
+      const worker = registration.active || registration.waiting || registration.installing;
+      if (worker) worker.postMessage("ping");
+    }).catch(error => { clearTimeout(timer); resolve({ registerError: String(error) }); });
+  });
+}
+window.__probe = async () => {
+  const base = location.origin;
+  const alt = new URLSearchParams(location.search).get("alt");
+  const same = await frame(base, "same-origin");
+  const cross = alt ? await frame(alt, "cross-origin") : { unavailable:"no alt origin" };
+  const dedicated = await dedicatedWorker();
+  const shared = await sharedWorker();
+  const service = await serviceWorker();
+  return { document: SELF(), sameOriginFrame: same, crossOriginFrame: cross, dedicatedWorker: dedicated, sharedWorker: shared, serviceWorker: service, altOrigin: alt };
+};
+window.__openPopup = async () => {
+  const popup = window.open("/surface-child.html?token=popup", "probe-popup", "width=420,height=200");
+  if (!popup) return { blocked:true };
+  await new Promise(resolve => { popup.onload = resolve; setTimeout(resolve, 3000); });
+  const value = popup.__probe ? await popup.__probe() : { unreadable:"cross-origin or not loaded" };
+  return { blocked:false, value };
+};
+</script>
+</body></html>

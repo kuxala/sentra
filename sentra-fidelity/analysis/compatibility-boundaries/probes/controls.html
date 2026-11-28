@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>controls</title>
+<style>
+ body{margin:0;padding:16px;background:#fff;color:#000;font:16px/1.5 monospace}
+ .row{display:flex;gap:8px;align-items:center;height:40px}
+ #scroller{width:180px;height:60px;overflow:scroll;border:1px solid #000}
+ #scrollerContent{width:400px;height:400px}
+ textarea{width:180px;height:60px}
+</style></head><body>
+<div class="row">
+ <input id="text" type="text" value="Sample">
+ <input id="search" type="search" value="Sample">
+ <input id="number" type="number" value="42">
+ <input id="date" type="date" value="2024-06-15">
+ <input id="time" type="time" value="12:30">
+ <input id="color" type="color" value="#336699">
+ <input id="file" type="file">
+</div>
+<div class="row">
+ <input id="checkbox" type="checkbox" checked>
+ <input id="radio" type="radio" checked>
+ <input id="range" type="range" min="0" max="100" value="50">
+ <button id="button" type="button">Button</button>
+ <input id="submit" type="submit" value="Submit">
+ <select id="select"><option>Alpha</option><option>Beta</option></select>
+ <select id="selectMulti" multiple size="2"><option>Alpha</option><option>Beta</option></select>
+</div>
+<div class="row">
+ <progress id="progress" value="0.5"></progress>
+ <meter id="meter" value="0.5"></meter>
+ <textarea id="textarea">Sample</textarea>
+</div>
+<div class="row"><div id="scroller"><div id="scrollerContent">Scroll</div></div></div>
+<script>
+const IDS = ["text","search","number","date","time","color","file","checkbox","radio","range","button","submit","select","selectMulti","progress","meter","textarea"];
+function box(element){const b=element.getBoundingClientRect(),s=getComputedStyle(element);
+ return {width:Math.round(b.width*1000)/1000,height:Math.round(b.height*1000)/1000,padding:s.padding,border:s.borderWidth,
+  font:s.fontFamily,fontSize:s.fontSize,lineHeight:s.lineHeight,appearance:s.appearance,color:s.color,backgroundColor:s.backgroundColor};}
+window.__probe = async () => {
+  const controls = {};
+  for (const id of IDS) controls[id] = box(document.getElementById(id));
+  const scroller = document.getElementById("scroller");
+  const gutter = { vertical: scroller.offsetWidth - scroller.clientWidth, horizontal: scroller.offsetHeight - scroller.clientHeight, clientWidth: scroller.clientWidth, scrollWidth: scroller.scrollWidth };
+  const rootGutter = { innerWidth: window.innerWidth, clientWidth: document.documentElement.clientWidth, innerHeight: window.innerHeight, clientHeight: document.documentElement.clientHeight };
+  const pseudo = {};
+  for (const [key, selector] of [["vertical","::-webkit-scrollbar"],["thumb","::-webkit-scrollbar-thumb"],["track","::-webkit-scrollbar-track"]]) {
+    const s = getComputedStyle(scroller, selector); pseudo[key] = { width: s.width, height: s.height, backgroundColor: s.backgroundColor, backgroundImage: s.backgroundImage, border: s.border };
+  }
+  const textareaResize = getComputedStyle(document.getElementById("textarea")).resize;
+  const dateFormat = { value: document.getElementById("date").value, type: document.getElementById("date").type };
+  // Date/time controls expose locale-ish formatting through the pseudo-element only visually; report the shadow text via the value and width.
+  return { controls, gutter, rootGutter, pseudo, textareaResize, dateFormat, dpr: window.devicePixelRatio, screen: { width: screen.width, height: screen.height, availWidth: screen.availWidth } };
+};
+</script>
+</body></html>

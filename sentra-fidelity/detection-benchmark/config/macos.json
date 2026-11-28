@@ -1,0 +1,29 @@
+{
+  "name": "macos",
+  "targetOs": "macos",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "touch": false,
+  "scrollbarStyle": "overlay",
+  "fonts": {},
+  "modifierKey": "Meta",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+  "platform": "MacIntel",
+  "clientHints": {
+    "platform": "macOS",
+    "platformVersion": "15.0.0",
+    "architecture": "arm",
+    "bitness": "64",
+    "model": "",
+    "mobile": false
+  },
+  "media": {
+    "colorScheme": "light",
+    "reducedMotion": "no-preference",
+    "forcedColors": "none"
+  },
+  "useReferenceIdentity": true
+}

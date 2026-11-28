@@ -1,0 +1,5928 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-11-28T16:11:13.191Z",
+  "freezeHash": "b647c76ea4849f711606627946d3a2e22f666ed24076d2f1c7ee8fd768a21b40",
+  "hypothesisStatus": "INCOMPLETE / NOT ESTABLISHED",
+  "productionAgentValidated": false,
+  "metricControls": [
+    {
+      "os": "macos",
+      "kind": "offline scorer ablation, not detector measurement",
+      "oracleManifestSeeds": 17,
+      "noFindingsDetectorDistinctConfirmed": 0,
+      "noFindingsReferenceRecall": 0
+    }
+  ],
+  "primaryHost": "linux x86_64",
+  "summaries": [
+    {
+      "arm": "B",
+      "target": "macos",
+      "host": "macos",
+      "confirmedDetected": [
+        "SYN-01",
+        "SYN-02",
+        "SYN-03",
+        "SYN-04",
+        "SYN-05",
+        "SYN-06",
+        "SYN-07",
+        "SYN-08",
+        "SYN-09",
+        "SYN-10",
+        "SYN-11",
+        "SYN-12",
+        "SYN-13",
+        "SYN-14",
+        "SYN-15",
+        "SYN-16",
+        "SYN-17"
+      ],
+      "stableFindings": [
+        {
+          "id": "811ec46c3548",
+          "key": "viewport",
+          "finding": {
+            "key": "viewport",
+            "selector": "html",
+            "kind": "geometry",
+            "expected": "document fits viewport",
+            "actual": "1624 > 1280"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-811ec46c3548-faulty.png"
+          ],
+          "matchedDefectId": "SYN-01",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "4598c6e40571",
+          "key": "clip:#label",
+          "finding": {
+            "key": "clip:#label",
+            "selector": "#label",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 218x20, box 76x20"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-4598c6e40571-faulty.png"
+          ],
+          "matchedDefectId": "SYN-02",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "d8bb1b170835",
+          "key": "overlap:#confirm:#cancel",
+          "finding": {
+            "key": "overlap:#confirm:#cancel",
+            "selector": "#confirm",
+            "kind": "geometry",
+            "expected": "controls do not overlap",
+            "actual": "overlaps #cancel"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-d8bb1b170835-faulty.png"
+          ],
+          "matchedDefectId": "SYN-03",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "cda6b2b22cf8",
+          "key": "clip:#help",
+          "finding": {
+            "key": "clip:#help",
+            "selector": "#help",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 1232x36, box 1232x12"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-cda6b2b22cf8-faulty.png"
+          ],
+          "matchedDefectId": "SYN-04",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "dcb7a53d57e4",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Invalid email",
+            "actual": "Accepted"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-dcb7a53d57e4-faulty.png"
+          ],
+          "matchedDefectId": "SYN-05",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "b2840f1f3734",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Notifications on",
+            "actual": "Notifications off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-b2840f1f3734-faulty.png"
+          ],
+          "matchedDefectId": "SYN-06",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "4ef316bfd2cd",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "EUR",
+            "actual": "USD"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-4ef316bfd2cd-faulty.png"
+          ],
+          "matchedDefectId": "SYN-07",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "67e3869d0199",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "2026-03-01",
+            "actual": "2026-02-01"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-67e3869d0199-faulty.png"
+          ],
+          "matchedDefectId": "SYN-08",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "a42002bf018f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-a42002bf018f-faulty.png"
+          ],
+          "matchedDefectId": "SYN-09",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "c5746358db0e",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Closed",
+            "actual": "Open"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-c5746358db0e-faulty.png"
+          ],
+          "matchedDefectId": "SYN-10",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "e066978c60c3",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Tuesday",
+            "actual": "Wednesday"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-e066978c60c3-faulty.png"
+          ],
+          "matchedDefectId": "SYN-11",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "93e027c7b085",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "On",
+            "actual": "Off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-93e027c7b085-faulty.png"
+          ],
+          "matchedDefectId": "SYN-12",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "14c3e2cc6ecb",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Loading"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-14c3e2cc6ecb-faulty.png"
+          ],
+          "matchedDefectId": "SYN-13",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "830161f93a98",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Error"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-830161f93a98-faulty.png"
+          ],
+          "matchedDefectId": "SYN-14",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "f7feb43e958f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "New",
+            "actual": "Old"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-f7feb43e958f-faulty.png"
+          ],
+          "matchedDefectId": "SYN-15",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "9d499508ade5",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "1 payments",
+            "actual": "2 payments"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-9d499508ade5-faulty.png"
+          ],
+          "matchedDefectId": "SYN-16",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "805399db3aef",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-805399db3aef-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-805399db3aef-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-805399db3aef-faulty.png"
+          ],
+          "matchedDefectId": "SYN-17",
+          "disposition": "confirmed synthetic defect"
+        }
+      ],
+      "distinctFindings": 17,
+      "falsePositives": 0,
+      "precision": 1,
+      "cleanAlarm": {
+        "alarmed": 0,
+        "executed": 10,
+        "total": 10,
+        "rate": 0,
+        "wilson95": [
+          0,
+          0.2775327998628892
+        ]
+      },
+      "errors": 0,
+      "inconclusiveCases": [],
+      "unexecutedCases": [],
+      "perRepeat": [
+        {
+          "repetition": 1,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        },
+        {
+          "repetition": 2,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        },
+        {
+          "repetition": 3,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        }
+      ],
+      "categories": [
+        {
+          "category": "layout-text",
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "forms",
+          "confirmedDetected": [
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "keyboard",
+          "confirmedDetected": [
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "async",
+          "confirmedDetected": [
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "platform",
+          "confirmedDetected": [
+            "SYN-17"
+          ],
+          "oracleManifest": 1,
+          "stableFindings": 1
+        }
+      ],
+      "manifestIds": [
+        "SYN-01",
+        "SYN-02",
+        "SYN-03",
+        "SYN-04",
+        "SYN-05",
+        "SYN-06",
+        "SYN-07",
+        "SYN-08",
+        "SYN-09",
+        "SYN-10",
+        "SYN-11",
+        "SYN-12",
+        "SYN-13",
+        "SYN-14",
+        "SYN-15",
+        "SYN-16",
+        "SYN-17"
+      ],
+      "nonmanifestIds": [
+        "SYN-18",
+        "SYN-19",
+        "SYN-20"
+      ],
+      "status": "adjudicated; scripted detector only"
+    },
+    {
+      "arm": "C-macos",
+      "target": "macos",
+      "host": "macos",
+      "confirmedDetected": [
+        "SYN-01",
+        "SYN-02",
+        "SYN-03",
+        "SYN-04",
+        "SYN-05",
+        "SYN-06",
+        "SYN-07",
+        "SYN-08",
+        "SYN-09",
+        "SYN-10",
+        "SYN-11",
+        "SYN-12",
+        "SYN-13",
+        "SYN-14",
+        "SYN-15",
+        "SYN-16",
+        "SYN-17"
+      ],
+      "stableFindings": [
+        {
+          "id": "811ec46c3548",
+          "key": "viewport",
+          "finding": {
+            "key": "viewport",
+            "selector": "html",
+            "kind": "geometry",
+            "expected": "document fits viewport",
+            "actual": "1624 > 1280"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-811ec46c3548-faulty.png"
+          ],
+          "matchedDefectId": "SYN-01",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "4598c6e40571",
+          "key": "clip:#label",
+          "finding": {
+            "key": "clip:#label",
+            "selector": "#label",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 218x20, box 76x20"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-4598c6e40571-faulty.png"
+          ],
+          "matchedDefectId": "SYN-02",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "d8bb1b170835",
+          "key": "overlap:#confirm:#cancel",
+          "finding": {
+            "key": "overlap:#confirm:#cancel",
+            "selector": "#confirm",
+            "kind": "geometry",
+            "expected": "controls do not overlap",
+            "actual": "overlaps #cancel"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-d8bb1b170835-faulty.png"
+          ],
+          "matchedDefectId": "SYN-03",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "cda6b2b22cf8",
+          "key": "clip:#help",
+          "finding": {
+            "key": "clip:#help",
+            "selector": "#help",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 1232x36, box 1232x12"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-cda6b2b22cf8-faulty.png"
+          ],
+          "matchedDefectId": "SYN-04",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "dcb7a53d57e4",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Invalid email",
+            "actual": "Accepted"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-dcb7a53d57e4-faulty.png"
+          ],
+          "matchedDefectId": "SYN-05",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "b2840f1f3734",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Notifications on",
+            "actual": "Notifications off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-b2840f1f3734-faulty.png"
+          ],
+          "matchedDefectId": "SYN-06",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "4ef316bfd2cd",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "EUR",
+            "actual": "USD"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-4ef316bfd2cd-faulty.png"
+          ],
+          "matchedDefectId": "SYN-07",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "67e3869d0199",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "2026-03-01",
+            "actual": "2026-02-01"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-67e3869d0199-faulty.png"
+          ],
+          "matchedDefectId": "SYN-08",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "a42002bf018f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-a42002bf018f-faulty.png"
+          ],
+          "matchedDefectId": "SYN-09",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "c5746358db0e",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Closed",
+            "actual": "Open"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-c5746358db0e-faulty.png"
+          ],
+          "matchedDefectId": "SYN-10",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "e066978c60c3",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Tuesday",
+            "actual": "Wednesday"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-e066978c60c3-faulty.png"
+          ],
+          "matchedDefectId": "SYN-11",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "93e027c7b085",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "On",
+            "actual": "Off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-93e027c7b085-faulty.png"
+          ],
+          "matchedDefectId": "SYN-12",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "14c3e2cc6ecb",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Loading"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-14c3e2cc6ecb-faulty.png"
+          ],
+          "matchedDefectId": "SYN-13",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "830161f93a98",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Error"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-830161f93a98-faulty.png"
+          ],
+          "matchedDefectId": "SYN-14",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "f7feb43e958f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "New",
+            "actual": "Old"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-f7feb43e958f-faulty.png"
+          ],
+          "matchedDefectId": "SYN-15",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "9d499508ade5",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "1 payments",
+            "actual": "2 payments"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-9d499508ade5-faulty.png"
+          ],
+          "matchedDefectId": "SYN-16",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "805399db3aef",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-macos-1-805399db3aef-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-2-805399db3aef-faulty.png",
+            "results/local-macos-campaign/screenshots/C-macos-3-805399db3aef-faulty.png"
+          ],
+          "matchedDefectId": "SYN-17",
+          "disposition": "confirmed synthetic defect"
+        }
+      ],
+      "distinctFindings": 17,
+      "falsePositives": 0,
+      "precision": 1,
+      "cleanAlarm": {
+        "alarmed": 0,
+        "executed": 10,
+        "total": 10,
+        "rate": 0,
+        "wilson95": [
+          0,
+          0.2775327998628892
+        ]
+      },
+      "errors": 0,
+      "inconclusiveCases": [],
+      "unexecutedCases": [],
+      "perRepeat": [
+        {
+          "repetition": 1,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        },
+        {
+          "repetition": 2,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        },
+        {
+          "repetition": 3,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        }
+      ],
+      "categories": [
+        {
+          "category": "layout-text",
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "forms",
+          "confirmedDetected": [
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "keyboard",
+          "confirmedDetected": [
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "async",
+          "confirmedDetected": [
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "platform",
+          "confirmedDetected": [
+            "SYN-17"
+          ],
+          "oracleManifest": 1,
+          "stableFindings": 1
+        }
+      ],
+      "manifestIds": [
+        "SYN-01",
+        "SYN-02",
+        "SYN-03",
+        "SYN-04",
+        "SYN-05",
+        "SYN-06",
+        "SYN-07",
+        "SYN-08",
+        "SYN-09",
+        "SYN-10",
+        "SYN-11",
+        "SYN-12",
+        "SYN-13",
+        "SYN-14",
+        "SYN-15",
+        "SYN-16",
+        "SYN-17"
+      ],
+      "nonmanifestIds": [
+        "SYN-18",
+        "SYN-19",
+        "SYN-20"
+      ],
+      "status": "adjudicated; scripted detector only"
+    },
+    {
+      "arm": "A",
+      "target": "macos",
+      "host": "macos",
+      "confirmedDetected": [
+        "SYN-01",
+        "SYN-02",
+        "SYN-03",
+        "SYN-04",
+        "SYN-05",
+        "SYN-06",
+        "SYN-07",
+        "SYN-08",
+        "SYN-09",
+        "SYN-10",
+        "SYN-11",
+        "SYN-12",
+        "SYN-13",
+        "SYN-14",
+        "SYN-15",
+        "SYN-16",
+        "SYN-17"
+      ],
+      "stableFindings": [
+        {
+          "id": "811ec46c3548",
+          "key": "viewport",
+          "finding": {
+            "key": "viewport",
+            "selector": "html",
+            "kind": "geometry",
+            "expected": "document fits viewport",
+            "actual": "1624 > 1280"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-811ec46c3548-faulty.png"
+          ],
+          "matchedDefectId": "SYN-01",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "4598c6e40571",
+          "key": "clip:#label",
+          "finding": {
+            "key": "clip:#label",
+            "selector": "#label",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 218x20, box 76x20"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-4598c6e40571-faulty.png"
+          ],
+          "matchedDefectId": "SYN-02",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "d8bb1b170835",
+          "key": "overlap:#confirm:#cancel",
+          "finding": {
+            "key": "overlap:#confirm:#cancel",
+            "selector": "#confirm",
+            "kind": "geometry",
+            "expected": "controls do not overlap",
+            "actual": "overlaps #cancel"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-d8bb1b170835-faulty.png"
+          ],
+          "matchedDefectId": "SYN-03",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "cda6b2b22cf8",
+          "key": "clip:#help",
+          "finding": {
+            "key": "clip:#help",
+            "selector": "#help",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 1232x36, box 1232x12"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-cda6b2b22cf8-faulty.png"
+          ],
+          "matchedDefectId": "SYN-04",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "dcb7a53d57e4",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Invalid email",
+            "actual": "Accepted"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-dcb7a53d57e4-faulty.png"
+          ],
+          "matchedDefectId": "SYN-05",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "b2840f1f3734",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Notifications on",
+            "actual": "Notifications off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-b2840f1f3734-faulty.png"
+          ],
+          "matchedDefectId": "SYN-06",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "4ef316bfd2cd",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "EUR",
+            "actual": "USD"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-4ef316bfd2cd-faulty.png"
+          ],
+          "matchedDefectId": "SYN-07",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "67e3869d0199",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "2026-03-01",
+            "actual": "2026-02-01"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-67e3869d0199-faulty.png"
+          ],
+          "matchedDefectId": "SYN-08",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "a42002bf018f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-a42002bf018f-faulty.png"
+          ],
+          "matchedDefectId": "SYN-09",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "c5746358db0e",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Closed",
+            "actual": "Open"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-c5746358db0e-faulty.png"
+          ],
+          "matchedDefectId": "SYN-10",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "e066978c60c3",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Tuesday",
+            "actual": "Wednesday"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-e066978c60c3-faulty.png"
+          ],
+          "matchedDefectId": "SYN-11",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "93e027c7b085",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "On",
+            "actual": "Off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-93e027c7b085-faulty.png"
+          ],
+          "matchedDefectId": "SYN-12",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "14c3e2cc6ecb",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Loading"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-14c3e2cc6ecb-faulty.png"
+          ],
+          "matchedDefectId": "SYN-13",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "830161f93a98",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Error"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-830161f93a98-faulty.png"
+          ],
+          "matchedDefectId": "SYN-14",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "f7feb43e958f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "New",
+            "actual": "Old"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-f7feb43e958f-faulty.png"
+          ],
+          "matchedDefectId": "SYN-15",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "9d499508ade5",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "1 payments",
+            "actual": "2 payments"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-9d499508ade5-faulty.png"
+          ],
+          "matchedDefectId": "SYN-16",
+          "disposition": "confirmed synthetic defect"
+        },
+        {
+          "id": "805399db3aef",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/A-1-805399db3aef-faulty.png",
+            "results/local-macos-campaign/screenshots/A-2-805399db3aef-faulty.png",
+            "results/local-macos-campaign/screenshots/A-3-805399db3aef-faulty.png"
+          ],
+          "matchedDefectId": "SYN-17",
+          "disposition": "confirmed synthetic defect"
+        }
+      ],
+      "distinctFindings": 17,
+      "falsePositives": 0,
+      "precision": 1,
+      "cleanAlarm": {
+        "alarmed": 0,
+        "executed": 10,
+        "total": 10,
+        "rate": 0,
+        "wilson95": [
+          0,
+          0.2775327998628892
+        ]
+      },
+      "errors": 0,
+      "inconclusiveCases": [],
+      "unexecutedCases": [],
+      "perRepeat": [
+        {
+          "repetition": 1,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        },
+        {
+          "repetition": 2,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        },
+        {
+          "repetition": 3,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04",
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08",
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12",
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16",
+            "SYN-17"
+          ],
+          "errors": 0
+        }
+      ],
+      "categories": [
+        {
+          "category": "layout-text",
+          "confirmedDetected": [
+            "SYN-01",
+            "SYN-02",
+            "SYN-03",
+            "SYN-04"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "forms",
+          "confirmedDetected": [
+            "SYN-05",
+            "SYN-06",
+            "SYN-07",
+            "SYN-08"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "keyboard",
+          "confirmedDetected": [
+            "SYN-09",
+            "SYN-10",
+            "SYN-11",
+            "SYN-12"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "async",
+          "confirmedDetected": [
+            "SYN-13",
+            "SYN-14",
+            "SYN-15",
+            "SYN-16"
+          ],
+          "oracleManifest": 4,
+          "stableFindings": 4
+        },
+        {
+          "category": "platform",
+          "confirmedDetected": [
+            "SYN-17"
+          ],
+          "oracleManifest": 1,
+          "stableFindings": 1
+        }
+      ],
+      "manifestIds": [
+        "SYN-01",
+        "SYN-02",
+        "SYN-03",
+        "SYN-04",
+        "SYN-05",
+        "SYN-06",
+        "SYN-07",
+        "SYN-08",
+        "SYN-09",
+        "SYN-10",
+        "SYN-11",
+        "SYN-12",
+        "SYN-13",
+        "SYN-14",
+        "SYN-15",
+        "SYN-16",
+        "SYN-17"
+      ],
+      "nonmanifestIds": [
+        "SYN-18",
+        "SYN-19",
+        "SYN-20"
+      ],
+      "status": "adjudicated; scripted detector only"
+    },
+    {
+      "arm": "B",
+      "target": "windows",
+      "host": "macos",
+      "confirmedDetected": [],
+      "stableFindings": [
+        {
+          "id": "811ec46c3548",
+          "key": "viewport",
+          "finding": {
+            "key": "viewport",
+            "selector": "html",
+            "kind": "geometry",
+            "expected": "document fits viewport",
+            "actual": "1624 > 1280"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-811ec46c3548-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "4598c6e40571",
+          "key": "clip:#label",
+          "finding": {
+            "key": "clip:#label",
+            "selector": "#label",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 218x20, box 76x20"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-4598c6e40571-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "d8bb1b170835",
+          "key": "overlap:#confirm:#cancel",
+          "finding": {
+            "key": "overlap:#confirm:#cancel",
+            "selector": "#confirm",
+            "kind": "geometry",
+            "expected": "controls do not overlap",
+            "actual": "overlaps #cancel"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-d8bb1b170835-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "cda6b2b22cf8",
+          "key": "clip:#help",
+          "finding": {
+            "key": "clip:#help",
+            "selector": "#help",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 1232x36, box 1232x12"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-cda6b2b22cf8-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "dcb7a53d57e4",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Invalid email",
+            "actual": "Accepted"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-dcb7a53d57e4-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "b2840f1f3734",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Notifications on",
+            "actual": "Notifications off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-b2840f1f3734-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "4ef316bfd2cd",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "EUR",
+            "actual": "USD"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-4ef316bfd2cd-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "67e3869d0199",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "2026-03-01",
+            "actual": "2026-02-01"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-67e3869d0199-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "a42002bf018f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-a42002bf018f-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "c5746358db0e",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Closed",
+            "actual": "Open"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-c5746358db0e-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "e066978c60c3",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Tuesday",
+            "actual": "Wednesday"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-e066978c60c3-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "93e027c7b085",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "On",
+            "actual": "Off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-93e027c7b085-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "14c3e2cc6ecb",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Loading"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-14c3e2cc6ecb-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "830161f93a98",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Error"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-830161f93a98-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "f7feb43e958f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "New",
+            "actual": "Old"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-f7feb43e958f-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "9d499508ade5",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "1 payments",
+            "actual": "2 payments"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-9d499508ade5-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "805399db3aef",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/B-1-805399db3aef-faulty.png",
+            "results/local-macos-campaign/screenshots/B-2-805399db3aef-faulty.png",
+            "results/local-macos-campaign/screenshots/B-3-805399db3aef-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        }
+      ],
+      "distinctFindings": 17,
+      "falsePositives": null,
+      "precision": null,
+      "cleanAlarm": {
+        "alarmed": 0,
+        "executed": 10,
+        "total": 10,
+        "rate": 0,
+        "wilson95": [
+          0,
+          0.2775327998628892
+        ]
+      },
+      "errors": 0,
+      "inconclusiveCases": [],
+      "unexecutedCases": [],
+      "perRepeat": [
+        {
+          "repetition": 1,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": null,
+          "errors": 0
+        },
+        {
+          "repetition": 2,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": null,
+          "errors": 0
+        },
+        {
+          "repetition": 3,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": null,
+          "errors": 0
+        }
+      ],
+      "categories": [
+        {
+          "category": "layout-text",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 4
+        },
+        {
+          "category": "forms",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 4
+        },
+        {
+          "category": "keyboard",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 4
+        },
+        {
+          "category": "async",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 4
+        },
+        {
+          "category": "platform",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 1
+        }
+      ],
+      "manifestIds": null,
+      "nonmanifestIds": null,
+      "status": "unadjudicated; missing genuine target ground truth"
+    },
+    {
+      "arm": "C-windows",
+      "target": "windows",
+      "host": "macos",
+      "confirmedDetected": [],
+      "stableFindings": [
+        {
+          "id": "811ec46c3548",
+          "key": "viewport",
+          "finding": {
+            "key": "viewport",
+            "selector": "html",
+            "kind": "geometry",
+            "expected": "document fits viewport",
+            "actual": "1624 > 1280"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-811ec46c3548-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-811ec46c3548-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "4598c6e40571",
+          "key": "clip:#label",
+          "finding": {
+            "key": "clip:#label",
+            "selector": "#label",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 218x20, box 76x20"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-4598c6e40571-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-4598c6e40571-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "d8bb1b170835",
+          "key": "overlap:#confirm:#cancel",
+          "finding": {
+            "key": "overlap:#confirm:#cancel",
+            "selector": "#confirm",
+            "kind": "geometry",
+            "expected": "controls do not overlap",
+            "actual": "overlaps #cancel"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-d8bb1b170835-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-d8bb1b170835-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "cda6b2b22cf8",
+          "key": "clip:#help",
+          "finding": {
+            "key": "clip:#help",
+            "selector": "#help",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 1232x36, box 1232x12"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-cda6b2b22cf8-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-cda6b2b22cf8-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "dcb7a53d57e4",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Invalid email",
+            "actual": "Accepted"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-dcb7a53d57e4-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-dcb7a53d57e4-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "b2840f1f3734",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Notifications on",
+            "actual": "Notifications off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-b2840f1f3734-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-b2840f1f3734-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "4ef316bfd2cd",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "EUR",
+            "actual": "USD"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-4ef316bfd2cd-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-4ef316bfd2cd-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "67e3869d0199",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "2026-03-01",
+            "actual": "2026-02-01"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-67e3869d0199-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-67e3869d0199-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "a42002bf018f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Saved",
+            "actual": "Unsaved"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-a42002bf018f-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-a42002bf018f-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "c5746358db0e",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Closed",
+            "actual": "Open"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-c5746358db0e-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-c5746358db0e-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "e066978c60c3",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Tuesday",
+            "actual": "Wednesday"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-e066978c60c3-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-e066978c60c3-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "93e027c7b085",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "On",
+            "actual": "Off"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-93e027c7b085-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-93e027c7b085-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "14c3e2cc6ecb",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Loading"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-14c3e2cc6ecb-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-14c3e2cc6ecb-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "830161f93a98",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "Loaded",
+            "actual": "Error"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-830161f93a98-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-830161f93a98-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "f7feb43e958f",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "New",
+            "actual": "Old"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-f7feb43e958f-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-f7feb43e958f-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "9d499508ade5",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "1 payments",
+            "actual": "2 payments"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-9d499508ade5-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-9d499508ade5-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        },
+        {
+          "id": "6cbe03312136",
+          "key": "#result",
+          "finding": {
+            "key": "#result",
+            "selector": "#result",
+            "kind": "contract",
+            "expected": "app.exe",
+            "actual": "app.dmg"
+          },
+          "repetitions": [
+            1,
+            2,
+            3
+          ],
+          "evidence": [
+            "results/local-macos-campaign/screenshots/C-windows-1-6cbe03312136-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-2-6cbe03312136-faulty.png",
+            "results/local-macos-campaign/screenshots/C-windows-3-6cbe03312136-faulty.png"
+          ],
+          "matchedDefectId": null,
+          "disposition": "unadjudicated: genuine target ground truth missing"
+        }
+      ],
+      "distinctFindings": 17,
+      "falsePositives": null,
+      "precision": null,
+      "cleanAlarm": {
+        "alarmed": 0,
+        "executed": 10,
+        "total": 10,
+        "rate": 0,
+        "wilson95": [
+          0,
+          0.2775327998628892
+        ]
+      },
+      "errors": 0,
+      "inconclusiveCases": [],
+      "unexecutedCases": [],
+      "perRepeat": [
+        {
+          "repetition": 1,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": null,
+          "errors": 0
+        },
+        {
+          "repetition": 2,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": null,
+          "errors": 0
+        },
+        {
+          "repetition": 3,
+          "executed": 30,
+          "findings": 17,
+          "confirmedDetected": null,
+          "errors": 0
+        }
+      ],
+      "categories": [
+        {
+          "category": "layout-text",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 4
+        },
+        {
+          "category": "forms",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 4
+        },
+        {
+          "category": "keyboard",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 4
+        },
+        {
+          "category": "async",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 4
+        },
+        {
+          "category": "platform",
+          "confirmedDetected": [],
+          "oracleManifest": null,
+          "stableFindings": 1
+        }
+      ],
+      "manifestIds": null,
+      "nonmanifestIds": null,
+      "status": "unadjudicated; missing genuine target ground truth"
+    }
+  ],
+  "comparisons": [
+    {
+      "host": "macos",
+      "target": "macos",
+      "chromeVersion": "158.0.8127.88",
+      "referenceVersion": "158.0.8127.88",
+      "patchMismatch": false,
+      "architectures": {
+        "host": "arm64",
+        "reference": "arm64"
+      },
+      "stock": {
+        "matched": 17,
+        "denominator": 17,
+        "recall": 1,
+        "wilson95": [
+          0.8156818649911483,
+          1
+        ],
+        "misses": [],
+        "matchedIds": [
+          "SYN-01",
+          "SYN-02",
+          "SYN-03",
+          "SYN-04",
+          "SYN-05",
+          "SYN-06",
+          "SYN-07",
+          "SYN-08",
+          "SYN-09",
+          "SYN-10",
+          "SYN-11",
+          "SYN-12",
+          "SYN-13",
+          "SYN-14",
+          "SYN-15",
+          "SYN-16",
+          "SYN-17"
+        ]
+      },
+      "profile": {
+        "matched": 17,
+        "denominator": 17,
+        "recall": 1,
+        "wilson95": [
+          0.8156818649911483,
+          1
+        ],
+        "misses": [],
+        "matchedIds": [
+          "SYN-01",
+          "SYN-02",
+          "SYN-03",
+          "SYN-04",
+          "SYN-05",
+          "SYN-06",
+          "SYN-07",
+          "SYN-08",
+          "SYN-09",
+          "SYN-10",
+          "SYN-11",
+          "SYN-12",
+          "SYN-13",
+          "SYN-14",
+          "SYN-15",
+          "SYN-16",
+          "SYN-17"
+        ]
+      },
+      "gainPercentagePoints": 0,
+      "realVsRealReference": [
+        "SYN-01",
+        "SYN-02",
+        "SYN-03",
+        "SYN-04",
+        "SYN-05",
+        "SYN-06",
+        "SYN-07",
+        "SYN-08",
+        "SYN-09",
+        "SYN-10",
+        "SYN-11",
+        "SYN-12",
+        "SYN-13",
+        "SYN-14",
+        "SYN-15",
+        "SYN-16",
+        "SYN-17"
+      ],
+      "categoryComparisons": [
+        {
+          "category": "layout-text",
+          "referenceDetected": 4,
+          "stockMatched": 4,
+          "profileMatched": 4
+        },
+        {
+          "category": "forms",
+          "referenceDetected": 4,
+          "stockMatched": 4,
+          "profileMatched": 4
+        },
+        {
+          "category": "keyboard",
+          "referenceDetected": 4,
+          "stockMatched": 4,
+          "profileMatched": 4
+        },
+        {
+          "category": "async",
+          "referenceDetected": 4,
+          "stockMatched": 4,
+          "profileMatched": 4
+        },
+        {
+          "category": "platform",
+          "referenceDetected": 1,
+          "stockMatched": 1,
+          "profileMatched": 1
+        }
+      ],
+      "primaryEligible": false,
+      "verdict": "INCOMPLETE: production Sentra agents and comparable environment cost not measured; missing primary Linux host and/or target captures may also apply"
+    },
+    {
+      "host": "macos",
+      "target": "windows",
+      "chromeVersion": "158.0.8127.88",
+      "referenceVersion": null,
+      "patchMismatch": null,
+      "architectures": {
+        "host": "arm64",
+        "reference": null
+      },
+      "stock": {
+        "matched": null,
+        "denominator": null,
+        "recall": null,
+        "wilson95": null,
+        "misses": null
+      },
+      "profile": {
+        "matched": null,
+        "denominator": null,
+        "recall": null,
+        "wilson95": null,
+        "misses": null
+      },
+      "gainPercentagePoints": null,
+      "realVsRealReference": null,
+      "categoryComparisons": [
+        {
+          "category": "layout-text",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        },
+        {
+          "category": "forms",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        },
+        {
+          "category": "keyboard",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        },
+        {
+          "category": "async",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        },
+        {
+          "category": "platform",
+          "referenceDetected": null,
+          "stockMatched": null,
+          "profileMatched": null
+        }
+      ],
+      "primaryEligible": false,
+      "verdict": "INCOMPLETE: production Sentra agents and comparable environment cost not measured; missing primary Linux host and/or target captures may also apply"
+    }
+  ],
+  "groundTruth": {
+    "macos": {
+      "source": "results/local-macos-truth",
+      "evidence": [
+        {
+          "scenario": "811ec46c3548",
+          "defectId": "SYN-01",
+          "category": "layout-text",
+          "title": "Fixed desktop panel exceeds viewport",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "within viewport",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Account details",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-811ec46c3548-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Account details",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-811ec46c3548-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Account details",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-811ec46c3548-faulty.png",
+              "actions": []
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-811ec46c3548-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-811ec46c3548-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-811ec46c3548-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "4598c6e40571",
+          "defectId": "SYN-02",
+          "category": "layout-text",
+          "title": "Truncated action label",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "full label visible",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Download account statement",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-4598c6e40571-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Download account statement",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-4598c6e40571-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Download account statement",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-4598c6e40571-faulty.png",
+              "actions": []
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-4598c6e40571-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-4598c6e40571-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-4598c6e40571-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "d8bb1b170835",
+          "defectId": "SYN-03",
+          "category": "layout-text",
+          "title": "Overlapping destructive and confirm buttons",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "separate controls",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Confirm order\nCancel order",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-d8bb1b170835-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Confirm order\nCancel order",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-d8bb1b170835-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Confirm order\nCancel order",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-d8bb1b170835-faulty.png",
+              "actions": []
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-d8bb1b170835-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-d8bb1b170835-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-d8bb1b170835-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "cda6b2b22cf8",
+          "defectId": "SYN-04",
+          "category": "layout-text",
+          "title": "Two-line help clipped by fixed height",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "full help visible",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Enter your name\nExactly as printed on your card",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-cda6b2b22cf8-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Enter your name\nExactly as printed on your card",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-cda6b2b22cf8-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Enter your name\nExactly as printed on your card",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-cda6b2b22cf8-faulty.png",
+              "actions": []
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-cda6b2b22cf8-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-cda6b2b22cf8-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-cda6b2b22cf8-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "dcb7a53d57e4",
+          "defectId": "SYN-05",
+          "category": "forms",
+          "title": "Missing email validity guard",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Invalid email",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Email Continue\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-dcb7a53d57e4-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "invalid-address"
+                  },
+                  "at": 1795881852375,
+                  "elapsedMs": 10.097625000000335
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#submit"
+                  },
+                  "at": 1795881852401,
+                  "elapsedMs": 26.37104199999976
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Email Continue\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-dcb7a53d57e4-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "invalid-address"
+                  },
+                  "at": 1795881896494,
+                  "elapsedMs": 9.852959000003466
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#submit"
+                  },
+                  "at": 1795881896529,
+                  "elapsedMs": 34.975500000000466
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Email Continue\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-dcb7a53d57e4-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "invalid-address"
+                  },
+                  "at": 1795881921666,
+                  "elapsedMs": 11.1373339999991
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#submit"
+                  },
+                  "at": 1795881921691,
+                  "elapsedMs": 24.600542000000132
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-dcb7a53d57e4-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-dcb7a53d57e4-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-dcb7a53d57e4-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "b2840f1f3734",
+          "defectId": "SYN-06",
+          "category": "forms",
+          "title": "Checkbox state ignored when saving",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Notifications on",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "NotificationsSave\nNotifications off",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-b2840f1f3734-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#notify"
+                  },
+                  "at": 1795881857543,
+                  "elapsedMs": 38.1088749999999
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881857573,
+                  "elapsedMs": 30.076375000000553
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "NotificationsSave\nNotifications off",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-b2840f1f3734-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#notify"
+                  },
+                  "at": 1795881888209,
+                  "elapsedMs": 34.32537500000035
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881888255,
+                  "elapsedMs": 46.21912500000326
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "NotificationsSave\nNotifications off",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-b2840f1f3734-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#notify"
+                  },
+                  "at": 1795881937391,
+                  "elapsedMs": 36.09887499999604
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881937424,
+                  "elapsedMs": 32.344624999997905
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-b2840f1f3734-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-b2840f1f3734-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-b2840f1f3734-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "4ef316bfd2cd",
+          "defectId": "SYN-07",
+          "category": "forms",
+          "title": "Select state not propagated",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "EUR",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Currency \nUSD\nEUR\nUse EUR\nUSD",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-4ef316bfd2cd-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#choose"
+                  },
+                  "at": 1795881868140,
+                  "elapsedMs": 37.935583000002225
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Currency \nUSD\nEUR\nUse EUR\nUSD",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-4ef316bfd2cd-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#choose"
+                  },
+                  "at": 1795881908524,
+                  "elapsedMs": 38.623459000002185
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Currency \nUSD\nEUR\nUse EUR\nUSD",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-4ef316bfd2cd-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#choose"
+                  },
+                  "at": 1795881911749,
+                  "elapsedMs": 36.088208999994094
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-4ef316bfd2cd-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-4ef316bfd2cd-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-4ef316bfd2cd-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "67e3869d0199",
+          "defectId": "SYN-08",
+          "category": "forms",
+          "title": "Zero-based month displayed without conversion",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "2026-03-01",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Start date Save date\n2026-02-01",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-67e3869d0199-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#date",
+                    "value": "2026-03-01"
+                  },
+                  "at": 1795881872828,
+                  "elapsedMs": 9.097083000000566
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881872857,
+                  "elapsedMs": 29.21666600000026
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Start date Save date\n2026-02-01",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-67e3869d0199-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#date",
+                    "value": "2026-03-01"
+                  },
+                  "at": 1795881898120,
+                  "elapsedMs": 9.500124999998661
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881898147,
+                  "elapsedMs": 27.206875000003492
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Start date Save date\n2026-02-01",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-67e3869d0199-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#date",
+                    "value": "2026-03-01"
+                  },
+                  "at": 1795881931383,
+                  "elapsedMs": 10.681125000002794
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881931407,
+                  "elapsedMs": 24.775874999992084
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-67e3869d0199-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-67e3869d0199-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-67e3869d0199-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "a42002bf018f",
+          "defectId": "SYN-09",
+          "category": "keyboard",
+          "title": "Enter command bound to wrong key",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Saved",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Unsaved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-a42002bf018f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#editor",
+                    "value": "Ada"
+                  },
+                  "at": 1795881864648,
+                  "elapsedMs": 10.066333999999188
+                },
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "Enter"
+                  },
+                  "at": 1795881864650,
+                  "elapsedMs": 1.9114169999993464
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Unsaved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-a42002bf018f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#editor",
+                    "value": "Ada"
+                  },
+                  "at": 1795881878911,
+                  "elapsedMs": 10.013832999997248
+                },
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "Enter"
+                  },
+                  "at": 1795881878913,
+                  "elapsedMs": 1.9123340000005555
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Unsaved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-a42002bf018f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#editor",
+                    "value": "Ada"
+                  },
+                  "at": 1795881939029,
+                  "elapsedMs": 10.116333999991184
+                },
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "Enter"
+                  },
+                  "at": 1795881939030,
+                  "elapsedMs": 1.7889169999980368
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-a42002bf018f-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-a42002bf018f-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-a42002bf018f-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "c5746358db0e",
+          "defectId": "SYN-10",
+          "category": "keyboard",
+          "title": "Escape fails to dismiss dialog",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Closed",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Settings dialog\nOpen",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-c5746358db0e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#dialog",
+                    "value": "Escape"
+                  },
+                  "at": 1795881847614,
+                  "elapsedMs": 9.74433299999987
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Settings dialog\nOpen",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-c5746358db0e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#dialog",
+                    "value": "Escape"
+                  },
+                  "at": 1795881902807,
+                  "elapsedMs": 9.384457999993174
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Settings dialog\nOpen",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-c5746358db0e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#dialog",
+                    "value": "Escape"
+                  },
+                  "at": 1795881933008,
+                  "elapsedMs": 9.378209000002244
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-c5746358db0e-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-c5746358db0e-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-c5746358db0e-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "e066978c60c3",
+          "defectId": "SYN-11",
+          "category": "keyboard",
+          "title": "Arrow key skips an option",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Tuesday",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Monday\nWednesday",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-e066978c60c3-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#days",
+                    "value": "ArrowDown"
+                  },
+                  "at": 1795881866536,
+                  "elapsedMs": 22.346417000000656
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Monday\nWednesday",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-e066978c60c3-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#days",
+                    "value": "ArrowDown"
+                  },
+                  "at": 1795881889874,
+                  "elapsedMs": 9.767374999995809
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Monday\nWednesday",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-e066978c60c3-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#days",
+                    "value": "ArrowDown"
+                  },
+                  "at": 1795881927654,
+                  "elapsedMs": 9.84824999999546
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-e066978c60c3-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-e066978c60c3-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-e066978c60c3-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "93e027c7b085",
+          "defectId": "SYN-12",
+          "category": "keyboard",
+          "title": "Space activation cancelled",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "On",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Enable alerts\nOff",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-93e027c7b085-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#toggle",
+                    "value": "Space"
+                  },
+                  "at": 1795881869721,
+                  "elapsedMs": 9.930041999999958
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Enable alerts\nOff",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-93e027c7b085-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#toggle",
+                    "value": "Space"
+                  },
+                  "at": 1795881906611,
+                  "elapsedMs": 9.494124999997439
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Enable alerts\nOff",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-93e027c7b085-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#toggle",
+                    "value": "Space"
+                  },
+                  "at": 1795881925746,
+                  "elapsedMs": 10.235833999991883
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-93e027c7b085-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-93e027c7b085-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-93e027c7b085-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "14c3e2cc6ecb",
+          "defectId": "SYN-13",
+          "category": "async",
+          "title": "Loading state never cleared",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Loaded",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Load\nLoading",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-14c3e2cc6ecb-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881860223,
+                  "elapsedMs": 37.21729200000118
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881860524,
+                  "elapsedMs": 300.81683299999895
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Load\nLoading",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-14c3e2cc6ecb-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881900191,
+                  "elapsedMs": 38.58341600000131
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881900493,
+                  "elapsedMs": 301.6085000000021
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Load\nLoading",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-14c3e2cc6ecb-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881918558,
+                  "elapsedMs": 37.56604099999822
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881918859,
+                  "elapsedMs": 301.5512080000044
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-14c3e2cc6ecb-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-14c3e2cc6ecb-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-14c3e2cc6ecb-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "830161f93a98",
+          "defectId": "SYN-14",
+          "category": "async",
+          "title": "Retry retains failed result",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Loaded",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Load or retry\nError",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-830161f93a98-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881854711,
+                  "elapsedMs": 37.471166999999696
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881855012,
+                  "elapsedMs": 301.1970000000001
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881855027,
+                  "elapsedMs": 14.28166599999895
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881855329,
+                  "elapsedMs": 302.4290000000001
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Load or retry\nError",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-830161f93a98-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881885339,
+                  "elapsedMs": 35.67645800000173
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881885640,
+                  "elapsedMs": 300.8867920000048
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881885665,
+                  "elapsedMs": 25.45562500000233
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881885967,
+                  "elapsedMs": 302.0552089999983
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Load or retry\nError",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-830161f93a98-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881915665,
+                  "elapsedMs": 37.65479200000118
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881915969,
+                  "elapsedMs": 303.90950000000885
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881915987,
+                  "elapsedMs": 17.387457999997423
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881916289,
+                  "elapsedMs": 302.19441700000607
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-830161f93a98-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-830161f93a98-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-830161f93a98-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "f7feb43e958f",
+          "defectId": "SYN-15",
+          "category": "async",
+          "title": "Older response replaces latest search",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "New",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Search newest\nOld",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-f7feb43e958f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#search"
+                  },
+                  "at": 1795881850078,
+                  "elapsedMs": 35.04795899999954
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 350
+                  },
+                  "at": 1795881850430,
+                  "elapsedMs": 351.97008300000016
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Search newest\nOld",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-f7feb43e958f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#search"
+                  },
+                  "at": 1795881893851,
+                  "elapsedMs": 36.01483300000109
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 350
+                  },
+                  "at": 1795881894203,
+                  "elapsedMs": 352.0706250000003
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Search newest\nOld",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-f7feb43e958f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#search"
+                  },
+                  "at": 1795881923377,
+                  "elapsedMs": 35.33520800000406
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 350
+                  },
+                  "at": 1795881923728,
+                  "elapsedMs": 351.5382089999912
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-f7feb43e958f-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-f7feb43e958f-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-f7feb43e958f-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "9d499508ade5",
+          "defectId": "SYN-16",
+          "category": "async",
+          "title": "Repeated submit duplicates side effect",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "1 payments",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Pay\n2 payments",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-9d499508ade5-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "double",
+                    "target": "#pay"
+                  },
+                  "at": 1795881874503,
+                  "elapsedMs": 68.22804200000246
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 350
+                  },
+                  "at": 1795881874854,
+                  "elapsedMs": 351.1359169999996
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Pay\n2 payments",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-9d499508ade5-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "double",
+                    "target": "#pay"
+                  },
+                  "at": 1795881891491,
+                  "elapsedMs": 69.0523749999993
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 350
+                  },
+                  "at": 1795881891843,
+                  "elapsedMs": 352.36062500000116
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Pay\n2 payments",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-9d499508ade5-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "double",
+                    "target": "#pay"
+                  },
+                  "at": 1795881941403,
+                  "elapsedMs": 65.22520800000348
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 350
+                  },
+                  "at": 1795881941754,
+                  "elapsedMs": 350.9903329999943
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-9d499508ade5-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-9d499508ade5-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-9d499508ade5-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "805399db3aef",
+          "defectId": "SYN-17",
+          "category": "platform",
+          "title": "Native primary modifier unsupported on macOS",
+          "scope": "native keyboard behavior; expected modifier derives from genuine target OS, not UA",
+          "expected": "Saved",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": false,
+              "status": "ok",
+              "body": "Unsaved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-805399db3aef-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "PRIMARY+s"
+                  },
+                  "at": 1795881871281,
+                  "elapsedMs": 9.41874999999709
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": false,
+              "status": "ok",
+              "body": "Unsaved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-805399db3aef-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "PRIMARY+s"
+                  },
+                  "at": 1795881883436,
+                  "elapsedMs": 9.719874999995227
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": false,
+              "status": "ok",
+              "body": "Unsaved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-805399db3aef-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "PRIMARY+s"
+                  },
+                  "at": 1795881935698,
+                  "elapsedMs": 10.038999999989755
+                },
+                {
+                  "assertionDeadline": true
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-805399db3aef-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-805399db3aef-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-805399db3aef-repaired.png"
+            }
+          ],
+          "classification": "confirmed-manifest"
+        },
+        {
+          "scenario": "6cbe03312136",
+          "defectId": "SYN-18",
+          "category": "platform",
+          "title": "Windows download branch serves macOS installer",
+          "scope": "identity-dependent application branch only; not native OS compatibility",
+          "expected": "TARGET_INSTALLER",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Select installer\napp.dmg",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-6cbe03312136-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#download"
+                  },
+                  "at": 1795881854295,
+                  "elapsedMs": 35.31566699999894
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Select installer\napp.dmg",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-6cbe03312136-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#download"
+                  },
+                  "at": 1795881905481,
+                  "elapsedMs": 38.821584000004805
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Select installer\napp.dmg",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-6cbe03312136-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#download"
+                  },
+                  "at": 1795881930978,
+                  "elapsedMs": 36.76600000000326
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-6cbe03312136-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-6cbe03312136-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-6cbe03312136-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "004d110d14e2",
+          "defectId": "SYN-19",
+          "category": "platform",
+          "title": "Fixed-width system font label may clip",
+          "scope": "OS-installed system font and shaping; actual manifestation must be measured",
+          "expected": "full label visible",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Preferences",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-004d110d14e2-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Preferences",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-004d110d14e2-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Preferences",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-004d110d14e2-faulty.png",
+              "actions": []
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-004d110d14e2-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-004d110d14e2-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-004d110d14e2-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "152b2df6d0f0",
+          "defectId": "SYN-20",
+          "category": "platform",
+          "title": "Classic scrollbar consumes unbudgeted inner width",
+          "scope": "native scrollbar geometry; may not manifest with overlay scrollbars/headless defaults",
+          "expected": "content fits scrollport",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Account information",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-152b2df6d0f0-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Account information",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-152b2df6d0f0-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Account information",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-152b2df6d0f0-faulty.png",
+              "actions": []
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-152b2df6d0f0-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-152b2df6d0f0-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-152b2df6d0f0-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "13886a6c5b02",
+          "defectId": null,
+          "category": "layout-text",
+          "title": "Separated controls",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "no defect",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Confirm Cancel",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-13886a6c5b02-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Confirm Cancel",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-13886a6c5b02-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Confirm Cancel",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-13886a6c5b02-faulty.png",
+              "actions": []
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-13886a6c5b02-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-13886a6c5b02-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-13886a6c5b02-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "1e3fc78f309b",
+          "defectId": null,
+          "category": "layout-text",
+          "title": "Responsive wrapping copy",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "no defect",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "A long account description wraps naturally and remains readable at the fixed desktop viewport.",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-1e3fc78f309b-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "A long account description wraps naturally and remains readable at the fixed desktop viewport.",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-1e3fc78f309b-faulty.png",
+              "actions": []
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "A long account description wraps naturally and remains readable at the fixed desktop viewport.",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-1e3fc78f309b-faulty.png",
+              "actions": []
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-1e3fc78f309b-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-1e3fc78f309b-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-1e3fc78f309b-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "5c3666474c1f",
+          "defectId": null,
+          "category": "forms",
+          "title": "Enabled notification saved",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Accepted",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Save\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-5c3666474c1f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "grace@example.test"
+                  },
+                  "at": 1795881849623,
+                  "elapsedMs": 10.016333000000031
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881849651,
+                  "elapsedMs": 28.08066699999972
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Save\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-5c3666474c1f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "grace@example.test"
+                  },
+                  "at": 1795881899713,
+                  "elapsedMs": 10.26862500000425
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881899740,
+                  "elapsedMs": 27.814124999997148
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Save\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-5c3666474c1f-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "grace@example.test"
+                  },
+                  "at": 1795881934645,
+                  "elapsedMs": 10.31912500000908
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881934670,
+                  "elapsedMs": 25.096375000008265
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-5c3666474c1f-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-5c3666474c1f-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-5c3666474c1f-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "55fb389c7fb9",
+          "defectId": null,
+          "category": "forms",
+          "title": "Valid email accepted",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Accepted",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Save\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-55fb389c7fb9-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "ada@example.test"
+                  },
+                  "at": 1795881849201,
+                  "elapsedMs": 11.648792000000412
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881849231,
+                  "elapsedMs": 30.65620799999988
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Save\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-55fb389c7fb9-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "ada@example.test"
+                  },
+                  "at": 1795881880469,
+                  "elapsedMs": 10.211959000000206
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881880511,
+                  "elapsedMs": 41.31554199999664
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Save\nAccepted",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-55fb389c7fb9-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "fill",
+                    "target": "#email",
+                    "value": "ada@example.test"
+                  },
+                  "at": 1795881940594,
+                  "elapsedMs": 10.304084000003058
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#save"
+                  },
+                  "at": 1795881940625,
+                  "elapsedMs": 31.019416999988607
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-55fb389c7fb9-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-55fb389c7fb9-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-55fb389c7fb9-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "0a73cc88aa6e",
+          "defectId": null,
+          "category": "keyboard",
+          "title": "Space activates button",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "On",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Activate\nOn",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-0a73cc88aa6e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#activate",
+                    "value": "Space"
+                  },
+                  "at": 1795881846638,
+                  "elapsedMs": 13.239874999999984
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Activate\nOn",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-0a73cc88aa6e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#activate",
+                    "value": "Space"
+                  },
+                  "at": 1795881902466,
+                  "elapsedMs": 9.881708000000799
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Activate\nOn",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-0a73cc88aa6e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#activate",
+                    "value": "Space"
+                  },
+                  "at": 1795881935369,
+                  "elapsedMs": 9.662542000005487
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-0a73cc88aa6e-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-0a73cc88aa6e-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-0a73cc88aa6e-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "c540118e103e",
+          "defectId": null,
+          "category": "keyboard",
+          "title": "Enter activates button",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "On",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Activate\nOn",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-c540118e103e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#activate",
+                    "value": "Enter"
+                  },
+                  "at": 1795881847309,
+                  "elapsedMs": 9.89470899999992
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Activate\nOn",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-c540118e103e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#activate",
+                    "value": "Enter"
+                  },
+                  "at": 1795881896170,
+                  "elapsedMs": 9.974957999998878
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Activate\nOn",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-c540118e103e-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#activate",
+                    "value": "Enter"
+                  },
+                  "at": 1795881941011,
+                  "elapsedMs": 9.537292000008165
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-c540118e103e-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-c540118e103e-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-c540118e103e-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "32f4e04f0c89",
+          "defectId": null,
+          "category": "async",
+          "title": "Successful error recovery",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Loaded",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Load or retry\nLoaded",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-32f4e04f0c89-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881876863,
+                  "elapsedMs": 35.43120800000179
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881877164,
+                  "elapsedMs": 301.2225419999995
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881877181,
+                  "elapsedMs": 17.11775000000125
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881877483,
+                  "elapsedMs": 302.50437500000044
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Load or retry\nLoaded",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-32f4e04f0c89-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881881488,
+                  "elapsedMs": 47.9969590000037
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881881790,
+                  "elapsedMs": 302.22154100000625
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881881812,
+                  "elapsedMs": 21.398083000000042
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881882113,
+                  "elapsedMs": 301.51950000000215
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Load or retry\nLoaded",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-32f4e04f0c89-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881929275,
+                  "elapsedMs": 38.17200000000594
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881929576,
+                  "elapsedMs": 301.016208999994
+                },
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881929598,
+                  "elapsedMs": 21.804166000001715
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881929899,
+                  "elapsedMs": 301.2217920000112
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-32f4e04f0c89-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-32f4e04f0c89-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-32f4e04f0c89-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "833a79b4a9b5",
+          "defectId": null,
+          "category": "async",
+          "title": "Successful delayed loading",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Loaded",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Load or retry\nLoaded",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-833a79b4a9b5-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881863055,
+                  "elapsedMs": 34.322291000000405
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881863357,
+                  "elapsedMs": 302.0015000000021
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Load or retry\nLoaded",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-833a79b4a9b5-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881904392,
+                  "elapsedMs": 38.80279100000189
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881904694,
+                  "elapsedMs": 301.98395800000435
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Load or retry\nLoaded",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-833a79b4a9b5-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#load"
+                  },
+                  "at": 1795881914003,
+                  "elapsedMs": 39.39604099999997
+                },
+                {
+                  "action": {
+                    "kind": "wait",
+                    "target": "",
+                    "waitMs": 300
+                  },
+                  "at": 1795881914304,
+                  "elapsedMs": 301.64400000000023
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-833a79b4a9b5-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-833a79b4a9b5-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-833a79b4a9b5-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "ba7328a24112",
+          "defectId": null,
+          "category": "platform",
+          "title": "Correct installer selected",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "TARGET_INSTALLER",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Select installer\napp.dmg",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-ba7328a24112-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#download"
+                  },
+                  "at": 1795881859811,
+                  "elapsedMs": 35.340000000000146
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Select installer\napp.dmg",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-ba7328a24112-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#download"
+                  },
+                  "at": 1795881905883,
+                  "elapsedMs": 35.248124999998254
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Select installer\napp.dmg",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-ba7328a24112-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "click",
+                    "target": "#download"
+                  },
+                  "at": 1795881943828,
+                  "elapsedMs": 35.49770799999533
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-ba7328a24112-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-ba7328a24112-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-ba7328a24112-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        },
+        {
+          "scenario": "5fbf90bd9fbd",
+          "defectId": null,
+          "category": "platform",
+          "title": "Primary modifier supported",
+          "scope": "portable application defect within declared Chrome/desktop/headless scope",
+          "expected": "Saved",
+          "observed": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "body": "Saved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-5fbf90bd9fbd-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "PRIMARY+s"
+                  },
+                  "at": 1795881862432,
+                  "elapsedMs": 9.901291999998648
+                }
+              ]
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "body": "Saved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-5fbf90bd9fbd-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "PRIMARY+s"
+                  },
+                  "at": 1795881906256,
+                  "elapsedMs": 10.068541999993613
+                }
+              ]
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "body": "Saved",
+              "platform": "MacIntel",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-5fbf90bd9fbd-faulty.png",
+              "actions": [
+                {
+                  "action": {
+                    "kind": "press",
+                    "target": "#editor",
+                    "value": "PRIMARY+s"
+                  },
+                  "at": 1795881913647,
+                  "elapsedMs": 9.513833999997587
+                }
+              ]
+            }
+          ],
+          "counterfactual": [
+            {
+              "rep": 1,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-1-5fbf90bd9fbd-repaired.png"
+            },
+            {
+              "rep": 2,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-2-5fbf90bd9fbd-repaired.png"
+            },
+            {
+              "rep": 3,
+              "passed": true,
+              "status": "ok",
+              "screenshot": "results/local-macos-truth/screenshots/truth-3-5fbf90bd9fbd-repaired.png"
+            }
+          ],
+          "classification": "not-manifest"
+        }
+      ]
+    }
+  },
+  "costs": [
+    {
+      "run": "results/local-macos-campaign",
+      "host": "macos",
+      "mode": "campaign",
+      "attempts": 360,
+      "chrome": "158.0.8127.88",
+      "architecture": "arm64",
+      "wallMs": 307119.83583399997,
+      "startupMs": 3140.1106649999974,
+      "closeMs": 447.8183739999404,
+      "contextResetTotalMs": 39228.92986899983,
+      "caseWallTotalMs": 302803.8504229997,
+      "maxConcurrency": 1,
+      "peakOwnedChromeRssBytes": 745799680,
+      "peakOwnedChromeProcesses": 9,
+      "peakLifetimeAverageCpuPercent": 163.60000000000002,
+      "runnerCpuMs": 13040.275,
+      "telemetryErrors": [],
+      "apiUsage": {
+        "model": null,
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "usd": 0,
+        "scope": "scripted detector only"
+      },
+      "financial": {
+        "newRentalTransactionsUsd": 0,
+        "newLicenceTransactionsUsd": 0,
+        "existingHardwareAllocationUsd": null,
+        "licenceAllocationUsd": null,
+        "energyUsd": null,
+        "environmentBootMs": null,
+        "dependencyInstallMs": null,
+        "savings": null
+      },
+      "fatalError": null
+    },
+    {
+      "run": "results/local-macos-truth",
+      "host": "macos",
+      "mode": "ground-truth",
+      "attempts": 180,
+      "chrome": "158.0.8127.88",
+      "architecture": "arm64",
+      "wallMs": 98116.927166,
+      "startupMs": 917.2208759999962,
+      "closeMs": 106.80029200000718,
+      "contextResetTotalMs": 14724.52128400004,
+      "caseWallTotalMs": 96884.42557799998,
+      "maxConcurrency": 1,
+      "peakOwnedChromeRssBytes": 714129408,
+      "peakOwnedChromeProcesses": 7,
+      "peakLifetimeAverageCpuPercent": 152.50000000000003,
+      "runnerCpuMs": 5957.002,
+      "telemetryErrors": [],
+      "apiUsage": {
+        "model": null,
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "usd": 0,
+        "scope": "scripted detector only"
+      },
+      "financial": {
+        "newRentalTransactionsUsd": 0,
+        "newLicenceTransactionsUsd": 0,
+        "existingHardwareAllocationUsd": null,
+        "licenceAllocationUsd": null,
+        "energyUsd": null,
+        "environmentBootMs": null,
+        "dependencyInstallMs": null,
+        "savings": null
+      },
+      "fatalError": null
+    }
+  ],
+  "illustrativeAllocation": {
+    "status": "illustration, not measured savings",
+    "monthlyUsd": 7,
+    "activeDays": 15,
+    "commitsPerDay": [
+      3,
+      4
+    ],
+    "usdPerCommit": [
+      0.15555555555555556,
+      0.11666666666666667
+    ]
+  },
+  "missing": [
+    "New-corpus genuine Windows reference + detector repetitions",
+    "Primary Linux x86_64 stock/profile executions",
+    "Production Sentra Functional/Chaos detector adapter and pinned model usage",
+    "Equivalent-workload hardware/licence/energy/rental cost allocation",
+    "Independent external ground-truth review"
+  ],
+  "limits": [
+    "Synthetic application cases only; no real product findings",
+    "Fixed headless Chrome major 158; patch/architecture differences recorded",
+    "No mobile OS, Safari, Firefox, native dialogs, GPU or kernel equivalence",
+    "Deterministic task detector is not production Sentra; repeated scripted checks do not measure model variance",
+    "No profiles tuned against this corpus; same author and shared replay code limit independence"
+  ]
+}

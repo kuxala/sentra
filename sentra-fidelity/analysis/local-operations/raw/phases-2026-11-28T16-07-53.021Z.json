@@ -1,0 +1,1019 @@
+{
+  "summary": {
+    "startedAt": "2026-11-28T16:07:42.796Z",
+    "endedAt": "2026-11-28T16:07:53.020Z",
+    "reps": 5,
+    "profile": {
+      "id": "desktop-baseline",
+      "revision": 1,
+      "hash": "15e5235397f758a9"
+    },
+    "chromiumVersion": "159.0.8154.6",
+    "hostAtStart": {
+      "at": "2026-11-28T16:07:42.831Z",
+      "loadAverage": [
+        4.47705078125,
+        3.14013671875,
+        2.63427734375
+      ],
+      "freeMiB": 56.9,
+      "inactiveMiB": 3350,
+      "purgeableMiB": 0.3,
+      "reclaimableMiB": 3450.4,
+      "compressedMiB": 6003.9,
+      "swapUsedMiB": 1657.44,
+      "developerChromeProcesses": 28,
+      "topCpu": [
+        {
+          "pid": 94488,
+          "cpu": 93.6,
+          "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+        },
+        {
+          "pid": 5648,
+          "cpu": 19.3,
+          "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+        },
+        {
+          "pid": 166,
+          "cpu": 15.5,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 5642,
+          "cpu": 8.9,
+          "command": "/Applications/Visual Studio Code.app/Contents/MacOS/Code"
+        },
+        {
+          "pid": 472,
+          "cpu": 5.8,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        }
+      ]
+    },
+    "hostAtEnd": {
+      "at": "2026-11-28T16:07:52.996Z",
+      "loadAverage": [
+        4.4033203125,
+        3.16796875,
+        2.64990234375
+      ],
+      "freeMiB": 541.5,
+      "inactiveMiB": 2992.3,
+      "purgeableMiB": 15.8,
+      "reclaimableMiB": 3595.9,
+      "compressedMiB": 6403,
+      "swapUsedMiB": 1657.44,
+      "developerChromeProcesses": 30,
+      "topCpu": [
+        {
+          "pid": 97474,
+          "cpu": 45.6,
+          "command": "npm exec tsx harness/capture.ts --mode windows --reference ../../reference-baselines/windows/158.0.8127.89 --out evidence/captures/windows-profile-on-macos"
+        },
+        {
+          "pid": 72788,
+          "cpu": 32.9,
+          "command": "top"
+        },
+        {
+          "pid": 166,
+          "cpu": 26.3,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 97761,
+          "cpu": 12,
+          "command": "/Applications/Stats.app/Contents/PlugIns/WidgetsExtension.appex/Contents/MacOS/WidgetsExtension"
+        },
+        {
+          "pid": 479,
+          "cpu": 10.5,
+          "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        }
+      ]
+    },
+    "failures": [],
+    "phasesMs": {
+      "browserLaunch": {
+        "n": 5,
+        "min": 59.8,
+        "median": 72.6,
+        "mean": 71.3,
+        "p95": 86.2,
+        "max": 86.2,
+        "cv": 12.9
+      },
+      "browserClose": {
+        "n": 5,
+        "min": 17.4,
+        "median": 19.5,
+        "mean": 23.5,
+        "p95": 35.7,
+        "max": 35.7,
+        "cv": 30
+      },
+      "fixtureStart": {
+        "n": 5,
+        "min": 56,
+        "median": 58.4,
+        "mean": 67.4,
+        "p95": 83.5,
+        "max": 83.5,
+        "cv": 19.3
+      },
+      "fixtureStop": {
+        "n": 5,
+        "min": 2.7,
+        "median": 2.9,
+        "mean": 3,
+        "p95": 3.7,
+        "max": 3.7,
+        "cv": 12.3
+      },
+      "contextCreate": {
+        "n": 5,
+        "min": 46.2,
+        "median": 54.7,
+        "mean": 52.5,
+        "p95": 57.6,
+        "max": 57.6,
+        "cv": 9.7
+      },
+      "navigation": {
+        "n": 5,
+        "min": 13.3,
+        "median": 14.9,
+        "mean": 17,
+        "p95": 22.7,
+        "max": 22.7,
+        "cv": 20.2
+      },
+      "interactions": {
+        "n": 5,
+        "min": 168.7,
+        "median": 175.8,
+        "mean": 177.5,
+        "p95": 190.4,
+        "max": 190.4,
+        "cv": 4
+      },
+      "screenshot": {
+        "n": 5,
+        "min": 32.2,
+        "median": 32.4,
+        "mean": 33,
+        "p95": 34.4,
+        "max": 34.4,
+        "cv": 2.6
+      },
+      "executionTotal": {
+        "n": 5,
+        "min": 223.6,
+        "median": 226,
+        "mean": 228.7,
+        "p95": 242.8,
+        "max": 242.8,
+        "cv": 3.1
+      },
+      "contextClose": {
+        "n": 5,
+        "min": 2,
+        "median": 2.3,
+        "mean": 2.3,
+        "p95": 2.7,
+        "max": 2.7,
+        "cv": 11.7
+      },
+      "browserCloseWarm": {
+        "n": 5,
+        "min": 11,
+        "median": 12.5,
+        "mean": 12.9,
+        "p95": 15.6,
+        "max": 15.6,
+        "cv": 12.5
+      }
+    },
+    "resources": {
+      "peakRssMiB": {
+        "n": 5,
+        "min": 550,
+        "median": 579.5,
+        "mean": 588.5,
+        "p95": 642.5,
+        "max": 642.5,
+        "cv": 5.4
+      },
+      "rssAfterWorkloadMiB": {
+        "n": 5,
+        "min": 566.7,
+        "median": 625,
+        "mean": 613.2,
+        "p95": 644.8,
+        "max": 644.8,
+        "cv": 4.3
+      },
+      "rssAfterCloseMiB": {
+        "n": 5,
+        "min": 191.1,
+        "median": 245.5,
+        "mean": 235.7,
+        "p95": 269.2,
+        "max": 269.2,
+        "cv": 11.2
+      },
+      "meanCpuPercent": {
+        "n": 5,
+        "min": 61.9,
+        "median": 74.8,
+        "mean": 71.3,
+        "p95": 77.4,
+        "max": 77.4,
+        "cv": 9.2
+      },
+      "peakIntervalCpuPercent": {
+        "n": 5,
+        "min": 90.9,
+        "median": 106.7,
+        "mean": 140.1,
+        "p95": 272.7,
+        "max": 272.7,
+        "cv": 48.1
+      },
+      "minReclaimableMiB": {
+        "n": 5,
+        "min": 3174.8,
+        "median": 3335.3,
+        "mean": 3306.5,
+        "p95": 3419.2,
+        "max": 3419.2,
+        "cv": 2.8
+      },
+      "swapBeforeMiB": {
+        "n": 5,
+        "min": 1657.4,
+        "median": 1657.4,
+        "mean": 1657.4,
+        "p95": 1657.4,
+        "max": 1657.4,
+        "cv": 0
+      },
+      "swapAfterMiB": {
+        "n": 5,
+        "min": 1657.4,
+        "median": 1657.4,
+        "mean": 1657.4,
+        "p95": 1657.4,
+        "max": 1657.4,
+        "cv": 0
+      },
+      "spawnBeforeP95": {
+        "n": 5,
+        "min": 32.5,
+        "median": 41,
+        "mean": 40.6,
+        "p95": 48.9,
+        "max": 48.9,
+        "cv": 14.3
+      },
+      "spawnAfterP95": {
+        "n": 5,
+        "min": 27.1,
+        "median": 43.8,
+        "mean": 41.6,
+        "p95": 56.8,
+        "max": 56.8,
+        "cv": 25.4
+      }
+    },
+    "drift": {
+      "loadAverageBefore": [
+        4.4,
+        4.4,
+        4.4,
+        4.4,
+        4.4
+      ],
+      "loadAverageAfter": [
+        4.4,
+        4.4,
+        4.4,
+        4.4,
+        4.4
+      ],
+      "developerChromeBefore": [
+        28,
+        28,
+        29,
+        29,
+        36
+      ],
+      "developerChromeAfter": [
+        26,
+        28,
+        29,
+        30,
+        38
+      ]
+    },
+    "medians": {
+      "launchMs": 72.6,
+      "executionTotalMs": 226
+    }
+  },
+  "cold": [
+    {
+      "launchMs": 63.7,
+      "closeMs": 17.8,
+      "version": "159.0.8154.6"
+    },
+    {
+      "launchMs": 59.8,
+      "closeMs": 17.4,
+      "version": "159.0.8154.6"
+    },
+    {
+      "launchMs": 86.2,
+      "closeMs": 35.7,
+      "version": "159.0.8154.6"
+    },
+    {
+      "launchMs": 72.6,
+      "closeMs": 27.2,
+      "version": "159.0.8154.6"
+    },
+    {
+      "launchMs": 74.2,
+      "closeMs": 19.5,
+      "version": "159.0.8154.6"
+    }
+  ],
+  "executions": [
+    {
+      "rep": 1,
+      "fixtureStartMs": 58.4,
+      "fixtureStopMs": 3.7,
+      "launchMs": 62.8,
+      "contextCreateMs": 46.2,
+      "workload": {
+        "ok": true,
+        "screenshotBytes": 52836,
+        "orderId": "ORD-7837",
+        "timings": {
+          "navigationMs": 14.903290999999626,
+          "interactionsMs": 175.80370799999992,
+          "screenshotMs": 33.585625000000164,
+          "totalMs": 226.24512499999992
+        }
+      },
+      "contextCloseMs": 2.7,
+      "browserCloseMs": 15.6,
+      "rssMiB": {
+        "idle": 260.7,
+        "context": 521.8,
+        "afterWorkload": 604.7,
+        "afterClose": 225.2
+      },
+      "peakRssMiB": 579.5,
+      "meanCpuPercent": 74.8,
+      "peakIntervalCpuPercent": 127.8,
+      "hostBefore": {
+        "at": "2026-11-28T16:07:45.549Z",
+        "loadAverage": [
+          4.4384765625,
+          3.154296875,
+          2.64208984375
+        ],
+        "freeMiB": 78.4,
+        "inactiveMiB": 3011.7,
+        "purgeableMiB": 42,
+        "reclaimableMiB": 3220.4,
+        "compressedMiB": 6282.4,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 28,
+        "topCpu": [
+          {
+            "pid": 166,
+            "cpu": 40.9,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 95450,
+            "cpu": 26.4,
+            "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
+          },
+          {
+            "pid": 5648,
+            "cpu": 25.2,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          },
+          {
+            "pid": 479,
+            "cpu": 18.3,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 91871,
+            "cpu": 16.4,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:07:46.431Z",
+        "loadAverage": [
+          4.4384765625,
+          3.154296875,
+          2.64208984375
+        ],
+        "freeMiB": 248.7,
+        "inactiveMiB": 3043.1,
+        "purgeableMiB": 4.5,
+        "reclaimableMiB": 3398.1,
+        "compressedMiB": 6283.7,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 26,
+        "topCpu": [
+          {
+            "pid": 95657,
+            "cpu": 71.1,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 166,
+            "cpu": 25.1,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 98,
+            "cpu": 22.5,
+            "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
+          },
+          {
+            "pid": 23156,
+            "cpu": 20.9,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)"
+          },
+          {
+            "pid": 5648,
+            "cpu": 19,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          }
+        ]
+      },
+      "hostMemoryDuringMin": 3227.1,
+      "spawnBefore": {
+        "n": 8,
+        "min": 23,
+        "median": 25.5,
+        "mean": 28.3,
+        "p95": 41,
+        "max": 41,
+        "cv": 23.1
+      },
+      "spawnAfter": {
+        "n": 8,
+        "min": 24.6,
+        "median": 34.6,
+        "mean": 33.4,
+        "p95": 43.8,
+        "max": 43.8,
+        "cv": 20.9
+      },
+      "browserProcesses": []
+    },
+    {
+      "rep": 2,
+      "fixtureStartMs": 83.1,
+      "fixtureStopMs": 2.7,
+      "launchMs": 68.9,
+      "contextCreateMs": 57.4,
+      "workload": {
+        "ok": true,
+        "screenshotBytes": 52954,
+        "orderId": "ORD-8612",
+        "timings": {
+          "navigationMs": 13.3149999999996,
+          "interactionsMs": 176.98220899999978,
+          "screenshotMs": 32.40300000000025,
+          "totalMs": 223.6006669999997
+        }
+      },
+      "contextCloseMs": 2.1,
+      "browserCloseMs": 12.5,
+      "rssMiB": {
+        "idle": 287.1,
+        "context": 517.8,
+        "afterWorkload": 625,
+        "afterClose": 245.5
+      },
+      "peakRssMiB": 568.2,
+      "meanCpuPercent": 77.4,
+      "peakIntervalCpuPercent": 272.7,
+      "hostBefore": {
+        "at": "2026-11-28T16:07:47.039Z",
+        "loadAverage": [
+          4.4384765625,
+          3.154296875,
+          2.64208984375
+        ],
+        "freeMiB": 57.8,
+        "inactiveMiB": 3226.4,
+        "purgeableMiB": 0.2,
+        "reclaimableMiB": 3374.6,
+        "compressedMiB": 6290,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 28,
+        "topCpu": [
+          {
+            "pid": 166,
+            "cpu": 44.5,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 95657,
+            "cpu": 31.1,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 479,
+            "cpu": 20.6,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 1343,
+            "cpu": 13.6,
+            "command": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif).app/Contents/MacOS/Google Chrome Helper (Aperitif)"
+          },
+          {
+            "pid": 95733,
+            "cpu": 11.7,
+            "command": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif GPU).app/Contents/MacOS/Google Chrome Helper (Aperitif GPU)"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:07:47.904Z",
+        "loadAverage": [
+          4.4384765625,
+          3.154296875,
+          2.64208984375
+        ],
+        "freeMiB": 184.8,
+        "inactiveMiB": 3141.6,
+        "purgeableMiB": 0.1,
+        "reclaimableMiB": 3402.5,
+        "compressedMiB": 6394.1,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 28,
+        "topCpu": [
+          {
+            "pid": 166,
+            "cpu": 36.9,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 94488,
+            "cpu": 26.6,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 479,
+            "cpu": 25.8,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 1343,
+            "cpu": 15.4,
+            "command": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif).app/Contents/MacOS/Google Chrome Helper (Aperitif)"
+          },
+          {
+            "pid": 5648,
+            "cpu": 9.8,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          }
+        ]
+      },
+      "hostMemoryDuringMin": 3335.3,
+      "spawnBefore": {
+        "n": 8,
+        "min": 26.7,
+        "median": 30.3,
+        "mean": 29.8,
+        "p95": 32.5,
+        "max": 32.5,
+        "cv": 6.2
+      },
+      "spawnAfter": {
+        "n": 8,
+        "min": 27.9,
+        "median": 33.1,
+        "mean": 38.3,
+        "p95": 56.8,
+        "max": 56.8,
+        "cv": 28.2
+      },
+      "browserProcesses": []
+    },
+    {
+      "rep": 3,
+      "fixtureStartMs": 56.1,
+      "fixtureStopMs": 3,
+      "launchMs": 62.4,
+      "contextCreateMs": 46.6,
+      "workload": {
+        "ok": true,
+        "screenshotBytes": 53131,
+        "orderId": "ORD-9106",
+        "timings": {
+          "navigationMs": 14.93737500000043,
+          "interactionsMs": 175.55591600000025,
+          "screenshotMs": 34.3701659999997,
+          "totalMs": 225.9939170000007
+        }
+      },
+      "contextCloseMs": 2.3,
+      "browserCloseMs": 11.8,
+      "rssMiB": {
+        "idle": 303.8,
+        "context": 544.6,
+        "afterWorkload": 625,
+        "afterClose": 247.4
+      },
+      "peakRssMiB": 602.2,
+      "meanCpuPercent": 61.9,
+      "peakIntervalCpuPercent": 106.7,
+      "hostBefore": {
+        "at": "2026-11-28T16:07:48.573Z",
+        "loadAverage": [
+          4.4384765625,
+          3.154296875,
+          2.64208984375
+        ],
+        "freeMiB": 124.2,
+        "inactiveMiB": 3140.9,
+        "purgeableMiB": 0.3,
+        "reclaimableMiB": 3375.1,
+        "compressedMiB": 6240.6,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 29,
+        "topCpu": [
+          {
+            "pid": 95657,
+            "cpu": 57.8,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 12046,
+            "cpu": 45.5,
+            "command": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+          },
+          {
+            "pid": 166,
+            "cpu": 36.3,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 96278,
+            "cpu": 21,
+            "command": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+          },
+          {
+            "pid": 72788,
+            "cpu": 20.3,
+            "command": "top"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:07:49.371Z",
+        "loadAverage": [
+          4.4033203125,
+          3.16796875,
+          2.64990234375
+        ],
+        "freeMiB": 156.1,
+        "inactiveMiB": 3218.5,
+        "purgeableMiB": 0.4,
+        "reclaimableMiB": 3440,
+        "compressedMiB": 6224,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 29,
+        "topCpu": [
+          {
+            "pid": 12046,
+            "cpu": 31,
+            "command": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+          },
+          {
+            "pid": 166,
+            "cpu": 23.4,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 96461,
+            "cpu": 13.6,
+            "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
+          },
+          {
+            "pid": 479,
+            "cpu": 10.6,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 94488,
+            "cpu": 9.7,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          }
+        ]
+      },
+      "hostMemoryDuringMin": 3376.2,
+      "spawnBefore": {
+        "n": 8,
+        "min": 24,
+        "median": 26.6,
+        "mean": 28.2,
+        "p95": 36.2,
+        "max": 36.2,
+        "cv": 16.9
+      },
+      "spawnAfter": {
+        "n": 8,
+        "min": 23.5,
+        "median": 27.6,
+        "mean": 29.2,
+        "p95": 47.7,
+        "max": 47.7,
+        "cv": 24.7
+      },
+      "browserProcesses": []
+    },
+    {
+      "rep": 4,
+      "fixtureStartMs": 56,
+      "fixtureStopMs": 2.9,
+      "launchMs": 85.9,
+      "contextCreateMs": 57.6,
+      "workload": {
+        "ok": true,
+        "screenshotBytes": 52304,
+        "orderId": "ORD-2411",
+        "timings": {
+          "navigationMs": 22.68316700000014,
+          "interactionsMs": 168.73554100000092,
+          "screenshotMs": 32.16658300000017,
+          "totalMs": 224.7205839999997
+        }
+      },
+      "contextCloseMs": 2,
+      "browserCloseMs": 13.8,
+      "rssMiB": {
+        "idle": 312.6,
+        "context": 555.2,
+        "afterWorkload": 644.8,
+        "afterClose": 269.2
+      },
+      "peakRssMiB": 642.5,
+      "meanCpuPercent": 77.3,
+      "peakIntervalCpuPercent": 102.6,
+      "hostBefore": {
+        "at": "2026-11-28T16:07:49.925Z",
+        "loadAverage": [
+          4.4033203125,
+          3.16796875,
+          2.64990234375
+        ],
+        "freeMiB": 115,
+        "inactiveMiB": 3264.7,
+        "purgeableMiB": 19.4,
+        "reclaimableMiB": 3464.8,
+        "compressedMiB": 6210.8,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 29,
+        "topCpu": [
+          {
+            "pid": 95657,
+            "cpu": 53.8,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 166,
+            "cpu": 34.8,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 96634,
+            "cpu": 21.5,
+            "command": "(Google Chrome He)"
+          },
+          {
+            "pid": 479,
+            "cpu": 17.8,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 96636,
+            "cpu": 17.3,
+            "command": "(Google Chrome He)"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:07:50.760Z",
+        "loadAverage": [
+          4.4033203125,
+          3.16796875,
+          2.64990234375
+        ],
+        "freeMiB": 158,
+        "inactiveMiB": 3254,
+        "purgeableMiB": 0.2,
+        "reclaimableMiB": 3477.4,
+        "compressedMiB": 6197,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 30,
+        "topCpu": [
+          {
+            "pid": 5648,
+            "cpu": 59.7,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          },
+          {
+            "pid": 96757,
+            "cpu": 41.3,
+            "command": "npm exec tsx harness/capture.ts --mode stock --out evidence/captures/stock-macos"
+          },
+          {
+            "pid": 72788,
+            "cpu": 29.1,
+            "command": "top"
+          },
+          {
+            "pid": 166,
+            "cpu": 25,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 479,
+            "cpu": 15.8,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          }
+        ]
+      },
+      "hostMemoryDuringMin": 3419.2,
+      "spawnBefore": {
+        "n": 8,
+        "min": 23,
+        "median": 25.1,
+        "mean": 27.1,
+        "p95": 44.5,
+        "max": 44.5,
+        "cv": 24.9
+      },
+      "spawnAfter": {
+        "n": 8,
+        "min": 24.1,
+        "median": 24.9,
+        "mean": 25.1,
+        "p95": 27.1,
+        "max": 27.1,
+        "cv": 3.7
+      },
+      "browserProcesses": []
+    },
+    {
+      "rep": 5,
+      "fixtureStartMs": 83.5,
+      "fixtureStopMs": 2.7,
+      "launchMs": 64.8,
+      "contextCreateMs": 54.7,
+      "workload": {
+        "ok": true,
+        "screenshotBytes": 52520,
+        "orderId": "ORD-2117",
+        "timings": {
+          "navigationMs": 18.981417000000874,
+          "interactionsMs": 190.40612499999952,
+          "screenshotMs": 32.31100000000151,
+          "totalMs": 242.8065000000006
+        }
+      },
+      "contextCloseMs": 2.6,
+      "browserCloseMs": 11,
+      "rssMiB": {
+        "idle": 240.8,
+        "context": 481.1,
+        "afterWorkload": 566.7,
+        "afterClose": 191.1
+      },
+      "peakRssMiB": 550,
+      "meanCpuPercent": 65,
+      "peakIntervalCpuPercent": 90.9,
+      "hostBefore": {
+        "at": "2026-11-28T16:07:51.378Z",
+        "loadAverage": [
+          4.4033203125,
+          3.16796875,
+          2.64990234375
+        ],
+        "freeMiB": 20.6,
+        "inactiveMiB": 3309,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 3392.2,
+        "compressedMiB": 6091.8,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 36,
+        "topCpu": [
+          {
+            "pid": 12046,
+            "cpu": 75.6,
+            "command": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+          },
+          {
+            "pid": 97055,
+            "cpu": 56.8,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 96983,
+            "cpu": 33.5,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 166,
+            "cpu": 33,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 5648,
+            "cpu": 29,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:07:52.413Z",
+        "loadAverage": [
+          4.4033203125,
+          3.16796875,
+          2.64990234375
+        ],
+        "freeMiB": 219.7,
+        "inactiveMiB": 2941.1,
+        "purgeableMiB": 0.6,
+        "reclaimableMiB": 3223.6,
+        "compressedMiB": 6456.4,
+        "swapUsedMiB": 1657.44,
+        "developerChromeProcesses": 38,
+        "topCpu": [
+          {
+            "pid": 97055,
+            "cpu": 53.6,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 166,
+            "cpu": 37.8,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 95657,
+            "cpu": 23.3,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 479,
+            "cpu": 19.1,
+            "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          },
+          {
+            "pid": 97260,
+            "cpu": 16.7,
+            "command": "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)"
+          }
+        ]
+      },
+      "hostMemoryDuringMin": 3174.8,
+      "spawnBefore": {
+        "n": 8,
+        "min": 27.1,
+        "median": 42.7,
+        "mean": 38.3,
+        "p95": 48.9,
+        "max": 48.9,
+        "cv": 22.1
+      },
+      "spawnAfter": {
+        "n": 8,
+        "min": 24.3,
+        "median": 28.2,
+        "mean": 28,
+        "p95": 32.8,
+        "max": 32.8,
+        "cv": 9.3
+      },
+      "browserProcesses": []
+    }
+  ]
+}

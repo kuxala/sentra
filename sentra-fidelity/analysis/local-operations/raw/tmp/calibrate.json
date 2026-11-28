@@ -1,0 +1,1 @@
+{"command":"capacity calibrate","runId":"2026-11-28-localops","fixtureId":"sentra-verification-app","requestedCeiling":4,"budgets":{"maxPeakRssSumMiB":3072,"maxMeanCpuPercent":400,"stageDeadlineMs":120000,"actionTimeoutMs":10000,"maxSwapGrowthMiB":256,"admissionRssHeadroom":0.9}}

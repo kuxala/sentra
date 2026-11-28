@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import type { Page } from 'playwright';
-import { root, hostOs, filesHash, loadRun, findBaseline } from './common.js';
+import { root, hostOs, filesHash, loadRun, findBaseline, CAPTURE_CONTRACT } from './common.js';
 import type { Profile, Run, Json, Category, Observation } from './types.js';
 interface RunOptions { real?: boolean; profileName?: string; out?: string; baseline?: string }
 function argument(name: string): string | undefined { const index=process.argv.indexOf(name); return index<0 ? undefined : process.argv[index+1]; }
@@ -24,10 +24,11 @@ function parseProfile(value: unknown): Profile {
 async function driveInput(options: { page: Page; name: string; modifier: string; touch: boolean }): Promise<void> {
  const {page,name,modifier,touch}=options;
  if(name.startsWith('input-select-all-')) { await page.locator('#editor').focus(); await page.locator('#editor').evaluate((e: HTMLInputElement)=>e.setSelectionRange(e.value.length,e.value.length)); await page.keyboard.press(`${name.endsWith('control')?'Control':'Meta'}+a`); }
- if(name==='input-copy-paste') {
+ if(name==='input-copy-control' || name==='input-copy-meta') {
   await page.evaluate(()=>{ const w=window as unknown as {events:string[]};w.events=[];for(const t of ['copy','paste'])document.addEventListener(t,()=>w.events.push(t)); });
-  await page.locator('#source').focus(); await page.locator('#source').evaluate((e: HTMLInputElement)=>e.select()); await page.keyboard.press(`${modifier}+c`); await page.locator('#destination').focus(); await page.keyboard.press(`${modifier}+v`);
+  await page.locator('#source').focus(); await page.locator('#source').evaluate((e: HTMLInputElement)=>e.select()); await page.keyboard.press(`${name.endsWith('control')?'Control':'Meta'}+c`); await page.locator('#destination').focus(); await page.keyboard.press(`${name.endsWith('control')?'Control':'Meta'}+v`);
  }
+ if(name==='input-profile-modifier') { await page.locator('#editor').focus(); await page.locator('#editor').evaluate((e:HTMLInputElement)=>e.setSelectionRange(e.value.length,e.value.length)); await page.keyboard.press(`${modifier}+a`); }
  if(name==='input-pointer-events') { if(touch) await page.locator('#target').tap(); else await page.locator('#target').click(); }
 }
 export async function run(options: RunOptions): Promise<string> {
@@ -57,7 +58,7 @@ export async function run(options: RunOptions): Promise<string> {
   const viewport=profile?.viewport??{width:1280,height:900}; const deviceScaleFactor=profile?.deviceScaleFactor??1;
   const context=await browser.newContext({viewport,deviceScaleFactor,hasTouch:profile?.touch??false});
   await context.route('**/*',route=>new URL(route.request().url()).origin===origin ? route.continue() : route.abort('blockedbyclient'));
-  const applied: string[]=[]; const limitations: string[]=[];
+  const applied: string[]=flags.map(flag=>'launch: '+flag); const limitations: string[]=[];
   if(profile) { limitations.push('Platform identity is not OS equivalence; native OS keyboard bindings, system font rendering and native controls may remain host-specific.'); if(!reference)limitations.push('No same-major genuine target baseline available: this run cannot establish target fidelity.'); }
   const observations: Observation[]=[];
   for(const filename of names) {
@@ -84,14 +85,25 @@ export async function run(options: RunOptions): Promise<string> {
     await page.locator('body').evaluate(e=>{e.style.cursor='none';});
     const category=await page.locator('meta[name="category"]').getAttribute('content') as Category;
     const value=await page.evaluate(async()=>{const w=window as unknown as {__probe:()=>Promise<Json>}; return await w.__probe();});
-    const boxes=await page.evaluate(()=>Array.from(document.querySelectorAll('*')).map((e,index)=>{const b=e.getBoundingClientRect();return {key:e.id?'#'+e.id:`${index}:${e.tagName.toLowerCase()}`,tag:e.tagName.toLowerCase(),box:{x:b.x,y:b.y,width:b.width,height:b.height}};}));
+    const boxes=await page.evaluate(()=>Array.from(document.querySelectorAll('*')).map((e,index)=>{
+     const b=e.getBoundingClientRect(),style=getComputedStyle(e);
+     let textGeometry=null;
+     if(b.width>0&&b.height>0&&e instanceof HTMLElement) {
+      const text=e instanceof HTMLInputElement?(['text','search','url','tel','email','number'].includes(e.type)?e.value:''):e instanceof HTMLSelectElement?e.selectedOptions[0]?.textContent??'':e.innerText;
+      if(text?.trim()) {
+       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+       if(ctx) {ctx.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;const m=ctx.measureText(text);textGeometry={text,width:m.width,height:m.actualBoundingBoxAscent+m.actualBoundingBoxDescent,font:ctx.font};}
+      }
+     }
+     return {key:e.id?'#'+e.id:`${index}:${e.tagName.toLowerCase()}`,tag:e.tagName.toLowerCase(),box:{x:b.x,y:b.y,width:b.width,height:b.height},textGeometry};
+    }));
     const screenshot=`screenshots/${name}.png`;await page.screenshot({path:resolve(output,screenshot),animations:'disabled',caret:'hide',scale:'device'});
     observations.push({probe:name,category,value,boxes,screenshot});
    } catch(error) { observations.push({probe:name,category:name.split('-')[0] as Category,value:null,boxes:[],screenshot:'',error:String(error)}); }
    finally { await page.close(); }
   }
   let suiteRevision='unknown';try {suiteRevision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();}catch {/* Source archive without git metadata. */}
-  const result: Run={schema:1,id:basename(output),capturedAt:new Date().toISOString(),mode:profile?'profile':'real',hostOs:hostOs(),osRelease:release(),architecture:arch(),chromeVersion,chromeMajor,executable,headless:true,viewport,deviceScaleFactor,suiteHash,harnessHash,suiteRevision,profile,baselineSource,applied,limitations,observations};
+  const result: Run={schema:1,captureContract:CAPTURE_CONTRACT,id:basename(output),capturedAt:new Date().toISOString(),mode:profile?'profile':'real',hostOs:hostOs(),osRelease:release(),architecture:arch(),chromeVersion,chromeMajor,executable,headless:true,viewport,deviceScaleFactor,suiteHash,harnessHash,suiteRevision,profile,baselineSource,applied,limitations,observations};
   await writeFile(resolve(output,'run.json'),JSON.stringify(result,null,2)+'\n');
   await writeFile(resolve(root,profile?'.last-profile':'.last-real'),output+'\n');
   console.log(JSON.stringify({output,chromeVersion,hostOs:hostOs(),probes:observations.length,errors:observations.filter(o=>o.error).length}));

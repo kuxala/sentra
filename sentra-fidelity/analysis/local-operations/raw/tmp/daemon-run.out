@@ -1,0 +1,176 @@
+[phase] PASS daemon answers /health :: pid=47015
+[phase] PASS run init on a disposable repo :: runId=2026-11-28-localops exit=0
+[phase] PASS session open through the daemon :: session=S-5db8b4d0 exit=0
+[phase] PASS five real steps with assertions and screenshots :: 0:ok:captured 1:ok:captured 2:ok:captured 3:ok:captured 4:ok:captured
+[phase] PASS session close :: exit=0
+[phase] PASS capacity calibrate validates tiers 1, 2, 4 :: exit=0 tiers=[{"status":"validated","slots":1,"measured":{"mix":["desktop-baseline"],"wallMs":884,"executions":1,"passed":1,"failed":0,"timeouts":0,"peakProcesses":4,"peakContexts":1,"peakPages":1,"idleRssMiB":481,"peakRssSumMiB":610.671875,"cpuSecondsTotal":0.1600000000000001,"meanCpuPercent":18.099547511312227
+[phase] PASS run end (cancelled) releases the run :: exit=0 
+[phase] PASS second run starts on the same daemon :: runId=2026-11-28-localops-crash
+[phase] PASS SIGKILLed owner stops answering; journaled resources are the only survivors :: health=down browserOrphans=none survivors=[app:48754]
+[phase] PASS a new daemon starts on the same port :: pid=48852 log=/Users/user/dev/personal/sentra/sentra-fidelity/analysis/local-operations/raw/tmp/daemon-1795883545686.log
+[phase] PASS run recover cleans the crashed run :: {"recovered":true,"cleanedResources":["app-59890","engine-chromium-48774","ctx-9","port-59890"],"retainedWorktrees":[]} 
+[phase] PASS no owned browser survives recovery :: none
+[phase] PASS crashed run is marked failed, not left running :: {"phase":"failed","endedAt":"2026-11-28T16:32:26.390Z","reason":"run owner (pid 47015) died; recovered by a later runner"}
+[phase] PASS a clean run starts after recovery :: runId=2026-11-28-localops-after-recovery
+[phase] PASS a session opens after recovery :: session=S-aac73bda
+{
+  "path": "/Users/user/dev/personal/sentra/sentra-fidelity/analysis/local-operations/raw/daemon-2026-11-28T16-32-30.131Z.json",
+  "phases": [
+    {
+      "name": "daemon answers /health",
+      "pass": true,
+      "observed": "pid=47015"
+    },
+    {
+      "name": "run init on a disposable repo",
+      "pass": true,
+      "observed": "runId=2026-11-28-localops exit=0"
+    },
+    {
+      "name": "session open through the daemon",
+      "pass": true,
+      "observed": "session=S-5db8b4d0 exit=0"
+    },
+    {
+      "name": "five real steps with assertions and screenshots",
+      "pass": true,
+      "observed": "0:ok:captured 1:ok:captured 2:ok:captured 3:ok:captured 4:ok:captured"
+    },
+    {
+      "name": "session close",
+      "pass": true,
+      "observed": "exit=0"
+    },
+    {
+      "name": "capacity calibrate validates tiers 1, 2, 4",
+      "pass": true,
+      "observed": "exit=0 tiers=[{\"status\":\"validated\",\"slots\":1,\"measured\":{\"mix\":[\"desktop-baseline\"],\"wallMs\":884,\"executions\":1,\"passed\":1,\"failed\":0,\"timeouts\":0,\"peakProcesses\":4,\"peakContexts\":1,\"peakPages\":1,\"idleRssMiB\":481,\"peakRssSumMiB\":610.671875,\"cpuSecondsTotal\":0.1600000000000001,\"meanCpuPercent\":18.099547511312227"
+    },
+    {
+      "name": "run end (cancelled) releases the run",
+      "pass": true,
+      "observed": "exit=0 "
+    },
+    {
+      "name": "second run starts on the same daemon",
+      "pass": true,
+      "observed": "runId=2026-11-28-localops-crash"
+    },
+    {
+      "name": "SIGKILLed owner stops answering; journaled resources are the only survivors",
+      "pass": true,
+      "observed": "health=down browserOrphans=none survivors=[app:48754]"
+    },
+    {
+      "name": "a new daemon starts on the same port",
+      "pass": true,
+      "observed": "pid=48852 log=/Users/user/dev/personal/sentra/sentra-fidelity/analysis/local-operations/raw/tmp/daemon-1795883545686.log"
+    },
+    {
+      "name": "run recover cleans the crashed run",
+      "pass": true,
+      "observed": "{\"recovered\":true,\"cleanedResources\":[\"app-59890\",\"engine-chromium-48774\",\"ctx-9\",\"port-59890\"],\"retainedWorktrees\":[]} "
+    },
+    {
+      "name": "no owned browser survives recovery",
+      "pass": true,
+      "observed": "none"
+    },
+    {
+      "name": "crashed run is marked failed, not left running",
+      "pass": true,
+      "observed": "{\"phase\":\"failed\",\"endedAt\":\"2026-11-28T16:32:26.390Z\",\"reason\":\"run owner (pid 47015) died; recovered by a later runner\"}"
+    },
+    {
+      "name": "a clean run starts after recovery",
+      "pass": true,
+      "observed": "runId=2026-11-28-localops-after-recovery"
+    },
+    {
+      "name": "a session opens after recovery",
+      "pass": true,
+      "observed": "session=S-aac73bda"
+    }
+  ],
+  "crash": {
+    "runId2": "2026-11-28-localops-crash",
+    "sessionId2": "S-f2bf6bed",
+    "ownerPid": 47015,
+    "ownedBrowsersBeforeKill": [
+      48774,
+      48775,
+      48776,
+      48813
+    ],
+    "journaledProcesses": [
+      {
+        "id": "app-59890",
+        "pid": 48754,
+        "kind": "app"
+      },
+      {
+        "id": "engine-chromium-48774",
+        "pid": 48774,
+        "kind": "engine"
+      }
+    ],
+    "healthAfterKill": false,
+    "orphanBrowsersAfterKill": [],
+    "survivorsAfterKill": [
+      {
+        "id": "app-59890",
+        "pid": 48754,
+        "kind": "app"
+      }
+    ],
+    "survivorsAfterRecover": []
+  },
+  "steps": [
+    {
+      "index": 0,
+      "exit": 0,
+      "ok": true,
+      "errorText": null,
+      "expectationMet": null,
+      "screenshot": "captured",
+      "ms": 239
+    },
+    {
+      "index": 1,
+      "exit": 0,
+      "ok": true,
+      "errorText": null,
+      "expectationMet": true,
+      "screenshot": "captured",
+      "ms": 385
+    },
+    {
+      "index": 2,
+      "exit": 0,
+      "ok": true,
+      "errorText": null,
+      "expectationMet": null,
+      "screenshot": "captured",
+      "ms": 219
+    },
+    {
+      "index": 3,
+      "exit": 0,
+      "ok": true,
+      "errorText": null,
+      "expectationMet": true,
+      "screenshot": "captured",
+      "ms": 311
+    },
+    {
+      "index": 4,
+      "exit": 0,
+      "ok": true,
+      "errorText": null,
+      "expectationMet": true,
+      "screenshot": "captured",
+      "ms": 172
+    }
+  ],
+  "capacityValidated": 4
+}

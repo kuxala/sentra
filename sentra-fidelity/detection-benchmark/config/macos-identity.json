@@ -1,0 +1,584 @@
+{
+  "source": "/Users/user/dev/personal/sentra/sentra-fidelity/reference-baselines/macos/158.0.8127.89/run.json",
+  "chromeVersion": "158.0.8127.89",
+  "identity": [
+    {
+      "probe": "identity-client-hints",
+      "category": "identity",
+      "value": {
+        "architecture": "arm",
+        "bitness": "64",
+        "brands": [
+          {
+            "brand": "Chromium",
+            "version": "158"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158"
+          }
+        ],
+        "formFactors": [
+          "Desktop"
+        ],
+        "fullVersionList": [
+          {
+            "brand": "Chromium",
+            "version": "158.0.8127.89"
+          },
+          {
+            "brand": "Not.A/Brand",
+            "version": "24.0.0.0"
+          },
+          {
+            "brand": "Google Chrome",
+            "version": "158.0.8127.89"
+          }
+        ],
+        "mobile": false,
+        "model": "",
+        "platform": "macOS",
+        "platformVersion": "26.7.2",
+        "wow64": false
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14.453125,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14.453125,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14.453125,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/identity-client-hints.png"
+    },
+    {
+      "probe": "identity-platform",
+      "category": "identity",
+      "value": {
+        "platform": "MacIntel"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14.46875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14.46875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14.46875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/identity-platform.png"
+    },
+    {
+      "probe": "identity-touch",
+      "category": "identity",
+      "value": {
+        "maxTouchPoints": 0,
+        "ontouchstart": false
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14.421875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14.421875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14.421875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/identity-touch.png"
+    },
+    {
+      "probe": "identity-user-agent",
+      "category": "identity",
+      "value": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 66
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14.421875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14.421875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "8:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14.421875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/identity-user-agent.png"
+    }
+  ]
+}

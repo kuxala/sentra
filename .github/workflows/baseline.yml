@@ -35,8 +35,10 @@ jobs:
       - run: npx playwright install --with-deps chrome
       - run: npm run typecheck
       - run: npm run baseline
-      - run: npm run baseline -- --out runs/repeat-real
-      - run: npm run prove -- --repeat runs/repeat-real
+      - run: npm run baseline -- --out runs/repeat-real-1
+      - run: npm run baseline -- --out runs/repeat-real-2
+      - run: npm run baseline -- --out runs/repeat-real-3
+      - run: npm run baseline -- --out runs/repeat-real-4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -72,20 +74,9 @@ jobs:
           npx tsx src/import-baselines.ts references/fidelity-macos/baselines
       - run: npm run typecheck
       - run: npm run check
-      - run: npm run baseline -- --out runs/linux-host
-      - run: |
-          WINDOWS=$(node --import tsx --input-type=module -e "import {findBaseline} from './src/common.ts'; console.log(await findBaseline({os:'windows'}))")
-          npm run prove -- --repeat runs/linux-host --windows-baseline "$WINDOWS"
-          npm run score -- --run runs/linux-host --baseline "$WINDOWS" --out reports/floor-windows
-      - run: |
-          MACOS=$(node --import tsx --input-type=module -e "import {findBaseline} from './src/common.ts'; console.log(await findBaseline({os:'macos'}))")
-          npm run score -- --run runs/linux-host --baseline "$MACOS" --out reports/floor-macos
-      - run: npm run profile -- windows --out runs/linux-profile-windows
-      - run: npm run score -- --out reports/linux-profile-windows
-      - run: npm run profile -- macos --out runs/linux-profile-macos
-      - run: npm run score -- --out reports/linux-profile-macos
-      - run: npx tsx src/tune.ts windows
-      - run: npx tsx src/tune.ts macos
+      - run: npx tsx src/evaluate.ts references
+      - run: npx tsx src/tune.ts windows --calibration reports/calibration.json --unprofiled runs/linux-host --ceiling references/fidelity-windows/runs/repeat-real-4
+      - run: npx tsx src/tune.ts macos --calibration reports/calibration.json --unprofiled runs/linux-host --ceiling references/fidelity-macos/runs/repeat-real-4
       - uses: actions/upload-artifact@v4
         if: always()
         with:

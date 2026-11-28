@@ -1,0 +1,1 @@
+{"command":"step","runId":"2026-11-28-localops","sessionId":"S-5db8b4d0","attemptId":"LOCAL-1","purpose":"test","scenarioKey":"FN-01","targetInstance":"dev","action":{"kind":"click","target":{"by":"selector","value":"[data-testid=add-widget]"},"instruction":"add a widget"},"modelLabel":null,"inputTokens":null,"outputTokens":null,"costUsd":null}

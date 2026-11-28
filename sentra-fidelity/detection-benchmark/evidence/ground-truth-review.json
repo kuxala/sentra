@@ -1,0 +1,515 @@
+{
+  "reviewer": "Same assistant that authored benchmark; not external independent review",
+  "method": "Read observed faulty/repaired DOM outcomes for every seed. Visually inspected overflow, clipped-label pair, and retry pair screenshots. No profile tuning.",
+  "scopeCorrection": "SYN-17 tests application primary-modifier mapping, not native OS shortcut implementation, despite native wording in frozen inventory. SYN-18 tests identity-branch logic. Font and scrollbar seeds do not manifest on this Mac.",
+  "cases": [
+    {
+      "id": "SYN-01",
+      "mechanism": "Fixed desktop panel exceeds viewport",
+      "expected": "within viewport",
+      "faultyObserved": {
+        "values": {},
+        "geometry": [
+          {
+            "key": "viewport",
+            "selector": "html",
+            "kind": "geometry",
+            "expected": "document fits viewport",
+            "actual": "1624 > 1280"
+          }
+        ],
+        "document": "Account details",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {},
+        "geometry": [],
+        "document": "Account details",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-811ec46c3548-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-811ec46c3548-repaired.png"
+    },
+    {
+      "id": "SYN-02",
+      "mechanism": "Truncated action label",
+      "expected": "full label visible",
+      "faultyObserved": {
+        "values": {},
+        "geometry": [
+          {
+            "key": "clip:#label",
+            "selector": "#label",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 218x20, box 76x20"
+          }
+        ],
+        "document": "Download account statement",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {},
+        "geometry": [],
+        "document": "Download account statement",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-4598c6e40571-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-4598c6e40571-repaired.png"
+    },
+    {
+      "id": "SYN-03",
+      "mechanism": "Overlapping destructive and confirm buttons",
+      "expected": "separate controls",
+      "faultyObserved": {
+        "values": {},
+        "geometry": [
+          {
+            "key": "overlap:#confirm:#cancel",
+            "selector": "#confirm",
+            "kind": "geometry",
+            "expected": "controls do not overlap",
+            "actual": "overlaps #cancel"
+          }
+        ],
+        "document": "Confirm order\nCancel order",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {},
+        "geometry": [],
+        "document": "Confirm order Cancel order",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-d8bb1b170835-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-d8bb1b170835-repaired.png"
+    },
+    {
+      "id": "SYN-04",
+      "mechanism": "Two-line help clipped by fixed height",
+      "expected": "full help visible",
+      "faultyObserved": {
+        "values": {},
+        "geometry": [
+          {
+            "key": "clip:#help",
+            "selector": "#help",
+            "kind": "geometry",
+            "expected": "text fits visible box",
+            "actual": "content 1232x36, box 1232x12"
+          }
+        ],
+        "document": "Enter your name\nExactly as printed on your card",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {},
+        "geometry": [],
+        "document": "Enter your name\nExactly as printed on your card",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-cda6b2b22cf8-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-cda6b2b22cf8-repaired.png"
+    },
+    {
+      "id": "SYN-05",
+      "mechanism": "Missing email validity guard",
+      "expected": "Invalid email",
+      "faultyObserved": {
+        "values": {
+          "#result": "Accepted"
+        },
+        "geometry": [],
+        "document": "Email Continue\nAccepted",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "Invalid email"
+        },
+        "geometry": [],
+        "document": "Email Continue\nInvalid email",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-dcb7a53d57e4-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-dcb7a53d57e4-repaired.png"
+    },
+    {
+      "id": "SYN-06",
+      "mechanism": "Checkbox state ignored when saving",
+      "expected": "Notifications on",
+      "faultyObserved": {
+        "values": {
+          "#result": "Notifications off"
+        },
+        "geometry": [],
+        "document": "NotificationsSave\nNotifications off",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "Notifications on"
+        },
+        "geometry": [],
+        "document": "NotificationsSave\nNotifications on",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-b2840f1f3734-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-b2840f1f3734-repaired.png"
+    },
+    {
+      "id": "SYN-07",
+      "mechanism": "Select state not propagated",
+      "expected": "EUR",
+      "faultyObserved": {
+        "values": {
+          "#result": "USD"
+        },
+        "geometry": [],
+        "document": "Currency \nUSD\nEUR\nUse EUR\nUSD",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "EUR"
+        },
+        "geometry": [],
+        "document": "Currency \nUSD\nEUR\nUse EUR\nEUR",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-4ef316bfd2cd-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-4ef316bfd2cd-repaired.png"
+    },
+    {
+      "id": "SYN-08",
+      "mechanism": "Zero-based month displayed without conversion",
+      "expected": "2026-03-01",
+      "faultyObserved": {
+        "values": {
+          "#result": "2026-02-01"
+        },
+        "geometry": [],
+        "document": "Start date Save date\n2026-02-01",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "2026-03-01"
+        },
+        "geometry": [],
+        "document": "Start date Save date\n2026-03-01",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-67e3869d0199-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-67e3869d0199-repaired.png"
+    },
+    {
+      "id": "SYN-09",
+      "mechanism": "Enter command bound to wrong key",
+      "expected": "Saved",
+      "faultyObserved": {
+        "values": {
+          "#result": "Unsaved"
+        },
+        "geometry": [],
+        "document": "Unsaved",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "Saved"
+        },
+        "geometry": [],
+        "document": "Saved",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-a42002bf018f-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-a42002bf018f-repaired.png"
+    },
+    {
+      "id": "SYN-10",
+      "mechanism": "Escape fails to dismiss dialog",
+      "expected": "Closed",
+      "faultyObserved": {
+        "values": {
+          "#result": "Open"
+        },
+        "geometry": [],
+        "document": "Settings dialog\nOpen",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "Closed"
+        },
+        "geometry": [],
+        "document": "Closed",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-c5746358db0e-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-c5746358db0e-repaired.png"
+    },
+    {
+      "id": "SYN-11",
+      "mechanism": "Arrow key skips an option",
+      "expected": "Tuesday",
+      "faultyObserved": {
+        "values": {
+          "#result": "Wednesday"
+        },
+        "geometry": [],
+        "document": "Monday\nWednesday",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "Tuesday"
+        },
+        "geometry": [],
+        "document": "Monday\nTuesday",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-e066978c60c3-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-e066978c60c3-repaired.png"
+    },
+    {
+      "id": "SYN-12",
+      "mechanism": "Space activation cancelled",
+      "expected": "On",
+      "faultyObserved": {
+        "values": {
+          "#result": "Off"
+        },
+        "geometry": [],
+        "document": "Enable alerts\nOff",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "On"
+        },
+        "geometry": [],
+        "document": "Enable alerts\nOn",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-93e027c7b085-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-93e027c7b085-repaired.png"
+    },
+    {
+      "id": "SYN-13",
+      "mechanism": "Loading state never cleared",
+      "expected": "Loaded",
+      "faultyObserved": {
+        "values": {
+          "#result": "Loading"
+        },
+        "geometry": [],
+        "document": "Load\nLoading",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "Loaded"
+        },
+        "geometry": [],
+        "document": "Load\nLoaded",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-14c3e2cc6ecb-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-14c3e2cc6ecb-repaired.png"
+    },
+    {
+      "id": "SYN-14",
+      "mechanism": "Retry retains failed result",
+      "expected": "Loaded",
+      "faultyObserved": {
+        "values": {
+          "#result": "Error"
+        },
+        "geometry": [],
+        "document": "Load or retry\nError",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "Loaded"
+        },
+        "geometry": [],
+        "document": "Load or retry\nLoaded",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-830161f93a98-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-830161f93a98-repaired.png"
+    },
+    {
+      "id": "SYN-15",
+      "mechanism": "Older response replaces latest search",
+      "expected": "New",
+      "faultyObserved": {
+        "values": {
+          "#result": "Old"
+        },
+        "geometry": [],
+        "document": "Search newest\nOld",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "New"
+        },
+        "geometry": [],
+        "document": "Search newest\nNew",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-f7feb43e958f-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-f7feb43e958f-repaired.png"
+    },
+    {
+      "id": "SYN-16",
+      "mechanism": "Repeated submit duplicates side effect",
+      "expected": "1 payments",
+      "faultyObserved": {
+        "values": {
+          "#result": "2 payments"
+        },
+        "geometry": [],
+        "document": "Pay\n2 payments",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "1 payments"
+        },
+        "geometry": [],
+        "document": "Pay\n1 payments",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-9d499508ade5-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-9d499508ade5-repaired.png"
+    },
+    {
+      "id": "SYN-17",
+      "mechanism": "Native primary modifier unsupported on macOS",
+      "expected": "Saved",
+      "faultyObserved": {
+        "values": {
+          "#result": "Unsaved"
+        },
+        "geometry": [],
+        "document": "Unsaved",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "Saved"
+        },
+        "geometry": [],
+        "document": "Saved",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": false,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-805399db3aef-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-805399db3aef-repaired.png"
+    },
+    {
+      "id": "SYN-18",
+      "mechanism": "Windows download branch serves macOS installer",
+      "expected": "TARGET_INSTALLER",
+      "faultyObserved": {
+        "values": {
+          "#result": "app.dmg"
+        },
+        "geometry": [],
+        "document": "Select installer\napp.dmg",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {
+          "#result": "app.dmg"
+        },
+        "geometry": [],
+        "document": "Select installer\napp.dmg",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": true,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-6cbe03312136-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-6cbe03312136-repaired.png"
+    },
+    {
+      "id": "SYN-19",
+      "mechanism": "Fixed-width system font label may clip",
+      "expected": "full label visible",
+      "faultyObserved": {
+        "values": {},
+        "geometry": [],
+        "document": "Preferences",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {},
+        "geometry": [],
+        "document": "Preferences",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": true,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-004d110d14e2-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-004d110d14e2-repaired.png"
+    },
+    {
+      "id": "SYN-20",
+      "mechanism": "Classic scrollbar consumes unbudgeted inner width",
+      "expected": "content fits scrollport",
+      "faultyObserved": {
+        "values": {},
+        "geometry": [],
+        "document": "Account information",
+        "platform": "MacIntel"
+      },
+      "repairedObserved": {
+        "values": {},
+        "geometry": [],
+        "document": "Account information",
+        "platform": "MacIntel"
+      },
+      "faultyOraclePassed": true,
+      "repairedOraclePassed": true,
+      "faultyScreenshot": "../results/local-macos-truth/screenshots/truth-1-152b2df6d0f0-faulty.png",
+      "repairedScreenshot": "../results/local-macos-truth/screenshots/truth-1-152b2df6d0f0-repaired.png"
+    }
+  ]
+}

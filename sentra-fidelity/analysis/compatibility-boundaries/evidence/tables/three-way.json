@@ -1,0 +1,2254 @@
+{
+  "windows": {
+    "target": "windows",
+    "genuine": {
+      "id": "158.0.8127.89",
+      "hostOs": "windows",
+      "osRelease": "10.0.26100",
+      "architecture": "x64",
+      "chromeVersion": "158.0.8127.89"
+    },
+    "stock": {
+      "id": "stock-macos",
+      "osRelease": "25.6.0",
+      "chromeVersion": "158.0.8127.88"
+    },
+    "profiled": {
+      "id": "windows-profile-macos",
+      "osRelease": "25.6.0",
+      "chromeVersion": "158.0.8127.88",
+      "profile": "windows"
+    },
+    "counts": {
+      "improves": 9,
+      "worsens": 2,
+      "unchanged": 58
+    },
+    "rows": [
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-user-agent",
+        "field": "userAgent",
+        "genuine": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "stockHost": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "profiledHost": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-platform",
+        "field": "platform",
+        "genuine": "Win32",
+        "stockHost": "MacIntel",
+        "profiledHost": "Win32",
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "platform",
+        "genuine": "Windows",
+        "stockHost": "macOS",
+        "profiledHost": "Windows",
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "platformVersion",
+        "genuine": "19.0.0",
+        "stockHost": "26.6.2",
+        "profiledHost": "19.0.0",
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "architecture",
+        "genuine": "x86",
+        "stockHost": "arm",
+        "profiledHost": "x86",
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "bitness",
+        "genuine": "64",
+        "stockHost": "64",
+        "profiledHost": "64",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "brands.2.version",
+        "genuine": "158",
+        "stockHost": "158",
+        "profiledHost": "158",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "fullVersionList.2.version",
+        "genuine": "158.0.8127.89",
+        "stockHost": "158.0.8127.88",
+        "profiledHost": "158.0.8127.89",
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-touch",
+        "field": "maxTouchPoints",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "identity",
+        "probe": "identity-touch",
+        "field": "ontouchstart",
+        "genuine": false,
+        "stockHost": false,
+        "profiledHost": false,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-select-all-control",
+        "field": "start",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-select-all-control",
+        "field": "end",
+        "genuine": 22,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-select-all-control",
+        "field": "selected",
+        "genuine": "Alpha beta gamma delta",
+        "stockHost": "",
+        "profiledHost": "",
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-select-all-meta",
+        "field": "start",
+        "genuine": 22,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-select-all-meta",
+        "field": "end",
+        "genuine": 22,
+        "stockHost": 22,
+        "profiledHost": 22,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-select-all-meta",
+        "field": "selected",
+        "genuine": "",
+        "stockHost": "Alpha beta gamma delta",
+        "profiledHost": "Alpha beta gamma delta",
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-profile-modifier",
+        "field": "start",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-profile-modifier",
+        "field": "end",
+        "genuine": 22,
+        "stockHost": 22,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": false,
+        "verdict": "worsens"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-profile-modifier",
+        "field": "selected",
+        "genuine": "Alpha beta gamma delta",
+        "stockHost": "Alpha beta gamma delta",
+        "profiledHost": "",
+        "stockPass": true,
+        "profilePass": false,
+        "verdict": "worsens"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-copy-control",
+        "field": "pasted",
+        "genuine": "Clipboard sentinel control",
+        "stockHost": "",
+        "profiledHost": "",
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-copy-control",
+        "field": "events.0",
+        "genuine": "copy",
+        "stockHost": null,
+        "profiledHost": null,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-copy-control",
+        "field": "events.1",
+        "genuine": "paste",
+        "stockHost": null,
+        "profiledHost": null,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-copy-meta",
+        "field": "pasted",
+        "genuine": "",
+        "stockHost": "Clipboard sentinel meta",
+        "profiledHost": "Clipboard sentinel meta",
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-copy-meta",
+        "field": "events.0",
+        "genuine": null,
+        "stockHost": "copy",
+        "profiledHost": "copy",
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-copy-meta",
+        "field": "events.1",
+        "genuine": null,
+        "stockHost": "paste",
+        "profiledHost": "paste",
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-media-pointer",
+        "field": "(hover: hover)",
+        "genuine": true,
+        "stockHost": true,
+        "profiledHost": true,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-media-pointer",
+        "field": "(pointer: fine)",
+        "genuine": true,
+        "stockHost": true,
+        "profiledHost": true,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-media-pointer",
+        "field": "(any-pointer: coarse)",
+        "genuine": false,
+        "stockHost": false,
+        "profiledHost": false,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-media-preferences",
+        "field": "(prefers-color-scheme: light)",
+        "genuine": true,
+        "stockHost": true,
+        "profiledHost": true,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-media-preferences",
+        "field": "(prefers-color-scheme: dark)",
+        "genuine": false,
+        "stockHost": false,
+        "profiledHost": false,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "input",
+        "probe": "input-media-preferences",
+        "field": "(forced-colors: active)",
+        "genuine": false,
+        "stockHost": false,
+        "profiledHost": false,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-arial",
+        "field": "width",
+        "genuine": 524.328125,
+        "stockHost": 524.328125,
+        "profiledHost": 524.328125,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-arial",
+        "field": "height",
+        "genuine": 28,
+        "stockHost": 28,
+        "profiledHost": 28,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-helvetica",
+        "field": "width",
+        "genuine": 524.328125,
+        "stockHost": 526.703125,
+        "profiledHost": 526.703125,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-helvetica",
+        "field": "height",
+        "genuine": 28,
+        "stockHost": 28,
+        "profiledHost": 28,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-monospace",
+        "field": "width",
+        "genuine": 489.921875,
+        "stockHost": 492.140625,
+        "profiledHost": 489.921875,
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-monospace",
+        "field": "height",
+        "genuine": 27,
+        "stockHost": 28,
+        "profiledHost": 27,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-segoe-ui",
+        "field": "width",
+        "genuine": 519.21875,
+        "stockHost": 492.140625,
+        "profiledHost": 489.921875,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-segoe-ui",
+        "field": "height",
+        "genuine": 32,
+        "stockHost": 28,
+        "profiledHost": 27,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-system-ui",
+        "field": "width",
+        "genuine": 519.21875,
+        "stockHost": 517.78125,
+        "profiledHost": 517.78125,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-system-ui",
+        "field": "height",
+        "genuine": 32,
+        "stockHost": 28,
+        "profiledHost": 28,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-emoji",
+        "field": "width",
+        "genuine": 151.546875,
+        "stockHost": 111.96875,
+        "profiledHost": 111.96875,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "text",
+        "probe": "text-emoji",
+        "field": "height",
+        "genuine": 32,
+        "stockHost": 32,
+        "profiledHost": 32,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-button",
+        "field": "width",
+        "genuine": 111.59375,
+        "stockHost": 111.59375,
+        "profiledHost": 111.59375,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-select",
+        "field": "width",
+        "genuine": 127,
+        "stockHost": 123,
+        "profiledHost": 127,
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-date",
+        "field": "width",
+        "genuine": 116.328125,
+        "stockHost": 124.328125,
+        "profiledHost": 124.328125,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-text-input",
+        "field": "width",
+        "genuine": 177,
+        "stockHost": 153,
+        "profiledHost": 153,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-checkbox",
+        "field": "width",
+        "genuine": 13,
+        "stockHost": 13,
+        "profiledHost": 13,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-range",
+        "field": "width",
+        "genuine": 129,
+        "stockHost": 129,
+        "profiledHost": 129,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-scrollbar",
+        "field": "scrollbar",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-root-scrollbar",
+        "field": "gutter",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-date",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69.328125
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69.328125
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69.328125
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-date",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21.328125
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21.328125
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21.328125
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-date",
+        "field": "box.#control",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 116.328125,
+          "height": 21.328125
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 124.328125,
+          "height": 21.328125
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 124.328125,
+          "height": 21.328125
+        },
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-select",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 67
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 67
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 67
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-select",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 19
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 19
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 19
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-select",
+        "field": "box.#control",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 127,
+          "height": 19
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 123,
+          "height": 19
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 127,
+          "height": 19
+        },
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-text-input",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-text-input",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-text-input",
+        "field": "box.#control",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 177,
+          "height": 21
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 153,
+          "height": 21
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 153,
+          "height": 21
+        },
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-button",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-button",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-button",
+        "field": "box.#control",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 111.59375,
+          "height": 21
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 111.59375,
+          "height": 21
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 111.59375,
+          "height": 21
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-checkbox",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 68
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 68
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 68
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-checkbox",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 20
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 20
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 20
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-checkbox",
+        "field": "box.#control",
+        "genuine": {
+          "x": 28,
+          "y": 27,
+          "width": 13,
+          "height": 13
+        },
+        "stockHost": {
+          "x": 28,
+          "y": 27,
+          "width": 13,
+          "height": 13
+        },
+        "profiledHost": {
+          "x": 28,
+          "y": 27,
+          "width": 13,
+          "height": 13
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-range",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 70
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 70
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 70
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-range",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 22
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 22
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 22
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "windows",
+        "category": "layout",
+        "probe": "layout-range",
+        "field": "box.#control",
+        "genuine": {
+          "x": 26,
+          "y": 26,
+          "width": 129,
+          "height": 16
+        },
+        "stockHost": {
+          "x": 26,
+          "y": 26,
+          "width": 129,
+          "height": 16
+        },
+        "profiledHost": {
+          "x": 26,
+          "y": 26,
+          "width": 129,
+          "height": 16
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      }
+    ]
+  },
+  "macos": {
+    "target": "macos",
+    "genuine": {
+      "id": "158.0.8127.89",
+      "hostOs": "macos",
+      "osRelease": "25.6.0",
+      "architecture": "arm64",
+      "chromeVersion": "158.0.8127.89"
+    },
+    "stock": {
+      "id": "stock-macos",
+      "osRelease": "25.6.0",
+      "chromeVersion": "158.0.8127.88"
+    },
+    "profiled": {
+      "id": "macos-profile-macos",
+      "osRelease": "25.6.0",
+      "chromeVersion": "158.0.8127.88",
+      "profile": "macos"
+    },
+    "counts": {
+      "improves": 2,
+      "worsens": 0,
+      "unchanged": 67
+    },
+    "rows": [
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-user-agent",
+        "field": "userAgent",
+        "genuine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "stockHost": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "profiledHost": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-platform",
+        "field": "platform",
+        "genuine": "MacIntel",
+        "stockHost": "MacIntel",
+        "profiledHost": "MacIntel",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "platform",
+        "genuine": "macOS",
+        "stockHost": "macOS",
+        "profiledHost": "macOS",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "platformVersion",
+        "genuine": "26.7.2",
+        "stockHost": "26.6.2",
+        "profiledHost": "26.7.2",
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "architecture",
+        "genuine": "arm",
+        "stockHost": "arm",
+        "profiledHost": "arm",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "bitness",
+        "genuine": "64",
+        "stockHost": "64",
+        "profiledHost": "64",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "brands.2.version",
+        "genuine": "158",
+        "stockHost": "158",
+        "profiledHost": "158",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-client-hints",
+        "field": "fullVersionList.2.version",
+        "genuine": "158.0.8127.89",
+        "stockHost": "158.0.8127.88",
+        "profiledHost": "158.0.8127.89",
+        "stockPass": false,
+        "profilePass": true,
+        "verdict": "improves"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-touch",
+        "field": "maxTouchPoints",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "identity",
+        "probe": "identity-touch",
+        "field": "ontouchstart",
+        "genuine": false,
+        "stockHost": false,
+        "profiledHost": false,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-select-all-control",
+        "field": "start",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-select-all-control",
+        "field": "end",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-select-all-control",
+        "field": "selected",
+        "genuine": "",
+        "stockHost": "",
+        "profiledHost": "",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-select-all-meta",
+        "field": "start",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-select-all-meta",
+        "field": "end",
+        "genuine": 22,
+        "stockHost": 22,
+        "profiledHost": 22,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-select-all-meta",
+        "field": "selected",
+        "genuine": "Alpha beta gamma delta",
+        "stockHost": "Alpha beta gamma delta",
+        "profiledHost": "Alpha beta gamma delta",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-profile-modifier",
+        "field": "start",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-profile-modifier",
+        "field": "end",
+        "genuine": 22,
+        "stockHost": 22,
+        "profiledHost": 22,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-profile-modifier",
+        "field": "selected",
+        "genuine": "Alpha beta gamma delta",
+        "stockHost": "Alpha beta gamma delta",
+        "profiledHost": "Alpha beta gamma delta",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-copy-control",
+        "field": "pasted",
+        "genuine": "",
+        "stockHost": "",
+        "profiledHost": "",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-copy-control",
+        "field": "events.0",
+        "genuine": null,
+        "stockHost": null,
+        "profiledHost": null,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-copy-control",
+        "field": "events.1",
+        "genuine": null,
+        "stockHost": null,
+        "profiledHost": null,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-copy-meta",
+        "field": "pasted",
+        "genuine": "Clipboard sentinel meta",
+        "stockHost": "Clipboard sentinel meta",
+        "profiledHost": "Clipboard sentinel meta",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-copy-meta",
+        "field": "events.0",
+        "genuine": "copy",
+        "stockHost": "copy",
+        "profiledHost": "copy",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-copy-meta",
+        "field": "events.1",
+        "genuine": "paste",
+        "stockHost": "paste",
+        "profiledHost": "paste",
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-media-pointer",
+        "field": "(hover: hover)",
+        "genuine": true,
+        "stockHost": true,
+        "profiledHost": true,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-media-pointer",
+        "field": "(pointer: fine)",
+        "genuine": true,
+        "stockHost": true,
+        "profiledHost": true,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-media-pointer",
+        "field": "(any-pointer: coarse)",
+        "genuine": false,
+        "stockHost": false,
+        "profiledHost": false,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-media-preferences",
+        "field": "(prefers-color-scheme: light)",
+        "genuine": true,
+        "stockHost": true,
+        "profiledHost": true,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-media-preferences",
+        "field": "(prefers-color-scheme: dark)",
+        "genuine": false,
+        "stockHost": false,
+        "profiledHost": false,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "input",
+        "probe": "input-media-preferences",
+        "field": "(forced-colors: active)",
+        "genuine": false,
+        "stockHost": false,
+        "profiledHost": false,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-arial",
+        "field": "width",
+        "genuine": 524.328125,
+        "stockHost": 524.328125,
+        "profiledHost": 524.328125,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-arial",
+        "field": "height",
+        "genuine": 28,
+        "stockHost": 28,
+        "profiledHost": 28,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-helvetica",
+        "field": "width",
+        "genuine": 526.703125,
+        "stockHost": 526.703125,
+        "profiledHost": 526.703125,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-helvetica",
+        "field": "height",
+        "genuine": 28,
+        "stockHost": 28,
+        "profiledHost": 28,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-monospace",
+        "field": "width",
+        "genuine": 492.140625,
+        "stockHost": 492.140625,
+        "profiledHost": 492.140625,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-monospace",
+        "field": "height",
+        "genuine": 28,
+        "stockHost": 28,
+        "profiledHost": 28,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-segoe-ui",
+        "field": "width",
+        "genuine": 492.140625,
+        "stockHost": 492.140625,
+        "profiledHost": 492.140625,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-segoe-ui",
+        "field": "height",
+        "genuine": 28,
+        "stockHost": 28,
+        "profiledHost": 28,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-system-ui",
+        "field": "width",
+        "genuine": 517.78125,
+        "stockHost": 517.78125,
+        "profiledHost": 517.78125,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-system-ui",
+        "field": "height",
+        "genuine": 28,
+        "stockHost": 28,
+        "profiledHost": 28,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-emoji",
+        "field": "width",
+        "genuine": 111.96875,
+        "stockHost": 111.96875,
+        "profiledHost": 111.96875,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "text",
+        "probe": "text-emoji",
+        "field": "height",
+        "genuine": 32,
+        "stockHost": 32,
+        "profiledHost": 32,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-button",
+        "field": "width",
+        "genuine": 111.59375,
+        "stockHost": 111.59375,
+        "profiledHost": 111.59375,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-select",
+        "field": "width",
+        "genuine": 127,
+        "stockHost": 123,
+        "profiledHost": 123,
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-date",
+        "field": "width",
+        "genuine": 124.328125,
+        "stockHost": 124.328125,
+        "profiledHost": 124.328125,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-text-input",
+        "field": "width",
+        "genuine": 153,
+        "stockHost": 153,
+        "profiledHost": 153,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-checkbox",
+        "field": "width",
+        "genuine": 13,
+        "stockHost": 13,
+        "profiledHost": 13,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-range",
+        "field": "width",
+        "genuine": 129,
+        "stockHost": 129,
+        "profiledHost": 129,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-scrollbar",
+        "field": "scrollbar",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-root-scrollbar",
+        "field": "gutter",
+        "genuine": 0,
+        "stockHost": 0,
+        "profiledHost": 0,
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-date",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69.328125
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69.328125
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69.328125
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-date",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21.328125
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21.328125
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21.328125
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-date",
+        "field": "box.#control",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 124.328125,
+          "height": 21.328125
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 124.328125,
+          "height": 21.328125
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 124.328125,
+          "height": 21.328125
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-select",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 67
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 67
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 67
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-select",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 19
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 19
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 19
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-select",
+        "field": "box.#control",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 127,
+          "height": 19
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 123,
+          "height": 19
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 123,
+          "height": 19
+        },
+        "stockPass": false,
+        "profilePass": false,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-text-input",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-text-input",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-text-input",
+        "field": "box.#control",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 153,
+          "height": 21
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 153,
+          "height": 21
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 153,
+          "height": 21
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-button",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 69
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-button",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 21
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-button",
+        "field": "box.#control",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 111.59375,
+          "height": 21
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 111.59375,
+          "height": 21
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 111.59375,
+          "height": 21
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-checkbox",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 68
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 68
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 68
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-checkbox",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 20
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 20
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 20
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-checkbox",
+        "field": "box.#control",
+        "genuine": {
+          "x": 28,
+          "y": 27,
+          "width": 13,
+          "height": 13
+        },
+        "stockHost": {
+          "x": 28,
+          "y": 27,
+          "width": 13,
+          "height": 13
+        },
+        "profiledHost": {
+          "x": 28,
+          "y": 27,
+          "width": 13,
+          "height": 13
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-range",
+        "field": "box.0:html",
+        "genuine": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 70
+        },
+        "stockHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 70
+        },
+        "profiledHost": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 70
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-range",
+        "field": "box.7:body",
+        "genuine": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 22
+        },
+        "stockHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 22
+        },
+        "profiledHost": {
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 22
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      },
+      {
+        "target": "macos",
+        "category": "layout",
+        "probe": "layout-range",
+        "field": "box.#control",
+        "genuine": {
+          "x": 26,
+          "y": 26,
+          "width": 129,
+          "height": 16
+        },
+        "stockHost": {
+          "x": 26,
+          "y": 26,
+          "width": 129,
+          "height": 16
+        },
+        "profiledHost": {
+          "x": 26,
+          "y": 26,
+          "width": 129,
+          "height": 16
+        },
+        "stockPass": true,
+        "profilePass": true,
+        "verdict": "unchanged"
+      }
+    ]
+  }
+}

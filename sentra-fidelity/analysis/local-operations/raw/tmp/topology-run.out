@@ -1,0 +1,416 @@
+{
+  "path": "/Users/user/dev/personal/sentra/sentra-fidelity/analysis/local-operations/raw/topology-2026-11-28T16-32-49.958Z.json",
+  "summary": {
+    "startedAt": "2026-11-28T16:32:49.958Z",
+    "endedAt": "2026-11-28T16:32:49.958Z",
+    "tier": 4,
+    "reps": 5,
+    "profileMix": [
+      "desktop-baseline",
+      "mobile-layout",
+      "slow-connection",
+      "service-failure",
+      "impatient-user"
+    ],
+    "hostAtStart": {
+      "at": "2026-11-28T16:32:39.289Z",
+      "loadAverage": [
+        4.2998046875,
+        3.55908203125,
+        3.33642578125
+      ],
+      "freeMiB": 61.6,
+      "inactiveMiB": 2820,
+      "purgeableMiB": 0,
+      "reclaimableMiB": 2905.6,
+      "compressedMiB": 7400.4,
+      "swapUsedMiB": 3076.44,
+      "developerChromeProcesses": 25,
+      "topCpu": [
+        {
+          "pid": 49371,
+          "cpu": 84.8,
+          "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+        },
+        {
+          "pid": 72788,
+          "cpu": 24.8,
+          "command": "top"
+        },
+        {
+          "pid": 472,
+          "cpu": 12.5,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        },
+        {
+          "pid": 166,
+          "cpu": 6.7,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 23355,
+          "cpu": 4.4,
+          "command": "/Applications/Stats.app/Contents/MacOS/Stats"
+        }
+      ]
+    },
+    "hostAtEnd": {
+      "at": "2026-11-28T16:32:49.930Z",
+      "loadAverage": [
+        4.09912109375,
+        3.5400390625,
+        3.33154296875
+      ],
+      "freeMiB": 422.5,
+      "inactiveMiB": 2214.2,
+      "purgeableMiB": 0.3,
+      "reclaimableMiB": 2845.7,
+      "compressedMiB": 7809.1,
+      "swapUsedMiB": 3213.31,
+      "developerChromeProcesses": 25,
+      "topCpu": [
+        {
+          "pid": 5648,
+          "cpu": 78.7,
+          "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+        },
+        {
+          "pid": 472,
+          "cpu": 13.6,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        },
+        {
+          "pid": 30151,
+          "cpu": 13.5,
+          "command": "/System/Applications/FindMy.app/Contents/PlugIns/FindMyWidgetItems.appex/Contents/MacOS/FindMyWidgetItems"
+        },
+        {
+          "pid": 49371,
+          "cpu": 9.4,
+          "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+        },
+        {
+          "pid": 166,
+          "cpu": 8.7,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        }
+      ]
+    },
+    "shared": {
+      "arm": "shared",
+      "reps": 5,
+      "wallMs": {
+        "n": 5,
+        "min": 460,
+        "median": 483,
+        "mean": 553,
+        "p95": 864,
+        "max": 864,
+        "cv": 28.2
+      },
+      "executionP50Ms": {
+        "n": 5,
+        "min": 271.1,
+        "median": 286.7,
+        "mean": 302.3,
+        "p95": 371.8,
+        "max": 371.8,
+        "cv": 12
+      },
+      "executions": {
+        "n": 20,
+        "min": 242.9,
+        "median": 286.8,
+        "mean": 297.5,
+        "p95": 372,
+        "max": 372,
+        "cv": 13.7
+      },
+      "launches": null,
+      "peakRssMiB": {
+        "n": 5,
+        "min": 1131.7,
+        "median": 1169.9,
+        "mean": 1159.4,
+        "p95": 1184.7,
+        "max": 1184.7,
+        "cv": 2
+      },
+      "meanCpuPercent": {
+        "n": 5,
+        "min": 157.4,
+        "median": 225.7,
+        "mean": 214.1,
+        "p95": 235.7,
+        "max": 235.7,
+        "cv": 13.4
+      },
+      "peakIntervalCpuPercent": {
+        "n": 5,
+        "min": 220.4,
+        "median": 304.3,
+        "mean": 289.6,
+        "p95": 311.5,
+        "max": 311.5,
+        "cv": 12
+      },
+      "engineBrowsersStarted": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "peakContexts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "peakPages": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "minReclaimableMiB": {
+        "n": 5,
+        "min": 2688.2,
+        "median": 2715.1,
+        "mean": 2737.9,
+        "p95": 2808.8,
+        "max": 2808.8,
+        "cv": 1.7
+      },
+      "failures": [],
+      "throughputPerSecond": [
+        4.6,
+        8.3,
+        8.7,
+        8.5,
+        8.2
+      ]
+    },
+    "separate": {
+      "arm": "separate",
+      "reps": 5,
+      "wallMs": {
+        "n": 5,
+        "min": 532,
+        "median": 585,
+        "mean": 571.2,
+        "p95": 597,
+        "max": 597,
+        "cv": 4.3
+      },
+      "executionP50Ms": {
+        "n": 5,
+        "min": 246.8,
+        "median": 271.6,
+        "mean": 271.5,
+        "p95": 286.5,
+        "max": 286.5,
+        "cv": 5.4
+      },
+      "executions": {
+        "n": 20,
+        "min": 225.8,
+        "median": 271.6,
+        "mean": 268.6,
+        "p95": 301.8,
+        "max": 301.8,
+        "cv": 7.1
+      },
+      "launches": {
+        "n": 20,
+        "min": 84.9,
+        "median": 92.3,
+        "mean": 91.7,
+        "p95": 110.8,
+        "max": 110.8,
+        "cv": 6.1
+      },
+      "peakRssMiB": {
+        "n": 5,
+        "min": 1614.9,
+        "median": 1657.4,
+        "mean": 1651.7,
+        "p95": 1669.7,
+        "max": 1669.7,
+        "cv": 1.2
+      },
+      "meanCpuPercent": {
+        "n": 5,
+        "min": 236,
+        "median": 244.6,
+        "mean": 249.8,
+        "p95": 266.9,
+        "max": 266.9,
+        "cv": 5
+      },
+      "peakIntervalCpuPercent": {
+        "n": 5,
+        "min": 392.9,
+        "median": 540,
+        "mean": 537.9,
+        "p95": 649.5,
+        "max": 649.5,
+        "cv": 16.2
+      },
+      "engineBrowsersStarted": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "peakContexts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "peakPages": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "minReclaimableMiB": {
+        "n": 5,
+        "min": 2636.6,
+        "median": 2664.4,
+        "mean": 2675.6,
+        "p95": 2721.2,
+        "max": 2721.2,
+        "cv": 1.2
+      },
+      "failures": [],
+      "throughputPerSecond": [
+        6.8,
+        7.5,
+        6.8,
+        6.7,
+        7.2
+      ]
+    },
+    "leftovers": [
+      {
+        "arm": "shared",
+        "rep": 1,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 1,
+        "leftover": 0
+      },
+      {
+        "arm": "shared",
+        "rep": 2,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 2,
+        "leftover": 0
+      },
+      {
+        "arm": "shared",
+        "rep": 3,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 3,
+        "leftover": 0
+      },
+      {
+        "arm": "shared",
+        "rep": 4,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 4,
+        "leftover": 0
+      },
+      {
+        "arm": "shared",
+        "rep": 5,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 5,
+        "leftover": 0
+      }
+    ],
+    "load": [
+      {
+        "arm": "shared",
+        "rep": 1,
+        "before": 4.3,
+        "after": 4.3
+      },
+      {
+        "arm": "separate",
+        "rep": 1,
+        "before": 4.3,
+        "after": 4.3
+      },
+      {
+        "arm": "shared",
+        "rep": 2,
+        "before": 4.3,
+        "after": 4.3
+      },
+      {
+        "arm": "separate",
+        "rep": 2,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "shared",
+        "rep": 3,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "separate",
+        "rep": 3,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "shared",
+        "rep": 4,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "separate",
+        "rep": 4,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "shared",
+        "rep": 5,
+        "before": 4.1,
+        "after": 4.1
+      },
+      {
+        "arm": "separate",
+        "rep": 5,
+        "before": 4.1,
+        "after": 4.1
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "activeManifestSha256": "b647c76ea4849f711606627946d3a2e22f666ed24076d2f1c7ee8fd768a21b40",
+  "activeRegistration": "2026-11-28T16:04:05.763Z",
+  "originalRegistration": "2026-11-28T16:02:08.867Z",
+  "corpusAndProfileComparison": [
+    {
+      "file": "config/macos-identity.json",
+      "unchanged": true
+    },
+    {
+      "file": "config/macos.json",
+      "unchanged": true
+    },
+    {
+      "file": "config/windows-identity.json",
+      "unchanged": true
+    },
+    {
+      "file": "config/windows.json",
+      "unchanged": true
+    },
+    {
+      "file": "fixtures/pages.json",
+      "unchanged": true
+    },
+    {
+      "file": "fixtures/private.json",
+      "unchanged": true
+    },
+    {
+      "file": "fixtures/public.json",
+      "unchanged": true
+    }
+  ],
+  "allCorpusAndProfileInputsUnchanged": true,
+  "changedInputs": [
+    "PROTOCOL.md",
+    "src/detector.ts",
+    "src/report.ts",
+    "src/run.ts"
+  ],
+  "priorFailure": {
+    "attempts": 180,
+    "infrastructureErrors": 180,
+    "usableObservations": 0,
+    "candidateExecutionsBeforeCorrection": 0,
+    "priorProcessExitCode": 0,
+    "note": "Original harness returned success despite per-case infrastructure failures. V2 exits nonzero when any such failures occur. Raw original output retained; no results were edited."
+  },
+  "blinding": "API-level data separation only: detector receives public workflow and browser observations; no private imports. Same Node process and same author, no secure sandbox or external reviewer. No production model agent was run.",
+  "coverageCorrections": [
+    "SYN-17 is application primary-modifier mapping, not proof of native OS keyboard implementation.",
+    "Clean control titled Enabled notification saved actually tests a second valid-email input, as its frozen public workflow shows. There are 10 clean cases but some share workflow templates.",
+    "The clean-layout private oracle returns true by construction; both actual clean layout screenshots were also inspected manually and generic geometry checks return no alarms."
+  ],
+  "noProfileTuning": true
+}

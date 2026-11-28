@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>fonts</title>
+<style>
+ body{margin:0;padding:16px;background:#fff;color:#000;font:16px/1.4 monospace}
+ .wrap{width:220px;border:0;margin:0;padding:0}
+</style></head><body>
+<div id="wrap-system" class="wrap" style="font-family:system-ui"></div>
+<div id="wrap-segoe" class="wrap" style="font-family:'Segoe UI'"></div>
+<div id="wrap-arial" class="wrap" style="font-family:Arial"></div>
+<div id="wrap-sans" class="wrap" style="font-family:sans-serif"></div>
+<script>
+const SAMPLE = "Hamburgefontsiv 0123456789 WWW iii caf\u00e9 \u03a9 \u0416";
+const WRAP_TEXT = "The quick brown fox jumps over the lazy dog while a slow red panda watches";
+const EMOJI = ["\u{1F600}", "\u{1F469}\u{1F3FD}\u200D\u{1F4BB}", "\u{1F3F3}\uFE0F\u200D\u{1F308}", "\u2764\uFE0F"];
+// Quoted so that a two-word family is not silently dropped as invalid CSS.
+const PROBE_FAMILIES = ["system-ui","-apple-system","ui-sans-serif","ui-serif","ui-monospace","sans-serif","serif","monospace","cursive","fantasy","Segoe UI","Arial","Helvetica","Times New Roman","Times","Courier New","Menlo","Consolas","Segoe UI Emoji","Apple Color Emoji","__sentra_missing_font__"];
+const CHECK_NAMES = ["Segoe UI","Arial","Helvetica","Times New Roman","Courier New","Menlo","Consolas","Segoe UI Emoji","Apple Color Emoji","__sentra_missing_font__"];
+function css(name){ return /^[a-zA-Z][a-zA-Z0-9-]*$/.test(name) ? name : "'" + name + "'"; }
+function canvas(){ const c = document.createElement("canvas"); return c.getContext("2d"); }
+function measure(ctx,family,text,size){ ctx.font = size + "px " + css(family); const m = ctx.measureText(text); return { family, width:m.width, ascent:m.actualBoundingBoxAscent, descent:m.actualBoundingBoxDescent, appliedFont:ctx.font }; }
+function spanMeasure(family,text,size){
+  const element = document.createElement("span");
+  element.style.cssText = "position:absolute;display:inline-block;white-space:pre;font:" + size + "px " + css(family);
+  element.textContent = text;
+  document.body.append(element);
+  const rect = element.getBoundingClientRect();
+  const font = getComputedStyle(element).fontFamily;
+  element.remove();
+  return { family, width:rect.width, height:rect.height, computedFont:font };
+}
+window.__probe = async () => {
+  await document.fonts.ready;
+  const ctx = canvas();
+  const at32 = {};
+  for (const family of PROBE_FAMILIES) at32[family] = measure(ctx, family, SAMPLE, 32);
+  const spans = {};
+  for (const family of ["system-ui","sans-serif","serif","monospace","Segoe UI","Arial","Times New Roman","__sentra_missing_font__"]) spans[family] = spanMeasure(family, SAMPLE, 32);
+  const emoji = EMOJI.map(glyph => ({ glyph, ...measure(ctx, "system-ui", glyph, 32) }));
+  const available = {};
+  for (const name of CHECK_NAMES) available[name] = document.fonts.check("32px '" + name + "'");
+  const wrap = {};
+  for (const key of ["system","segoe","arial","sans"]) {
+    const element = document.getElementById("wrap-" + key);
+    element.textContent = WRAP_TEXT;
+    wrap[key] = { family:getComputedStyle(element).fontFamily, clientWidth:element.clientWidth, scrollHeight:element.scrollHeight, height:element.getBoundingClientRect().height };
+  }
+  return { sample:SAMPLE, bodyFont:getComputedStyle(document.body).fontFamily, at32, spans, emoji, available, wrap };
+};
+</script>
+</body></html>

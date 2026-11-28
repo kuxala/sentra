@@ -1,0 +1,3114 @@
+{
+  "calibrationHash": "83592e1580e2d81f131e0a1f514ecc0d1b735784f973a2980b5a1c362dd4495e",
+  "layoutTextAnalysis": {
+    "totalLayoutFailures": 17,
+    "failuresInTextProbes": 8,
+    "failuresWithMatchedText": 10,
+    "failuresWithDifferentText": 4,
+    "failuresWithoutComparableText": 3,
+    "matchedTextBoxes": {
+      "passed": 69,
+      "total": 79,
+      "score": 87.34177215189874
+    },
+    "differentTextBoxes": {
+      "passed": 2,
+      "total": 6,
+      "score": 33.333333333333336
+    },
+    "detail": [
+      {
+        "probe": "identity-client-hints",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-client-hints",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-client-hints",
+        "element": "8:p",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-platform",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-platform",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-platform",
+        "element": "8:p",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-touch",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-touch",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-touch",
+        "element": "8:p",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-user-agent",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-user-agent",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "identity-user-agent",
+        "element": "8:p",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-copy-control",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-copy-control",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-copy-control",
+        "element": "#source",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "input-copy-control",
+        "element": "#destination",
+        "textMatches": null,
+        "layoutMatches": false
+      },
+      {
+        "probe": "input-copy-control",
+        "element": "10:p",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-copy-meta",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-copy-meta",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-copy-meta",
+        "element": "#source",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "input-copy-meta",
+        "element": "#destination",
+        "textMatches": null,
+        "layoutMatches": false
+      },
+      {
+        "probe": "input-copy-meta",
+        "element": "10:p",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-media-pointer",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-media-pointer",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-media-pointer",
+        "element": "8:p",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-media-preferences",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-media-preferences",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-media-preferences",
+        "element": "8:p",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-pointer-events",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-pointer-events",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-pointer-events",
+        "element": "#target",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-profile-modifier",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-profile-modifier",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-profile-modifier",
+        "element": "#editor",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "input-profile-modifier",
+        "element": "#result",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-select-all-control",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-select-all-control",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-select-all-control",
+        "element": "#editor",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "input-select-all-control",
+        "element": "#result",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-select-all-meta",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-select-all-meta",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "input-select-all-meta",
+        "element": "#editor",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "input-select-all-meta",
+        "element": "#result",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-button",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-button",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-button",
+        "element": "#control",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-checkbox",
+        "element": "0:html",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-checkbox",
+        "element": "7:body",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-checkbox",
+        "element": "#control",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-date",
+        "element": "0:html",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-date",
+        "element": "7:body",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-date",
+        "element": "#control",
+        "textMatches": null,
+        "layoutMatches": false
+      },
+      {
+        "probe": "layout-default-spacing",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-default-spacing",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-default-spacing",
+        "element": "#heading",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-default-spacing",
+        "element": "#paragraph",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-default-spacing",
+        "element": "#list",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-default-spacing",
+        "element": "11:li",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-default-spacing",
+        "element": "12:li",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-line-height",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-line-height",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-line-height",
+        "element": "#normal",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-line-height",
+        "element": "#paragraph",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-range",
+        "element": "0:html",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-range",
+        "element": "7:body",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-range",
+        "element": "#control",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-root-scrollbar",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-root-scrollbar",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-root-scrollbar",
+        "element": "8:div",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-root-scrollbar",
+        "element": "#width",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-scrollbar",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-scrollbar",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-scrollbar",
+        "element": "#scroll",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-scrollbar",
+        "element": "#content",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-select",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-select",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-select",
+        "element": "#control",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-text-input",
+        "element": "0:html",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-text-input",
+        "element": "7:body",
+        "textMatches": null,
+        "layoutMatches": true
+      },
+      {
+        "probe": "layout-text-input",
+        "element": "#control",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "text-arial",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-arial",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-arial",
+        "element": "#sample",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-emoji",
+        "element": "0:html",
+        "textMatches": false,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-emoji",
+        "element": "7:body",
+        "textMatches": false,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-emoji",
+        "element": "#sample",
+        "textMatches": false,
+        "layoutMatches": false
+      },
+      {
+        "probe": "text-helvetica",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-helvetica",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-helvetica",
+        "element": "#sample",
+        "textMatches": false,
+        "layoutMatches": false
+      },
+      {
+        "probe": "text-monospace",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-monospace",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-monospace",
+        "element": "#sample",
+        "textMatches": true,
+        "layoutMatches": true
+      },
+      {
+        "probe": "text-segoe-ui",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "text-segoe-ui",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "text-segoe-ui",
+        "element": "#sample",
+        "textMatches": false,
+        "layoutMatches": false
+      },
+      {
+        "probe": "text-system-ui",
+        "element": "0:html",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "text-system-ui",
+        "element": "7:body",
+        "textMatches": true,
+        "layoutMatches": false
+      },
+      {
+        "probe": "text-system-ui",
+        "element": "#sample",
+        "textMatches": false,
+        "layoutMatches": false
+      }
+    ],
+    "interpretation": "Conditional association, not causal attribution: text-match means identical content and canvas width/ink height within 1 CSS pixel. Scores are never summed. Font-linked and non-text geometry failures may overlap."
+  },
+  "comparison": {
+    "host": "macos",
+    "profile": "windows",
+    "unprofiledRun": "/Users/user/dev/personal/sentra/sentra-fidelity/analysis/compatibility-boundaries/evidence/official-suite28/stock-macos",
+    "realVsRealRun": "/Users/user/dev/personal/sentra/sentra-fidelity/reference-ceilings/windows/158.0.8127.89",
+    "categories": {
+      "layout": {
+        "unprofiled": {
+          "passed": 79,
+          "total": 98,
+          "score": 80.61224489795919
+        },
+        "profiled": {
+          "passed": 81,
+          "total": 98,
+          "score": 82.65306122448979
+        },
+        "realVsReal": {
+          "passed": 98,
+          "total": 98,
+          "score": 100
+        },
+        "gainPercentagePoints": 2.040816326530603
+      },
+      "text": {
+        "unprofiled": {
+          "passed": 5,
+          "total": 12,
+          "score": 41.666666666666664
+        },
+        "profiled": {
+          "passed": 6,
+          "total": 12,
+          "score": 50
+        },
+        "realVsReal": {
+          "passed": 12,
+          "total": 12,
+          "score": 100
+        },
+        "gainPercentagePoints": 8.333333333333336
+      },
+      "pixels": {
+        "unprofiled": {
+          "passed": 1,
+          "total": 28,
+          "score": 3.5714285714285716
+        },
+        "profiled": {
+          "passed": 1,
+          "total": 28,
+          "score": 3.5714285714285716
+        },
+        "realVsReal": {
+          "passed": 28,
+          "total": 28,
+          "score": 100
+        },
+        "gainPercentagePoints": 0
+      },
+      "identity": {
+        "unprofiled": {
+          "passed": 17,
+          "total": 24,
+          "score": 70.83333333333333
+        },
+        "profiled": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "realVsReal": {
+          "passed": 24,
+          "total": 24,
+          "score": 100
+        },
+        "gainPercentagePoints": 29.16666666666667
+      },
+      "input": {
+        "unprofiled": {
+          "passed": 31,
+          "total": 43,
+          "score": 72.09302325581395
+        },
+        "profiled": {
+          "passed": 29,
+          "total": 43,
+          "score": 67.44186046511628
+        },
+        "realVsReal": {
+          "passed": 40,
+          "total": 40,
+          "score": 100
+        },
+        "gainPercentagePoints": -4.6511627906976685
+      }
+    }
+  },
+  "baseline": "/Users/user/dev/personal/sentra/sentra-fidelity/reference-baselines/windows/158.0.8127.89",
+  "actual": "/Users/user/dev/personal/sentra/sentra-fidelity/analysis/compatibility-boundaries/evidence/official-suite28/windows-profile-macos",
+  "baselineOs": "windows",
+  "actualOs": "macos",
+  "chromeMajor": 158,
+  "versions": [
+    "158.0.8127.89",
+    "158.0.8127.88"
+  ],
+  "thresholds": {
+    "boxToleranceCssPx": 1,
+    "textToleranceCssPx": 1,
+    "perceptualYiqThreshold": 0.1,
+    "noiseMarginPixels": 1
+  },
+  "categories": {
+    "layout": {
+      "passed": 81,
+      "total": 98,
+      "score": 82.65306122448979
+    },
+    "text": {
+      "passed": 6,
+      "total": 12,
+      "score": 50
+    },
+    "pixels": {
+      "passed": 1,
+      "total": 28,
+      "score": 3.5714285714285716
+    },
+    "identity": {
+      "passed": 24,
+      "total": 24,
+      "score": 100
+    },
+    "input": {
+      "passed": 29,
+      "total": 43,
+      "score": 67.44186046511628
+    }
+  },
+  "mismatches": [
+    {
+      "category": "pixels",
+      "probe": "identity-client-hints",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 729,
+        "differentShare": 0.0006328125,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "identity-platform",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 596,
+        "differentShare": 0.0005173611111111111,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "identity-touch",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 480,
+        "differentShare": 0.0004166666666666667,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "identity-user-agent",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 637,
+        "differentShare": 0.0005529513888888888,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-copy-control",
+      "field": "box.#source",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "layout",
+      "probe": "input-copy-control",
+      "field": "box.#destination",
+      "expected": {
+        "x": 201,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 177,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-control",
+      "field": "pasted",
+      "expected": "Clipboard sentinel control",
+      "actual": "",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-control",
+      "field": "events.0",
+      "expected": "copy",
+      "actual": null,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-control",
+      "field": "events.1",
+      "expected": "paste",
+      "actual": null,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-control",
+      "field": "events",
+      "expected": null,
+      "actual": [],
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-copy-control",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3363,
+        "differentShare": 0.002919270833333333,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-copy-meta",
+      "field": "box.#source",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "layout",
+      "probe": "input-copy-meta",
+      "field": "box.#destination",
+      "expected": {
+        "x": 201,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 177,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-meta",
+      "field": "pasted",
+      "expected": "",
+      "actual": "Clipboard sentinel meta",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-meta",
+      "field": "events",
+      "expected": [],
+      "actual": null,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-meta",
+      "field": "events.0",
+      "expected": null,
+      "actual": "copy",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-meta",
+      "field": "events.1",
+      "expected": null,
+      "actual": "paste",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-copy-meta",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3301,
+        "differentShare": 0.0028654513888888887,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-media-pointer",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 748,
+        "differentShare": 0.0006493055555555555,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-media-preferences",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 847,
+        "differentShare": 0.0007352430555555556,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-pointer-events",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 374,
+        "differentShare": 0.00032465277777777776,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-profile-modifier",
+      "field": "box.#editor",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-profile-modifier",
+      "field": "end",
+      "expected": 22,
+      "actual": 0,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-profile-modifier",
+      "field": "selected",
+      "expected": "Alpha beta gamma delta",
+      "actual": "",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-profile-modifier",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3649,
+        "differentShare": 0.003167534722222222,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-select-all-control",
+      "field": "box.#editor",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-select-all-control",
+      "field": "end",
+      "expected": 22,
+      "actual": 0,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-select-all-control",
+      "field": "selected",
+      "expected": "Alpha beta gamma delta",
+      "actual": "",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-select-all-control",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3649,
+        "differentShare": 0.003167534722222222,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-select-all-meta",
+      "field": "box.#editor",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-select-all-meta",
+      "field": "start",
+      "expected": 22,
+      "actual": 0,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-select-all-meta",
+      "field": "selected",
+      "expected": "",
+      "actual": "Alpha beta gamma delta",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-select-all-meta",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3361,
+        "differentShare": 0.0029175347222222224,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-button",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 467,
+        "differentShare": 0.00040538194444444443,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-checkbox",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2,
+        "differentShare": 0.0000017361111111111112,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "layout-date",
+      "field": "box.#control",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 116.328125,
+        "height": 21.328125
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 124.328125,
+        "height": 21.328125
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "layout",
+      "probe": "layout-date",
+      "field": "width",
+      "expected": 116.328125,
+      "actual": 124.328125,
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-date",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 648,
+        "differentShare": 0.0005625,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-default-spacing",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2247,
+        "differentShare": 0.0019505208333333334,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-line-height",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2439,
+        "differentShare": 0.0021171875,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-root-scrollbar",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 828,
+        "differentShare": 0.00071875,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-scrollbar",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 526,
+        "differentShare": 0.0004565972222222222,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-select",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 492,
+        "differentShare": 0.00042708333333333335,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "layout-text-input",
+      "field": "box.#control",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "layout",
+      "probe": "layout-text-input",
+      "field": "width",
+      "expected": 177,
+      "actual": 153,
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-text-input",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 489,
+        "differentShare": 0.00042447916666666665,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-arial",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2762,
+        "differentShare": 0.0023975694444444444,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "text-emoji",
+      "field": "box.#sample",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 151.546875,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 111.96875,
+        "height": 32
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-emoji",
+      "field": "width",
+      "expected": 151.546875,
+      "actual": 111.96875,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-emoji",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2237,
+        "differentShare": 0.0019418402777777778,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "text-helvetica",
+      "field": "box.#sample",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 524.328125,
+        "height": 28
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 526.703125,
+        "height": 28
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-helvetica",
+      "field": "width",
+      "expected": 524.328125,
+      "actual": 526.703125,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-helvetica",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3023,
+        "differentShare": 0.0026241319444444446,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-monospace",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2566,
+        "differentShare": 0.0022274305555555554,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "text-segoe-ui",
+      "field": "box.0:html",
+      "expected": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 80
+      },
+      "actual": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 75
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "layout",
+      "probe": "text-segoe-ui",
+      "field": "box.7:body",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 1232,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 1232,
+        "height": 27
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "layout",
+      "probe": "text-segoe-ui",
+      "field": "box.#sample",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 519.21875,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 489.921875,
+        "height": 27
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-segoe-ui",
+      "field": "width",
+      "expected": 519.21875,
+      "actual": 489.921875,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-segoe-ui",
+      "field": "height",
+      "expected": 32,
+      "actual": 27,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-segoe-ui",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 5594,
+        "differentShare": 0.0048559027777777776,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "text-system-ui",
+      "field": "box.0:html",
+      "expected": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 80
+      },
+      "actual": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 76
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "layout",
+      "probe": "text-system-ui",
+      "field": "box.7:body",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 1232,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 1232,
+        "height": 28
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "layout",
+      "probe": "text-system-ui",
+      "field": "box.#sample",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 519.21875,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 517.78125,
+        "height": 28
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-system-ui",
+      "field": "width",
+      "expected": 519.21875,
+      "actual": 517.78125,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-system-ui",
+      "field": "height",
+      "expected": 32,
+      "actual": 28,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-system-ui",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 5855,
+        "differentShare": 0.005082465277777778,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    }
+  ],
+  "pixels": [
+    {
+      "probe": "identity-client-hints",
+      "differentShare": 0.0006328125,
+      "differentPixels": 729,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/identity-client-hints-expected.png",
+      "actual": "images/identity-client-hints-actual.png",
+      "diff": "images/identity-client-hints-diff.png"
+    },
+    {
+      "probe": "identity-platform",
+      "differentShare": 0.0005173611111111111,
+      "differentPixels": 596,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/identity-platform-expected.png",
+      "actual": "images/identity-platform-actual.png",
+      "diff": "images/identity-platform-diff.png"
+    },
+    {
+      "probe": "identity-touch",
+      "differentShare": 0.0004166666666666667,
+      "differentPixels": 480,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/identity-touch-expected.png",
+      "actual": "images/identity-touch-actual.png",
+      "diff": "images/identity-touch-diff.png"
+    },
+    {
+      "probe": "identity-user-agent",
+      "differentShare": 0.0005529513888888888,
+      "differentPixels": 637,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/identity-user-agent-expected.png",
+      "actual": "images/identity-user-agent-actual.png",
+      "diff": "images/identity-user-agent-diff.png"
+    },
+    {
+      "probe": "input-copy-control",
+      "differentShare": 0.002919270833333333,
+      "differentPixels": 3363,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/input-copy-control-expected.png",
+      "actual": "images/input-copy-control-actual.png",
+      "diff": "images/input-copy-control-diff.png"
+    },
+    {
+      "probe": "input-copy-meta",
+      "differentShare": 0.0028654513888888887,
+      "differentPixels": 3301,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/input-copy-meta-expected.png",
+      "actual": "images/input-copy-meta-actual.png",
+      "diff": "images/input-copy-meta-diff.png"
+    },
+    {
+      "probe": "input-media-pointer",
+      "differentShare": 0.0006493055555555555,
+      "differentPixels": 748,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/input-media-pointer-expected.png",
+      "actual": "images/input-media-pointer-actual.png",
+      "diff": "images/input-media-pointer-diff.png"
+    },
+    {
+      "probe": "input-media-preferences",
+      "differentShare": 0.0007352430555555556,
+      "differentPixels": 847,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/input-media-preferences-expected.png",
+      "actual": "images/input-media-preferences-actual.png",
+      "diff": "images/input-media-preferences-diff.png"
+    },
+    {
+      "probe": "input-pointer-events",
+      "differentShare": 0.00032465277777777776,
+      "differentPixels": 374,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/input-pointer-events-expected.png",
+      "actual": "images/input-pointer-events-actual.png",
+      "diff": "images/input-pointer-events-diff.png"
+    },
+    {
+      "probe": "input-profile-modifier",
+      "differentShare": 0.003167534722222222,
+      "differentPixels": 3649,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/input-profile-modifier-expected.png",
+      "actual": "images/input-profile-modifier-actual.png",
+      "diff": "images/input-profile-modifier-diff.png"
+    },
+    {
+      "probe": "input-select-all-control",
+      "differentShare": 0.003167534722222222,
+      "differentPixels": 3649,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/input-select-all-control-expected.png",
+      "actual": "images/input-select-all-control-actual.png",
+      "diff": "images/input-select-all-control-diff.png"
+    },
+    {
+      "probe": "input-select-all-meta",
+      "differentShare": 0.0029175347222222224,
+      "differentPixels": 3361,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/input-select-all-meta-expected.png",
+      "actual": "images/input-select-all-meta-actual.png",
+      "diff": "images/input-select-all-meta-diff.png"
+    },
+    {
+      "probe": "layout-button",
+      "differentShare": 0.00040538194444444443,
+      "differentPixels": 467,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-button-expected.png",
+      "actual": "images/layout-button-actual.png",
+      "diff": "images/layout-button-diff.png"
+    },
+    {
+      "probe": "layout-checkbox",
+      "differentShare": 0.0000017361111111111112,
+      "differentPixels": 2,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-checkbox-expected.png",
+      "actual": "images/layout-checkbox-actual.png",
+      "diff": "images/layout-checkbox-diff.png"
+    },
+    {
+      "probe": "layout-date",
+      "differentShare": 0.0005625,
+      "differentPixels": 648,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-date-expected.png",
+      "actual": "images/layout-date-actual.png",
+      "diff": "images/layout-date-diff.png"
+    },
+    {
+      "probe": "layout-default-spacing",
+      "differentShare": 0.0019505208333333334,
+      "differentPixels": 2247,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-default-spacing-expected.png",
+      "actual": "images/layout-default-spacing-actual.png",
+      "diff": "images/layout-default-spacing-diff.png"
+    },
+    {
+      "probe": "layout-line-height",
+      "differentShare": 0.0021171875,
+      "differentPixels": 2439,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-line-height-expected.png",
+      "actual": "images/layout-line-height-actual.png",
+      "diff": "images/layout-line-height-diff.png"
+    },
+    {
+      "probe": "layout-range",
+      "differentShare": 8.680555555555556e-7,
+      "differentPixels": 1,
+      "allowedDifferentPixels": 1,
+      "passed": true,
+      "baseline": "images/layout-range-expected.png",
+      "actual": "images/layout-range-actual.png",
+      "diff": "images/layout-range-diff.png"
+    },
+    {
+      "probe": "layout-root-scrollbar",
+      "differentShare": 0.00071875,
+      "differentPixels": 828,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-root-scrollbar-expected.png",
+      "actual": "images/layout-root-scrollbar-actual.png",
+      "diff": "images/layout-root-scrollbar-diff.png"
+    },
+    {
+      "probe": "layout-scrollbar",
+      "differentShare": 0.0004565972222222222,
+      "differentPixels": 526,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-scrollbar-expected.png",
+      "actual": "images/layout-scrollbar-actual.png",
+      "diff": "images/layout-scrollbar-diff.png"
+    },
+    {
+      "probe": "layout-select",
+      "differentShare": 0.00042708333333333335,
+      "differentPixels": 492,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-select-expected.png",
+      "actual": "images/layout-select-actual.png",
+      "diff": "images/layout-select-diff.png"
+    },
+    {
+      "probe": "layout-text-input",
+      "differentShare": 0.00042447916666666665,
+      "differentPixels": 489,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/layout-text-input-expected.png",
+      "actual": "images/layout-text-input-actual.png",
+      "diff": "images/layout-text-input-diff.png"
+    },
+    {
+      "probe": "text-arial",
+      "differentShare": 0.0023975694444444444,
+      "differentPixels": 2762,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/text-arial-expected.png",
+      "actual": "images/text-arial-actual.png",
+      "diff": "images/text-arial-diff.png"
+    },
+    {
+      "probe": "text-emoji",
+      "differentShare": 0.0019418402777777778,
+      "differentPixels": 2237,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/text-emoji-expected.png",
+      "actual": "images/text-emoji-actual.png",
+      "diff": "images/text-emoji-diff.png"
+    },
+    {
+      "probe": "text-helvetica",
+      "differentShare": 0.0026241319444444446,
+      "differentPixels": 3023,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/text-helvetica-expected.png",
+      "actual": "images/text-helvetica-actual.png",
+      "diff": "images/text-helvetica-diff.png"
+    },
+    {
+      "probe": "text-monospace",
+      "differentShare": 0.0022274305555555554,
+      "differentPixels": 2566,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/text-monospace-expected.png",
+      "actual": "images/text-monospace-actual.png",
+      "diff": "images/text-monospace-diff.png"
+    },
+    {
+      "probe": "text-segoe-ui",
+      "differentShare": 0.0048559027777777776,
+      "differentPixels": 5594,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/text-segoe-ui-expected.png",
+      "actual": "images/text-segoe-ui-actual.png",
+      "diff": "images/text-segoe-ui-diff.png"
+    },
+    {
+      "probe": "text-system-ui",
+      "differentShare": 0.005082465277777778,
+      "differentPixels": 5855,
+      "allowedDifferentPixels": 1,
+      "passed": false,
+      "baseline": "images/text-system-ui-expected.png",
+      "actual": "images/text-system-ui-actual.png",
+      "diff": "images/text-system-ui-diff.png"
+    }
+  ],
+  "notSimulable": [
+    {
+      "category": "pixels",
+      "probe": "identity-client-hints",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 729,
+        "differentShare": 0.0006328125,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "identity-platform",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 596,
+        "differentShare": 0.0005173611111111111,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "identity-touch",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 480,
+        "differentShare": 0.0004166666666666667,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "identity-user-agent",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 637,
+        "differentShare": 0.0005529513888888888,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-copy-control",
+      "field": "box.#source",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "layout",
+      "probe": "input-copy-control",
+      "field": "box.#destination",
+      "expected": {
+        "x": 201,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 177,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-control",
+      "field": "pasted",
+      "expected": "Clipboard sentinel control",
+      "actual": "",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-control",
+      "field": "events.0",
+      "expected": "copy",
+      "actual": null,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-control",
+      "field": "events.1",
+      "expected": "paste",
+      "actual": null,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-control",
+      "field": "events",
+      "expected": null,
+      "actual": [],
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-copy-control",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3363,
+        "differentShare": 0.002919270833333333,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-copy-meta",
+      "field": "box.#source",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "layout",
+      "probe": "input-copy-meta",
+      "field": "box.#destination",
+      "expected": {
+        "x": 201,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 177,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-meta",
+      "field": "pasted",
+      "expected": "",
+      "actual": "Clipboard sentinel meta",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-meta",
+      "field": "events",
+      "expected": [],
+      "actual": null,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-meta",
+      "field": "events.0",
+      "expected": null,
+      "actual": "copy",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-copy-meta",
+      "field": "events.1",
+      "expected": null,
+      "actual": "paste",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-copy-meta",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3301,
+        "differentShare": 0.0028654513888888887,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-media-pointer",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 748,
+        "differentShare": 0.0006493055555555555,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-media-preferences",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 847,
+        "differentShare": 0.0007352430555555556,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-pointer-events",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 374,
+        "differentShare": 0.00032465277777777776,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-profile-modifier",
+      "field": "box.#editor",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-profile-modifier",
+      "field": "end",
+      "expected": 22,
+      "actual": 0,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-profile-modifier",
+      "field": "selected",
+      "expected": "Alpha beta gamma delta",
+      "actual": "",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-profile-modifier",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3649,
+        "differentShare": 0.003167534722222222,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-select-all-control",
+      "field": "box.#editor",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-select-all-control",
+      "field": "end",
+      "expected": 22,
+      "actual": 0,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-select-all-control",
+      "field": "selected",
+      "expected": "Alpha beta gamma delta",
+      "actual": "",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-select-all-control",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3649,
+        "differentShare": 0.003167534722222222,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "input-select-all-meta",
+      "field": "box.#editor",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "input",
+      "probe": "input-select-all-meta",
+      "field": "start",
+      "expected": 22,
+      "actual": 0,
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "input",
+      "probe": "input-select-all-meta",
+      "field": "selected",
+      "expected": "",
+      "actual": "Alpha beta gamma delta",
+      "classification": "not-simulable",
+      "reason": "Actual host keyboard bindings persist; changing reported platform does not replace the OS input implementation."
+    },
+    {
+      "category": "pixels",
+      "probe": "input-select-all-meta",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3361,
+        "differentShare": 0.0029175347222222224,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-button",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 467,
+        "differentShare": 0.00040538194444444443,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-checkbox",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2,
+        "differentShare": 0.0000017361111111111112,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "layout-date",
+      "field": "box.#control",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 116.328125,
+        "height": 21.328125
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 124.328125,
+        "height": 21.328125
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "layout",
+      "probe": "layout-date",
+      "field": "width",
+      "expected": 116.328125,
+      "actual": 124.328125,
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-date",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 648,
+        "differentShare": 0.0005625,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-default-spacing",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2247,
+        "differentShare": 0.0019505208333333334,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-line-height",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2439,
+        "differentShare": 0.0021171875,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-root-scrollbar",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 828,
+        "differentShare": 0.00071875,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-scrollbar",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 526,
+        "differentShare": 0.0004565972222222222,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-select",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 492,
+        "differentShare": 0.00042708333333333335,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "layout-text-input",
+      "field": "box.#control",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 177,
+        "height": 21
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 153,
+        "height": 21
+      },
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "layout",
+      "probe": "layout-text-input",
+      "field": "width",
+      "expected": 177,
+      "actual": 153,
+      "classification": "not-simulable",
+      "reason": "Native control/font/scrollbar geometry remains host-specific after available profile flags and generic-font settings."
+    },
+    {
+      "category": "pixels",
+      "probe": "layout-text-input",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 489,
+        "differentShare": 0.00042447916666666665,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-arial",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2762,
+        "differentShare": 0.0023975694444444444,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "text-emoji",
+      "field": "box.#sample",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 151.546875,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 111.96875,
+        "height": 32
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-emoji",
+      "field": "width",
+      "expected": 151.546875,
+      "actual": 111.96875,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-emoji",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2237,
+        "differentShare": 0.0019418402777777778,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "text-helvetica",
+      "field": "box.#sample",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 524.328125,
+        "height": 28
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 526.703125,
+        "height": 28
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-helvetica",
+      "field": "width",
+      "expected": 524.328125,
+      "actual": 526.703125,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-helvetica",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 3023,
+        "differentShare": 0.0026241319444444446,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-monospace",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 2566,
+        "differentShare": 0.0022274305555555554,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "text-segoe-ui",
+      "field": "box.0:html",
+      "expected": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 80
+      },
+      "actual": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 75
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "layout",
+      "probe": "text-segoe-ui",
+      "field": "box.7:body",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 1232,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 1232,
+        "height": 27
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "layout",
+      "probe": "text-segoe-ui",
+      "field": "box.#sample",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 519.21875,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 489.921875,
+        "height": 27
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-segoe-ui",
+      "field": "width",
+      "expected": 519.21875,
+      "actual": 489.921875,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-segoe-ui",
+      "field": "height",
+      "expected": 32,
+      "actual": 27,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-segoe-ui",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 5594,
+        "differentShare": 0.0048559027777777776,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    },
+    {
+      "category": "layout",
+      "probe": "text-system-ui",
+      "field": "box.0:html",
+      "expected": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 80
+      },
+      "actual": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 76
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "layout",
+      "probe": "text-system-ui",
+      "field": "box.7:body",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 1232,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 1232,
+        "height": 28
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "layout",
+      "probe": "text-system-ui",
+      "field": "box.#sample",
+      "expected": {
+        "x": 24,
+        "y": 24,
+        "width": 519.21875,
+        "height": 32
+      },
+      "actual": {
+        "x": 24,
+        "y": 24,
+        "width": 517.78125,
+        "height": 28
+      },
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-system-ui",
+      "field": "width",
+      "expected": 519.21875,
+      "actual": 517.78125,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "text",
+      "probe": "text-system-ui",
+      "field": "height",
+      "expected": 32,
+      "actual": 28,
+      "classification": "not-simulable",
+      "reason": "Named/system/emoji font availability and native font metrics cannot generally be replaced through flags/CDP; no proprietary fonts installed."
+    },
+    {
+      "category": "pixels",
+      "probe": "text-system-ui",
+      "field": "screenshot",
+      "expected": {
+        "allowedDifferentPixels": 1,
+        "maximumNoisePixels": 0,
+        "width": 1280,
+        "height": 900
+      },
+      "actual": {
+        "differentPixels": 5855,
+        "differentShare": 0.005082465277777778,
+        "width": 1280,
+        "height": 900
+      },
+      "classification": "not-simulable",
+      "reason": "Flags/CDP cannot reproduce all target font rasterization, emoji assets, native controls and OS graphics; no CSS repainting or screenshot editing is used."
+    }
+  ],
+  "caveats": [
+    "Platform identity is not OS equivalence; native OS keyboard bindings, system font rendering and native controls may remain host-specific.",
+    "Not-simulable means residual under these declared flags/CDP controls, not a proof of impossibility under all future implementations.",
+    "Profile identity may be copied from its training/reference baseline. Exact identity matching is not independent validation of rendering or OS behavior.",
+    "Scores are development-fixture observations, not whole-OS fidelity or real device coverage.",
+    "Screenshot thresholds were frozen from real-vs-real control noise only, before these profile scores; held-out repeats are not calibration inputs. Pixel color distance remains fixed YIQ 0.1.",
+    "Same Chrome major required; patch versions, OS builds and installed fonts can still differ.",
+    "Harness hashes differ; review harness changes before interpreting scores."
+  ]
+}

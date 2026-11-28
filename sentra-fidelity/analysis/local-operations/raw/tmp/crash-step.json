@@ -1,0 +1,1 @@
+{"command":"step","runId":"2026-11-28-localops-crash","sessionId":"S-f2bf6bed","attemptId":"CRASH-1","purpose":"test","scenarioKey":null,"targetInstance":"dev","action":{"kind":"open","path":"/flow-a","instruction":"open before the crash"},"modelLabel":null,"inputTokens":null,"outputTokens":null,"costUsd":null}

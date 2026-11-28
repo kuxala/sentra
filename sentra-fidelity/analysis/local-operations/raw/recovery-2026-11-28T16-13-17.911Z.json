@@ -1,0 +1,753 @@
+{
+  "summary": {
+    "startedAt": "2026-11-28T16:13:17.863Z",
+    "endedAt": "2026-11-28T16:13:17.863Z",
+    "reps": 3,
+    "hostAtStart": {
+      "at": "2026-11-28T16:13:08.964Z",
+      "loadAverage": [
+        5.2529296875,
+        5.6015625,
+        4.0283203125
+      ],
+      "freeMiB": 62.8,
+      "inactiveMiB": 3284.2,
+      "purgeableMiB": 0.1,
+      "reclaimableMiB": 3417.2,
+      "compressedMiB": 6465.9,
+      "swapUsedMiB": 1710.88,
+      "developerChromeProcesses": 21,
+      "topCpu": [
+        {
+          "pid": 17427,
+          "cpu": 99.3,
+          "command": "grep"
+        },
+        {
+          "pid": 24347,
+          "cpu": 92.5,
+          "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+        },
+        {
+          "pid": 166,
+          "cpu": 26,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 472,
+          "cpu": 21.3,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        },
+        {
+          "pid": 72788,
+          "cpu": 13.9,
+          "command": "top"
+        }
+      ]
+    },
+    "hostAtEnd": {
+      "at": "2026-11-28T16:13:17.887Z",
+      "loadAverage": [
+        5.06640625,
+        5.548828125,
+        4.02734375
+      ],
+      "freeMiB": 107,
+      "inactiveMiB": 3293.7,
+      "purgeableMiB": 0.1,
+      "reclaimableMiB": 3436.7,
+      "compressedMiB": 6512.6,
+      "swapUsedMiB": 1710.88,
+      "developerChromeProcesses": 21,
+      "topCpu": [
+        {
+          "pid": 17427,
+          "cpu": 100,
+          "command": "grep"
+        },
+        {
+          "pid": 5648,
+          "cpu": 65.5,
+          "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+        },
+        {
+          "pid": 166,
+          "cpu": 29.8,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 472,
+          "cpu": 21.2,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        },
+        {
+          "pid": 54710,
+          "cpu": 5.4,
+          "command": "claude"
+        }
+      ]
+    },
+    "checks": [
+      {
+        "scenario": "page-closed",
+        "rep": 1,
+        "name": "close after an unexpected page close resolves within the action deadline",
+        "pass": true,
+        "observed": "error=none closeMs=3.2",
+        "expected": "no error, < 10000 ms"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 1,
+        "name": "slot and context counters return to zero",
+        "pass": false,
+        "observed": "openContexts=0 sessions=1",
+        "expected": "0 / 0"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 1,
+        "name": "no browser process survives shutdown",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 1,
+        "name": "in-flight work fails fast after the engine dies",
+        "pass": true,
+        "observed": "error=Error after 0.5 ms",
+        "expected": "an error within 10 000 ms (no hang)"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 1,
+        "name": "slot is released even when the context cannot be closed",
+        "pass": true,
+        "observed": "openContexts=0",
+        "expected": "0"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 1,
+        "name": "session close reports instead of rejecting when the engine is gone",
+        "pass": true,
+        "observed": "error=none",
+        "expected": "resolves so condition reset and summary are journaled"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 1,
+        "name": "pool relaunches a browser and the next execution works",
+        "pass": true,
+        "observed": "status=200 enginesStarted=2",
+        "expected": "load < 400 and enginesStarted=2"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 1,
+        "name": "no browser process survives shutdown after a kill",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 1,
+        "name": "cancel during a pending request closes within the action deadline",
+        "pass": true,
+        "observed": "error=none closeMs=3.1",
+        "expected": "no error, < 10000 ms"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 1,
+        "name": "no unhandled rejection from the cancelled page",
+        "pass": true,
+        "observed": "0 unhandled rejection(s)",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 1,
+        "name": "slot released after a cancelled execution",
+        "pass": true,
+        "observed": "openContexts=0",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 1,
+        "name": "a clean execution succeeds afterwards on the same pool",
+        "pass": true,
+        "observed": "status=200",
+        "expected": "< 400"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 1,
+        "name": "no browser process survives shutdown after a cancel",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 2,
+        "name": "close after an unexpected page close resolves within the action deadline",
+        "pass": true,
+        "observed": "error=none closeMs=1.3",
+        "expected": "no error, < 10000 ms"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 2,
+        "name": "slot and context counters return to zero",
+        "pass": false,
+        "observed": "openContexts=0 sessions=1",
+        "expected": "0 / 0"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 2,
+        "name": "no browser process survives shutdown",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 2,
+        "name": "in-flight work fails fast after the engine dies",
+        "pass": true,
+        "observed": "error=Error after 0.3 ms",
+        "expected": "an error within 10 000 ms (no hang)"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 2,
+        "name": "slot is released even when the context cannot be closed",
+        "pass": true,
+        "observed": "openContexts=0",
+        "expected": "0"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 2,
+        "name": "session close reports instead of rejecting when the engine is gone",
+        "pass": true,
+        "observed": "error=none",
+        "expected": "resolves so condition reset and summary are journaled"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 2,
+        "name": "pool relaunches a browser and the next execution works",
+        "pass": true,
+        "observed": "status=200 enginesStarted=2",
+        "expected": "load < 400 and enginesStarted=2"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 2,
+        "name": "no browser process survives shutdown after a kill",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 2,
+        "name": "cancel during a pending request closes within the action deadline",
+        "pass": true,
+        "observed": "error=none closeMs=3.3",
+        "expected": "no error, < 10000 ms"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 2,
+        "name": "no unhandled rejection from the cancelled page",
+        "pass": true,
+        "observed": "0 unhandled rejection(s)",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 2,
+        "name": "slot released after a cancelled execution",
+        "pass": true,
+        "observed": "openContexts=0",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 2,
+        "name": "a clean execution succeeds afterwards on the same pool",
+        "pass": true,
+        "observed": "status=200",
+        "expected": "< 400"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 2,
+        "name": "no browser process survives shutdown after a cancel",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 3,
+        "name": "close after an unexpected page close resolves within the action deadline",
+        "pass": true,
+        "observed": "error=none closeMs=1.7",
+        "expected": "no error, < 10000 ms"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 3,
+        "name": "slot and context counters return to zero",
+        "pass": false,
+        "observed": "openContexts=0 sessions=1",
+        "expected": "0 / 0"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 3,
+        "name": "no browser process survives shutdown",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 3,
+        "name": "in-flight work fails fast after the engine dies",
+        "pass": true,
+        "observed": "error=Error after 0.3 ms",
+        "expected": "an error within 10 000 ms (no hang)"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 3,
+        "name": "slot is released even when the context cannot be closed",
+        "pass": true,
+        "observed": "openContexts=0",
+        "expected": "0"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 3,
+        "name": "session close reports instead of rejecting when the engine is gone",
+        "pass": true,
+        "observed": "error=none",
+        "expected": "resolves so condition reset and summary are journaled"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 3,
+        "name": "pool relaunches a browser and the next execution works",
+        "pass": true,
+        "observed": "status=200 enginesStarted=2",
+        "expected": "load < 400 and enginesStarted=2"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 3,
+        "name": "no browser process survives shutdown after a kill",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 3,
+        "name": "cancel during a pending request closes within the action deadline",
+        "pass": true,
+        "observed": "error=none closeMs=3.3",
+        "expected": "no error, < 10000 ms"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 3,
+        "name": "no unhandled rejection from the cancelled page",
+        "pass": true,
+        "observed": "0 unhandled rejection(s)",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 3,
+        "name": "slot released after a cancelled execution",
+        "pass": true,
+        "observed": "openContexts=0",
+        "expected": "0"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 3,
+        "name": "a clean execution succeeds afterwards on the same pool",
+        "pass": true,
+        "observed": "status=200",
+        "expected": "< 400"
+      },
+      {
+        "scenario": "cancel-pending-request",
+        "rep": 3,
+        "name": "no browser process survives shutdown after a cancel",
+        "pass": true,
+        "observed": "0 left",
+        "expected": "0"
+      }
+    ],
+    "notes": [
+      {
+        "scenario": "browser-killed",
+        "rep": 1,
+        "note": "session.close after engine death: error=none closeMs=0.2 openContexts=0"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 2,
+        "note": "session.close after engine death: error=none closeMs=0.2 openContexts=0"
+      },
+      {
+        "scenario": "browser-killed",
+        "rep": 3,
+        "note": "session.close after engine death: error=none closeMs=0.2 openContexts=0"
+      }
+    ],
+    "failed": [
+      {
+        "scenario": "page-closed",
+        "rep": 1,
+        "name": "slot and context counters return to zero",
+        "pass": false,
+        "observed": "openContexts=0 sessions=1",
+        "expected": "0 / 0"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 2,
+        "name": "slot and context counters return to zero",
+        "pass": false,
+        "observed": "openContexts=0 sessions=1",
+        "expected": "0 / 0"
+      },
+      {
+        "scenario": "page-closed",
+        "rep": 3,
+        "name": "slot and context counters return to zero",
+        "pass": false,
+        "observed": "openContexts=0 sessions=1",
+        "expected": "0 / 0"
+      }
+    ]
+  },
+  "results": [
+    {
+      "scenario": "page-closed",
+      "rep": 1,
+      "checks": [
+        {
+          "name": "close after an unexpected page close resolves within the action deadline",
+          "pass": true,
+          "observed": "error=none closeMs=3.2",
+          "expected": "no error, < 10000 ms"
+        },
+        {
+          "name": "slot and context counters return to zero",
+          "pass": false,
+          "observed": "openContexts=0 sessions=1",
+          "expected": "0 / 0"
+        },
+        {
+          "name": "no browser process survives shutdown",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "scenario": "browser-killed",
+      "rep": 1,
+      "checks": [
+        {
+          "name": "in-flight work fails fast after the engine dies",
+          "pass": true,
+          "observed": "error=Error after 0.5 ms",
+          "expected": "an error within 10 000 ms (no hang)"
+        },
+        {
+          "name": "slot is released even when the context cannot be closed",
+          "pass": true,
+          "observed": "openContexts=0",
+          "expected": "0"
+        },
+        {
+          "name": "session close reports instead of rejecting when the engine is gone",
+          "pass": true,
+          "observed": "error=none",
+          "expected": "resolves so condition reset and summary are journaled"
+        },
+        {
+          "name": "pool relaunches a browser and the next execution works",
+          "pass": true,
+          "observed": "status=200 enginesStarted=2",
+          "expected": "load < 400 and enginesStarted=2"
+        },
+        {
+          "name": "no browser process survives shutdown after a kill",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": [
+        "session.close after engine death: error=none closeMs=0.2 openContexts=0"
+      ]
+    },
+    {
+      "scenario": "cancel-pending-request",
+      "rep": 1,
+      "checks": [
+        {
+          "name": "cancel during a pending request closes within the action deadline",
+          "pass": true,
+          "observed": "error=none closeMs=3.1",
+          "expected": "no error, < 10000 ms"
+        },
+        {
+          "name": "no unhandled rejection from the cancelled page",
+          "pass": true,
+          "observed": "0 unhandled rejection(s)",
+          "expected": "0"
+        },
+        {
+          "name": "slot released after a cancelled execution",
+          "pass": true,
+          "observed": "openContexts=0",
+          "expected": "0"
+        },
+        {
+          "name": "a clean execution succeeds afterwards on the same pool",
+          "pass": true,
+          "observed": "status=200",
+          "expected": "< 400"
+        },
+        {
+          "name": "no browser process survives shutdown after a cancel",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "scenario": "page-closed",
+      "rep": 2,
+      "checks": [
+        {
+          "name": "close after an unexpected page close resolves within the action deadline",
+          "pass": true,
+          "observed": "error=none closeMs=1.3",
+          "expected": "no error, < 10000 ms"
+        },
+        {
+          "name": "slot and context counters return to zero",
+          "pass": false,
+          "observed": "openContexts=0 sessions=1",
+          "expected": "0 / 0"
+        },
+        {
+          "name": "no browser process survives shutdown",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "scenario": "browser-killed",
+      "rep": 2,
+      "checks": [
+        {
+          "name": "in-flight work fails fast after the engine dies",
+          "pass": true,
+          "observed": "error=Error after 0.3 ms",
+          "expected": "an error within 10 000 ms (no hang)"
+        },
+        {
+          "name": "slot is released even when the context cannot be closed",
+          "pass": true,
+          "observed": "openContexts=0",
+          "expected": "0"
+        },
+        {
+          "name": "session close reports instead of rejecting when the engine is gone",
+          "pass": true,
+          "observed": "error=none",
+          "expected": "resolves so condition reset and summary are journaled"
+        },
+        {
+          "name": "pool relaunches a browser and the next execution works",
+          "pass": true,
+          "observed": "status=200 enginesStarted=2",
+          "expected": "load < 400 and enginesStarted=2"
+        },
+        {
+          "name": "no browser process survives shutdown after a kill",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": [
+        "session.close after engine death: error=none closeMs=0.2 openContexts=0"
+      ]
+    },
+    {
+      "scenario": "cancel-pending-request",
+      "rep": 2,
+      "checks": [
+        {
+          "name": "cancel during a pending request closes within the action deadline",
+          "pass": true,
+          "observed": "error=none closeMs=3.3",
+          "expected": "no error, < 10000 ms"
+        },
+        {
+          "name": "no unhandled rejection from the cancelled page",
+          "pass": true,
+          "observed": "0 unhandled rejection(s)",
+          "expected": "0"
+        },
+        {
+          "name": "slot released after a cancelled execution",
+          "pass": true,
+          "observed": "openContexts=0",
+          "expected": "0"
+        },
+        {
+          "name": "a clean execution succeeds afterwards on the same pool",
+          "pass": true,
+          "observed": "status=200",
+          "expected": "< 400"
+        },
+        {
+          "name": "no browser process survives shutdown after a cancel",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "scenario": "page-closed",
+      "rep": 3,
+      "checks": [
+        {
+          "name": "close after an unexpected page close resolves within the action deadline",
+          "pass": true,
+          "observed": "error=none closeMs=1.7",
+          "expected": "no error, < 10000 ms"
+        },
+        {
+          "name": "slot and context counters return to zero",
+          "pass": false,
+          "observed": "openContexts=0 sessions=1",
+          "expected": "0 / 0"
+        },
+        {
+          "name": "no browser process survives shutdown",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "scenario": "browser-killed",
+      "rep": 3,
+      "checks": [
+        {
+          "name": "in-flight work fails fast after the engine dies",
+          "pass": true,
+          "observed": "error=Error after 0.3 ms",
+          "expected": "an error within 10 000 ms (no hang)"
+        },
+        {
+          "name": "slot is released even when the context cannot be closed",
+          "pass": true,
+          "observed": "openContexts=0",
+          "expected": "0"
+        },
+        {
+          "name": "session close reports instead of rejecting when the engine is gone",
+          "pass": true,
+          "observed": "error=none",
+          "expected": "resolves so condition reset and summary are journaled"
+        },
+        {
+          "name": "pool relaunches a browser and the next execution works",
+          "pass": true,
+          "observed": "status=200 enginesStarted=2",
+          "expected": "load < 400 and enginesStarted=2"
+        },
+        {
+          "name": "no browser process survives shutdown after a kill",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": [
+        "session.close after engine death: error=none closeMs=0.2 openContexts=0"
+      ]
+    },
+    {
+      "scenario": "cancel-pending-request",
+      "rep": 3,
+      "checks": [
+        {
+          "name": "cancel during a pending request closes within the action deadline",
+          "pass": true,
+          "observed": "error=none closeMs=3.3",
+          "expected": "no error, < 10000 ms"
+        },
+        {
+          "name": "no unhandled rejection from the cancelled page",
+          "pass": true,
+          "observed": "0 unhandled rejection(s)",
+          "expected": "0"
+        },
+        {
+          "name": "slot released after a cancelled execution",
+          "pass": true,
+          "observed": "openContexts=0",
+          "expected": "0"
+        },
+        {
+          "name": "a clean execution succeeds afterwards on the same pool",
+          "pass": true,
+          "observed": "status=200",
+          "expected": "< 400"
+        },
+        {
+          "name": "no browser process survives shutdown after a cancel",
+          "pass": true,
+          "observed": "0 left",
+          "expected": "0"
+        }
+      ],
+      "notes": []
+    }
+  ]
+}

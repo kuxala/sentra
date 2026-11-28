@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "registeredAt": "2026-11-28T16:02:08.867Z",
+  "files": {
+    "INVENTORY.md": "4636c9ce97206b561112e3253118c3ae4c7427eb26be3740f47e5037cc698b85",
+    "PROTOCOL.md": "2d78d778efa4421e350a0335ebc5a9d95ddcba19bc98e6d5d9cbabd5f095dcb0",
+    "config/macos-identity.json": "66bb97fb7e1b8240065fb9d51b93a1cc25d754a10b8942cf6d6f0b81ff16e6b8",
+    "config/macos.json": "18107086a0f76a3e03f6abf2d65ae9268b6747b2b82c3cf10ca128425611a030",
+    "config/windows-identity.json": "0cf17397292dd64b562edff0919ce2479d191b38da17a7710b421b14da3b8c70",
+    "config/windows.json": "7d0fd9627949bd5d513fe6c8a570ea6f412c472f152969c3c66bbedf7ab92b4f",
+    "fixtures/pages.json": "d091dc23a685d42c707d3bc92dc1e5c56a772e30833e477652217b1327e77e28",
+    "fixtures/private.json": "05afbf4b3cd391761a081a8cc5ae321441c9bb45eb883e30d55280614d675b5b",
+    "fixtures/public.json": "6651e3f2638a5851c1adf3e1fbd1d0b9a0d2410fa6f963e99aa33bd9a4bf6663",
+    "src/detector.ts": "48707fc69099902109721129bbccb4077ebb6a3b3ae1f95dd9f6d22574c0afc2",
+    "src/freeze.ts": "606dfa5ab2f1dadb589002501e06854692a07c18ca8ca1776f57ed6a68445f0e",
+    "src/oracle.ts": "d8fb324c20f9f887c5fa7503870e9f81936eb5d435ab7996b8f99983d849094a",
+    "src/prepare.ts": "004b2c3f80fa12d4eeb12ecbf484e54e343f98fe2c4a9ebc34eb13dafda59311",
+    "src/profile.ts": "5aee5342188f414beb5bc96d99b82fdc12e98e3d51a4b3fa198372e5c57c319a",
+    "src/report.ts": "105e1560dae325d9d498c737c3ae0fe34b68002c29e182845d090f7f7f4ae185",
+    "src/run.ts": "f0aee88dc700346bb6bd503de72a5ce285c399b7e72561c9e83f3db4d5d59c65",
+    "src/types.ts": "188b3cdc39a84ff53c17e5372daee28e54b8f96dc0a29983760ad21c3841a44d",
+    "tsconfig.json": "3758f9cdc4f565469364f9b5fc536e42bd144de723868cc43adb40e4d744f956",
+    "../package-lock.json": "802ea7f06c8ad2f83b7c8e82053818bf697473df95045b6cd4e9249c86564c81",
+    "../src/common.ts": "93b29f4f97d4125a85fb1f93d35c0c0c12de6d5e1642b7d83d9805a4eab20aee",
+    "../src/run.ts": "0a24e416547943bd7c316428b52db6ff0ee0b4af79857312ff977061852018b8",
+    "../src/types.ts": "556d2cf30e24173b70396faf5521545d546c716bdbcc8067ee6ddfcbe5844921"
+  }
+}

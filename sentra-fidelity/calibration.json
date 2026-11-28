@@ -1,0 +1,272 @@
+{
+  "schema": 1,
+  "captureContract": "fidelity-v3-visible-text-geometry",
+  "chromeMajor": 158,
+  "suiteHash": "9825ae106fc550dfdc477c0b40ab8c1fcac9a45e89ff4376d0070a50ab4ccbf4",
+  "method": "Per probe: largest different-pixel count across three genuine repeat pairs per OS + one physical pixel. Fourth repeats are held out as ceilings. No profile captures are read.",
+  "perceptualYiqThreshold": 0.1,
+  "noiseMarginPixels": 1,
+  "controls": [
+    {
+      "os": "linux",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-linux/baselines/linux/158.0.8127.88",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-linux/runs/repeat-real-1",
+      "baselineHash": "b37ed43837e5060674df792a3146cee7706fd2f6d549bf18b12d86e0e5741d55",
+      "repeatHash": "f7b906058f5e817e937a27c37a4b707bb34321e43fcfdb5e14dee1219b07990e"
+    },
+    {
+      "os": "linux",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-linux/baselines/linux/158.0.8127.88",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-linux/runs/repeat-real-2",
+      "baselineHash": "b37ed43837e5060674df792a3146cee7706fd2f6d549bf18b12d86e0e5741d55",
+      "repeatHash": "f4b1f6822555e24029b30ab260ad30310802e932e933af294f206a5d0968cdad"
+    },
+    {
+      "os": "linux",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-linux/baselines/linux/158.0.8127.88",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-linux/runs/repeat-real-3",
+      "baselineHash": "b37ed43837e5060674df792a3146cee7706fd2f6d549bf18b12d86e0e5741d55",
+      "repeatHash": "8cb5bbf244020db0db9d2e37972b0f15f2d52c6c5a7e5c7cebe5f2cc0626918b"
+    },
+    {
+      "os": "windows",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/baselines/windows/158.0.8127.89",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-1",
+      "baselineHash": "7b8ef02cea5ff786ac8418680be1544dcc34e4b3131294527886af751e473918",
+      "repeatHash": "759bdbe49c125eea6d5910f6ea490f10b23a1d3510dd3faa317f5a9e5bfc63e7"
+    },
+    {
+      "os": "windows",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/baselines/windows/158.0.8127.89",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-2",
+      "baselineHash": "7b8ef02cea5ff786ac8418680be1544dcc34e4b3131294527886af751e473918",
+      "repeatHash": "60cfd4d1e49a61fea4a47ba86e3fb56e329990a2b32ce25646ceaf300be2a0b2"
+    },
+    {
+      "os": "windows",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/baselines/windows/158.0.8127.89",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-windows/runs/repeat-real-3",
+      "baselineHash": "7b8ef02cea5ff786ac8418680be1544dcc34e4b3131294527886af751e473918",
+      "repeatHash": "8c2bedcc3e513a80a221e344e82ceba6107b0b2bca6947bc6b17e9d80b3d5701"
+    },
+    {
+      "os": "macos",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/baselines/macos/158.0.8127.89",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/runs/repeat-real-1",
+      "baselineHash": "8e7007937a2d732cdb03dd1ba168b76af489a8dd29570a93481381ee9b5d3148",
+      "repeatHash": "229b7f8c085fb61b190f1b9fabe14dc49a17fb6bc6f84117f3afa5f70da94dbc"
+    },
+    {
+      "os": "macos",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/baselines/macos/158.0.8127.89",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/runs/repeat-real-2",
+      "baselineHash": "8e7007937a2d732cdb03dd1ba168b76af489a8dd29570a93481381ee9b5d3148",
+      "repeatHash": "1e242dfc5e2d17b1f095fe72a6bea0ad724e58e215ed2857ec8be24789b1ab10"
+    },
+    {
+      "os": "macos",
+      "baseline": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/baselines/macos/158.0.8127.89",
+      "repeat": "/home/runner/work/Breakpoint/Breakpoint/sentra-fidelity/references/fidelity-macos/runs/repeat-real-3",
+      "baselineHash": "8e7007937a2d732cdb03dd1ba168b76af489a8dd29570a93481381ee9b5d3148",
+      "repeatHash": "a7150476a68faa4ea4f3ad51060034f3ccb5803c70ba5190b7abcc395367617c"
+    }
+  ],
+  "probes": {
+    "identity-client-hints": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "identity-platform": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "identity-touch": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "identity-user-agent": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "input-copy-control": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "input-copy-meta": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "input-media-pointer": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "input-media-preferences": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "input-pointer-events": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "input-profile-modifier": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "input-select-all-control": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "input-select-all-meta": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-button": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-checkbox": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-date": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-default-spacing": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-line-height": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-range": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-root-scrollbar": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-scrollbar": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-select": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "layout-text-input": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "text-arial": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "text-emoji": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "text-helvetica": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "text-monospace": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "text-segoe-ui": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    },
+    "text-system-ui": {
+      "width": 1280,
+      "height": 900,
+      "maximumNoisePixels": 0,
+      "allowedDifferentPixels": 1,
+      "samples": 9
+    }
+  }
+}

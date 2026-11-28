@@ -8,6 +8,12 @@ export const START_OUTPUT_TAIL_LINES = 20;
 const POLL_INTERVAL_MS = 500;
 const PROBE_TIMEOUT_MS = 2_000;
 const MAX_PARTIAL_LINE_CHARS = 8_192;
+/** A start command is a program plus literal arguments, never a shell program. */
+const SHELL_METACHARACTER_PATTERN = /[;&|<>`$()\n\r\u0000]/;
+
+export function isSafeStartCommand({ command }: { command: string }): boolean {
+  return !SHELL_METACHARACTER_PATTERN.test(command);
+}
 
 export type ProbeResult = { answered: true; status: number } | { answered: false; reason: string };
 
@@ -91,6 +97,13 @@ export type StartProcessResult = { started: true; process: StartedProcess } | { 
  * environment. The caller journals the returned identity before relying on the process.
  */
 export function startCommandProcess({ command, cwd, port }: StartProcessParams): StartProcessResult {
+  if (!isSafeStartCommand({ command })) {
+    return {
+      started: false,
+      reason: "the start command contains shell metacharacters (; & | < > ` $ ( ) or newlines); pass a plain command and arguments",
+    };
+  }
+  // `shell: true` only tokenizes and finds Windows `.cmd` shims now that metacharacters are refused.
   const child = spawn(command, {
     cwd,
     shell: true,

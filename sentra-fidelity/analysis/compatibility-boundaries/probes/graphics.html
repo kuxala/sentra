@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>graphics</title>
+<style>body{margin:0;padding:16px;background:#fff;color:#000;font:16px/1.4 monospace}canvas{display:block;margin:8px 0;border:1px solid #000}</style></head><body>
+<canvas id="text" width="520" height="90"></canvas>
+<canvas id="gradient" width="256" height="128"></canvas>
+<canvas id="gl" width="128" height="128"></canvas>
+<script>
+function fnv(bytes){
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i++) { hash ^= bytes[i]; hash = Math.imul(hash, 0x01000193) >>> 0; }
+  return hash.toString(16).padStart(8, "0");
+}
+window.__probe = async () => {
+  const result = {};
+  const textCanvas = document.getElementById("text");
+  const ctx = textCanvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, textCanvas.width, textCanvas.height);
+  ctx.fillStyle = "#000000";
+  ctx.font = "32px system-ui";
+  const metrics = ctx.measureText("Hamburgefontsiv 0123456789 WWW iii caf\u00e9 \u03a9 \u0416 \u{1F600}");
+  ctx.fillText("Hamburgefontsiv 0123456789 WWW iii caf\u00e9 \u03a9 \u0416 \u{1F600}", 4, 56);
+  result.textMetrics = { width: metrics.width, ascent: metrics.actualBoundingBoxAscent, descent: metrics.actualBoundingBoxDescent, font: ctx.font };
+  result.textHash = fnv(ctx.getImageData(0, 0, textCanvas.width, textCanvas.height).data);
+
+  const gradientCanvas = document.getElementById("gradient");
+  const gctx = gradientCanvas.getContext("2d");
+  const gradient = gctx.createLinearGradient(0, 0, 256, 128);
+  gradient.addColorStop(0, "#ff0000"); gradient.addColorStop(0.5, "#00ff00"); gradient.addColorStop(1, "#0000ff");
+  gctx.fillStyle = gradient; gctx.fillRect(0, 0, 256, 128);
+  result.gradientHash = fnv(gctx.getImageData(0, 0, 256, 128).data);
+  result.filterSupport = "filter" in gctx;
+  result.offscreenCanvas = typeof OffscreenCanvas === "function";
+
+  const glCanvas = document.getElementById("gl");
+  const gl = glCanvas.getContext("webgl2") || glCanvas.getContext("webgl") || glCanvas.getContext("experimental-webgl");
+  if (!gl) { result.webgl = null; }
+  else {
+    const debug = gl.getExtension("WEBGL_debug_renderer_info");
+    gl.clearColor(0.2, 0.4, 0.6, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    result.webgl = {
+      version: gl.getParameter(gl.VERSION),
+      vendor: gl.getParameter(gl.VENDOR),
+      renderer: gl.getParameter(gl.RENDERER),
+      unmaskedVendor: debug ? gl.getParameter(debug.UNMASKED_VENDOR_WEBGL) : null,
+      unmaskedRenderer: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : null,
+      shadingLanguage: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+      maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      maxRenderbufferSize: gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+      aliasLineWidth: Array.from(gl.getParameter(gl.ALIASED_LINE_WIDTH_RANGE) || []),
+      extensionCount: (gl.getSupportedExtensions() || []).length,
+      clearHash: fnv(gl.readPixels ? new Uint8Array(4) : new Uint8Array(0))
+    };
+    const pixels = new Uint8Array(4 * 16 * 16);
+    gl.readPixels(0, 0, 16, 16, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    result.webgl.clearHash = fnv(pixels);
+  }
+  result.webgpu = typeof navigator.gpu !== "undefined";
+  result.devicePixelRatio = window.devicePixelRatio;
+  return result;
+};
+</script>
+</body></html>

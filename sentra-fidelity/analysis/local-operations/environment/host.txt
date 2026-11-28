@@ -1,0 +1,83 @@
+# host snapshot 2026-11-28T16:06:07Z
+--- hw
+Apple M3
+8
+8
+17179869184
+26.6.2
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+Darwin macs-MacBook-Pro-3.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:18:29 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_T8122 arm64
+--- node/npm
+v24.21.0
+11.19.0
+--- load/uptime
+20:06  up 4 days,  4:10, 6 users, load averages: 3.19 2.55 2.40
+--- memory
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                     5755.
+Pages active:                                 191440.
+Pages inactive:                               187488.
+Pages speculative:                              3054.
+Pages throttled:                                   0.
+Pages wired down:                             215941.
+Pages purgeable:                                   4.
+"Translation faults":                     5043922740.
+Pages copy-on-write:                       524058439.
+Pages zero filled:                        2069971199.
+Pages reactivated:                         600670036.
+Pages purged:                               33304141.
+File-backed pages:                            144902.
+Anonymous pages:                              237080.
+Pages stored in compressor:                  1004773.
+Pages occupied by compressor:                 406293.
+Decompressions:                            655024648.
+Compressions:                              761637879.
+Pageins:                                    92066666.
+Pageouts:                                     724290.
+Swapins:                                    19701655.
+Swapouts:                                   23396432.
+--- swap
+total = 3072.00M  used = 1657.44M  free = 1414.56M  (encrypted)
+--- disk
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   460Gi   280Gi   143Gi    67%    4.2M  1.5G    0%   /System/Volumes/Data
+--- playwright cache
+ 56K	/Users/user/Library/Caches/ms-playwright/b
+206M	/Users/user/Library/Caches/ms-playwright/chromium_headless_shell-1255
+377M	/Users/user/Library/Caches/ms-playwright/chromium-1255
+2.9M	/Users/user/Library/Caches/ms-playwright/ffmpeg-1013
+--- browser builds
+/Users/user/Library/Caches/ms-playwright/chromium_headless_shell-1255:
+chrome-headless-shell-mac-arm64
+DEPENDENCIES_VALIDATED
+INSTALLATION_COMPLETE
+
+/Users/user/Library/Caches/ms-playwright/chromium-1255:
+chrome-mac-arm64
+DEPENDENCIES_VALIDATED
+INSTALLATION_COMPLETE
+--- stock chrome
+Google Chrome 158.0.8127.88 
+--- top cpu
+  166     1  42.1  64112 04-04:09:52 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+69004 69002  31.3 186688       00:05 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+69470 69004  22.8 112720       00:00 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)
+69476 69004  20.3 111792       00:00 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)
+52695 52094  16.5 223264       04:29 opencode
+  472     1  11.6  77936 04-04:09:16 /Applications/Ghostty.app/Contents/MacOS/ghostty
+69475 69004  10.7  61968       00:00 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)
+69002 68691   9.6 130672       00:05 /Users/user/.nvm/versions/node/v24.21.0/bin/node
+69010 69004   8.7  95888       00:05 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/158.0.8127.88/Helpers/Google Chrome Helper (Aperitif GPU).app/Contents/MacOS/Google Chrome Helper (Aperitif GPU)
+  475     1   8.2   7328 04-04:09:16 /System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd
+52694 52413   6.8 253120       04:35 opencode
+19873     1   6.4 240688    21:11:30 /Users/user/.opencode/bin/opencode
+23156  5642   5.1 187680    05:06:51 /Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)
+  169     1   4.7  40928 04-04:09:52 /System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow
+  453     1   4.6  18672 04-04:09:16 /System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager
+--- chrome-family processes (developer-owned, not ours)
+      30
+--- git
+60ff6eed4bd8c3be77f3d2255198e1a4bb1c897b
+      53

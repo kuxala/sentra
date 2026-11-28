@@ -1,0 +1,1418 @@
+{
+  "summary": {
+    "startedAt": "2026-11-28T16:12:01.260Z",
+    "endedAt": "2026-11-28T16:12:01.260Z",
+    "reps": 3,
+    "hostAtStart": {
+      "at": "2026-11-28T16:11:50.705Z",
+      "loadAverage": [
+        9.34814453125,
+        6.1748046875,
+        4.07080078125
+      ],
+      "freeMiB": 64.3,
+      "inactiveMiB": 3415.8,
+      "purgeableMiB": 11.5,
+      "reclaimableMiB": 3668.4,
+      "compressedMiB": 6071.3,
+      "swapUsedMiB": 1657.44,
+      "developerChromeProcesses": 20,
+      "topCpu": [
+        {
+          "pid": 17231,
+          "cpu": 84.3,
+          "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+        },
+        {
+          "pid": 166,
+          "cpu": 40.6,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 345,
+          "cpu": 34.9,
+          "command": "/usr/libexec/searchpartyd"
+        },
+        {
+          "pid": 472,
+          "cpu": 18.4,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        },
+        {
+          "pid": 19873,
+          "cpu": 6.3,
+          "command": "/Users/user/.opencode/bin/opencode"
+        }
+      ]
+    },
+    "hostAtEnd": {
+      "at": "2026-11-28T16:12:01.284Z",
+      "loadAverage": [
+        8.51220703125,
+        6.1025390625,
+        4.06982421875
+      ],
+      "freeMiB": 390.9,
+      "inactiveMiB": 2770.5,
+      "purgeableMiB": 4.6,
+      "reclaimableMiB": 3226.3,
+      "compressedMiB": 6783.5,
+      "swapUsedMiB": 1710.88,
+      "developerChromeProcesses": 21,
+      "topCpu": [
+        {
+          "pid": 17427,
+          "cpu": 100,
+          "command": "grep"
+        },
+        {
+          "pid": 166,
+          "cpu": 38.5,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 17467,
+          "cpu": 24.3,
+          "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
+        },
+        {
+          "pid": 472,
+          "cpu": 18.8,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        },
+        {
+          "pid": 425,
+          "cpu": 18.4,
+          "command": "/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/BiomeAgent"
+        }
+      ]
+    },
+    "checks": [
+      {
+        "name": "rep1: one browser process for six contexts",
+        "pass": true,
+        "observed": "engines=1 peakContexts=6 peakPages=6",
+        "expected": "engines=1, 6 contexts, 6 pages"
+      },
+      {
+        "name": "rep1: desktop contexts read back 1440x900 @1x, no touch",
+        "pass": true,
+        "observed": "{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true}",
+        "expected": "1440x900 @1 pointer:fine maxTouchPoints 0"
+      },
+      {
+        "name": "rep1: mobile context reads back 390x844 @2x, coarse pointer, touch",
+        "pass": true,
+        "observed": "{\"innerWidth\":390,\"innerHeight\":844,\"devicePixelRatio\":2,\"maxTouchPoints\":1,\"pointerCoarse\":true,\"pointerFine\":false}",
+        "expected": "390x844 @2 pointer:coarse maxTouchPoints > 0"
+      },
+      {
+        "name": "rep1: screen settings do not leak between contexts",
+        "pass": true,
+        "observed": "{\"normal\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true},\"mobile\":{\"innerWidth\":390,\"innerHeight\":844,\"devicePixelRatio\":2,\"maxTouchPoints\":1,\"pointerCoarse\":true,\"pointerFine\":false},\"slow\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true},\"fault\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true}}",
+        "expected": "slow/fault at desktop size, mobile distinct"
+      },
+      {
+        "name": "rep1: transport shaping stays inside its own context",
+        "pass": true,
+        "observed": "ping normal=2.4ms slow=156.9ms fault=2.2ms; payload normal=2.2ms (200000B) slow=1226.5ms (200000B)",
+        "expected": "slow ping >= 120 ms and payload > 2x normal; siblings <= 50 ms"
+      },
+      {
+        "name": "rep1: declared POST /api/orders fault fires only in its own context",
+        "pass": false,
+        "observed": "fault=error 503 normal=offline",
+        "expected": "fault context fails, sibling places the order"
+      },
+      {
+        "name": "rep1: fulfilled error is not forwarded to the fixture",
+        "pass": false,
+        "observed": "fault fixture ordersCreated=0; normal fixture ordersCreated=0",
+        "expected": "fault fixture 0, normal fixture >= 1"
+      },
+      {
+        "name": "rep1: unmatched declared rule is reported, not invented",
+        "pass": true,
+        "observed": "order=placed ORD-3187 rules=[{\"ruleId\":\"orders-503\",\"armed\":true,\"occurrencesSeen\":0,\"fired\":false}]",
+        "expected": "order placed, rule armed but never matched (0 occurrences, not fired)"
+      },
+      {
+        "name": "rep1: 4x CPU slowdown applies to its page only",
+        "pass": true,
+        "observed": "throttled=16.5ms normal=5.3ms",
+        "expected": "throttled > 2x normal while both run concurrently"
+      },
+      {
+        "name": "rep1: closing an adverse session restores the shared pool",
+        "pass": false,
+        "observed": "fresh ping=1.5ms order=offline",
+        "expected": "ping <= 50 ms and order placed"
+      },
+      {
+        "name": "rep1: shutdown leaves no browser process or session behind",
+        "pass": true,
+        "observed": "browsers=0 openContexts=0",
+        "expected": "0 / 0"
+      },
+      {
+        "name": "rep2: one browser process for six contexts",
+        "pass": true,
+        "observed": "engines=1 peakContexts=6 peakPages=6",
+        "expected": "engines=1, 6 contexts, 6 pages"
+      },
+      {
+        "name": "rep2: desktop contexts read back 1440x900 @1x, no touch",
+        "pass": true,
+        "observed": "{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true}",
+        "expected": "1440x900 @1 pointer:fine maxTouchPoints 0"
+      },
+      {
+        "name": "rep2: mobile context reads back 390x844 @2x, coarse pointer, touch",
+        "pass": true,
+        "observed": "{\"innerWidth\":390,\"innerHeight\":844,\"devicePixelRatio\":2,\"maxTouchPoints\":1,\"pointerCoarse\":true,\"pointerFine\":false}",
+        "expected": "390x844 @2 pointer:coarse maxTouchPoints > 0"
+      },
+      {
+        "name": "rep2: screen settings do not leak between contexts",
+        "pass": true,
+        "observed": "{\"normal\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true},\"mobile\":{\"innerWidth\":390,\"innerHeight\":844,\"devicePixelRatio\":2,\"maxTouchPoints\":1,\"pointerCoarse\":true,\"pointerFine\":false},\"slow\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true},\"fault\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true}}",
+        "expected": "slow/fault at desktop size, mobile distinct"
+      },
+      {
+        "name": "rep2: transport shaping stays inside its own context",
+        "pass": true,
+        "observed": "ping normal=1.9ms slow=158.3ms fault=2ms; payload normal=2.3ms (200000B) slow=1225.5ms (200000B)",
+        "expected": "slow ping >= 120 ms and payload > 2x normal; siblings <= 50 ms"
+      },
+      {
+        "name": "rep2: declared POST /api/orders fault fires only in its own context",
+        "pass": false,
+        "observed": "fault=error 503 normal=offline",
+        "expected": "fault context fails, sibling places the order"
+      },
+      {
+        "name": "rep2: fulfilled error is not forwarded to the fixture",
+        "pass": false,
+        "observed": "fault fixture ordersCreated=0; normal fixture ordersCreated=0",
+        "expected": "fault fixture 0, normal fixture >= 1"
+      },
+      {
+        "name": "rep2: unmatched declared rule is reported, not invented",
+        "pass": true,
+        "observed": "order=placed ORD-4927 rules=[{\"ruleId\":\"orders-503\",\"armed\":true,\"occurrencesSeen\":0,\"fired\":false}]",
+        "expected": "order placed, rule armed but never matched (0 occurrences, not fired)"
+      },
+      {
+        "name": "rep2: 4x CPU slowdown applies to its page only",
+        "pass": true,
+        "observed": "throttled=16.9ms normal=4.5ms",
+        "expected": "throttled > 2x normal while both run concurrently"
+      },
+      {
+        "name": "rep2: closing an adverse session restores the shared pool",
+        "pass": false,
+        "observed": "fresh ping=1.4ms order=offline",
+        "expected": "ping <= 50 ms and order placed"
+      },
+      {
+        "name": "rep2: shutdown leaves no browser process or session behind",
+        "pass": true,
+        "observed": "browsers=0 openContexts=0",
+        "expected": "0 / 0"
+      },
+      {
+        "name": "rep3: one browser process for six contexts",
+        "pass": true,
+        "observed": "engines=1 peakContexts=6 peakPages=6",
+        "expected": "engines=1, 6 contexts, 6 pages"
+      },
+      {
+        "name": "rep3: desktop contexts read back 1440x900 @1x, no touch",
+        "pass": true,
+        "observed": "{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true}",
+        "expected": "1440x900 @1 pointer:fine maxTouchPoints 0"
+      },
+      {
+        "name": "rep3: mobile context reads back 390x844 @2x, coarse pointer, touch",
+        "pass": true,
+        "observed": "{\"innerWidth\":390,\"innerHeight\":844,\"devicePixelRatio\":2,\"maxTouchPoints\":1,\"pointerCoarse\":true,\"pointerFine\":false}",
+        "expected": "390x844 @2 pointer:coarse maxTouchPoints > 0"
+      },
+      {
+        "name": "rep3: screen settings do not leak between contexts",
+        "pass": true,
+        "observed": "{\"normal\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true},\"mobile\":{\"innerWidth\":390,\"innerHeight\":844,\"devicePixelRatio\":2,\"maxTouchPoints\":1,\"pointerCoarse\":true,\"pointerFine\":false},\"slow\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true},\"fault\":{\"innerWidth\":1440,\"innerHeight\":900,\"devicePixelRatio\":1,\"maxTouchPoints\":0,\"pointerCoarse\":false,\"pointerFine\":true}}",
+        "expected": "slow/fault at desktop size, mobile distinct"
+      },
+      {
+        "name": "rep3: transport shaping stays inside its own context",
+        "pass": true,
+        "observed": "ping normal=1.7ms slow=158.9ms fault=1.7ms; payload normal=1.8ms (200000B) slow=1227.1ms (200000B)",
+        "expected": "slow ping >= 120 ms and payload > 2x normal; siblings <= 50 ms"
+      },
+      {
+        "name": "rep3: declared POST /api/orders fault fires only in its own context",
+        "pass": false,
+        "observed": "fault=error 503 normal=offline",
+        "expected": "fault context fails, sibling places the order"
+      },
+      {
+        "name": "rep3: fulfilled error is not forwarded to the fixture",
+        "pass": false,
+        "observed": "fault fixture ordersCreated=0; normal fixture ordersCreated=0",
+        "expected": "fault fixture 0, normal fixture >= 1"
+      },
+      {
+        "name": "rep3: unmatched declared rule is reported, not invented",
+        "pass": true,
+        "observed": "order=placed ORD-1834 rules=[{\"ruleId\":\"orders-503\",\"armed\":true,\"occurrencesSeen\":0,\"fired\":false}]",
+        "expected": "order placed, rule armed but never matched (0 occurrences, not fired)"
+      },
+      {
+        "name": "rep3: 4x CPU slowdown applies to its page only",
+        "pass": true,
+        "observed": "throttled=16.6ms normal=5ms",
+        "expected": "throttled > 2x normal while both run concurrently"
+      },
+      {
+        "name": "rep3: closing an adverse session restores the shared pool",
+        "pass": false,
+        "observed": "fresh ping=1.6ms order=offline",
+        "expected": "ping <= 50 ms and order placed"
+      },
+      {
+        "name": "rep3: shutdown leaves no browser process or session behind",
+        "pass": true,
+        "observed": "browsers=0 openContexts=0",
+        "expected": "0 / 0"
+      }
+    ],
+    "failedCount": 9,
+    "conditionEventSummary": [
+      {
+        "role": "fault",
+        "profileId": "custom-orders-post-503",
+        "conditions": [
+          {
+            "condition": "api-http-error",
+            "firedAt": "2026-11-28T16:11:53.465Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [
+          {
+            "ruleId": "orders-post-503",
+            "armed": true,
+            "occurrencesSeen": 1,
+            "fired": true
+          }
+        ],
+        "errors": 2
+      },
+      {
+        "role": "slow",
+        "profileId": "slow-connection",
+        "conditions": [
+          {
+            "condition": "network-throttle",
+            "firedAt": "2026-11-28T16:11:51.368Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "unmatched",
+        "profileId": "service-failure",
+        "conditions": [
+          {
+            "condition": "api-http-error",
+            "firedAt": null,
+            "cleanup": "not-required"
+          }
+        ],
+        "faultStatus": [
+          {
+            "ruleId": "orders-503",
+            "armed": true,
+            "occurrencesSeen": 0,
+            "fired": false
+          }
+        ],
+        "errors": 0
+      },
+      {
+        "role": "cpu",
+        "profileId": "custom-cpu-4x",
+        "conditions": [
+          {
+            "condition": "cpu-slowdown",
+            "firedAt": "2026-11-28T16:11:51.363Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "mobile",
+        "profileId": "mobile-layout",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "fresh-after-adverse",
+        "profileId": "desktop-baseline",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 1
+      },
+      {
+        "role": "normal",
+        "profileId": "desktop-baseline",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 1
+      },
+      {
+        "role": "fault",
+        "profileId": "custom-orders-post-503",
+        "conditions": [
+          {
+            "condition": "api-http-error",
+            "firedAt": "2026-11-28T16:11:56.881Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [
+          {
+            "ruleId": "orders-post-503",
+            "armed": true,
+            "occurrencesSeen": 1,
+            "fired": true
+          }
+        ],
+        "errors": 2
+      },
+      {
+        "role": "slow",
+        "profileId": "slow-connection",
+        "conditions": [
+          {
+            "condition": "network-throttle",
+            "firedAt": "2026-11-28T16:11:54.804Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "unmatched",
+        "profileId": "service-failure",
+        "conditions": [
+          {
+            "condition": "api-http-error",
+            "firedAt": null,
+            "cleanup": "not-required"
+          }
+        ],
+        "faultStatus": [
+          {
+            "ruleId": "orders-503",
+            "armed": true,
+            "occurrencesSeen": 0,
+            "fired": false
+          }
+        ],
+        "errors": 0
+      },
+      {
+        "role": "cpu",
+        "profileId": "custom-cpu-4x",
+        "conditions": [
+          {
+            "condition": "cpu-slowdown",
+            "firedAt": "2026-11-28T16:11:54.795Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "mobile",
+        "profileId": "mobile-layout",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "fresh-after-adverse",
+        "profileId": "desktop-baseline",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 1
+      },
+      {
+        "role": "normal",
+        "profileId": "desktop-baseline",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 1
+      },
+      {
+        "role": "fault",
+        "profileId": "custom-orders-post-503",
+        "conditions": [
+          {
+            "condition": "api-http-error",
+            "firedAt": "2026-11-28T16:12:00.344Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [
+          {
+            "ruleId": "orders-post-503",
+            "armed": true,
+            "occurrencesSeen": 1,
+            "fired": true
+          }
+        ],
+        "errors": 2
+      },
+      {
+        "role": "slow",
+        "profileId": "slow-connection",
+        "conditions": [
+          {
+            "condition": "network-throttle",
+            "firedAt": "2026-11-28T16:11:58.226Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "unmatched",
+        "profileId": "service-failure",
+        "conditions": [
+          {
+            "condition": "api-http-error",
+            "firedAt": null,
+            "cleanup": "not-required"
+          }
+        ],
+        "faultStatus": [
+          {
+            "ruleId": "orders-503",
+            "armed": true,
+            "occurrencesSeen": 0,
+            "fired": false
+          }
+        ],
+        "errors": 0
+      },
+      {
+        "role": "cpu",
+        "profileId": "custom-cpu-4x",
+        "conditions": [
+          {
+            "condition": "cpu-slowdown",
+            "firedAt": "2026-11-28T16:11:58.233Z",
+            "cleanup": "restored"
+          }
+        ],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "mobile",
+        "profileId": "mobile-layout",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 0
+      },
+      {
+        "role": "fresh-after-adverse",
+        "profileId": "desktop-baseline",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 1
+      },
+      {
+        "role": "normal",
+        "profileId": "desktop-baseline",
+        "conditions": [],
+        "faultStatus": [],
+        "errors": 1
+      }
+    ]
+  },
+  "results": [
+    {
+      "role": "fault",
+      "profileId": "custom-orders-post-503",
+      "sessionId": "S-dce5a7c7",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 2.2000000178813934,
+      "payload": null,
+      "order": {
+        "text": "error 503",
+        "state": "failed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [
+        {
+          "ruleId": "orders-post-503",
+          "armed": true,
+          "occurrencesSeen": 1,
+          "fired": true
+        }
+      ],
+      "conditionEvents": [
+        {
+          "condition": "api-http-error",
+          "firedAt": "2026-11-28T16:11:53.465Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 2,
+        "itemsRequests": 1,
+        "itemsServed": 1,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": [
+        {
+          "kind": "request",
+          "text": "POST http://127.0.0.1:54202/api/orders: HTTP 503",
+          "injected": true
+        },
+        {
+          "kind": "console",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "injected": true
+        }
+      ]
+    },
+    {
+      "role": "slow",
+      "profileId": "slow-connection",
+      "sessionId": "S-67a16289",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 156.90000000596046,
+      "payload": {
+        "ms": 1226.5,
+        "bytes": 200000
+      },
+      "order": null,
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [
+        {
+          "condition": "network-throttle",
+          "firedAt": "2026-11-28T16:11:51.368Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 1,
+        "itemsRequests": 0,
+        "itemsServed": 0,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": []
+    },
+    {
+      "role": "unmatched",
+      "profileId": "service-failure",
+      "sessionId": "S-1dce58d8",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": {
+        "text": "placed ORD-3187",
+        "state": "placed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [
+        {
+          "ruleId": "orders-503",
+          "armed": true,
+          "occurrencesSeen": 0,
+          "fired": false
+        }
+      ],
+      "conditionEvents": [
+        {
+          "condition": "api-http-error",
+          "firedAt": null,
+          "cleanup": "not-required"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 2,
+        "itemsRequests": 1,
+        "itemsServed": 1,
+        "ordersReceived": 1,
+        "ordersCreated": 1,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": []
+    },
+    {
+      "role": "cpu",
+      "profileId": "custom-cpu-4x",
+      "sessionId": "S-327ba252",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": null,
+      "cpuLoopMs": 16.5,
+      "faultStatus": [],
+      "conditionEvents": [
+        {
+          "condition": "cpu-slowdown",
+          "firedAt": "2026-11-28T16:11:51.363Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": null,
+      "errors": []
+    },
+    {
+      "role": "mobile",
+      "profileId": "mobile-layout",
+      "sessionId": "S-52b1f07c",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "devicePixelRatio": 2,
+        "maxTouchPoints": 1,
+        "pointerCoarse": true,
+        "pointerFine": false
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": null,
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 0,
+        "itemsRequests": 0,
+        "itemsServed": 0,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": []
+    },
+    {
+      "role": "fresh-after-adverse",
+      "profileId": "desktop-baseline",
+      "sessionId": "S-d0a1236a",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 1.5,
+      "payload": null,
+      "order": {
+        "text": "offline",
+        "state": "failed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 4,
+        "itemsRequests": 2,
+        "itemsServed": 2,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": [
+        {
+          "kind": "console",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "injected": false
+        }
+      ]
+    },
+    {
+      "role": "normal",
+      "profileId": "desktop-baseline",
+      "sessionId": "S-6c02b5aa",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 2.399999976158142,
+      "payload": {
+        "ms": 2.2000000178813934,
+        "bytes": 200000
+      },
+      "order": {
+        "text": "offline",
+        "state": "failed"
+      },
+      "cpuLoopMs": 5.300000011920929,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 4,
+        "itemsRequests": 2,
+        "itemsServed": 2,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": [
+        {
+          "kind": "console",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "injected": false
+        }
+      ]
+    },
+    {
+      "role": "fault",
+      "profileId": "custom-orders-post-503",
+      "sessionId": "S-f69cd0ee",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 2,
+      "payload": null,
+      "order": {
+        "text": "error 503",
+        "state": "failed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [
+        {
+          "ruleId": "orders-post-503",
+          "armed": true,
+          "occurrencesSeen": 1,
+          "fired": true
+        }
+      ],
+      "conditionEvents": [
+        {
+          "condition": "api-http-error",
+          "firedAt": "2026-11-28T16:11:56.881Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 2,
+        "itemsRequests": 1,
+        "itemsServed": 1,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": [
+        {
+          "kind": "request",
+          "text": "POST http://127.0.0.1:54271/api/orders: HTTP 503",
+          "injected": true
+        },
+        {
+          "kind": "console",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "injected": true
+        }
+      ]
+    },
+    {
+      "role": "slow",
+      "profileId": "slow-connection",
+      "sessionId": "S-4c85648d",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 158.30000001192093,
+      "payload": {
+        "ms": 1225.5,
+        "bytes": 200000
+      },
+      "order": null,
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [
+        {
+          "condition": "network-throttle",
+          "firedAt": "2026-11-28T16:11:54.804Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 1,
+        "itemsRequests": 0,
+        "itemsServed": 0,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": []
+    },
+    {
+      "role": "unmatched",
+      "profileId": "service-failure",
+      "sessionId": "S-bf2b1941",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": {
+        "text": "placed ORD-4927",
+        "state": "placed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [
+        {
+          "ruleId": "orders-503",
+          "armed": true,
+          "occurrencesSeen": 0,
+          "fired": false
+        }
+      ],
+      "conditionEvents": [
+        {
+          "condition": "api-http-error",
+          "firedAt": null,
+          "cleanup": "not-required"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 2,
+        "itemsRequests": 1,
+        "itemsServed": 1,
+        "ordersReceived": 1,
+        "ordersCreated": 1,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": []
+    },
+    {
+      "role": "cpu",
+      "profileId": "custom-cpu-4x",
+      "sessionId": "S-50af92a4",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": null,
+      "cpuLoopMs": 16.899999976158142,
+      "faultStatus": [],
+      "conditionEvents": [
+        {
+          "condition": "cpu-slowdown",
+          "firedAt": "2026-11-28T16:11:54.795Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": null,
+      "errors": []
+    },
+    {
+      "role": "mobile",
+      "profileId": "mobile-layout",
+      "sessionId": "S-4e399fb3",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "devicePixelRatio": 2,
+        "maxTouchPoints": 1,
+        "pointerCoarse": true,
+        "pointerFine": false
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": null,
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 0,
+        "itemsRequests": 0,
+        "itemsServed": 0,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": []
+    },
+    {
+      "role": "fresh-after-adverse",
+      "profileId": "desktop-baseline",
+      "sessionId": "S-77b4dec4",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 1.4000000059604645,
+      "payload": null,
+      "order": {
+        "text": "offline",
+        "state": "failed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 4,
+        "itemsRequests": 2,
+        "itemsServed": 2,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": [
+        {
+          "kind": "console",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "injected": false
+        }
+      ]
+    },
+    {
+      "role": "normal",
+      "profileId": "desktop-baseline",
+      "sessionId": "S-730692d7",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 1.899999976158142,
+      "payload": {
+        "ms": 2.2999999821186066,
+        "bytes": 200000
+      },
+      "order": {
+        "text": "offline",
+        "state": "failed"
+      },
+      "cpuLoopMs": 4.5,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 4,
+        "itemsRequests": 2,
+        "itemsServed": 2,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": [
+        {
+          "kind": "console",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "injected": false
+        }
+      ]
+    },
+    {
+      "role": "fault",
+      "profileId": "custom-orders-post-503",
+      "sessionId": "S-54beca58",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 1.699999988079071,
+      "payload": null,
+      "order": {
+        "text": "error 503",
+        "state": "failed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [
+        {
+          "ruleId": "orders-post-503",
+          "armed": true,
+          "occurrencesSeen": 1,
+          "fired": true
+        }
+      ],
+      "conditionEvents": [
+        {
+          "condition": "api-http-error",
+          "firedAt": "2026-11-28T16:12:00.344Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 2,
+        "itemsRequests": 1,
+        "itemsServed": 1,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": [
+        {
+          "kind": "request",
+          "text": "POST http://127.0.0.1:54326/api/orders: HTTP 503",
+          "injected": true
+        },
+        {
+          "kind": "console",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "injected": true
+        }
+      ]
+    },
+    {
+      "role": "slow",
+      "profileId": "slow-connection",
+      "sessionId": "S-93118330",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 158.90000000596046,
+      "payload": {
+        "ms": 1227.0999999940395,
+        "bytes": 200000
+      },
+      "order": null,
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [
+        {
+          "condition": "network-throttle",
+          "firedAt": "2026-11-28T16:11:58.226Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 1,
+        "itemsRequests": 0,
+        "itemsServed": 0,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": []
+    },
+    {
+      "role": "unmatched",
+      "profileId": "service-failure",
+      "sessionId": "S-576dd366",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": {
+        "text": "placed ORD-1834",
+        "state": "placed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [
+        {
+          "ruleId": "orders-503",
+          "armed": true,
+          "occurrencesSeen": 0,
+          "fired": false
+        }
+      ],
+      "conditionEvents": [
+        {
+          "condition": "api-http-error",
+          "firedAt": null,
+          "cleanup": "not-required"
+        }
+      ],
+      "fixtureCounters": {
+        "apiRequests": 2,
+        "itemsRequests": 1,
+        "itemsServed": 1,
+        "ordersReceived": 1,
+        "ordersCreated": 1,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": []
+    },
+    {
+      "role": "cpu",
+      "profileId": "custom-cpu-4x",
+      "sessionId": "S-ae3bbfa5",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": null,
+      "cpuLoopMs": 16.599999994039536,
+      "faultStatus": [],
+      "conditionEvents": [
+        {
+          "condition": "cpu-slowdown",
+          "firedAt": "2026-11-28T16:11:58.233Z",
+          "cleanup": "restored"
+        }
+      ],
+      "fixtureCounters": null,
+      "errors": []
+    },
+    {
+      "role": "mobile",
+      "profileId": "mobile-layout",
+      "sessionId": "S-8d372705",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "devicePixelRatio": 2,
+        "maxTouchPoints": 1,
+        "pointerCoarse": true,
+        "pointerFine": false
+      },
+      "pingMs": null,
+      "payload": null,
+      "order": null,
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 0,
+        "itemsRequests": 0,
+        "itemsServed": 0,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 0
+      },
+      "errors": []
+    },
+    {
+      "role": "fresh-after-adverse",
+      "profileId": "desktop-baseline",
+      "sessionId": "S-462fbe10",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 1.5999999940395355,
+      "payload": null,
+      "order": {
+        "text": "offline",
+        "state": "failed"
+      },
+      "cpuLoopMs": null,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 4,
+        "itemsRequests": 2,
+        "itemsServed": 2,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": [
+        {
+          "kind": "console",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "injected": false
+        }
+      ]
+    },
+    {
+      "role": "normal",
+      "profileId": "desktop-baseline",
+      "sessionId": "S-d96f7bc7",
+      "engineBrowsersStartedAfterOpen": 1,
+      "screen": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0,
+        "pointerCoarse": false,
+        "pointerFine": true
+      },
+      "pingMs": 1.7000000178813934,
+      "payload": {
+        "ms": 1.800000011920929,
+        "bytes": 200000
+      },
+      "order": {
+        "text": "offline",
+        "state": "failed"
+      },
+      "cpuLoopMs": 5,
+      "faultStatus": [],
+      "conditionEvents": [],
+      "fixtureCounters": {
+        "apiRequests": 4,
+        "itemsRequests": 2,
+        "itemsServed": 2,
+        "ordersReceived": 0,
+        "ordersCreated": 0,
+        "giftcardRequests": 0,
+        "redemptions": 0,
+        "payloadRequests": 1
+      },
+      "errors": [
+        {
+          "kind": "console",
+          "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+          "injected": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 {
   "schema": 1,
+  "captureContract": "fidelity-v3-visible-text-geometry",
   "id": "158.0.8127.89",
-  "capturedAt": "2026-11-28T15:18:06.595Z",
+  "capturedAt": "2026-11-28T15:35:19.810Z",
   "mode": "real",
   "hostOs": "macos",
   "osRelease": "25.6.0",
@@ -15,9 +16,9 @@
     "height": 900
   },
   "deviceScaleFactor": 1,
-  "suiteHash": "53142457e4a22e17fdb25f1e8b0ddd8d452f05cb3b230d484bc371cc879becf6",
-  "harnessHash": "29a530bf646342b10e5502fbef440aaceeea6decf4b8d01d87c413258e58297d",
-  "suiteRevision": "964b50576aee1c41784d3d8587468a61eda5bf44",
+  "suiteHash": "9825ae106fc550dfdc477c0b40ab8c1fcac9a45e89ff4376d0070a50ab4ccbf4",
+  "harnessHash": "3b7506ac12539f7c7a811976f9b385802f2d83370d2ed0df64bb3b68d24a9358",
+  "suiteRevision": "f8376103a380cd05a746fb64211b2884c55fe4b5",
   "profile": null,
   "baselineSource": null,
   "applied": [],
@@ -75,6 +76,12 @@
             "y": 0,
             "width": 1280,
             "height": 66
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -85,7 +92,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -95,7 +103,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -105,7 +114,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -115,7 +125,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -125,7 +136,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -135,7 +147,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -145,6 +158,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -155,6 +174,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent client hints",
+            "width": 143.515625,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -165,7 +190,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/identity-client-hints.png"
@@ -185,6 +211,12 @@
             "y": 0,
             "width": 1280,
             "height": 66
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -195,7 +227,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -205,7 +238,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -215,7 +249,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -225,7 +260,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -235,7 +271,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -245,7 +282,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -255,6 +293,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -265,6 +309,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Platform identity",
+            "width": 108.875,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -275,7 +325,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/identity-platform.png"
@@ -296,6 +347,12 @@
             "y": 0,
             "width": 1280,
             "height": 66
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -306,7 +363,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -316,7 +374,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -326,7 +385,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -336,7 +396,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -346,7 +407,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -356,7 +418,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -366,6 +429,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -376,6 +445,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Touch identity",
+            "width": 92.640625,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -386,7 +461,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/identity-touch.png"
@@ -406,6 +482,12 @@
             "y": 0,
             "width": 1280,
             "height": 66
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -416,7 +498,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -426,7 +509,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -436,7 +520,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -446,7 +531,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -456,7 +542,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -466,7 +553,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -476,6 +564,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -486,6 +580,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "User agent identity",
+            "width": 121.7421875,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -496,16 +596,180 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/identity-user-agent.png"
     },
     {
-      "probe": "input-copy-paste",
+      "probe": "input-copy-control",
       "category": "input",
       "value": {
-        "pasted": "Clipboard sentinel",
+        "pasted": "",
+        "events": []
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 103
+          },
+          "textGeometry": {
+            "text": "Copy and paste via control keyboard chord",
+            "width": 275.4765625,
+            "height": 14.46875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 55
+          },
+          "textGeometry": {
+            "text": "Copy and paste via control keyboard chord",
+            "width": 275.4765625,
+            "height": 14.46875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "#source",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 153,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Clipboard sentinel control",
+            "width": 150.41781616210938,
+            "height": 12.353681564331055,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "#destination",
+          "tag": "input",
+          "box": {
+            "x": 177,
+            "y": 24,
+            "width": 153,
+            "height": 21
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "10:p",
+          "tag": "p",
+          "box": {
+            "x": 24,
+            "y": 61,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Copy and paste via control keyboard chord",
+            "width": 275.4765625,
+            "height": 14.46875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "11:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-copy-control.png"
+    },
+    {
+      "probe": "input-copy-meta",
+      "category": "input",
+      "value": {
+        "pasted": "Clipboard sentinel meta",
         "events": [
           "copy",
           "paste"
@@ -520,6 +784,12 @@
             "y": 0,
             "width": 1280,
             "height": 103
+          },
+          "textGeometry": {
+            "text": "Copy and paste via meta keyboard chord",
+            "width": 261.25,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -530,7 +800,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -540,7 +811,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -550,7 +822,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -560,7 +833,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -570,7 +844,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -580,7 +855,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -590,6 +866,12 @@
             "y": 24,
             "width": 1232,
             "height": 55
+          },
+          "textGeometry": {
+            "text": "Copy and paste via meta keyboard chord",
+            "width": 261.25,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -600,6 +882,12 @@
             "y": 24,
             "width": 153,
             "height": 21
+          },
+          "textGeometry": {
+            "text": "Clipboard sentinel meta",
+            "width": 140.0428466796875,
+            "height": 12.353681564331055,
+            "font": "13.3333px Arial"
           }
         },
         {
@@ -610,6 +898,12 @@
             "y": 24,
             "width": 153,
             "height": 21
+          },
+          "textGeometry": {
+            "text": "Clipboard sentinel meta",
+            "width": 140.0428466796875,
+            "height": 12.353681564331055,
+            "font": "13.3333px Arial"
           }
         },
         {
@@ -620,6 +914,12 @@
             "y": 61,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Copy and paste via meta keyboard chord",
+            "width": 261.25,
+            "height": 14.421875,
+            "font": "16px Times"
           }
         },
         {
@@ -630,10 +930,11 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
-      "screenshot": "screenshots/input-copy-paste.png"
+      "screenshot": "screenshots/input-copy-meta.png"
     },
     {
       "probe": "input-media-pointer",
@@ -655,6 +956,12 @@
             "y": 0,
             "width": 1280,
             "height": 66
+          },
+          "textGeometry": {
+            "text": "Pointer media queries",
+            "width": 139.515625,
+            "height": 14.40625,
+            "font": "16px Times"
           }
         },
         {
@@ -665,7 +972,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -675,7 +983,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -685,7 +994,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -695,7 +1005,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -705,7 +1016,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -715,7 +1027,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -725,6 +1038,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Pointer media queries",
+            "width": 139.515625,
+            "height": 14.40625,
+            "font": "16px Times"
           }
         },
         {
@@ -735,6 +1054,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Pointer media queries",
+            "width": 139.515625,
+            "height": 14.40625,
+            "font": "16px Times"
           }
         },
         {
@@ -745,7 +1070,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/input-media-pointer.png"
@@ -769,6 +1095,12 @@
             "y": 0,
             "width": 1280,
             "height": 66
+          },
+          "textGeometry": {
+            "text": "Preference media queries",
+            "width": 161.6875,
+            "height": 14.40625,
+            "font": "16px Times"
           }
         },
         {
@@ -779,7 +1111,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -789,7 +1122,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -799,7 +1133,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -809,7 +1144,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -819,7 +1155,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -829,7 +1166,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -839,6 +1177,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Preference media queries",
+            "width": 161.6875,
+            "height": 14.40625,
+            "font": "16px Times"
           }
         },
         {
@@ -849,6 +1193,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Preference media queries",
+            "width": 161.6875,
+            "height": 14.40625,
+            "font": "16px Times"
           }
         },
         {
@@ -859,7 +1209,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/input-media-preferences.png"
@@ -905,6 +1256,12 @@
             "y": 0,
             "width": 1280,
             "height": 148
+          },
+          "textGeometry": {
+            "text": "Pointer target",
+            "width": 86.359375,
+            "height": 14.390625,
+            "font": "16px Times"
           }
         },
         {
@@ -915,7 +1272,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -925,7 +1283,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -935,7 +1294,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -945,7 +1305,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -955,7 +1316,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -965,7 +1327,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -975,6 +1338,12 @@
             "y": 24,
             "width": 1232,
             "height": 100
+          },
+          "textGeometry": {
+            "text": "Pointer target",
+            "width": 86.359375,
+            "height": 14.390625,
+            "font": "16px Times"
           }
         },
         {
@@ -985,6 +1354,12 @@
             "y": 24,
             "width": 220,
             "height": 100
+          },
+          "textGeometry": {
+            "text": "Pointer target",
+            "width": 80.025390625,
+            "height": 12.347172737121582,
+            "font": "13.3333px Arial"
           }
         },
         {
@@ -995,6 +1370,160 @@
             "y": 0,
             "width": 0,
             "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "10:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/input-pointer-events.png"
+    },
+    {
+      "probe": "input-profile-modifier",
+      "category": "input",
+      "value": {
+        "start": 0,
+        "end": 22,
+        "selected": "Alpha beta gamma delta"
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 87
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:title",
+          "tag": "title",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "7:body",
+          "tag": "body",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 1232,
+            "height": 39
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
+          }
+        },
+        {
+          "key": "#editor",
+          "tag": "input",
+          "box": {
+            "x": 24,
+            "y": 24,
+            "width": 153,
+            "height": 21
+          },
+          "textGeometry": {
+            "text": "Alpha beta gamma delta",
+            "width": 144.50137329101562,
+            "height": 12.347173690795898,
+            "font": "13.3333px Arial"
+          }
+        },
+        {
+          "key": "#result",
+          "tag": "div",
+          "box": {
+            "x": 24,
+            "y": 45,
+            "width": 1232,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -1005,10 +1534,11 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
-      "screenshot": "screenshots/input-pointer-events.png"
+      "screenshot": "screenshots/input-profile-modifier.png"
     },
     {
       "probe": "input-select-all-control",
@@ -1027,6 +1557,12 @@
             "y": 0,
             "width": 1280,
             "height": 87
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -1037,7 +1573,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -1047,7 +1584,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -1057,7 +1595,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -1067,7 +1606,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -1077,7 +1617,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -1087,7 +1628,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -1097,6 +1639,12 @@
             "y": 24,
             "width": 1232,
             "height": 39
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -1107,6 +1655,12 @@
             "y": 24,
             "width": 153,
             "height": 21
+          },
+          "textGeometry": {
+            "text": "Alpha beta gamma delta",
+            "width": 144.50137329101562,
+            "height": 12.347173690795898,
+            "font": "13.3333px Arial"
           }
         },
         {
@@ -1117,6 +1671,12 @@
             "y": 45,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -1127,7 +1687,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/input-select-all-control.png"
@@ -1149,6 +1710,12 @@
             "y": 0,
             "width": 1280,
             "height": 87
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -1159,7 +1726,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -1169,7 +1737,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -1179,7 +1748,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -1189,7 +1759,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -1199,7 +1770,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -1209,7 +1781,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -1219,6 +1792,12 @@
             "y": 24,
             "width": 1232,
             "height": 39
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -1229,6 +1808,12 @@
             "y": 24,
             "width": 153,
             "height": 21
+          },
+          "textGeometry": {
+            "text": "Alpha beta gamma delta",
+            "width": 144.50137329101562,
+            "height": 12.347173690795898,
+            "font": "13.3333px Arial"
           }
         },
         {
@@ -1239,6 +1824,12 @@
             "y": 45,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Keyboard selection",
+            "width": 123.953125,
+            "height": 14.46875,
+            "font": "16px Times"
           }
         },
         {
@@ -1249,7 +1840,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/input-select-all-meta.png"
@@ -1274,6 +1866,12 @@
             "y": 0,
             "width": 1280,
             "height": 69
+          },
+          "textGeometry": {
+            "text": "Submit changes",
+            "width": 101.765625,
+            "height": 14.390625,
+            "font": "16px Times"
           }
         },
         {
@@ -1284,7 +1882,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -1294,7 +1893,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -1304,7 +1904,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -1314,7 +1915,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -1324,7 +1926,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -1334,7 +1937,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -1344,6 +1948,12 @@
             "y": 24,
             "width": 1232,
             "height": 21
+          },
+          "textGeometry": {
+            "text": "Submit changes",
+            "width": 101.765625,
+            "height": 14.390625,
+            "font": "16px Times"
           }
         },
         {
@@ -1354,6 +1964,12 @@
             "y": 24,
             "width": 111.59375,
             "height": 21
+          },
+          "textGeometry": {
+            "text": "Submit changes",
+            "width": 95.58792114257812,
+            "height": 12.509893417358398,
+            "font": "13.3333px Arial"
           }
         },
         {
@@ -1364,7 +1980,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-button.png"
@@ -1389,7 +2006,8 @@
             "y": 0,
             "width": 1280,
             "height": 68
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "1:head",
@@ -1399,7 +2017,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -1409,7 +2028,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -1419,7 +2039,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -1429,7 +2050,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -1439,7 +2061,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -1449,7 +2072,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -1459,7 +2083,8 @@
             "y": 24,
             "width": 1232,
             "height": 20
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "#control",
@@ -1469,7 +2094,8 @@
             "y": 27,
             "width": 13,
             "height": 13
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "9:script",
@@ -1479,7 +2105,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-checkbox.png"
@@ -1504,7 +2131,8 @@
             "y": 0,
             "width": 1280,
             "height": 69.328125
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "1:head",
@@ -1514,7 +2142,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -1524,7 +2153,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -1534,7 +2164,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -1544,7 +2175,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -1554,7 +2186,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -1564,7 +2197,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -1574,7 +2208,8 @@
             "y": 24,
             "width": 1232,
             "height": 21.328125
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "#control",
@@ -1584,7 +2219,8 @@
             "y": 24,
             "width": 124.328125,
             "height": 21.328125
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "9:script",
@@ -1594,7 +2230,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-date.png"
@@ -1628,6 +2265,12 @@
             "y": 0,
             "width": 1280,
             "height": 176.4375
+          },
+          "textGeometry": {
+            "text": "Default heading\n\nDefault paragraph\n\nOne\nTwo",
+            "width": 293.4296875,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -1638,7 +2281,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -1648,7 +2292,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -1658,7 +2303,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -1668,7 +2314,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -1678,7 +2325,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -1688,7 +2336,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -1698,6 +2347,12 @@
             "y": 24,
             "width": 1232,
             "height": 128.4375
+          },
+          "textGeometry": {
+            "text": "Default heading\n\nDefault paragraph\n\nOne\nTwo",
+            "width": 293.4296875,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -1708,6 +2363,12 @@
             "y": 24,
             "width": 1232,
             "height": 37
+          },
+          "textGeometry": {
+            "text": "Default heading",
+            "width": 217.796875,
+            "height": 28.75,
+            "font": "bold 32px Times"
           }
         },
         {
@@ -1718,6 +2379,12 @@
             "y": 82.4375,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Default paragraph",
+            "width": 115.9375,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -1728,6 +2395,12 @@
             "y": 116.4375,
             "width": 1232,
             "height": 36
+          },
+          "textGeometry": {
+            "text": "One\nTwo",
+            "width": 58.8671875,
+            "height": 11.0546875,
+            "font": "16px Times"
           }
         },
         {
@@ -1738,6 +2411,12 @@
             "y": 116.4375,
             "width": 1192,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "One",
+            "width": 26.65625,
+            "height": 11.0390625,
+            "font": "16px Times"
           }
         },
         {
@@ -1748,6 +2427,12 @@
             "y": 134.4375,
             "width": 1192,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Two",
+            "width": 28.2109375,
+            "height": 10.828125,
+            "font": "16px Times"
           }
         },
         {
@@ -1758,7 +2443,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-default-spacing.png"
@@ -1787,6 +2473,12 @@
             "y": 0,
             "width": 1280,
             "height": 136
+          },
+          "textGeometry": {
+            "text": "First line\nSecond line\nThird line\n\nA paragraph with default browser margins.",
+            "width": 487.15625,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -1797,7 +2489,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -1807,7 +2500,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -1817,7 +2511,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -1827,7 +2522,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -1837,7 +2533,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -1847,7 +2544,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -1857,6 +2555,12 @@
             "y": 24,
             "width": 1232,
             "height": 88
+          },
+          "textGeometry": {
+            "text": "First line\nSecond line\nThird line\n\nA paragraph with default browser margins.",
+            "width": 487.15625,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -1867,6 +2571,12 @@
             "y": 24,
             "width": 1232,
             "height": 54
+          },
+          "textGeometry": {
+            "text": "First line\nSecond line\nThird line",
+            "width": 203.96875,
+            "height": 11.2109375,
+            "font": "16px Times"
           }
         },
         {
@@ -1877,7 +2587,8 @@
             "y": 24,
             "width": 0,
             "height": 18
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "10:br",
@@ -1887,7 +2598,8 @@
             "y": 42,
             "width": 0,
             "height": 18
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "#paragraph",
@@ -1897,6 +2609,12 @@
             "y": 94,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "A paragraph with default browser margins.",
+            "width": 275.1875,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -1907,7 +2625,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-line-height.png"
@@ -1932,7 +2651,8 @@
             "y": 0,
             "width": 1280,
             "height": 70
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "1:head",
@@ -1942,7 +2662,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -1952,7 +2673,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -1962,7 +2684,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -1972,7 +2695,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -1982,7 +2706,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -1992,7 +2717,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2002,7 +2728,8 @@
             "y": 24,
             "width": 1232,
             "height": 22
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "#control",
@@ -2012,7 +2739,8 @@
             "y": 26,
             "width": 129,
             "height": 16
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "9:script",
@@ -2022,7 +2750,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-range.png"
@@ -2045,6 +2774,12 @@
             "y": 0,
             "width": 1280,
             "height": 1248
+          },
+          "textGeometry": {
+            "text": "Viewport scrollbar width",
+            "width": 159.8984375,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -2055,7 +2790,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -2065,7 +2801,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -2075,7 +2812,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -2085,7 +2823,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -2095,7 +2834,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -2105,7 +2845,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2115,6 +2856,12 @@
             "y": 24,
             "width": 1232,
             "height": 1200
+          },
+          "textGeometry": {
+            "text": "Viewport scrollbar width",
+            "width": 159.8984375,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -2125,6 +2872,12 @@
             "y": 24,
             "width": 1232,
             "height": 1200
+          },
+          "textGeometry": {
+            "text": "Viewport scrollbar width",
+            "width": 159.8984375,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -2135,6 +2888,12 @@
             "y": 24,
             "width": 1232,
             "height": 18
+          },
+          "textGeometry": {
+            "text": "Viewport scrollbar width",
+            "width": 159.8984375,
+            "height": 14.453125,
+            "font": "16px Times"
           }
         },
         {
@@ -2145,7 +2904,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-root-scrollbar.png"
@@ -2168,6 +2928,12 @@
             "y": 0,
             "width": 1280,
             "height": 200
+          },
+          "textGeometry": {
+            "text": "Scroll container",
+            "width": 101.7421875,
+            "height": 11.2109375,
+            "font": "16px Times"
           }
         },
         {
@@ -2178,7 +2944,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -2188,7 +2955,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -2198,7 +2966,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -2208,7 +2977,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -2218,7 +2988,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -2228,7 +2999,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2238,6 +3010,12 @@
             "y": 24,
             "width": 1232,
             "height": 152
+          },
+          "textGeometry": {
+            "text": "Scroll container",
+            "width": 101.7421875,
+            "height": 11.2109375,
+            "font": "16px Times"
           }
         },
         {
@@ -2248,6 +3026,12 @@
             "y": 24,
             "width": 302,
             "height": 152
+          },
+          "textGeometry": {
+            "text": "Scroll container",
+            "width": 101.7421875,
+            "height": 11.2109375,
+            "font": "16px Times"
           }
         },
         {
@@ -2258,6 +3042,12 @@
             "y": 25,
             "width": 300,
             "height": 400
+          },
+          "textGeometry": {
+            "text": "Scroll container",
+            "width": 101.7421875,
+            "height": 11.2109375,
+            "font": "16px Times"
           }
         },
         {
@@ -2268,7 +3058,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-scrollbar.png"
@@ -2293,6 +3084,12 @@
             "y": 0,
             "width": 1280,
             "height": 67
+          },
+          "textGeometry": {
+            "text": "Choose an option\nSecond option",
+            "width": 207.984375,
+            "height": 14.40625,
+            "font": "16px Times"
           }
         },
         {
@@ -2303,7 +3100,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -2313,7 +3111,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -2323,7 +3122,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -2333,7 +3133,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -2343,7 +3144,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -2353,7 +3155,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2363,6 +3166,12 @@
             "y": 24,
             "width": 1232,
             "height": 19
+          },
+          "textGeometry": {
+            "text": "Choose an option\nSecond option",
+            "width": 207.984375,
+            "height": 14.40625,
+            "font": "16px Times"
           }
         },
         {
@@ -2373,6 +3182,12 @@
             "y": 24,
             "width": 127,
             "height": 19
+          },
+          "textGeometry": {
+            "text": "Choose an option",
+            "width": 104.49842834472656,
+            "height": 12.353681564331055,
+            "font": "13.3333px Arial"
           }
         },
         {
@@ -2383,7 +3198,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "10:option",
@@ -2393,7 +3209,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "11:script",
@@ -2403,7 +3220,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-select.png"
@@ -2428,7 +3246,8 @@
             "y": 0,
             "width": 1280,
             "height": 69
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "1:head",
@@ -2438,7 +3257,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -2448,7 +3268,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -2458,7 +3279,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -2468,7 +3290,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -2478,7 +3301,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -2488,7 +3312,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2498,7 +3323,8 @@
             "y": 24,
             "width": 1232,
             "height": 21
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "#control",
@@ -2508,6 +3334,12 @@
             "y": 24,
             "width": 153,
             "height": 21
+          },
+          "textGeometry": {
+            "text": "Fixed input text",
+            "width": 90.39389038085938,
+            "height": 12.190961837768555,
+            "font": "13.3333px Arial"
           }
         },
         {
@@ -2518,7 +3350,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/layout-text-input.png"
@@ -2541,6 +3374,12 @@
             "y": 0,
             "width": 1280,
             "height": 76
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -2551,7 +3390,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -2561,7 +3401,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -2571,7 +3412,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -2581,7 +3423,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -2591,7 +3434,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -2601,7 +3445,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2611,6 +3456,12 @@
             "y": 24,
             "width": 1232,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -2621,6 +3472,12 @@
             "y": 24,
             "width": 524.328125,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 524.3203125,
+            "height": 22.5234375,
+            "font": "24px Arial"
           }
         },
         {
@@ -2631,7 +3488,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/text-arial.png"
@@ -2654,6 +3512,12 @@
             "y": 0,
             "width": 1280,
             "height": 80
+          },
+          "textGeometry": {
+            "text": "😀 👩🏽‍💻 🏳️‍🌈 ❤️",
+            "width": 92,
+            "height": 22,
+            "font": "16px Times"
           }
         },
         {
@@ -2664,7 +3528,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -2674,7 +3539,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -2684,7 +3550,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -2694,7 +3561,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -2704,7 +3572,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -2714,7 +3583,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2724,6 +3594,12 @@
             "y": 24,
             "width": 1232,
             "height": 32
+          },
+          "textGeometry": {
+            "text": "😀 👩🏽‍💻 🏳️‍🌈 ❤️",
+            "width": 92,
+            "height": 22,
+            "font": "16px Times"
           }
         },
         {
@@ -2734,6 +3610,12 @@
             "y": 24,
             "width": 111.96875,
             "height": 32
+          },
+          "textGeometry": {
+            "text": "😀 👩🏽‍💻 🏳️‍🌈 ❤️",
+            "width": 111.9609375,
+            "height": 27,
+            "font": "24px \"system-ui\""
           }
         },
         {
@@ -2744,7 +3626,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/text-emoji.png"
@@ -2767,6 +3650,12 @@
             "y": 0,
             "width": 1280,
             "height": 76
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -2777,7 +3666,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -2787,7 +3677,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -2797,7 +3688,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -2807,7 +3699,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -2817,7 +3710,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -2827,7 +3721,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2837,6 +3732,12 @@
             "y": 24,
             "width": 1232,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -2847,6 +3748,12 @@
             "y": 24,
             "width": 526.703125,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 526.69921875,
+            "height": 22.91015625,
+            "font": "24px Helvetica"
           }
         },
         {
@@ -2857,7 +3764,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/text-helvetica.png"
@@ -2880,6 +3788,12 @@
             "y": 0,
             "width": 1280,
             "height": 76
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -2890,7 +3804,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -2900,7 +3815,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -2910,7 +3826,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -2920,7 +3837,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -2930,7 +3848,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -2940,7 +3859,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -2950,6 +3870,12 @@
             "y": 24,
             "width": 1232,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -2960,6 +3886,12 @@
             "y": 24,
             "width": 492.140625,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 492.97265625,
+            "height": 22.171875,
+            "font": "24px \"monospace\""
           }
         },
         {
@@ -2970,7 +3902,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/text-monospace.png"
@@ -2993,6 +3926,12 @@
             "y": 0,
             "width": 1280,
             "height": 76
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -3003,7 +3942,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -3013,7 +3953,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -3023,7 +3964,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -3033,7 +3975,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -3043,7 +3986,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -3053,7 +3997,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -3063,6 +4008,12 @@
             "y": 24,
             "width": 1232,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -3073,6 +4024,12 @@
             "y": 24,
             "width": 492.140625,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 492.97265625,
+            "height": 22.171875,
+            "font": "24px \"Segoe UI\""
           }
         },
         {
@@ -3083,7 +4040,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/text-segoe-ui.png"
@@ -3106,6 +4064,12 @@
             "y": 0,
             "width": 1280,
             "height": 76
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -3116,7 +4080,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "2:meta",
@@ -3126,7 +4091,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "3:meta",
@@ -3136,7 +4102,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "4:title",
@@ -3146,7 +4113,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "5:style",
@@ -3156,7 +4124,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "6:style",
@@ -3166,7 +4135,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         },
         {
           "key": "7:body",
@@ -3176,6 +4146,12 @@
             "y": 24,
             "width": 1232,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 328.6484375,
+            "height": 14.78125,
+            "font": "16px Times"
           }
         },
         {
@@ -3186,6 +4162,12 @@
             "y": 24,
             "width": 517.78125,
             "height": 28
+          },
+          "textGeometry": {
+            "text": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+            "width": 517.7769775390625,
+            "height": 21.689208984375,
+            "font": "24px \"system-ui\""
           }
         },
         {
@@ -3196,7 +4178,8 @@
             "y": 0,
             "width": 0,
             "height": 0
-          }
+          },
+          "textGeometry": null
         }
       ],
       "screenshot": "screenshots/text-system-ui.png"

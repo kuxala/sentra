@@ -1,0 +1,846 @@
+{
+  "generatedAt": "2026-11-28T16:33:46.594Z",
+  "sources": {
+    "phases": "phases-2026-11-28T16-07-53.021Z.json",
+    "ramp": "ramp-2026-11-28T16-09-37.071Z.json",
+    "topology": "topology-2026-11-28T16-32-49.958Z.json",
+    "isolation": "isolation-2026-11-28T16-12-31.738Z.json",
+    "recovery": "recovery-2026-11-28T16-13-38.381Z.json",
+    "daemon": "daemon-2026-11-28T16-32-30.131Z.json"
+  },
+  "host": {
+    "atStudyStart": {
+      "at": "2026-11-28T16:07:42.831Z",
+      "loadAverage": [
+        4.47705078125,
+        3.14013671875,
+        2.63427734375
+      ],
+      "freeMiB": 56.9,
+      "inactiveMiB": 3350,
+      "purgeableMiB": 0.3,
+      "reclaimableMiB": 3450.4,
+      "compressedMiB": 6003.9,
+      "swapUsedMiB": 1657.44,
+      "developerChromeProcesses": 28,
+      "topCpu": [
+        {
+          "pid": 94488,
+          "cpu": 93.6,
+          "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+        },
+        {
+          "pid": 5648,
+          "cpu": 19.3,
+          "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+        },
+        {
+          "pid": 166,
+          "cpu": 15.5,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 5642,
+          "cpu": 8.9,
+          "command": "/Applications/Visual Studio Code.app/Contents/MacOS/Code"
+        },
+        {
+          "pid": 472,
+          "cpu": 5.8,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        }
+      ]
+    },
+    "atPhasesEnd": {
+      "at": "2026-11-28T16:07:52.996Z",
+      "loadAverage": [
+        4.4033203125,
+        3.16796875,
+        2.64990234375
+      ],
+      "freeMiB": 541.5,
+      "inactiveMiB": 2992.3,
+      "purgeableMiB": 15.8,
+      "reclaimableMiB": 3595.9,
+      "compressedMiB": 6403,
+      "swapUsedMiB": 1657.44,
+      "developerChromeProcesses": 30,
+      "topCpu": [
+        {
+          "pid": 97474,
+          "cpu": 45.6,
+          "command": "npm exec tsx harness/capture.ts --mode windows --reference ../../reference-baselines/windows/158.0.8127.89 --out evidence/captures/windows-profile-on-macos"
+        },
+        {
+          "pid": 72788,
+          "cpu": 32.9,
+          "command": "top"
+        },
+        {
+          "pid": 166,
+          "cpu": 26.3,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 97761,
+          "cpu": 12,
+          "command": "/Applications/Stats.app/Contents/PlugIns/WidgetsExtension.appex/Contents/MacOS/WidgetsExtension"
+        },
+        {
+          "pid": 479,
+          "cpu": 10.5,
+          "command": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        }
+      ]
+    }
+  },
+  "phases": {
+    "mediansMs": {
+      "browserLaunch": 72.6,
+      "browserClose": 19.5,
+      "fixtureStart": 58.4,
+      "fixtureStop": 2.9,
+      "contextCreate": 54.7,
+      "navigation": 14.9,
+      "interactions": 175.8,
+      "screenshot": 32.4,
+      "executionTotal": 226,
+      "contextClose": 2.3,
+      "browserCloseWarm": 12.5
+    },
+    "p95Ms": {
+      "browserLaunch": 86.2,
+      "browserClose": 35.7,
+      "fixtureStart": 83.5,
+      "fixtureStop": 3.7,
+      "contextCreate": 57.6,
+      "navigation": 22.7,
+      "interactions": 190.4,
+      "screenshot": 34.4,
+      "executionTotal": 242.8,
+      "contextClose": 2.7,
+      "browserCloseWarm": 15.6
+    },
+    "peakRssMiB": 579.5,
+    "meanCpuPercent": 74.8,
+    "executionTotal": {
+      "n": 5,
+      "min": 223.6,
+      "median": 226,
+      "mean": 228.7,
+      "p95": 242.8,
+      "max": 242.8,
+      "cv": 3.1
+    },
+    "rssAfterCloseMiB": {
+      "n": 5,
+      "min": 191.1,
+      "median": 245.5,
+      "mean": 235.7,
+      "p95": 269.2,
+      "max": 269.2,
+      "cv": 11.2
+    }
+  },
+  "ramp": {
+    "byTier": [
+      {
+        "tier": 1,
+        "runs": 3,
+        "wallMsP50": 425,
+        "executionP50Ms": {
+          "medianOfRunMedians": 242.6,
+          "cv": 10
+        },
+        "executionP95Ms": 284.9,
+        "executionMaxMs": 284.9,
+        "peakRssMiBMax": 620.3,
+        "meanCpuPercentMax": 103.5,
+        "peakIntervalCpuPercentMax": 333.3,
+        "throughputP50": 2.4,
+        "samples": [
+          4,
+          2,
+          3
+        ],
+        "peakContexts": [
+          1,
+          1,
+          1
+        ],
+        "peakPages": [
+          1,
+          1,
+          1
+        ],
+        "browserProcesses": [
+          4,
+          4,
+          4
+        ],
+        "minReclaimableMiB": 3693.7,
+        "failures": 0,
+        "verdicts": [
+          "validated",
+          "validated",
+          "validated"
+        ]
+      },
+      {
+        "tier": 2,
+        "runs": 3,
+        "wallMsP50": 467,
+        "executionP50Ms": {
+          "medianOfRunMedians": 260.1,
+          "cv": 4.2
+        },
+        "executionP95Ms": 279.2,
+        "executionMaxMs": 279.2,
+        "peakRssMiBMax": 817.8,
+        "meanCpuPercentMax": 148,
+        "peakIntervalCpuPercentMax": 307.7,
+        "throughputP50": 4.3,
+        "samples": [
+          3,
+          3,
+          3
+        ],
+        "peakContexts": [
+          2,
+          2,
+          2
+        ],
+        "peakPages": [
+          2,
+          2,
+          2
+        ],
+        "browserProcesses": [
+          5,
+          5,
+          5
+        ],
+        "minReclaimableMiB": 3643.3,
+        "failures": 0,
+        "verdicts": [
+          "validated",
+          "validated",
+          "validated"
+        ]
+      },
+      {
+        "tier": 4,
+        "runs": 3,
+        "wallMsP50": 513,
+        "executionP50Ms": {
+          "medianOfRunMedians": 282.4,
+          "cv": 14.4
+        },
+        "executionP95Ms": 364.3,
+        "executionMaxMs": 364.3,
+        "peakRssMiBMax": 1139.6,
+        "meanCpuPercentMax": 244.9,
+        "peakIntervalCpuPercentMax": 261.1,
+        "throughputP50": 7.8,
+        "samples": [
+          3,
+          3,
+          3
+        ],
+        "peakContexts": [
+          4,
+          4,
+          4
+        ],
+        "peakPages": [
+          4,
+          4,
+          4
+        ],
+        "browserProcesses": [
+          7,
+          7,
+          7
+        ],
+        "minReclaimableMiB": 3525.7,
+        "failures": 0,
+        "verdicts": [
+          "validated",
+          "validated",
+          "validated"
+        ]
+      },
+      {
+        "tier": 8,
+        "runs": 3,
+        "wallMsP50": 714,
+        "executionP50Ms": {
+          "medianOfRunMedians": 416.4,
+          "cv": 5.4
+        },
+        "executionP95Ms": 453.6,
+        "executionMaxMs": 485,
+        "peakRssMiBMax": 1989,
+        "meanCpuPercentMax": 316.5,
+        "peakIntervalCpuPercentMax": 1333.3,
+        "throughputP50": 11.2,
+        "samples": [
+          4,
+          4,
+          4
+        ],
+        "peakContexts": [
+          8,
+          8,
+          8
+        ],
+        "peakPages": [
+          8,
+          8,
+          8
+        ],
+        "browserProcesses": [
+          11,
+          11,
+          11
+        ],
+        "minReclaimableMiB": 3327.8,
+        "failures": 0,
+        "verdicts": [
+          "validated",
+          "validated",
+          "validated"
+        ]
+      }
+    ],
+    "budgets": {
+      "maxPeakRssSumMiB": 3072,
+      "maxMeanCpuPercent": 400,
+      "stageDeadlineMs": 120000,
+      "actionTimeoutMs": 10000,
+      "maxSwapGrowthMiB": 256,
+      "admissionRssHeadroom": 0.9
+    },
+    "tierOutcomes": [
+      {
+        "tier": 1,
+        "status": "validated",
+        "reason": null,
+        "postHoc": false
+      },
+      {
+        "tier": 2,
+        "status": "validated",
+        "reason": null,
+        "postHoc": false
+      },
+      {
+        "tier": 4,
+        "status": "validated",
+        "reason": null,
+        "postHoc": false
+      },
+      {
+        "tier": 8,
+        "status": "validated",
+        "reason": null,
+        "postHoc": true
+      }
+    ]
+  },
+  "topology": {
+    "shared": {
+      "wallMs": {
+        "n": 5,
+        "min": 460,
+        "median": 483,
+        "mean": 553,
+        "p95": 864,
+        "max": 864,
+        "cv": 28.2
+      },
+      "executionP50Ms": {
+        "n": 5,
+        "min": 271.1,
+        "median": 286.7,
+        "mean": 302.3,
+        "p95": 371.8,
+        "max": 371.8,
+        "cv": 12
+      },
+      "executions": {
+        "n": 20,
+        "min": 242.9,
+        "median": 286.8,
+        "mean": 297.5,
+        "p95": 372,
+        "max": 372,
+        "cv": 13.7
+      },
+      "launches": null,
+      "peakRssMiB": {
+        "n": 5,
+        "min": 1131.7,
+        "median": 1169.9,
+        "mean": 1159.4,
+        "p95": 1184.7,
+        "max": 1184.7,
+        "cv": 2
+      },
+      "meanCpuPercent": {
+        "n": 5,
+        "min": 157.4,
+        "median": 225.7,
+        "mean": 214.1,
+        "p95": 235.7,
+        "max": 235.7,
+        "cv": 13.4
+      },
+      "engines": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "contexts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "pages": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "throughput": [
+        4.6,
+        8.3,
+        8.7,
+        8.5,
+        8.2
+      ],
+      "failures": []
+    },
+    "separate": {
+      "wallMs": {
+        "n": 5,
+        "min": 532,
+        "median": 585,
+        "mean": 571.2,
+        "p95": 597,
+        "max": 597,
+        "cv": 4.3
+      },
+      "executionP50Ms": {
+        "n": 5,
+        "min": 246.8,
+        "median": 271.6,
+        "mean": 271.5,
+        "p95": 286.5,
+        "max": 286.5,
+        "cv": 5.4
+      },
+      "executions": {
+        "n": 20,
+        "min": 225.8,
+        "median": 271.6,
+        "mean": 268.6,
+        "p95": 301.8,
+        "max": 301.8,
+        "cv": 7.1
+      },
+      "launches": {
+        "n": 20,
+        "min": 84.9,
+        "median": 92.3,
+        "mean": 91.7,
+        "p95": 110.8,
+        "max": 110.8,
+        "cv": 6.1
+      },
+      "peakRssMiB": {
+        "n": 5,
+        "min": 1614.9,
+        "median": 1657.4,
+        "mean": 1651.7,
+        "p95": 1669.7,
+        "max": 1669.7,
+        "cv": 1.2
+      },
+      "meanCpuPercent": {
+        "n": 5,
+        "min": 236,
+        "median": 244.6,
+        "mean": 249.8,
+        "p95": 266.9,
+        "max": 266.9,
+        "cv": 5
+      },
+      "engines": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "contexts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "pages": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "throughput": [
+        6.8,
+        7.5,
+        6.8,
+        6.7,
+        7.2
+      ],
+      "failures": []
+    },
+    "peakRssDeltaMiB": 487.5,
+    "peakRssDeltaPercent": 29.4
+  },
+  "isolation": {
+    "checks": 33,
+    "failed": 0,
+    "slowPingMs": {
+      "n": 3,
+      "min": 155.4,
+      "median": 160.4,
+      "mean": 160.1,
+      "p95": 164.4,
+      "max": 164.4,
+      "cv": 2.3
+    },
+    "normalPingMs": {
+      "n": 3,
+      "min": 1.8,
+      "median": 2.1,
+      "mean": 2.1,
+      "p95": 2.3,
+      "max": 2.3,
+      "cv": 9.9
+    },
+    "faultPingMs": {
+      "n": 3,
+      "min": 1.9,
+      "median": 2.1,
+      "mean": 2.1,
+      "p95": 2.3,
+      "max": 2.3,
+      "cv": 7.8
+    },
+    "slowPayloadMs": {
+      "n": 3,
+      "min": 1225.2,
+      "median": 1225.7,
+      "mean": 1225.8,
+      "p95": 1226.6,
+      "max": 1226.6,
+      "cv": 0
+    },
+    "normalPayloadMs": {
+      "n": 3,
+      "min": 2,
+      "median": 2.3,
+      "mean": 2.3,
+      "p95": 2.6,
+      "max": 2.6,
+      "cv": 10.6
+    },
+    "cpuRatios": [
+      2.3,
+      3.7,
+      3.5
+    ]
+  },
+  "recovery": {
+    "checks": 39,
+    "failed": 0,
+    "closeAfterPageClosedMs": [
+      3.8,
+      3.8,
+      2
+    ],
+    "cancelCloseMs": [
+      4,
+      3.1,
+      2.7
+    ]
+  },
+  "daemon": {
+    "phases": [
+      {
+        "name": "daemon answers /health",
+        "pass": true,
+        "observed": "pid=47015"
+      },
+      {
+        "name": "run init on a disposable repo",
+        "pass": true,
+        "observed": "runId=2026-11-28-localops exit=0"
+      },
+      {
+        "name": "session open through the daemon",
+        "pass": true,
+        "observed": "session=S-5db8b4d0 exit=0"
+      },
+      {
+        "name": "five real steps with assertions and screenshots",
+        "pass": true,
+        "observed": "0:ok:captured 1:ok:captured 2:ok:captured 3:ok:captured 4:ok:captured"
+      },
+      {
+        "name": "session close",
+        "pass": true,
+        "observed": "exit=0"
+      },
+      {
+        "name": "capacity calibrate validates tiers 1, 2, 4",
+        "pass": true,
+        "observed": "exit=0 tiers=[{\"status\":\"validated\",\"slots\":1,\"measured\":{\"mix\":[\"desktop-baseline\"],\"wallMs\":884,\"executions\":1,\"passed\":1,\"failed\":0,\"timeouts\":0,\"peakProcesses\":4,\"peakContexts\":1,\"peakPages\":1,\"idleRssMiB\":481,\"peakRssSumMiB\":610.671875,\"cpuSecondsTotal\":0.1600000000000001,\"meanCpuPercent\":18.099547511312227"
+      },
+      {
+        "name": "run end (cancelled) releases the run",
+        "pass": true,
+        "observed": "exit=0 "
+      },
+      {
+        "name": "second run starts on the same daemon",
+        "pass": true,
+        "observed": "runId=2026-11-28-localops-crash"
+      },
+      {
+        "name": "SIGKILLed owner stops answering; journaled resources are the only survivors",
+        "pass": true,
+        "observed": "health=down browserOrphans=none survivors=[app:48754]"
+      },
+      {
+        "name": "a new daemon starts on the same port",
+        "pass": true,
+        "observed": "pid=48852 log=/Users/user/dev/personal/sentra/sentra-fidelity/analysis/local-operations/raw/tmp/daemon-1795883545686.log"
+      },
+      {
+        "name": "run recover cleans the crashed run",
+        "pass": true,
+        "observed": "{\"recovered\":true,\"cleanedResources\":[\"app-59890\",\"engine-chromium-48774\",\"ctx-9\",\"port-59890\"],\"retainedWorktrees\":[]} "
+      },
+      {
+        "name": "no owned browser survives recovery",
+        "pass": true,
+        "observed": "none"
+      },
+      {
+        "name": "crashed run is marked failed, not left running",
+        "pass": true,
+        "observed": "{\"phase\":\"failed\",\"endedAt\":\"2026-11-28T16:32:26.390Z\",\"reason\":\"run owner (pid 47015) died; recovered by a later runner\"}"
+      },
+      {
+        "name": "a clean run starts after recovery",
+        "pass": true,
+        "observed": "runId=2026-11-28-localops-after-recovery"
+      },
+      {
+        "name": "a session opens after recovery",
+        "pass": true,
+        "observed": "session=S-aac73bda"
+      }
+    ],
+    "capacity": {
+      "runId": "2026-11-28-localops",
+      "measuredAt": "2026-11-28T16:32:20.547Z",
+      "requestedCeiling": 4,
+      "hardCeiling": 50,
+      "tiers": [
+        {
+          "status": "validated",
+          "slots": 1,
+          "measured": {
+            "mix": [
+              "desktop-baseline"
+            ],
+            "wallMs": 884,
+            "executions": 1,
+            "passed": 1,
+            "failed": 0,
+            "timeouts": 0,
+            "peakProcesses": 4,
+            "peakContexts": 1,
+            "peakPages": 1,
+            "idleRssMiB": 481,
+            "peakRssSumMiB": 610.671875,
+            "cpuSecondsTotal": 0.1600000000000001,
+            "meanCpuPercent": 18.099547511312227,
+            "peakIntervalCpuPercent": 87.50000000000003,
+            "execMsP50": 881,
+            "execMsMax": 881,
+            "throughputPerSecond": 1.1312217194570136,
+            "swapUsedMiBBefore": 3063.44,
+            "swapUsedMiBAfter": 3076.44,
+            "sampleCount": 5
+          }
+        },
+        {
+          "status": "validated",
+          "slots": 2,
+          "measured": {
+            "mix": [
+              "desktop-baseline",
+              "mobile-layout"
+            ],
+            "wallMs": 917,
+            "executions": 2,
+            "passed": 2,
+            "failed": 0,
+            "timeouts": 0,
+            "peakProcesses": 5,
+            "peakContexts": 2,
+            "peakPages": 2,
+            "idleRssMiB": 561.984375,
+            "peakRssSumMiB": 782.421875,
+            "cpuSecondsTotal": 0.38,
+            "meanCpuPercent": 41.43947655398037,
+            "peakIntervalCpuPercent": 136.7521367521368,
+            "execMsP50": 893,
+            "execMsMax": 913,
+            "throughputPerSecond": 2.1810250817884405,
+            "swapUsedMiBBefore": 3076.44,
+            "swapUsedMiBAfter": 3076.44,
+            "sampleCount": 5
+          }
+        },
+        {
+          "status": "validated",
+          "slots": 4,
+          "measured": {
+            "mix": [
+              "desktop-baseline",
+              "mobile-layout",
+              "slow-connection",
+              "service-failure"
+            ],
+            "wallMs": 1456,
+            "executions": 4,
+            "passed": 4,
+            "failed": 0,
+            "timeouts": 0,
+            "peakProcesses": 7,
+            "peakContexts": 4,
+            "peakPages": 4,
+            "idleRssMiB": 676.84375,
+            "peakRssSumMiB": 1133.609375,
+            "cpuSecondsTotal": 0.7899999999999998,
+            "meanCpuPercent": 54.258241758241745,
+            "peakIntervalCpuPercent": 240.343347639485,
+            "execMsP50": 1006,
+            "execMsMax": 1451,
+            "throughputPerSecond": 2.7472527472527473,
+            "swapUsedMiBBefore": 3076.44,
+            "swapUsedMiBAfter": 3076.44,
+            "sampleCount": 8
+          }
+        }
+      ],
+      "validatedSlots": 4,
+      "effectiveSlots": 4,
+      "machine": {
+        "os": "darwin",
+        "osVersion": "25.6.0",
+        "arch": "arm64",
+        "cpuModel": "Apple M3",
+        "logicalCpus": 8,
+        "memoryBytes": 17179869184,
+        "node": "v24.21.0",
+        "playwright": "1.65.1",
+        "engine": "chromium",
+        "engineVersion": "159.0.8154.6",
+        "launchMode": "headless-shell"
+      },
+      "profileMix": [
+        {
+          "id": "desktop-baseline",
+          "revision": 1,
+          "resolvedHash": "15e5235397f758a9"
+        },
+        {
+          "id": "mobile-layout",
+          "revision": 1,
+          "resolvedHash": "5ca746e87b4b48c3"
+        },
+        {
+          "id": "slow-connection",
+          "revision": 1,
+          "resolvedHash": "bdf64cd507375a0f"
+        },
+        {
+          "id": "service-failure",
+          "revision": 1,
+          "resolvedHash": "a419cba92c4073b5"
+        },
+        {
+          "id": "impatient-user",
+          "revision": 1,
+          "resolvedHash": "cf076efa5f587812"
+        }
+      ],
+      "fingerprint": "092a9f502acd72cc",
+      "workload": {
+        "id": "generic-navigate-interact-capture-v1",
+        "hash": "f65e77d99735aefc",
+        "description": "Fresh fixture instance and fresh context per execution: load the app root (status < 400), assert visible text, click the first visible button (else first same-origin link), dwell 750 ms with every context of the tier open, capture a PNG screenshot (> 1000 bytes), close",
+        "fixtureId": "sentra-verification-app",
+        "perExecutionSteps": 4
+      },
+      "topology": {
+        "browserProcesses": 1,
+        "contextsPerBrowser": 4,
+        "pagesPerContext": 1
+      },
+      "budgets": {
+        "maxPeakRssSumMiB": 3072,
+        "maxMeanCpuPercent": 400,
+        "stageDeadlineMs": 120000,
+        "actionTimeoutMs": 10000,
+        "maxSwapGrowthMiB": 256,
+        "admissionRssHeadroom": 0.9
+      },
+      "unsupportedTelemetry": [
+        {
+          "field": "per-context-memory",
+          "reason": "Chromium does not expose per-context memory through this runner"
+        },
+        {
+          "field": "gpu-memory",
+          "reason": "not exposed"
+        },
+        {
+          "field": "host-cpu-percent",
+          "reason": "CPU is measured over the runner's process tree only"
+        }
+      ]
+    },
+    "stepMs": {
+      "n": 5,
+      "min": 172,
+      "median": 239,
+      "mean": 265.2,
+      "p95": 385,
+      "max": 385,
+      "cv": 28.2
+    }
+  }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>surface-child</title>
+<style>body{margin:0;padding:4px;font:12px monospace;background:#fff;color:#000}</style></head><body>
+<div id="out">child</div>
+<script>
+function snapshot(){
+  const data = navigator.userAgentData;
+  return {
+    href: location.href,
+    origin: location.origin,
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    uaDataPlatform: data ? data.platform : null,
+    uaDataMobile: data ? data.mobile : null,
+    maxTouchPoints: navigator.maxTouchPoints,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    deviceMemory: navigator.deviceMemory ?? null,
+    language: navigator.language,
+    dpr: window.devicePixelRatio,
+    screenWidth: screen.width,
+    innerWidth: window.innerWidth
+  };
+}
+const value = snapshot();
+document.getElementById("out").textContent = value.userAgent;
+if (window.parent !== window) {
+  const token = new URLSearchParams(location.search).get("token");
+  window.parent.postMessage({ probe:"surface-child", token, value }, "*");
+}
+window.__probe = async () => value;
+</script>
+</body></html>

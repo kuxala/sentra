@@ -1,0 +1,18 @@
+{
+  "capturedAt": "2026-11-28T16:06:14Z",
+  "gitHead": "90ba7b55e320aa6a3210573c7ba36776ce412553",
+  "subjectCommit": "90ba7b55e320aa6a3210573c7ba36776ce412553",
+  "subjectCleanAtCapture": true,
+  "gitDirtyPaths": 39,
+  "note": "HEAD moved from 60ff6ee to 90ba7b5 (another agent's commit) at 16:06Z, before the first measurement. apps/runner/src, packages/contracts/src and the fixture were clean at capture; runnerSrcHash pins the measured tree.",
+  "runnerSrcHash": "2b8bf1af8dd3d664ab0e9925fc11607e6e705c83431a5c31e90b65471fd61740",
+  "contractsSrcHash": "598a6c3bc8a0ace53ee496198bfac7c0aa49a5f0737435e34c0d24804878de03",
+  "fixtureHash": "7e8765006cddbc52914ab4d66efbccdcd3af3b41d9e51f2bf9dfea8501260f05",
+  "playwrightVersion": "1.65.1",
+  "playwrightCoreDir": "/Users/user/dev/personal/sentra/node_modules/playwright-core/package.json",
+  "chromiumPinned": [{"name":"chromium","revision":"1255","version":"159.0.8154.6"},{"name":"chromium-headless-shell","revision":"1255","version":"159.0.8154.6"}],
+  "node": "v24.21.0",
+  "osBuild": "25G83",
+  "arch": "arm64",
+  "msPlaywrightCacheBytes": 614494208
+}

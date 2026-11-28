@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>keyboard</title>
+<style>body{margin:0;padding:16px;font:14px monospace}input{width:260px;font:16px monospace}</style></head><body>
+<p id="label">keyboard behaviour</p><input id="editor" value="Alpha beta gamma delta">
+<script>
+const VALUE = "Alpha beta gamma delta";
+let keydown = [], beforeinput = [], clip = [];
+document.addEventListener("keydown", event => {
+  keydown.push({ key:event.key, code:event.code, ctrl:event.ctrlKey, meta:event.metaKey, alt:event.altKey, shift:event.shiftKey });
+}, true);
+document.addEventListener("beforeinput", event => { beforeinput.push({ inputType:event.inputType, data:event.data }); });
+// preventDefault prevents any write to / read from the real system clipboard; only the event type is recorded.
+document.addEventListener("copy", event => { event.preventDefault(); clip.push("copy"); }, true);
+document.addEventListener("cut", event => { event.preventDefault(); clip.push("cut"); }, true);
+document.addEventListener("paste", event => { event.preventDefault(); clip.push("paste"); }, true);
+window.__reset = () => {
+  keydown = []; beforeinput = []; clip = [];
+  const input = document.getElementById("editor");
+  input.focus();
+  input.setSelectionRange(10, 10);
+  return { value: input.value, start: input.selectionStart, end: input.selectionEnd };
+};
+window.__read = () => {
+  const input = document.getElementById("editor");
+  return {
+    start: input.selectionStart,
+    end: input.selectionEnd,
+    selected: input.value.slice(input.selectionStart, input.selectionEnd),
+    value: input.value,
+    keydown: keydown.map(k => k.key + (k.ctrl?"+ctrl":"") + (k.meta?"+meta":"") + (k.alt?"+alt":"") + (k.shift?"+shift":"")),
+    beforeinput: beforeinput.map(b => b.inputType),
+    clipboardEvents: clip
+  };
+};
+window.__probe = async () => window.__read();
+</script>
+</body></html>

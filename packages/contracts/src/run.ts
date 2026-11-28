@@ -14,6 +14,14 @@ import type { RunInput } from "./index.js";
 // ---------------------------------------------------------------------------
 
 const IdSchema = z.string().min(1);
+/** A run id is also a folder name under `.sentra/runs`: no separators, no `..`, bounded. */
+export const RunIdSchema = z
+  .string()
+  .min(1)
+  .max(96)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/, { message: "run id must be a safe folder name" })
+  .refine((value) => !value.includes(".."), { message: "run id must not contain '..'" });
+export type RunId = z.infer<typeof RunIdSchema>;
 const HashSchema = z.string().min(1);
 const TimestampSchema = z.iso.datetime();
 const NonNegativeIntSchema = z.number().int().nonnegative();
@@ -2022,8 +2030,8 @@ export const RunnerCommandSchema = z.enum([
 ]);
 export type RunnerCommand = z.infer<typeof RunnerCommandSchema>;
 
-const runScoped = { runId: IdSchema };
-const sessionScoped = { runId: IdSchema, sessionId: IdSchema };
+const runScoped = { runId: RunIdSchema };
+const sessionScoped = { runId: RunIdSchema, sessionId: IdSchema };
 
 export const TablePhaseSchema = z.enum(["map", "test", "triage", "repro", "fix", "verify", "final"]);
 export type TablePhase = z.infer<typeof TablePhaseSchema>;
@@ -2046,7 +2054,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
   z
     .object({
       command: z.literal("session open"),
-      runId: IdSchema.optional(),
+      runId: RunIdSchema.optional(),
       attemptId: IdSchema,
       executionKey: IdSchema.nullable(),
       targetInstance: ReproTargetSchema,
@@ -2058,7 +2066,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
       path: ["baseUrl"],
     }),
   // runId is optional for run-less P2 spike sessions.
-  z.object({ command: z.literal("session close"), runId: IdSchema.optional(), sessionId: IdSchema }),
+  z.object({ command: z.literal("session close"), runId: RunIdSchema.optional(), sessionId: IdSchema }),
   // Run lifecycle (P3)
   z
     .object({
@@ -2095,7 +2103,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
       path: ["reason"],
     }),
   z.object({ command: z.literal("run stop"), ...runScoped, reason: IdSchema.optional() }),
-  z.object({ command: z.literal("run recover"), repoPath: z.string().min(1), runId: IdSchema.optional() }),
+  z.object({ command: z.literal("run recover"), repoPath: z.string().min(1), runId: RunIdSchema.optional() }),
   z.object({
     command: z.literal("capacity calibrate"),
     ...runScoped,

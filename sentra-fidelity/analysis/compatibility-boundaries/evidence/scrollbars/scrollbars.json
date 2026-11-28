@@ -1,0 +1,64 @@
+{
+  "capturedAt": "2026-11-28T16:11:19.102Z",
+  "host": {
+    "hostOs": "darwin",
+    "osRelease": "25.6.0",
+    "architecture": "arm64"
+  },
+  "readings": [
+    {
+      "label": "no-flag",
+      "headless": true,
+      "scrollbarCssWidth": "auto",
+      "rootGutterWithForcedScroll": 0,
+      "divGutter": 2,
+      "scrollbarGutterSupported": true,
+      "screenshot": null
+    },
+    {
+      "label": "classic-flag",
+      "headless": true,
+      "scrollbarCssWidth": "auto",
+      "rootGutterWithForcedScroll": 0,
+      "divGutter": 2,
+      "scrollbarGutterSupported": true,
+      "screenshot": null
+    },
+    {
+      "label": "overlay-flag",
+      "headless": true,
+      "scrollbarCssWidth": "auto",
+      "rootGutterWithForcedScroll": 0,
+      "divGutter": 2,
+      "scrollbarGutterSupported": true,
+      "screenshot": null
+    },
+    {
+      "label": "no-flag",
+      "headless": false,
+      "scrollbarCssWidth": "auto",
+      "rootGutterWithForcedScroll": 0,
+      "divGutter": 2,
+      "scrollbarGutterSupported": true,
+      "screenshot": "screenshots/scrollbar-no-flag.png"
+    },
+    {
+      "label": "classic-flag",
+      "headless": false,
+      "scrollbarCssWidth": "auto",
+      "rootGutterWithForcedScroll": 15,
+      "divGutter": 17,
+      "scrollbarGutterSupported": true,
+      "screenshot": "screenshots/scrollbar-classic-flag.png"
+    },
+    {
+      "label": "overlay-flag",
+      "headless": false,
+      "scrollbarCssWidth": "auto",
+      "rootGutterWithForcedScroll": 0,
+      "divGutter": 2,
+      "scrollbarGutterSupported": true,
+      "screenshot": "screenshots/scrollbar-overlay-flag.png"
+    }
+  ]
+}

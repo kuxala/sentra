@@ -1,0 +1,17 @@
+{
+  "capturedAt": "2026-11-28T16:06:38.459237+00:00",
+  "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t26.6.2\nBuildVersion:\t\t25G83\n",
+  "model": "Mac15,3",
+  "memoryBytes": 17179869184,
+  "cpu": "Apple M3",
+  "logicalCpus": 8,
+  "node": "v24.21.0",
+  "chrome": "158.0.8127.88",
+  "virtualization": "Physical user Mac reported; not independently attested",
+  "observedAccessLimitations": [
+    "No running Docker daemon",
+    "No Windows/Linux reference for this newly frozen corpus",
+    "No push/deploy/purchase authorized; prepared workflow not published"
+  ],
+  "financialEvidence": "No purchase/rental/licence transaction initiated by benchmark; existing hardware/licence/energy allocation unknown; design-assistant tokens/cost not available, excluded from scripted-detector usage"
+}

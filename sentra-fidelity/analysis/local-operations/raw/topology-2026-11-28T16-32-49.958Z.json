@@ -1,0 +1,2227 @@
+{
+  "summary": {
+    "startedAt": "2026-11-28T16:32:49.958Z",
+    "endedAt": "2026-11-28T16:32:49.958Z",
+    "tier": 4,
+    "reps": 5,
+    "profileMix": [
+      "desktop-baseline",
+      "mobile-layout",
+      "slow-connection",
+      "service-failure",
+      "impatient-user"
+    ],
+    "hostAtStart": {
+      "at": "2026-11-28T16:32:39.289Z",
+      "loadAverage": [
+        4.2998046875,
+        3.55908203125,
+        3.33642578125
+      ],
+      "freeMiB": 61.6,
+      "inactiveMiB": 2820,
+      "purgeableMiB": 0,
+      "reclaimableMiB": 2905.6,
+      "compressedMiB": 7400.4,
+      "swapUsedMiB": 3076.44,
+      "developerChromeProcesses": 25,
+      "topCpu": [
+        {
+          "pid": 49371,
+          "cpu": 84.8,
+          "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+        },
+        {
+          "pid": 72788,
+          "cpu": 24.8,
+          "command": "top"
+        },
+        {
+          "pid": 472,
+          "cpu": 12.5,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        },
+        {
+          "pid": 166,
+          "cpu": 6.7,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        },
+        {
+          "pid": 23355,
+          "cpu": 4.4,
+          "command": "/Applications/Stats.app/Contents/MacOS/Stats"
+        }
+      ]
+    },
+    "hostAtEnd": {
+      "at": "2026-11-28T16:32:49.930Z",
+      "loadAverage": [
+        4.09912109375,
+        3.5400390625,
+        3.33154296875
+      ],
+      "freeMiB": 422.5,
+      "inactiveMiB": 2214.2,
+      "purgeableMiB": 0.3,
+      "reclaimableMiB": 2845.7,
+      "compressedMiB": 7809.1,
+      "swapUsedMiB": 3213.31,
+      "developerChromeProcesses": 25,
+      "topCpu": [
+        {
+          "pid": 5648,
+          "cpu": 78.7,
+          "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+        },
+        {
+          "pid": 472,
+          "cpu": 13.6,
+          "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+        },
+        {
+          "pid": 30151,
+          "cpu": 13.5,
+          "command": "/System/Applications/FindMy.app/Contents/PlugIns/FindMyWidgetItems.appex/Contents/MacOS/FindMyWidgetItems"
+        },
+        {
+          "pid": 49371,
+          "cpu": 9.4,
+          "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+        },
+        {
+          "pid": 166,
+          "cpu": 8.7,
+          "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+        }
+      ]
+    },
+    "shared": {
+      "arm": "shared",
+      "reps": 5,
+      "wallMs": {
+        "n": 5,
+        "min": 460,
+        "median": 483,
+        "mean": 553,
+        "p95": 864,
+        "max": 864,
+        "cv": 28.2
+      },
+      "executionP50Ms": {
+        "n": 5,
+        "min": 271.1,
+        "median": 286.7,
+        "mean": 302.3,
+        "p95": 371.8,
+        "max": 371.8,
+        "cv": 12
+      },
+      "executions": {
+        "n": 20,
+        "min": 242.9,
+        "median": 286.8,
+        "mean": 297.5,
+        "p95": 372,
+        "max": 372,
+        "cv": 13.7
+      },
+      "launches": null,
+      "peakRssMiB": {
+        "n": 5,
+        "min": 1131.7,
+        "median": 1169.9,
+        "mean": 1159.4,
+        "p95": 1184.7,
+        "max": 1184.7,
+        "cv": 2
+      },
+      "meanCpuPercent": {
+        "n": 5,
+        "min": 157.4,
+        "median": 225.7,
+        "mean": 214.1,
+        "p95": 235.7,
+        "max": 235.7,
+        "cv": 13.4
+      },
+      "peakIntervalCpuPercent": {
+        "n": 5,
+        "min": 220.4,
+        "median": 304.3,
+        "mean": 289.6,
+        "p95": 311.5,
+        "max": 311.5,
+        "cv": 12
+      },
+      "engineBrowsersStarted": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "peakContexts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "peakPages": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "minReclaimableMiB": {
+        "n": 5,
+        "min": 2688.2,
+        "median": 2715.1,
+        "mean": 2737.9,
+        "p95": 2808.8,
+        "max": 2808.8,
+        "cv": 1.7
+      },
+      "failures": [],
+      "throughputPerSecond": [
+        4.6,
+        8.3,
+        8.7,
+        8.5,
+        8.2
+      ]
+    },
+    "separate": {
+      "arm": "separate",
+      "reps": 5,
+      "wallMs": {
+        "n": 5,
+        "min": 532,
+        "median": 585,
+        "mean": 571.2,
+        "p95": 597,
+        "max": 597,
+        "cv": 4.3
+      },
+      "executionP50Ms": {
+        "n": 5,
+        "min": 246.8,
+        "median": 271.6,
+        "mean": 271.5,
+        "p95": 286.5,
+        "max": 286.5,
+        "cv": 5.4
+      },
+      "executions": {
+        "n": 20,
+        "min": 225.8,
+        "median": 271.6,
+        "mean": 268.6,
+        "p95": 301.8,
+        "max": 301.8,
+        "cv": 7.1
+      },
+      "launches": {
+        "n": 20,
+        "min": 84.9,
+        "median": 92.3,
+        "mean": 91.7,
+        "p95": 110.8,
+        "max": 110.8,
+        "cv": 6.1
+      },
+      "peakRssMiB": {
+        "n": 5,
+        "min": 1614.9,
+        "median": 1657.4,
+        "mean": 1651.7,
+        "p95": 1669.7,
+        "max": 1669.7,
+        "cv": 1.2
+      },
+      "meanCpuPercent": {
+        "n": 5,
+        "min": 236,
+        "median": 244.6,
+        "mean": 249.8,
+        "p95": 266.9,
+        "max": 266.9,
+        "cv": 5
+      },
+      "peakIntervalCpuPercent": {
+        "n": 5,
+        "min": 392.9,
+        "median": 540,
+        "mean": 537.9,
+        "p95": 649.5,
+        "max": 649.5,
+        "cv": 16.2
+      },
+      "engineBrowsersStarted": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "peakContexts": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "peakPages": [
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "minReclaimableMiB": {
+        "n": 5,
+        "min": 2636.6,
+        "median": 2664.4,
+        "mean": 2675.6,
+        "p95": 2721.2,
+        "max": 2721.2,
+        "cv": 1.2
+      },
+      "failures": [],
+      "throughputPerSecond": [
+        6.8,
+        7.5,
+        6.8,
+        6.7,
+        7.2
+      ]
+    },
+    "leftovers": [
+      {
+        "arm": "shared",
+        "rep": 1,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 1,
+        "leftover": 0
+      },
+      {
+        "arm": "shared",
+        "rep": 2,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 2,
+        "leftover": 0
+      },
+      {
+        "arm": "shared",
+        "rep": 3,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 3,
+        "leftover": 0
+      },
+      {
+        "arm": "shared",
+        "rep": 4,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 4,
+        "leftover": 0
+      },
+      {
+        "arm": "shared",
+        "rep": 5,
+        "leftover": 0
+      },
+      {
+        "arm": "separate",
+        "rep": 5,
+        "leftover": 0
+      }
+    ],
+    "load": [
+      {
+        "arm": "shared",
+        "rep": 1,
+        "before": 4.3,
+        "after": 4.3
+      },
+      {
+        "arm": "separate",
+        "rep": 1,
+        "before": 4.3,
+        "after": 4.3
+      },
+      {
+        "arm": "shared",
+        "rep": 2,
+        "before": 4.3,
+        "after": 4.3
+      },
+      {
+        "arm": "separate",
+        "rep": 2,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "shared",
+        "rep": 3,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "separate",
+        "rep": 3,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "shared",
+        "rep": 4,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "separate",
+        "rep": 4,
+        "before": 4.2,
+        "after": 4.2
+      },
+      {
+        "arm": "shared",
+        "rep": 5,
+        "before": 4.1,
+        "after": 4.1
+      },
+      {
+        "arm": "separate",
+        "rep": 5,
+        "before": 4.1,
+        "after": 4.1
+      }
+    ]
+  },
+  "runs": [
+    {
+      "arm": "shared",
+      "rep": 1,
+      "wallMs": 864,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 72.2,
+          "fixtureStopMs": 3.7,
+          "setupMs": 405.1,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53055,
+            "orderId": "ORD-9653",
+            "timings": {
+              "navigationMs": 55.95508399999994,
+              "interactionsMs": 229.64550000000008,
+              "screenshotMs": 79.9409169999999,
+              "totalMs": 368.04841699999986
+            }
+          },
+          "teardownMs": 10.9
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 77.7,
+          "fixtureStopMs": 3.7,
+          "setupMs": 395.3,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82183,
+            "orderId": "ORD-5659",
+            "timings": {
+              "navigationMs": 60.54179199999999,
+              "interactionsMs": 229.024542,
+              "screenshotMs": 80.75937499999986,
+              "totalMs": 371.845375
+            }
+          },
+          "teardownMs": 11.2
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 77.2,
+          "fixtureStopMs": 3.8,
+          "setupMs": 394.5,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53691,
+            "orderId": "ORD-9743",
+            "timings": {
+              "navigationMs": 61.137541000000056,
+              "interactionsMs": 229.31425000000002,
+              "screenshotMs": 79.23320799999988,
+              "totalMs": 372.04595800000004
+            }
+          },
+          "teardownMs": 11.8
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 77.3,
+          "fixtureStopMs": 3.6,
+          "setupMs": 395.3,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53681,
+            "orderId": "ORD-9162",
+            "timings": {
+              "navigationMs": 60.20383300000003,
+              "interactionsMs": 229.259542,
+              "screenshotMs": 79.470959,
+              "totalMs": 371.1852500000001
+            }
+          },
+          "teardownMs": 11.6
+        }
+      ],
+      "peakRssMiB": 1131.7,
+      "meanCpuPercent": 157.4,
+      "peakIntervalCpuPercent": 220.4,
+      "engineBrowsersStarted": 1,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:39.339Z",
+        "loadAverage": [
+          4.2998046875,
+          3.55908203125,
+          3.33642578125
+        ],
+        "freeMiB": 69.4,
+        "inactiveMiB": 2813.1,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2906.6,
+        "compressedMiB": 7411,
+        "swapUsedMiB": 3076.44,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 49371,
+            "cpu": 84.8,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 72788,
+            "cpu": 24.8,
+            "command": "top"
+          },
+          {
+            "pid": 472,
+            "cpu": 12.5,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 166,
+            "cpu": 6.7,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 23355,
+            "cpu": 4.4,
+            "command": "/Applications/Stats.app/Contents/MacOS/Stats"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:40.330Z",
+        "loadAverage": [
+          4.2998046875,
+          3.55908203125,
+          3.33642578125
+        ],
+        "freeMiB": 314.6,
+        "inactiveMiB": 2496,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2853.8,
+        "compressedMiB": 7819.9,
+        "swapUsedMiB": 3076.44,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 5648,
+            "cpu": 50.7,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          },
+          {
+            "pid": 23156,
+            "cpu": 28.8,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)"
+          },
+          {
+            "pid": 49371,
+            "cpu": 26.6,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 472,
+            "cpu": 9.3,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 72788,
+            "cpu": 5.2,
+            "command": "top"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2702.2,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "separate",
+      "rep": 1,
+      "wallMs": 589,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 90,
+          "fixtureStopMs": 3.9,
+          "setupMs": 188.4,
+          "launchMs": 92.3,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53883,
+            "orderId": "ORD-9653",
+            "timings": {
+              "navigationMs": 45.756374999999935,
+              "interactionsMs": 186.8986249999998,
+              "screenshotMs": 38.6662080000001,
+              "totalMs": 272.42237499999965
+            }
+          },
+          "teardownMs": 30
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 88.7,
+          "fixtureStopMs": 2.5,
+          "setupMs": 205.7,
+          "launchMs": 96.3,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82183,
+            "orderId": "ORD-5659",
+            "timings": {
+              "navigationMs": 35.45641599999999,
+              "interactionsMs": 179.28929199999993,
+              "screenshotMs": 55.48112499999979,
+              "totalMs": 271.6117079999999
+            }
+          },
+          "teardownMs": 16.7
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 88.4,
+          "fixtureStopMs": 2.1,
+          "setupMs": 211.4,
+          "launchMs": 91.9,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53601,
+            "orderId": "ORD-9743",
+            "timings": {
+              "navigationMs": 36.935833,
+              "interactionsMs": 199.808583,
+              "screenshotMs": 33.01670800000011,
+              "totalMs": 271.63845800000036
+            }
+          },
+          "teardownMs": 14.4
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 87.7,
+          "fixtureStopMs": 3.6,
+          "setupMs": 216.3,
+          "launchMs": 93.5,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53765,
+            "orderId": "ORD-9162",
+            "timings": {
+              "navigationMs": 30.78779200000008,
+              "interactionsMs": 186.21820899999966,
+              "screenshotMs": 34.008916999999656,
+              "totalMs": 252.4383340000004
+            }
+          },
+          "teardownMs": 24
+        }
+      ],
+      "peakRssMiB": 1614.9,
+      "meanCpuPercent": 236,
+      "peakIntervalCpuPercent": 598.1,
+      "engineBrowsersStarted": 4,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:40.715Z",
+        "loadAverage": [
+          4.2998046875,
+          3.55908203125,
+          3.33642578125
+        ],
+        "freeMiB": 83,
+        "inactiveMiB": 2633,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2759.1,
+        "compressedMiB": 7748.3,
+        "swapUsedMiB": 3076.44,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 5648,
+            "cpu": 96.3,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          },
+          {
+            "pid": 23156,
+            "cpu": 37.5,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Plugin).app/Contents/MacOS/Code Helper (Plugin)"
+          },
+          {
+            "pid": 472,
+            "cpu": 11.3,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 13556,
+            "cpu": 10.2,
+            "command": "opencode"
+          },
+          {
+            "pid": 72788,
+            "cpu": 9.1,
+            "command": "top"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:41.407Z",
+        "loadAverage": [
+          4.2998046875,
+          3.55908203125,
+          3.33642578125
+        ],
+        "freeMiB": 545.4,
+        "inactiveMiB": 2364.3,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2941.9,
+        "compressedMiB": 7849.5,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 5648,
+            "cpu": 84.9,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          },
+          {
+            "pid": 49371,
+            "cpu": 27.6,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 72788,
+            "cpu": 16.9,
+            "command": "top"
+          },
+          {
+            "pid": 30255,
+            "cpu": 12.9,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          },
+          {
+            "pid": 472,
+            "cpu": 9.8,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2664.4,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "shared",
+      "rep": 2,
+      "wallMs": 483,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 62.4,
+          "fixtureStopMs": 3.5,
+          "setupMs": 105.9,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 54010,
+            "orderId": "ORD-1655",
+            "timings": {
+              "navigationMs": 37.842041999999765,
+              "interactionsMs": 204.60983299999998,
+              "screenshotMs": 59.41791599999988,
+              "totalMs": 303.1819999999998
+            }
+          },
+          "teardownMs": 7.7
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 61.6,
+          "fixtureStopMs": 3.1,
+          "setupMs": 107.7,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82150,
+            "orderId": "ORD-2472",
+            "timings": {
+              "navigationMs": 41.30733400000008,
+              "interactionsMs": 194.44295899999997,
+              "screenshotMs": 65.40012500000012,
+              "totalMs": 302.8744999999999
+            }
+          },
+          "teardownMs": 7.2
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 62.1,
+          "fixtureStopMs": 3.2,
+          "setupMs": 105.9,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53827,
+            "orderId": "ORD-5062",
+            "timings": {
+              "navigationMs": 37.16008299999976,
+              "interactionsMs": 205.83962500000007,
+              "screenshotMs": 59.08141700000033,
+              "totalMs": 303.18525
+            }
+          },
+          "teardownMs": 7.8
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 62.1,
+          "fixtureStopMs": 3.4,
+          "setupMs": 106.6,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53721,
+            "orderId": "ORD-5675",
+            "timings": {
+              "navigationMs": 36.76016699999991,
+              "interactionsMs": 188.61166700000012,
+              "screenshotMs": 32.3051660000001,
+              "totalMs": 258.59308399999964
+            }
+          },
+          "teardownMs": 15.1
+        }
+      ],
+      "peakRssMiB": 1133,
+      "meanCpuPercent": 225.7,
+      "peakIntervalCpuPercent": 307.7,
+      "engineBrowsersStarted": 1,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:41.798Z",
+        "loadAverage": [
+          4.2998046875,
+          3.55908203125,
+          3.33642578125
+        ],
+        "freeMiB": 520.1,
+        "inactiveMiB": 2405.2,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2957.5,
+        "compressedMiB": 7772.2,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 5648,
+            "cpu": 28.1,
+            "command": "/Applications/Visual Studio Code.app/Contents/Frameworks/Code Helper (Renderer).app/Contents/MacOS/Code Helper (Renderer)"
+          },
+          {
+            "pid": 472,
+            "cpu": 12.9,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 49371,
+            "cpu": 7.6,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 166,
+            "cpu": 6.9,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 72788,
+            "cpu": 6.5,
+            "command": "top"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:42.397Z",
+        "loadAverage": [
+          4.2998046875,
+          3.55908203125,
+          3.33642578125
+        ],
+        "freeMiB": 414.7,
+        "inactiveMiB": 2514.5,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2960.8,
+        "compressedMiB": 7677.9,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 19873,
+            "cpu": 19.1,
+            "command": "/Users/user/.opencode/bin/opencode"
+          },
+          {
+            "pid": 49371,
+            "cpu": 18.3,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 472,
+            "cpu": 10.2,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 166,
+            "cpu": 5.8,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 30255,
+            "cpu": 4.6,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2808.8,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "separate",
+      "rep": 2,
+      "wallMs": 532,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 58.7,
+          "fixtureStopMs": 2.7,
+          "setupMs": 177.3,
+          "launchMs": 86.8,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53859,
+            "orderId": "ORD-1655",
+            "timings": {
+              "navigationMs": 46.04899999999998,
+              "interactionsMs": 177.20691700000043,
+              "screenshotMs": 34.386708,
+              "totalMs": 258.6359999999995
+            }
+          },
+          "teardownMs": 27
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 58.2,
+          "fixtureStopMs": 2.3,
+          "setupMs": 175.8,
+          "launchMs": 86,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82150,
+            "orderId": "ORD-2472",
+            "timings": {
+              "navigationMs": 37.29749999999967,
+              "interactionsMs": 188.8711659999999,
+              "screenshotMs": 52.87845800000014,
+              "totalMs": 280.20637499999975
+            }
+          },
+          "teardownMs": 14.8
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 58.9,
+          "fixtureStopMs": 2.5,
+          "setupMs": 175.2,
+          "launchMs": 86.5,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53728,
+            "orderId": "ORD-5062",
+            "timings": {
+              "navigationMs": 26.497709000000214,
+              "interactionsMs": 200.17920800000047,
+              "screenshotMs": 37.481957999999395,
+              "totalMs": 266.95799999999963
+            }
+          },
+          "teardownMs": 20.6
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 58.6,
+          "fixtureStopMs": 3.9,
+          "setupMs": 174.9,
+          "launchMs": 84.9,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53264,
+            "orderId": "ORD-5675",
+            "timings": {
+              "navigationMs": 33.69633299999987,
+              "interactionsMs": 191.4122499999994,
+              "screenshotMs": 34.21320900000046,
+              "totalMs": 260.4045409999999
+            }
+          },
+          "teardownMs": 23.5
+        }
+      ],
+      "peakRssMiB": 1669.7,
+      "meanCpuPercent": 266.9,
+      "peakIntervalCpuPercent": 392.9,
+      "engineBrowsersStarted": 4,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:42.779Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 386.8,
+        "inactiveMiB": 2517.1,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2935.5,
+        "compressedMiB": 7658.3,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 472,
+            "cpu": 11.9,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 72788,
+            "cpu": 9.1,
+            "command": "top"
+          },
+          {
+            "pid": 166,
+            "cpu": 7.9,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 49371,
+            "cpu": 5.7,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 52694,
+            "cpu": 5.4,
+            "command": "opencode"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:43.411Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 516.3,
+        "inactiveMiB": 2399.9,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2947.5,
+        "compressedMiB": 7803.9,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 49371,
+            "cpu": 34.1,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 30255,
+            "cpu": 13.5,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          },
+          {
+            "pid": 472,
+            "cpu": 10.1,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 166,
+            "cpu": 8.3,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 30188,
+            "cpu": 6.8,
+            "command": "/usr/libexec/trustd"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2721.2,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "shared",
+      "rep": 3,
+      "wallMs": 460,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 58.7,
+          "fixtureStopMs": 3.8,
+          "setupMs": 108.3,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53264,
+            "orderId": "ORD-4323",
+            "timings": {
+              "navigationMs": 28.94183299999986,
+              "interactionsMs": 182.7188329999999,
+              "screenshotMs": 43.69929199999933,
+              "totalMs": 256.24191599999995
+            }
+          },
+          "teardownMs": 29.1
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 59,
+          "fixtureStopMs": 2.8,
+          "setupMs": 108,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82240,
+            "orderId": "ORD-6698",
+            "timings": {
+              "navigationMs": 28.925833999999668,
+              "interactionsMs": 182.69116600000052,
+              "screenshotMs": 74.12470800000028,
+              "totalMs": 286.7290839999996
+            }
+          },
+          "teardownMs": 3.3
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 59,
+          "fixtureStopMs": 3.3,
+          "setupMs": 107.7,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53512,
+            "orderId": "ORD-2835",
+            "timings": {
+              "navigationMs": 26.774000000000342,
+              "interactionsMs": 200.95983400000023,
+              "screenshotMs": 58.05620799999997,
+              "totalMs": 286.84579099999974
+            }
+          },
+          "teardownMs": 3.1
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 58.9,
+          "fixtureStopMs": 3.6,
+          "setupMs": 107.4,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53645,
+            "orderId": "ORD-5344",
+            "timings": {
+              "navigationMs": 25.241833000000042,
+              "interactionsMs": 186.55041700000038,
+              "screenshotMs": 44.2157500000003,
+              "totalMs": 256.7049159999997
+            }
+          },
+          "teardownMs": 29.1
+        }
+      ],
+      "peakRssMiB": 1184.7,
+      "meanCpuPercent": 223.9,
+      "peakIntervalCpuPercent": 304.3,
+      "engineBrowsersStarted": 1,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:43.795Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 461.6,
+        "inactiveMiB": 2451.8,
+        "purgeableMiB": 0.4,
+        "reclaimableMiB": 2945.5,
+        "compressedMiB": 7752,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 72788,
+            "cpu": 19,
+            "command": "top"
+          },
+          {
+            "pid": 472,
+            "cpu": 10.5,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 49371,
+            "cpu": 9.7,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 166,
+            "cpu": 6.6,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 420,
+            "cpu": 5.4,
+            "command": "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:44.367Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 427.1,
+        "inactiveMiB": 2472.5,
+        "purgeableMiB": 1.1,
+        "reclaimableMiB": 2932.5,
+        "compressedMiB": 7746.3,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 49371,
+            "cpu": 17.3,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 472,
+            "cpu": 9.3,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 30255,
+            "cpu": 7.4,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          },
+          {
+            "pid": 166,
+            "cpu": 6.1,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 475,
+            "cpu": 5.7,
+            "command": "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2775.4,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "separate",
+      "rep": 3,
+      "wallMs": 585,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 60.6,
+          "fixtureStopMs": 2.5,
+          "setupMs": 227.6,
+          "launchMs": 88.6,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53789,
+            "orderId": "ORD-4323",
+            "timings": {
+              "navigationMs": 33.06245800000033,
+              "interactionsMs": 196.77300000000014,
+              "screenshotMs": 33.40399999999954,
+              "totalMs": 265.6690829999998
+            }
+          },
+          "teardownMs": 24.1
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 61,
+          "fixtureStopMs": 2,
+          "setupMs": 204.1,
+          "launchMs": 94.3,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82240,
+            "orderId": "ORD-6698",
+            "timings": {
+              "navigationMs": 36.192291999999725,
+              "interactionsMs": 208.85183299999971,
+              "screenshotMs": 54.066624999999476,
+              "totalMs": 301.76037499999984
+            }
+          },
+          "teardownMs": 15.8
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 60.8,
+          "fixtureStopMs": 2.4,
+          "setupMs": 233.1,
+          "launchMs": 96.8,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53912,
+            "orderId": "ORD-2835",
+            "timings": {
+              "navigationMs": 29.93475000000035,
+              "interactionsMs": 200.97954200000004,
+              "screenshotMs": 36.43000000000029,
+              "totalMs": 269.4162919999999
+            }
+          },
+          "teardownMs": 18.2
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 60.8,
+          "fixtureStopMs": 3,
+          "setupMs": 203.1,
+          "launchMs": 86.5,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53611,
+            "orderId": "ORD-5344",
+            "timings": {
+              "navigationMs": 45.419707999999446,
+              "interactionsMs": 200.89933399999973,
+              "screenshotMs": 37.06608299999971,
+              "totalMs": 285.7741249999999
+            }
+          },
+          "teardownMs": 27.1
+        }
+      ],
+      "peakRssMiB": 1654.8,
+      "meanCpuPercent": 239.3,
+      "peakIntervalCpuPercent": 540,
+      "engineBrowsersStarted": 4,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:44.751Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 352.1,
+        "inactiveMiB": 2537.9,
+        "purgeableMiB": 1.1,
+        "reclaimableMiB": 2923.6,
+        "compressedMiB": 7693.1,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 72788,
+            "cpu": 9.6,
+            "command": "top"
+          },
+          {
+            "pid": 472,
+            "cpu": 9.5,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 166,
+            "cpu": 8.6,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 54710,
+            "cpu": 6.6,
+            "command": "claude"
+          },
+          {
+            "pid": 49371,
+            "cpu": 5.9,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:45.440Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 531,
+        "inactiveMiB": 2402,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2940.4,
+        "compressedMiB": 7839.1,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 49371,
+            "cpu": 26.5,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 1,
+            "cpu": 15.1,
+            "command": "/sbin/launchd"
+          },
+          {
+            "pid": 30255,
+            "cpu": 14.7,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          },
+          {
+            "pid": 472,
+            "cpu": 10,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 30188,
+            "cpu": 8.7,
+            "command": "/usr/libexec/trustd"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2705.9,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "shared",
+      "rep": 4,
+      "wallMs": 471,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 83.7,
+          "fixtureStopMs": 5.5,
+          "setupMs": 88.5,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 54324,
+            "orderId": "ORD-8968",
+            "timings": {
+              "navigationMs": 35.39075000000048,
+              "interactionsMs": 185.74741599999925,
+              "screenshotMs": 45.83924999999999,
+              "totalMs": 267.8311250000006
+            }
+          },
+          "teardownMs": 6.2
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 57.3,
+          "fixtureStopMs": 2.6,
+          "setupMs": 112,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82241,
+            "orderId": "ORD-2698",
+            "timings": {
+              "navigationMs": 27.968582999999853,
+              "interactionsMs": 198.8145830000003,
+              "screenshotMs": 69.69904199999928,
+              "totalMs": 297.35350000000017
+            }
+          },
+          "teardownMs": 1.8
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 56.8,
+          "fixtureStopMs": 7,
+          "setupMs": 112.1,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53748,
+            "orderId": "ORD-2756",
+            "timings": {
+              "navigationMs": 28.392249999999876,
+              "interactionsMs": 182.53812500000004,
+              "screenshotMs": 58.392667000000074,
+              "totalMs": 270.38454099999944
+            }
+          },
+          "teardownMs": 5.3
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 57,
+          "fixtureStopMs": 6,
+          "setupMs": 111.3,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53854,
+            "orderId": "ORD-2589",
+            "timings": {
+              "navigationMs": 31.96258299999954,
+              "interactionsMs": 179.5785420000002,
+              "screenshotMs": 58.371791999999914,
+              "totalMs": 271.0583749999996
+            }
+          },
+          "teardownMs": 5.9
+        }
+      ],
+      "peakRssMiB": 1169.9,
+      "meanCpuPercent": 235.7,
+      "peakIntervalCpuPercent": 304.2,
+      "engineBrowsersStarted": 1,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:45.814Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 434.3,
+        "inactiveMiB": 2395.5,
+        "purgeableMiB": 0.2,
+        "reclaimableMiB": 2893,
+        "compressedMiB": 7809.8,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 345,
+            "cpu": 23.3,
+            "command": "/usr/libexec/searchpartyd"
+          },
+          {
+            "pid": 166,
+            "cpu": 18,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 72788,
+            "cpu": 17,
+            "command": "top"
+          },
+          {
+            "pid": 472,
+            "cpu": 12.1,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 49371,
+            "cpu": 6.4,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:46.398Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 399,
+        "inactiveMiB": 2308,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2870.4,
+        "compressedMiB": 7810.5,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 345,
+            "cpu": 36.1,
+            "command": "/usr/libexec/searchpartyd"
+          },
+          {
+            "pid": 49371,
+            "cpu": 18.1,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 472,
+            "cpu": 10.7,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 166,
+            "cpu": 10.1,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 30255,
+            "cpu": 5.4,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2688.2,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "separate",
+      "rep": 4,
+      "wallMs": 597,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 86.2,
+          "fixtureStopMs": 2.7,
+          "setupMs": 192,
+          "launchMs": 90.4,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53913,
+            "orderId": "ORD-8968",
+            "timings": {
+              "navigationMs": 39.69770799999969,
+              "interactionsMs": 209.4703329999993,
+              "screenshotMs": 36.034583000000566,
+              "totalMs": 286.54133300000103
+            }
+          },
+          "teardownMs": 22.2
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 86.6,
+          "fixtureStopMs": 2.1,
+          "setupMs": 192.4,
+          "launchMs": 93.2,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82241,
+            "orderId": "ORD-2698",
+            "timings": {
+              "navigationMs": 41.802999999999884,
+              "interactionsMs": 202.55424999999923,
+              "screenshotMs": 53.23099999999977,
+              "totalMs": 298.71079199999986
+            }
+          },
+          "teardownMs": 16.3
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 86.8,
+          "fixtureStopMs": 4.2,
+          "setupMs": 191.7,
+          "launchMs": 90.6,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53958,
+            "orderId": "ORD-2756",
+            "timings": {
+              "navigationMs": 39.50929199999973,
+              "interactionsMs": 204.98158300000068,
+              "screenshotMs": 33.714625000000524,
+              "totalMs": 279.4062500000009
+            }
+          },
+          "teardownMs": 24.7
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 86.4,
+          "fixtureStopMs": 2.6,
+          "setupMs": 197.1,
+          "launchMs": 92.8,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53636,
+            "orderId": "ORD-2589",
+            "timings": {
+              "navigationMs": 47.27787499999977,
+              "interactionsMs": 195.57333300000028,
+              "screenshotMs": 35.71012499999961,
+              "totalMs": 280.3623329999991
+            }
+          },
+          "teardownMs": 22.8
+        }
+      ],
+      "peakRssMiB": 1661.6,
+      "meanCpuPercent": 244.6,
+      "peakIntervalCpuPercent": 649.5,
+      "engineBrowsersStarted": 4,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:46.775Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 359.1,
+        "inactiveMiB": 2315.5,
+        "purgeableMiB": 0.2,
+        "reclaimableMiB": 2852.4,
+        "compressedMiB": 7799.2,
+        "swapUsedMiB": 3127.69,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 345,
+            "cpu": 78.2,
+            "command": "/usr/libexec/searchpartyd"
+          },
+          {
+            "pid": 472,
+            "cpu": 8.9,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 49371,
+            "cpu": 7,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 166,
+            "cpu": 6,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 58188,
+            "cpu": 3.1,
+            "command": "codex"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:47.469Z",
+        "loadAverage": [
+          4.1953125,
+          3.54931640625,
+          3.333984375
+        ],
+        "freeMiB": 509.8,
+        "inactiveMiB": 2198.3,
+        "purgeableMiB": 0,
+        "reclaimableMiB": 2886.7,
+        "compressedMiB": 7876,
+        "swapUsedMiB": 3141.19,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 345,
+            "cpu": 59.4,
+            "command": "/usr/libexec/searchpartyd"
+          },
+          {
+            "pid": 49371,
+            "cpu": 25.5,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 30255,
+            "cpu": 15.1,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          },
+          {
+            "pid": 472,
+            "cpu": 9.9,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 30188,
+            "cpu": 7.6,
+            "command": "/usr/libexec/trustd"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2650,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "shared",
+      "rep": 5,
+      "wallMs": 487,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 57.4,
+          "fixtureStopMs": 3.5,
+          "setupMs": 114.4,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 54026,
+            "orderId": "ORD-6761",
+            "timings": {
+              "navigationMs": 38.76287500000035,
+              "interactionsMs": 202.07587500000045,
+              "screenshotMs": 36.89887499999895,
+              "totalMs": 278.59266600000046
+            }
+          },
+          "teardownMs": 2.5
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 57.7,
+          "fixtureStopMs": 2.2,
+          "setupMs": 115.8,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82159,
+            "orderId": "ORD-2145",
+            "timings": {
+              "navigationMs": 36.85320800000045,
+              "interactionsMs": 202.03370800000084,
+              "screenshotMs": 69.17674999999872,
+              "totalMs": 308.84816599999976
+            }
+          },
+          "teardownMs": 1.5
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 57.8,
+          "fixtureStopMs": 3.1,
+          "setupMs": 117.4,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53921,
+            "orderId": "ORD-9796",
+            "timings": {
+              "navigationMs": 35.306375000000116,
+              "interactionsMs": 201.91212499999892,
+              "screenshotMs": 37.231291000000056,
+              "totalMs": 275.10041699999965
+            }
+          },
+          "teardownMs": 2.8
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 57.8,
+          "fixtureStopMs": 2.6,
+          "setupMs": 113.2,
+          "launchMs": null,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53225,
+            "orderId": "ORD-8818",
+            "timings": {
+              "navigationMs": 38.826333000000886,
+              "interactionsMs": 169.90679199999977,
+              "screenshotMs": 33.11091699999997,
+              "totalMs": 242.91183300000012
+            }
+          },
+          "teardownMs": 3.6
+        }
+      ],
+      "peakRssMiB": 1177.9,
+      "meanCpuPercent": 227.9,
+      "peakIntervalCpuPercent": 311.5,
+      "engineBrowsersStarted": 1,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:47.854Z",
+        "loadAverage": [
+          4.09912109375,
+          3.5400390625,
+          3.33154296875
+        ],
+        "freeMiB": 480.6,
+        "inactiveMiB": 2218.3,
+        "purgeableMiB": 0.1,
+        "reclaimableMiB": 2877.5,
+        "compressedMiB": 7861,
+        "swapUsedMiB": 3141.19,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 345,
+            "cpu": 14,
+            "command": "/usr/libexec/searchpartyd"
+          },
+          {
+            "pid": 472,
+            "cpu": 10.4,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 49371,
+            "cpu": 7.7,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 166,
+            "cpu": 5.6,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 5868,
+            "cpu": 4.6,
+            "command": "opencode"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:48.453Z",
+        "loadAverage": [
+          4.09912109375,
+          3.5400390625,
+          3.33154296875
+        ],
+        "freeMiB": 383.2,
+        "inactiveMiB": 2285.7,
+        "purgeableMiB": 9.8,
+        "reclaimableMiB": 2868.9,
+        "compressedMiB": 7839.5,
+        "swapUsedMiB": 3141.19,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 345,
+            "cpu": 47.3,
+            "command": "/usr/libexec/searchpartyd"
+          },
+          {
+            "pid": 90892,
+            "cpu": 17.6,
+            "command": "/usr/libexec/searchpartyuseragent"
+          },
+          {
+            "pid": 49371,
+            "cpu": 17.2,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 472,
+            "cpu": 10.2,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 30255,
+            "cpu": 7.4,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2715.1,
+      "leftoverBrowserProcesses": 0
+    },
+    {
+      "arm": "separate",
+      "rep": 5,
+      "wallMs": 553,
+      "executions": [
+        {
+          "index": 0,
+          "profileId": "desktop-baseline",
+          "fixtureStartMs": 86.4,
+          "fixtureStopMs": 2.2,
+          "setupMs": 226.6,
+          "launchMs": 110.8,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53053,
+            "orderId": "ORD-6761",
+            "timings": {
+              "navigationMs": 17.42741599999863,
+              "interactionsMs": 175.13129200000003,
+              "screenshotMs": 32.46879100000115,
+              "totalMs": 225.75004099999933
+            }
+          },
+          "teardownMs": 11.7
+        },
+        {
+          "index": 1,
+          "profileId": "mobile-layout",
+          "fixtureStartMs": 59.5,
+          "fixtureStopMs": 2.8,
+          "setupMs": 192,
+          "launchMs": 87.1,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 82159,
+            "orderId": "ORD-2145",
+            "timings": {
+              "navigationMs": 27.66479199999958,
+              "interactionsMs": 186.01816700000018,
+              "screenshotMs": 51.63633300000038,
+              "totalMs": 266.1506250000002
+            }
+          },
+          "teardownMs": 15.4
+        },
+        {
+          "index": 2,
+          "profileId": "slow-connection",
+          "fixtureStartMs": 59.7,
+          "fixtureStopMs": 2.6,
+          "setupMs": 200.6,
+          "launchMs": 92.7,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53489,
+            "orderId": "ORD-9796",
+            "timings": {
+              "navigationMs": 27.240459000000556,
+              "interactionsMs": 170.4459169999991,
+              "screenshotMs": 32.97712499999943,
+              "totalMs": 231.40654200000063
+            }
+          },
+          "teardownMs": 17.1
+        },
+        {
+          "index": 3,
+          "profileId": "service-failure",
+          "fixtureStartMs": 59.7,
+          "fixtureStopMs": 2.1,
+          "setupMs": 212.3,
+          "launchMs": 92.3,
+          "workload": {
+            "ok": true,
+            "screenshotBytes": 53906,
+            "orderId": "ORD-8818",
+            "timings": {
+              "navigationMs": 29.030832999998893,
+              "interactionsMs": 184.86812499999905,
+              "screenshotMs": 31.692125000001397,
+              "totalMs": 246.83066599999984
+            }
+          },
+          "teardownMs": 15.6
+        }
+      ],
+      "peakRssMiB": 1657.4,
+      "meanCpuPercent": 262.2,
+      "peakIntervalCpuPercent": 509.1,
+      "engineBrowsersStarted": 4,
+      "peakContexts": 4,
+      "peakPages": 4,
+      "contextCount": 4,
+      "pageCount": 4,
+      "hostBefore": {
+        "at": "2026-11-28T16:32:48.852Z",
+        "loadAverage": [
+          4.09912109375,
+          3.5400390625,
+          3.33154296875
+        ],
+        "freeMiB": 330.5,
+        "inactiveMiB": 2310.4,
+        "purgeableMiB": 10,
+        "reclaimableMiB": 2842.7,
+        "compressedMiB": 7828.7,
+        "swapUsedMiB": 3141.19,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 30151,
+            "cpu": 16.7,
+            "command": "/System/Applications/FindMy.app/Contents/PlugIns/FindMyWidgetItems.appex/Contents/MacOS/FindMyWidgetItems"
+          },
+          {
+            "pid": 345,
+            "cpu": 11.7,
+            "command": "/usr/libexec/searchpartyd"
+          },
+          {
+            "pid": 472,
+            "cpu": 10.6,
+            "command": "/Applications/Ghostty.app/Contents/MacOS/ghostty"
+          },
+          {
+            "pid": 166,
+            "cpu": 6.2,
+            "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+          },
+          {
+            "pid": 49371,
+            "cpu": 5.1,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          }
+        ]
+      },
+      "hostAfter": {
+        "at": "2026-11-28T16:32:49.518Z",
+        "loadAverage": [
+          4.09912109375,
+          3.5400390625,
+          3.33154296875
+        ],
+        "freeMiB": 480.1,
+        "inactiveMiB": 2202.6,
+        "purgeableMiB": 0.2,
+        "reclaimableMiB": 2875.5,
+        "compressedMiB": 7841.8,
+        "swapUsedMiB": 3213.31,
+        "developerChromeProcesses": 25,
+        "topCpu": [
+          {
+            "pid": 30255,
+            "cpu": 20.7,
+            "command": "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+          },
+          {
+            "pid": 30151,
+            "cpu": 19.4,
+            "command": "/System/Applications/FindMy.app/Contents/PlugIns/FindMyWidgetItems.appex/Contents/MacOS/FindMyWidgetItems"
+          },
+          {
+            "pid": 49371,
+            "cpu": 18.2,
+            "command": "/Users/user/.nvm/versions/node/v24.21.0/bin/node"
+          },
+          {
+            "pid": 30188,
+            "cpu": 10.6,
+            "command": "/usr/libexec/trustd"
+          },
+          {
+            "pid": 72788,
+            "cpu": 9.8,
+            "command": "top"
+          }
+        ]
+      },
+      "minReclaimableMiB": 2636.6,
+      "leftoverBrowserProcesses": 0
+    }
+  ]
+}

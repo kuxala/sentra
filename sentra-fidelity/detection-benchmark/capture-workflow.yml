@@ -1,0 +1,35 @@
+# Prepared workflow; not installed, pushed or triggered by this task.
+# Copy to .github/workflows/detection-benchmark.yml only in a separately authorized change.
+name: Frozen detection corpus
+on: workflow_dispatch
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: sentra-fidelity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Ground truth on actual runner OS
+        run: npx tsx detection-benchmark/src/run.ts --mode ground-truth --out results/${{ matrix.os }}-truth --virtualization "GitHub-hosted runner; hypervisor unknown"
+      - name: Three-arm detector campaign
+        if: always()
+        run: npx tsx detection-benchmark/src/run.ts --mode campaign --out results/${{ matrix.os }}-campaign --virtualization "GitHub-hosted runner; hypervisor unknown"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: detection-${{ matrix.os }}
+          path: sentra-fidelity/detection-benchmark/results/
+          if-no-files-found: error
+# Frozen major 158 is required: a hosted Chrome update intentionally stops capture.
+# Record/obtain a matching installed Chrome build or register a NEW experiment;
+# do not silently substitute a different major or modify these results.

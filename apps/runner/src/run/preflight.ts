@@ -10,6 +10,7 @@ import type {
 import { isLocalOrPrivateHost } from "../browser/network-policy";
 import { assessProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
+import { isSafeStartCommand } from "./app-health";
 import { resolveRunLimits } from "./limits";
 import type { Failure } from "./outcome";
 import { failure } from "./outcome";
@@ -46,6 +47,12 @@ export function validateInitRequest({ request }: { request: RunInitRequest }): V
   }
   if (appUrl.port === "") {
     return failure({ code: "invalid-request", message: "app URL needs an explicit port; the start command receives it" });
+  }
+  if (!isSafeStartCommand({ command: request.startCommand })) {
+    return failure({
+      code: "invalid-request",
+      message: "start command must not contain shell metacharacters (; & | < > ` $ ( ) or newlines); pass a plain command and arguments",
+    });
   }
   if (!isSafeRunName(request.name)) {
     return failure({

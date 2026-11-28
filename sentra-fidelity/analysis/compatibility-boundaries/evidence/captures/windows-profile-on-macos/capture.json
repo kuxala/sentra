@@ -1,0 +1,946 @@
+{
+  "mode": "windows",
+  "profile": {
+    "name": "windows",
+    "targetOs": "windows",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "deviceScaleFactor": 1,
+    "touch": false,
+    "scrollbarStyle": "classic",
+    "fonts": {
+      "standard": "Times New Roman",
+      "serif": "Times New Roman",
+      "sansSerif": "Arial",
+      "fixed": "Courier New"
+    },
+    "modifierKey": "Control",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+    "platform": "Win32",
+    "clientHints": {
+      "platform": "Windows",
+      "platformVersion": "19.0.0",
+      "architecture": "x86",
+      "bitness": "64",
+      "model": "",
+      "mobile": false
+    },
+    "media": {
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "forcedColors": "none"
+    },
+    "useReferenceIdentity": true
+  },
+  "capturedAt": "2026-11-28T16:09:43.039Z",
+  "environment": {
+    "hostOs": "darwin",
+    "osRelease": "25.6.0",
+    "architecture": "arm64",
+    "chromeVersion": "158.0.8127.88",
+    "executable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "headless": true,
+    "flags": [
+      "--disable-features=OverlayScrollbar,FluentOverlayScrollbar",
+      "os:Darwin",
+      "hostname:macs-MacBook-Pro-3.local"
+    ]
+  },
+  "reference": "/Users/user/dev/personal/sentra/sentra-fidelity/reference-baselines/windows/158.0.8127.89",
+  "applied": [
+    "Emulation.setUserAgentOverride",
+    "Page.setFontFamilies",
+    "Emulation.setUserAgentOverride",
+    "Page.setFontFamilies",
+    "Emulation.setUserAgentOverride",
+    "Page.setFontFamilies",
+    "Emulation.setUserAgentOverride",
+    "Page.setFontFamilies",
+    "Emulation.setUserAgentOverride",
+    "Page.setFontFamilies"
+  ],
+  "results": {
+    "controls": {
+      "controls": {
+        "text": {
+          "width": 153,
+          "height": 21,
+          "padding": "1px 2px",
+          "border": "2px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "search": {
+          "width": 153,
+          "height": 21,
+          "padding": "1px 2px",
+          "border": "2px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "number": {
+          "width": 153,
+          "height": 21,
+          "padding": "1px 2px",
+          "border": "2px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "date": {
+          "width": 124.328,
+          "height": 21.328,
+          "padding": "0px 0px 0px 1px",
+          "border": "2px",
+          "font": "monospace",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "time": {
+          "width": 77,
+          "height": 24,
+          "padding": "0px 0px 0px 1px",
+          "border": "2px",
+          "font": "monospace",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "color": {
+          "width": 50,
+          "height": 27,
+          "padding": "1px 2px",
+          "border": "1px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(239, 239, 239)"
+        },
+        "file": {
+          "width": 253,
+          "height": 21,
+          "padding": "0px",
+          "border": "0px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "none",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "checkbox": {
+          "width": 13,
+          "height": 13,
+          "padding": "0px",
+          "border": "0px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "radio": {
+          "width": 13,
+          "height": 13,
+          "padding": "0px",
+          "border": "0px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "range": {
+          "width": 129,
+          "height": 16,
+          "padding": "0px",
+          "border": "0px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(16, 16, 16)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "width": 54.547,
+          "height": 21,
+          "padding": "1px 6px",
+          "border": "2px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(239, 239, 239)"
+        },
+        "submit": {
+          "width": 57.5,
+          "height": 21,
+          "padding": "1px 6px",
+          "border": "2px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(239, 239, 239)"
+        },
+        "select": {
+          "width": 57,
+          "height": 19,
+          "padding": "0px",
+          "border": "1px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "selectMulti": {
+          "width": 40.094,
+          "height": 36,
+          "padding": "0px",
+          "border": "1px",
+          "font": "Arial",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        },
+        "progress": {
+          "width": 160,
+          "height": 16,
+          "padding": "0px",
+          "border": "0px",
+          "font": "monospace",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "meter": {
+          "width": 80,
+          "height": 16,
+          "padding": "0px",
+          "border": "0px",
+          "font": "monospace",
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgba(0, 0, 0, 0)"
+        },
+        "textarea": {
+          "width": 186,
+          "height": 66,
+          "padding": "2px",
+          "border": "1px",
+          "font": "monospace",
+          "fontSize": "13.3333px",
+          "lineHeight": "normal",
+          "appearance": "auto",
+          "color": "rgb(0, 0, 0)",
+          "backgroundColor": "rgb(255, 255, 255)"
+        }
+      },
+      "gutter": {
+        "vertical": 2,
+        "horizontal": 2,
+        "clientWidth": 180,
+        "scrollWidth": 400
+      },
+      "rootGutter": {
+        "innerWidth": 1280,
+        "clientWidth": 1280,
+        "innerHeight": 900,
+        "clientHeight": 900
+      },
+      "pseudo": {
+        "vertical": {
+          "width": "auto",
+          "height": "auto",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "border": "0px none rgb(0, 0, 0)"
+        },
+        "thumb": {
+          "width": "auto",
+          "height": "auto",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "border": "0px none rgb(0, 0, 0)"
+        },
+        "track": {
+          "width": "auto",
+          "height": "auto",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "border": "0px none rgb(0, 0, 0)"
+        }
+      },
+      "textareaResize": "both",
+      "dateFormat": {
+        "value": "2024-06-15",
+        "type": "date"
+      },
+      "dpr": 1,
+      "screen": {
+        "width": 1280,
+        "height": 900,
+        "availWidth": 1280
+      }
+    },
+    "fonts": {
+      "sample": "Hamburgefontsiv 0123456789 WWW iii café Ω Ж",
+      "bodyFont": "monospace",
+      "at32": {
+        "system-ui": {
+          "family": "system-ui",
+          "width": 690.734375,
+          "ascent": 22.921875,
+          "descent": 5.78125,
+          "appliedFont": "32px system-ui"
+        },
+        "-apple-system": {
+          "family": "-apple-system",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px -apple-system"
+        },
+        "ui-sans-serif": {
+          "family": "ui-sans-serif",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px ui-sans-serif"
+        },
+        "ui-serif": {
+          "family": "ui-serif",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px ui-serif"
+        },
+        "ui-monospace": {
+          "family": "ui-monospace",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px ui-monospace"
+        },
+        "sans-serif": {
+          "family": "sans-serif",
+          "width": 699.09375,
+          "ascent": 23.296875,
+          "descent": 6.734375,
+          "appliedFont": "32px sans-serif"
+        },
+        "serif": {
+          "family": "serif",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px serif"
+        },
+        "monospace": {
+          "family": "monospace",
+          "width": 825.734375,
+          "ascent": 20.765625,
+          "descent": 6.03125,
+          "appliedFont": "32px monospace"
+        },
+        "cursive": {
+          "family": "cursive",
+          "width": 669.140625,
+          "ascent": 28.78125,
+          "descent": 13.140625,
+          "appliedFont": "32px cursive"
+        },
+        "fantasy": {
+          "family": "fantasy",
+          "width": 654.203125,
+          "ascent": 30.078125,
+          "descent": 12.1875,
+          "appliedFont": "32px fantasy"
+        },
+        "Segoe UI": {
+          "family": "Segoe UI",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px \"Segoe UI\""
+        },
+        "Arial": {
+          "family": "Arial",
+          "width": 699.09375,
+          "ascent": 23.296875,
+          "descent": 6.734375,
+          "appliedFont": "32px Arial"
+        },
+        "Helvetica": {
+          "family": "Helvetica",
+          "width": 702.265625,
+          "ascent": 23.46875,
+          "descent": 7.078125,
+          "appliedFont": "32px Helvetica"
+        },
+        "Times New Roman": {
+          "family": "Times New Roman",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px \"Times New Roman\""
+        },
+        "Times": {
+          "family": "Times",
+          "width": 657.296875,
+          "ascent": 22.59375,
+          "descent": 6.96875,
+          "appliedFont": "32px Times"
+        },
+        "Courier New": {
+          "family": "Courier New",
+          "width": 825.734375,
+          "ascent": 20.765625,
+          "descent": 6.03125,
+          "appliedFont": "32px \"Courier New\""
+        },
+        "Menlo": {
+          "family": "Menlo",
+          "width": 828.421875,
+          "ascent": 25.59375,
+          "descent": 6.875,
+          "appliedFont": "32px Menlo"
+        },
+        "Consolas": {
+          "family": "Consolas",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px Consolas"
+        },
+        "Segoe UI Emoji": {
+          "family": "Segoe UI Emoji",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px \"Segoe UI Emoji\""
+        },
+        "Apple Color Emoji": {
+          "family": "Apple Color Emoji",
+          "width": 958.375,
+          "ascent": 23,
+          "descent": 6.90625,
+          "appliedFont": "32px \"Apple Color Emoji\""
+        },
+        "__sentra_missing_font__": {
+          "family": "__sentra_missing_font__",
+          "width": 654.375,
+          "ascent": 22.21875,
+          "descent": 6.90625,
+          "appliedFont": "32px __sentra_missing_font__"
+        }
+      },
+      "spans": {
+        "system-ui": {
+          "family": "system-ui",
+          "width": 690.734375,
+          "height": 38,
+          "computedFont": "system-ui"
+        },
+        "sans-serif": {
+          "family": "sans-serif",
+          "width": 699.09375,
+          "height": 37,
+          "computedFont": "sans-serif"
+        },
+        "serif": {
+          "family": "serif",
+          "width": 653.21875,
+          "height": 37,
+          "computedFont": "serif"
+        },
+        "monospace": {
+          "family": "monospace",
+          "width": 825.734375,
+          "height": 37,
+          "computedFont": "monospace"
+        },
+        "Segoe UI": {
+          "family": "Segoe UI",
+          "width": 653.21875,
+          "height": 37,
+          "computedFont": "\"Segoe UI\""
+        },
+        "Arial": {
+          "family": "Arial",
+          "width": 699.09375,
+          "height": 37,
+          "computedFont": "Arial"
+        },
+        "Times New Roman": {
+          "family": "Times New Roman",
+          "width": 653.21875,
+          "height": 37,
+          "computedFont": "\"Times New Roman\""
+        },
+        "__sentra_missing_font__": {
+          "family": "__sentra_missing_font__",
+          "width": 653.21875,
+          "height": 37,
+          "computedFont": "__sentra_missing_font__"
+        }
+      },
+      "emoji": [
+        {
+          "glyph": "😀",
+          "family": "system-ui",
+          "width": 32,
+          "ascent": 30,
+          "descent": 5,
+          "appliedFont": "32px system-ui"
+        },
+        {
+          "glyph": "👩🏽‍💻",
+          "family": "system-ui",
+          "width": 32,
+          "ascent": 30,
+          "descent": 5,
+          "appliedFont": "32px system-ui"
+        },
+        {
+          "glyph": "🏳️‍🌈",
+          "family": "system-ui",
+          "width": 32,
+          "ascent": 30,
+          "descent": 5,
+          "appliedFont": "32px system-ui"
+        },
+        {
+          "glyph": "❤️",
+          "family": "system-ui",
+          "width": 32,
+          "ascent": 30,
+          "descent": 5,
+          "appliedFont": "32px system-ui"
+        }
+      ],
+      "available": {
+        "Segoe UI": true,
+        "Arial": true,
+        "Helvetica": true,
+        "Times New Roman": true,
+        "Courier New": true,
+        "Menlo": true,
+        "Consolas": true,
+        "Segoe UI Emoji": true,
+        "Apple Color Emoji": true,
+        "__sentra_missing_font__": true
+      },
+      "wrap": {
+        "system": {
+          "family": "system-ui",
+          "clientWidth": 220,
+          "scrollHeight": 67,
+          "height": 67.171875
+        },
+        "segoe": {
+          "family": "\"Segoe UI\"",
+          "clientWidth": 220,
+          "scrollHeight": 67,
+          "height": 67.171875
+        },
+        "arial": {
+          "family": "Arial",
+          "clientWidth": 220,
+          "scrollHeight": 67,
+          "height": 67.171875
+        },
+        "sans": {
+          "family": "sans-serif",
+          "clientWidth": 220,
+          "scrollHeight": 67,
+          "height": 67.171875
+        }
+      }
+    },
+    "graphics": {
+      "textMetrics": {
+        "width": 729.703125,
+        "ascent": 30,
+        "descent": 5.78125,
+        "font": "32px system-ui"
+      },
+      "textHash": "c65fedf6",
+      "gradientHash": "a41ca789",
+      "filterSupport": true,
+      "offscreenCanvas": true,
+      "webgl": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Apple)",
+        "unmaskedRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+        "shadingLanguage": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "maxTextureSize": 16384,
+        "maxRenderbufferSize": 16384,
+        "aliasLineWidth": [
+          1,
+          1
+        ],
+        "extensionCount": 37,
+        "clearHash": "a4ccc7c5"
+      },
+      "webgpu": true,
+      "devicePixelRatio": 1
+    },
+    "keyboard": {
+      "chords": {
+        "Control+a": {
+          "chord": "Control+a",
+          "note": "windows/linux select-all",
+          "start": 0,
+          "end": 0,
+          "selected": "",
+          "value": "Alpha beta gamma delta",
+          "keydown": [
+            "Control+ctrl",
+            "a+ctrl"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Meta+a": {
+          "chord": "Meta+a",
+          "note": "macos select-all",
+          "start": 0,
+          "end": 22,
+          "selected": "Alpha beta gamma delta",
+          "value": "Alpha beta gamma delta",
+          "keydown": [
+            "Meta+meta",
+            "a+meta"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Control+ArrowLeft": {
+          "chord": "Control+ArrowLeft",
+          "note": "word-left on windows/linux",
+          "start": 0,
+          "end": 0,
+          "selected": "",
+          "value": "Alpha beta gamma delta",
+          "keydown": [
+            "Control+ctrl",
+            "ArrowLeft+ctrl"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Meta+ArrowLeft": {
+          "chord": "Meta+ArrowLeft",
+          "note": "line-left on macos",
+          "start": 0,
+          "end": 0,
+          "selected": "",
+          "value": "Alpha beta gamma delta",
+          "keydown": [
+            "Meta+meta",
+            "ArrowLeft+meta"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Alt+ArrowLeft": {
+          "chord": "Alt+ArrowLeft",
+          "note": "word-left on macos",
+          "start": 6,
+          "end": 6,
+          "selected": "",
+          "value": "Alpha beta gamma delta",
+          "keydown": [
+            "Alt+alt",
+            "ArrowLeft+alt"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Control+ArrowRight": {
+          "chord": "Control+ArrowRight",
+          "note": "word-right on windows/linux",
+          "start": 22,
+          "end": 22,
+          "selected": "",
+          "value": "Alpha beta gamma delta",
+          "keydown": [
+            "Control+ctrl",
+            "ArrowRight+ctrl"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Meta+ArrowRight": {
+          "chord": "Meta+ArrowRight",
+          "note": "line-right on macos",
+          "start": 22,
+          "end": 22,
+          "selected": "",
+          "value": "Alpha beta gamma delta",
+          "keydown": [
+            "Meta+meta",
+            "ArrowRight+meta"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Control+Backspace": {
+          "chord": "Control+Backspace",
+          "note": "delete word left",
+          "start": 9,
+          "end": 9,
+          "selected": "",
+          "value": "Alpha bet gamma delta",
+          "keydown": [
+            "Control+ctrl",
+            "Backspace+ctrl"
+          ],
+          "beforeinput": [
+            "deleteContentBackward"
+          ],
+          "clipboardEvents": []
+        },
+        "Alt+Backspace": {
+          "chord": "Alt+Backspace",
+          "note": "undo/word delete on macos",
+          "start": 6,
+          "end": 6,
+          "selected": "",
+          "value": "Alpha gamma delta",
+          "keydown": [
+            "Alt+alt",
+            "Backspace+alt"
+          ],
+          "beforeinput": [
+            "deleteWordBackward"
+          ],
+          "clipboardEvents": []
+        },
+        "Shift+Home": {
+          "chord": "Shift+Home",
+          "note": "select to line start",
+          "start": 0,
+          "end": 10,
+          "selected": "Alpha gamm",
+          "value": "Alpha gamma delta",
+          "keydown": [
+            "Shift+shift",
+            "Home+shift"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Control+c": {
+          "chord": "Control+c",
+          "note": "copy, Windows/Linux",
+          "start": 10,
+          "end": 10,
+          "selected": "",
+          "value": "Alpha gamma delta",
+          "keydown": [
+            "Control+ctrl",
+            "c+ctrl"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Meta+c": {
+          "chord": "Meta+c",
+          "note": "copy, macOS",
+          "start": 10,
+          "end": 10,
+          "selected": "",
+          "value": "Alpha gamma delta",
+          "keydown": [
+            "Meta+meta",
+            "c+meta"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": [
+            "copy"
+          ]
+        },
+        "Control+v": {
+          "chord": "Control+v",
+          "note": "paste, Windows/Linux",
+          "start": 10,
+          "end": 10,
+          "selected": "",
+          "value": "Alpha gamma delta",
+          "keydown": [
+            "Control+ctrl",
+            "v+ctrl"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": []
+        },
+        "Meta+v": {
+          "chord": "Meta+v",
+          "note": "paste, macOS",
+          "start": 10,
+          "end": 10,
+          "selected": "",
+          "value": "Alpha gamma delta",
+          "keydown": [
+            "Meta+meta",
+            "v+meta"
+          ],
+          "beforeinput": [],
+          "clipboardEvents": [
+            "paste"
+          ]
+        }
+      }
+    },
+    "surfaces": {
+      "document": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "uaDataPlatform": "Windows",
+        "uaDataMobile": false,
+        "maxTouchPoints": 0,
+        "hardwareConcurrency": 8,
+        "language": "en-GB",
+        "dpr": 1,
+        "screenWidth": 1280,
+        "screenHeight": 900
+      },
+      "sameOriginFrame": {
+        "origin": "http://127.0.0.1:53366",
+        "value": {
+          "href": "http://127.0.0.1:53366/surface-child.html?token=same-origin",
+          "origin": "http://127.0.0.1:53366",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "uaDataPlatform": "Windows",
+          "uaDataMobile": false,
+          "maxTouchPoints": 0,
+          "hardwareConcurrency": 8,
+          "deviceMemory": 16,
+          "language": "en-GB",
+          "dpr": 1,
+          "screenWidth": 1280,
+          "innerWidth": 360
+        }
+      },
+      "crossOriginFrame": {
+        "origin": "http://localhost:53366",
+        "value": {
+          "href": "http://localhost:53366/surface-child.html?token=cross-origin",
+          "origin": "http://localhost:53366",
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "MacIntel",
+          "uaDataPlatform": "macOS",
+          "uaDataMobile": false,
+          "maxTouchPoints": 0,
+          "hardwareConcurrency": 8,
+          "deviceMemory": 16,
+          "language": "en-GB",
+          "dpr": 1,
+          "screenWidth": 800,
+          "innerWidth": 360
+        }
+      },
+      "dedicatedWorker": {
+        "value": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "MacIntel",
+          "uaDataPlatform": "Windows",
+          "uaDataMobile": false,
+          "hardwareConcurrency": 8
+        }
+      },
+      "sharedWorker": {
+        "value": {
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "MacIntel",
+          "uaDataPlatform": "macOS"
+        }
+      },
+      "serviceWorker": {
+        "value": {
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "MacIntel",
+          "uaDataPlatform": "macOS",
+          "origin": "http://127.0.0.1:53366"
+        }
+      },
+      "altOrigin": "http://localhost:53366"
+    },
+    "surfaces-after-navigation": {
+      "href": "http://127.0.0.1:53366/surface-child.html?token=after-navigation",
+      "origin": "http://127.0.0.1:53366",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "platform": "Win32",
+      "uaDataPlatform": "Windows",
+      "uaDataMobile": false,
+      "maxTouchPoints": 0,
+      "hardwareConcurrency": 8,
+      "deviceMemory": 16,
+      "language": "en-GB",
+      "dpr": 1,
+      "screenWidth": 1280,
+      "innerWidth": 1280
+    },
+    "surfaces-popup": {
+      "href": "http://127.0.0.1:53366/surface-child.html?token=popup",
+      "origin": "http://127.0.0.1:53366",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "platform": "MacIntel",
+      "uaDataPlatform": "macOS",
+      "uaDataMobile": false,
+      "maxTouchPoints": 0,
+      "hardwareConcurrency": 8,
+      "deviceMemory": 16,
+      "language": "en-GB",
+      "dpr": 1,
+      "screenWidth": 420,
+      "innerWidth": 420
+    }
+  },
+  "screenshots": {
+    "controls": "screenshots/controls.png",
+    "fonts": "screenshots/fonts.png",
+    "graphics": "screenshots/graphics.png",
+    "keyboard": "screenshots/keyboard.png",
+    "surfaces": "screenshots/surfaces.png"
+  },
+  "errors": {}
+}

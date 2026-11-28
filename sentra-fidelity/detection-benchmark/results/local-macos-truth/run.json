@@ -1,0 +1,2419 @@
+{
+  "schema": 1,
+  "id": "local-macos-truth",
+  "started": "2026-11-28T16:04:06.096Z",
+  "mode": "ground-truth",
+  "hostOs": "macos",
+  "osRelease": "25.6.0",
+  "architecture": "arm64",
+  "hardware": "Existing user Mac; arm64; acquisition allocation unknown",
+  "virtualization": "Native macOS session; physical host reported, hypervisor not independently attested",
+  "chromeVersion": "158.0.8127.88",
+  "chromeMajor": 158,
+  "executable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "freezeHash": "b647c76ea4849f711606627946d3a2e22f666ed24076d2f1c7ee8fd768a21b40",
+  "detector": "private-independent-oracle-v1",
+  "settings": [],
+  "attempts": 180,
+  "wallMs": 98116.927166,
+  "startupMs": 917.2208759999962,
+  "closeMs": 106.80029200000718,
+  "samples": [
+    {
+      "at": 1795881846464,
+      "processes": 4,
+      "rssBytes": 281886720,
+      "cpuPercent": 33.1
+    },
+    {
+      "at": 1795881846715,
+      "processes": 4,
+      "rssBytes": 403947520,
+      "cpuPercent": 83.4
+    },
+    {
+      "at": 1795881846966,
+      "processes": 7,
+      "rssBytes": 683393024,
+      "cpuPercent": 88.2
+    },
+    {
+      "at": 1795881847217,
+      "processes": 5,
+      "rssBytes": 409387008,
+      "cpuPercent": 77.6
+    },
+    {
+      "at": 1795881847467,
+      "processes": 7,
+      "rssBytes": 690274304,
+      "cpuPercent": 70.6
+    },
+    {
+      "at": 1795881847720,
+      "processes": 7,
+      "rssBytes": 701956096,
+      "cpuPercent": 118.2
+    },
+    {
+      "at": 1795881847982,
+      "processes": 7,
+      "rssBytes": 702070784,
+      "cpuPercent": 36.9
+    },
+    {
+      "at": 1795881848235,
+      "processes": 7,
+      "rssBytes": 702136320,
+      "cpuPercent": 14.799999999999999
+    },
+    {
+      "at": 1795881848486,
+      "processes": 7,
+      "rssBytes": 702152704,
+      "cpuPercent": 6.1000000000000005
+    },
+    {
+      "at": 1795881848733,
+      "processes": 7,
+      "rssBytes": 703332352,
+      "cpuPercent": 4.5
+    },
+    {
+      "at": 1795881848975,
+      "processes": 7,
+      "rssBytes": 675528704,
+      "cpuPercent": 4.4
+    },
+    {
+      "at": 1795881849227,
+      "processes": 7,
+      "rssBytes": 706281472,
+      "cpuPercent": 43.1
+    },
+    {
+      "at": 1795881849474,
+      "processes": 7,
+      "rssBytes": 712048640,
+      "cpuPercent": 74.10000000000001
+    },
+    {
+      "at": 1795881849727,
+      "processes": 6,
+      "rssBytes": 415760384,
+      "cpuPercent": 66.89999999999999
+    },
+    {
+      "at": 1795881849983,
+      "processes": 7,
+      "rssBytes": 441565184,
+      "cpuPercent": 61.8
+    },
+    {
+      "at": 1795881850231,
+      "processes": 7,
+      "rssBytes": 706641920,
+      "cpuPercent": 100.20000000000002
+    },
+    {
+      "at": 1795881850484,
+      "processes": 7,
+      "rssBytes": 707837952,
+      "cpuPercent": 41
+    },
+    {
+      "at": 1795881850743,
+      "processes": 7,
+      "rssBytes": 707903488,
+      "cpuPercent": 14.5
+    },
+    {
+      "at": 1795881850992,
+      "processes": 7,
+      "rssBytes": 707936256,
+      "cpuPercent": 7.1000000000000005
+    },
+    {
+      "at": 1795881851238,
+      "processes": 7,
+      "rssBytes": 708935680,
+      "cpuPercent": 4.1000000000000005
+    },
+    {
+      "at": 1795881851499,
+      "processes": 7,
+      "rssBytes": 691519488,
+      "cpuPercent": 2.7
+    },
+    {
+      "at": 1795881851742,
+      "processes": 7,
+      "rssBytes": 518799360,
+      "cpuPercent": 1.2
+    },
+    {
+      "at": 1795881851989,
+      "processes": 7,
+      "rssBytes": 689405952,
+      "cpuPercent": 68.9
+    },
+    {
+      "at": 1795881852237,
+      "processes": 7,
+      "rssBytes": 691159040,
+      "cpuPercent": 27.8
+    },
+    {
+      "at": 1795881852487,
+      "processes": 7,
+      "rssBytes": 694468608,
+      "cpuPercent": 89.10000000000001
+    },
+    {
+      "at": 1795881852746,
+      "processes": 7,
+      "rssBytes": 695205888,
+      "cpuPercent": 36.2
+    },
+    {
+      "at": 1795881853004,
+      "processes": 7,
+      "rssBytes": 695271424,
+      "cpuPercent": 11.4
+    },
+    {
+      "at": 1795881853240,
+      "processes": 7,
+      "rssBytes": 695320576,
+      "cpuPercent": 7.300000000000001
+    },
+    {
+      "at": 1795881853497,
+      "processes": 7,
+      "rssBytes": 696385536,
+      "cpuPercent": 4.6
+    },
+    {
+      "at": 1795881853740,
+      "processes": 7,
+      "rssBytes": 662798336,
+      "cpuPercent": 1.7
+    },
+    {
+      "at": 1795881853989,
+      "processes": 7,
+      "rssBytes": 686473216,
+      "cpuPercent": 33.699999999999996
+    },
+    {
+      "at": 1795881854240,
+      "processes": 7,
+      "rssBytes": 675954688,
+      "cpuPercent": 65.7
+    },
+    {
+      "at": 1795881854490,
+      "processes": 7,
+      "rssBytes": 687226880,
+      "cpuPercent": 66.5
+    },
+    {
+      "at": 1795881854742,
+      "processes": 7,
+      "rssBytes": 691044352,
+      "cpuPercent": 79.8
+    },
+    {
+      "at": 1795881854992,
+      "processes": 7,
+      "rssBytes": 691978240,
+      "cpuPercent": 60.7
+    },
+    {
+      "at": 1795881855247,
+      "processes": 7,
+      "rssBytes": 692666368,
+      "cpuPercent": 25.3
+    },
+    {
+      "at": 1795881855511,
+      "processes": 7,
+      "rssBytes": 693370880,
+      "cpuPercent": 8.3
+    },
+    {
+      "at": 1795881855757,
+      "processes": 7,
+      "rssBytes": 694353920,
+      "cpuPercent": 5.300000000000001
+    },
+    {
+      "at": 1795881855996,
+      "processes": 7,
+      "rssBytes": 694370304,
+      "cpuPercent": 3.9000000000000004
+    },
+    {
+      "at": 1795881856267,
+      "processes": 7,
+      "rssBytes": 694403072,
+      "cpuPercent": 2.4
+    },
+    {
+      "at": 1795881856514,
+      "processes": 7,
+      "rssBytes": 694534144,
+      "cpuPercent": 2.2
+    },
+    {
+      "at": 1795881856750,
+      "processes": 7,
+      "rssBytes": 691666944,
+      "cpuPercent": 74.50000000000001
+    },
+    {
+      "at": 1795881857010,
+      "processes": 7,
+      "rssBytes": 692502528,
+      "cpuPercent": 30.4
+    },
+    {
+      "at": 1795881857263,
+      "processes": 7,
+      "rssBytes": 693223424,
+      "cpuPercent": 14.100000000000001
+    },
+    {
+      "at": 1795881857504,
+      "processes": 7,
+      "rssBytes": 681771008,
+      "cpuPercent": 92.1
+    },
+    {
+      "at": 1795881857760,
+      "processes": 7,
+      "rssBytes": 694255616,
+      "cpuPercent": 44.3
+    },
+    {
+      "at": 1795881858017,
+      "processes": 7,
+      "rssBytes": 694304768,
+      "cpuPercent": 16.9
+    },
+    {
+      "at": 1795881858260,
+      "processes": 7,
+      "rssBytes": 694321152,
+      "cpuPercent": 6.7
+    },
+    {
+      "at": 1795881858517,
+      "processes": 7,
+      "rssBytes": 695369728,
+      "cpuPercent": 4.8
+    },
+    {
+      "at": 1795881858767,
+      "processes": 7,
+      "rssBytes": 695369728,
+      "cpuPercent": 3.1
+    },
+    {
+      "at": 1795881859010,
+      "processes": 7,
+      "rssBytes": 695009280,
+      "cpuPercent": 67.00000000000001
+    },
+    {
+      "at": 1795881859268,
+      "processes": 7,
+      "rssBytes": 455475200,
+      "cpuPercent": 60.599999999999994
+    },
+    {
+      "at": 1795881859509,
+      "processes": 7,
+      "rssBytes": 688898048,
+      "cpuPercent": 115
+    },
+    {
+      "at": 1795881859759,
+      "processes": 7,
+      "rssBytes": 680083456,
+      "cpuPercent": 120.7
+    },
+    {
+      "at": 1795881860010,
+      "processes": 7,
+      "rssBytes": 689160192,
+      "cpuPercent": 110.49999999999997
+    },
+    {
+      "at": 1795881860261,
+      "processes": 7,
+      "rssBytes": 694091776,
+      "cpuPercent": 91.60000000000001
+    },
+    {
+      "at": 1795881860522,
+      "processes": 7,
+      "rssBytes": 694796288,
+      "cpuPercent": 37.199999999999996
+    },
+    {
+      "at": 1795881860776,
+      "processes": 7,
+      "rssBytes": 695533568,
+      "cpuPercent": 16.1
+    },
+    {
+      "at": 1795881861028,
+      "processes": 7,
+      "rssBytes": 695533568,
+      "cpuPercent": 7.1000000000000005
+    },
+    {
+      "at": 1795881861275,
+      "processes": 7,
+      "rssBytes": 696500224,
+      "cpuPercent": 5
+    },
+    {
+      "at": 1795881861524,
+      "processes": 7,
+      "rssBytes": 696565760,
+      "cpuPercent": 3.4
+    },
+    {
+      "at": 1795881861774,
+      "processes": 7,
+      "rssBytes": 697516032,
+      "cpuPercent": 5.4
+    },
+    {
+      "at": 1795881862019,
+      "processes": 7,
+      "rssBytes": 693944320,
+      "cpuPercent": 68.60000000000001
+    },
+    {
+      "at": 1795881862267,
+      "processes": 7,
+      "rssBytes": 695042048,
+      "cpuPercent": 29.7
+    },
+    {
+      "at": 1795881862526,
+      "processes": 7,
+      "rssBytes": 428982272,
+      "cpuPercent": 49.1
+    },
+    {
+      "at": 1795881862769,
+      "processes": 7,
+      "rssBytes": 694222848,
+      "cpuPercent": 113.80000000000001
+    },
+    {
+      "at": 1795881863020,
+      "processes": 7,
+      "rssBytes": 683573248,
+      "cpuPercent": 124.20000000000002
+    },
+    {
+      "at": 1795881863280,
+      "processes": 7,
+      "rssBytes": 694943744,
+      "cpuPercent": 53.4
+    },
+    {
+      "at": 1795881863522,
+      "processes": 7,
+      "rssBytes": 683802624,
+      "cpuPercent": 93.4
+    },
+    {
+      "at": 1795881863774,
+      "processes": 7,
+      "rssBytes": 695140352,
+      "cpuPercent": 42.2
+    },
+    {
+      "at": 1795881864024,
+      "processes": 7,
+      "rssBytes": 683065344,
+      "cpuPercent": 95.5
+    },
+    {
+      "at": 1795881864278,
+      "processes": 7,
+      "rssBytes": 425050112,
+      "cpuPercent": 62
+    },
+    {
+      "at": 1795881864526,
+      "processes": 7,
+      "rssBytes": 691257344,
+      "cpuPercent": 115.20000000000002
+    },
+    {
+      "at": 1795881864779,
+      "processes": 7,
+      "rssBytes": 697860096,
+      "cpuPercent": 82.30000000000001
+    },
+    {
+      "at": 1795881865039,
+      "processes": 7,
+      "rssBytes": 697958400,
+      "cpuPercent": 34.1
+    },
+    {
+      "at": 1795881865291,
+      "processes": 7,
+      "rssBytes": 698105856,
+      "cpuPercent": 14.2
+    },
+    {
+      "at": 1795881865547,
+      "processes": 7,
+      "rssBytes": 698138624,
+      "cpuPercent": 6.6000000000000005
+    },
+    {
+      "at": 1795881865785,
+      "processes": 7,
+      "rssBytes": 699138048,
+      "cpuPercent": 4
+    },
+    {
+      "at": 1795881866032,
+      "processes": 7,
+      "rssBytes": 685981696,
+      "cpuPercent": 89
+    },
+    {
+      "at": 1795881866283,
+      "processes": 4,
+      "rssBytes": 404701184,
+      "cpuPercent": 55.49999999999999
+    },
+    {
+      "at": 1795881866532,
+      "processes": 7,
+      "rssBytes": 689799168,
+      "cpuPercent": 116.1
+    },
+    {
+      "at": 1795881866794,
+      "processes": 7,
+      "rssBytes": 694829056,
+      "cpuPercent": 49.9
+    },
+    {
+      "at": 1795881867050,
+      "processes": 7,
+      "rssBytes": 694861824,
+      "cpuPercent": 20
+    },
+    {
+      "at": 1795881867306,
+      "processes": 7,
+      "rssBytes": 694878208,
+      "cpuPercent": 8.700000000000001
+    },
+    {
+      "at": 1795881867548,
+      "processes": 7,
+      "rssBytes": 695926784,
+      "cpuPercent": 7.199999999999999
+    },
+    {
+      "at": 1795881867787,
+      "processes": 7,
+      "rssBytes": 696516608,
+      "cpuPercent": 8.899999999999999
+    },
+    {
+      "at": 1795881868051,
+      "processes": 7,
+      "rssBytes": 494239744,
+      "cpuPercent": 48.9
+    },
+    {
+      "at": 1795881868293,
+      "processes": 7,
+      "rssBytes": 697483264,
+      "cpuPercent": 62.099999999999994
+    },
+    {
+      "at": 1795881868552,
+      "processes": 7,
+      "rssBytes": 697516032,
+      "cpuPercent": 25.1
+    },
+    {
+      "at": 1795881868802,
+      "processes": 7,
+      "rssBytes": 697565184,
+      "cpuPercent": 10.5
+    },
+    {
+      "at": 1795881869043,
+      "processes": 7,
+      "rssBytes": 697614336,
+      "cpuPercent": 4.5
+    },
+    {
+      "at": 1795881869313,
+      "processes": 7,
+      "rssBytes": 698662912,
+      "cpuPercent": 3.2
+    },
+    {
+      "at": 1795881869543,
+      "processes": 7,
+      "rssBytes": 692240384,
+      "cpuPercent": 83.5
+    },
+    {
+      "at": 1795881869796,
+      "processes": 7,
+      "rssBytes": 691666944,
+      "cpuPercent": 82.6
+    },
+    {
+      "at": 1795881870053,
+      "processes": 7,
+      "rssBytes": 691716096,
+      "cpuPercent": 33.199999999999996
+    },
+    {
+      "at": 1795881870308,
+      "processes": 7,
+      "rssBytes": 691748864,
+      "cpuPercent": 13.899999999999999
+    },
+    {
+      "at": 1795881870563,
+      "processes": 7,
+      "rssBytes": 691781632,
+      "cpuPercent": 6.3
+    },
+    {
+      "at": 1795881870804,
+      "processes": 7,
+      "rssBytes": 692781056,
+      "cpuPercent": 3.8
+    },
+    {
+      "at": 1795881871058,
+      "processes": 7,
+      "rssBytes": 643923968,
+      "cpuPercent": 46.4
+    },
+    {
+      "at": 1795881871298,
+      "processes": 7,
+      "rssBytes": 682835968,
+      "cpuPercent": 100.20000000000002
+    },
+    {
+      "at": 1795881871552,
+      "processes": 7,
+      "rssBytes": 683180032,
+      "cpuPercent": 44.9
+    },
+    {
+      "at": 1795881871803,
+      "processes": 7,
+      "rssBytes": 683245568,
+      "cpuPercent": 17.8
+    },
+    {
+      "at": 1795881872057,
+      "processes": 7,
+      "rssBytes": 683311104,
+      "cpuPercent": 7.199999999999999
+    },
+    {
+      "at": 1795881872310,
+      "processes": 7,
+      "rssBytes": 684408832,
+      "cpuPercent": 5.1
+    },
+    {
+      "at": 1795881872554,
+      "processes": 4,
+      "rssBytes": 392527872,
+      "cpuPercent": 11.299999999999999
+    },
+    {
+      "at": 1795881872802,
+      "processes": 7,
+      "rssBytes": 674856960,
+      "cpuPercent": 99.60000000000001
+    },
+    {
+      "at": 1795881873059,
+      "processes": 7,
+      "rssBytes": 689307648,
+      "cpuPercent": 49.7
+    },
+    {
+      "at": 1795881873320,
+      "processes": 7,
+      "rssBytes": 689356800,
+      "cpuPercent": 20
+    },
+    {
+      "at": 1795881873573,
+      "processes": 7,
+      "rssBytes": 689438720,
+      "cpuPercent": 8.7
+    },
+    {
+      "at": 1795881873813,
+      "processes": 7,
+      "rssBytes": 690454528,
+      "cpuPercent": 5.5
+    },
+    {
+      "at": 1795881874064,
+      "processes": 7,
+      "rssBytes": 690487296,
+      "cpuPercent": 4.2
+    },
+    {
+      "at": 1795881874305,
+      "processes": 7,
+      "rssBytes": 690012160,
+      "cpuPercent": 77.9
+    },
+    {
+      "at": 1795881874559,
+      "processes": 7,
+      "rssBytes": 684244992,
+      "cpuPercent": 70
+    },
+    {
+      "at": 1795881874816,
+      "processes": 7,
+      "rssBytes": 685260800,
+      "cpuPercent": 29.1
+    },
+    {
+      "at": 1795881875059,
+      "processes": 7,
+      "rssBytes": 686014464,
+      "cpuPercent": 13.299999999999999
+    },
+    {
+      "at": 1795881875318,
+      "processes": 7,
+      "rssBytes": 686063616,
+      "cpuPercent": 5.2
+    },
+    {
+      "at": 1795881875569,
+      "processes": 7,
+      "rssBytes": 687030272,
+      "cpuPercent": 4.1
+    },
+    {
+      "at": 1795881875828,
+      "processes": 7,
+      "rssBytes": 687046656,
+      "cpuPercent": 3
+    },
+    {
+      "at": 1795881876064,
+      "processes": 7,
+      "rssBytes": 686915584,
+      "cpuPercent": 2.1
+    },
+    {
+      "at": 1795881876314,
+      "processes": 7,
+      "rssBytes": 683966464,
+      "cpuPercent": 77.5
+    },
+    {
+      "at": 1795881876568,
+      "processes": 7,
+      "rssBytes": 685506560,
+      "cpuPercent": 41.99999999999999
+    },
+    {
+      "at": 1795881876814,
+      "processes": 7,
+      "rssBytes": 673071104,
+      "cpuPercent": 98.7
+    },
+    {
+      "at": 1795881877071,
+      "processes": 7,
+      "rssBytes": 685391872,
+      "cpuPercent": 48.3
+    },
+    {
+      "at": 1795881877322,
+      "processes": 7,
+      "rssBytes": 686063616,
+      "cpuPercent": 21.1
+    },
+    {
+      "at": 1795881877566,
+      "processes": 4,
+      "rssBytes": 393134080,
+      "cpuPercent": 17.4
+    },
+    {
+      "at": 1795881877816,
+      "processes": 7,
+      "rssBytes": 684064768,
+      "cpuPercent": 61.60000000000001
+    },
+    {
+      "at": 1795881878072,
+      "processes": 7,
+      "rssBytes": 685277184,
+      "cpuPercent": 27.2
+    },
+    {
+      "at": 1795881878318,
+      "processes": 7,
+      "rssBytes": 685359104,
+      "cpuPercent": 11.6
+    },
+    {
+      "at": 1795881878376,
+      "processes": 6,
+      "rssBytes": 393412608,
+      "cpuPercent": 5.9
+    },
+    {
+      "at": 1795881878733,
+      "processes": 5,
+      "rssBytes": 330858496,
+      "cpuPercent": 67.39999999999999
+    },
+    {
+      "at": 1795881878981,
+      "processes": 7,
+      "rssBytes": 679968768,
+      "cpuPercent": 152.50000000000003
+    },
+    {
+      "at": 1795881879242,
+      "processes": 7,
+      "rssBytes": 680738816,
+      "cpuPercent": 60.5
+    },
+    {
+      "at": 1795881879494,
+      "processes": 7,
+      "rssBytes": 680886272,
+      "cpuPercent": 23.499999999999996
+    },
+    {
+      "at": 1795881879734,
+      "processes": 7,
+      "rssBytes": 681459712,
+      "cpuPercent": 9.8
+    },
+    {
+      "at": 1795881879994,
+      "processes": 7,
+      "rssBytes": 682770432,
+      "cpuPercent": 4.6000000000000005
+    },
+    {
+      "at": 1795881880246,
+      "processes": 7,
+      "rssBytes": 555991040,
+      "cpuPercent": 16.5
+    },
+    {
+      "at": 1795881880483,
+      "processes": 7,
+      "rssBytes": 699269120,
+      "cpuPercent": 102.3
+    },
+    {
+      "at": 1795881880733,
+      "processes": 7,
+      "rssBytes": 706314240,
+      "cpuPercent": 106.5
+    },
+    {
+      "at": 1795881880983,
+      "processes": 7,
+      "rssBytes": 672579584,
+      "cpuPercent": 69.7
+    },
+    {
+      "at": 1795881881235,
+      "processes": 5,
+      "rssBytes": 411500544,
+      "cpuPercent": 70.4
+    },
+    {
+      "at": 1795881881485,
+      "processes": 7,
+      "rssBytes": 698679296,
+      "cpuPercent": 126.9
+    },
+    {
+      "at": 1795881881746,
+      "processes": 7,
+      "rssBytes": 703774720,
+      "cpuPercent": 55.800000000000004
+    },
+    {
+      "at": 1795881881996,
+      "processes": 7,
+      "rssBytes": 704479232,
+      "cpuPercent": 23.299999999999997
+    },
+    {
+      "at": 1795881882253,
+      "processes": 7,
+      "rssBytes": 621543424,
+      "cpuPercent": 20.6
+    },
+    {
+      "at": 1795881882492,
+      "processes": 7,
+      "rssBytes": 703217664,
+      "cpuPercent": 67.6
+    },
+    {
+      "at": 1795881882741,
+      "processes": 7,
+      "rssBytes": 704380928,
+      "cpuPercent": 28.799999999999997
+    },
+    {
+      "at": 1795881882992,
+      "processes": 7,
+      "rssBytes": 705331200,
+      "cpuPercent": 11.5
+    },
+    {
+      "at": 1795881883248,
+      "processes": 7,
+      "rssBytes": 637337600,
+      "cpuPercent": 41.1
+    },
+    {
+      "at": 1795881883490,
+      "processes": 7,
+      "rssBytes": 703610880,
+      "cpuPercent": 112
+    },
+    {
+      "at": 1795881883753,
+      "processes": 7,
+      "rssBytes": 703807488,
+      "cpuPercent": 48.699999999999996
+    },
+    {
+      "at": 1795881884007,
+      "processes": 7,
+      "rssBytes": 703807488,
+      "cpuPercent": 19.9
+    },
+    {
+      "at": 1795881884249,
+      "processes": 7,
+      "rssBytes": 703856640,
+      "cpuPercent": 8.799999999999999
+    },
+    {
+      "at": 1795881884504,
+      "processes": 7,
+      "rssBytes": 704921600,
+      "cpuPercent": 4.3999999999999995
+    },
+    {
+      "at": 1795881884763,
+      "processes": 7,
+      "rssBytes": 501923840,
+      "cpuPercent": 8.299999999999999
+    },
+    {
+      "at": 1795881884993,
+      "processes": 7,
+      "rssBytes": 694190080,
+      "cpuPercent": 92.39999999999999
+    },
+    {
+      "at": 1795881885249,
+      "processes": 7,
+      "rssBytes": 434946048,
+      "cpuPercent": 61.699999999999996
+    },
+    {
+      "at": 1795881885501,
+      "processes": 7,
+      "rssBytes": 704249856,
+      "cpuPercent": 77.9
+    },
+    {
+      "at": 1795881885752,
+      "processes": 7,
+      "rssBytes": 705445888,
+      "cpuPercent": 33.099999999999994
+    },
+    {
+      "at": 1795881885997,
+      "processes": 7,
+      "rssBytes": 706117632,
+      "cpuPercent": 12.899999999999999
+    },
+    {
+      "at": 1795881886262,
+      "processes": 7,
+      "rssBytes": 706199552,
+      "cpuPercent": 6.5
+    },
+    {
+      "at": 1795881886508,
+      "processes": 7,
+      "rssBytes": 707149824,
+      "cpuPercent": 3.6
+    },
+    {
+      "at": 1795881886760,
+      "processes": 7,
+      "rssBytes": 707166208,
+      "cpuPercent": 2.8
+    },
+    {
+      "at": 1795881887017,
+      "processes": 7,
+      "rssBytes": 707084288,
+      "cpuPercent": 2.4
+    },
+    {
+      "at": 1795881887252,
+      "processes": 4,
+      "rssBytes": 409239552,
+      "cpuPercent": 2.4
+    },
+    {
+      "at": 1795881887505,
+      "processes": 7,
+      "rssBytes": 704610304,
+      "cpuPercent": 69.8
+    },
+    {
+      "at": 1795881887757,
+      "processes": 7,
+      "rssBytes": 705806336,
+      "cpuPercent": 28.4
+    },
+    {
+      "at": 1795881888012,
+      "processes": 7,
+      "rssBytes": 705904640,
+      "cpuPercent": 14.1
+    },
+    {
+      "at": 1795881888253,
+      "processes": 7,
+      "rssBytes": 704315392,
+      "cpuPercent": 90.8
+    },
+    {
+      "at": 1795881888513,
+      "processes": 7,
+      "rssBytes": 706674688,
+      "cpuPercent": 42.099999999999994
+    },
+    {
+      "at": 1795881888773,
+      "processes": 7,
+      "rssBytes": 706854912,
+      "cpuPercent": 16.8
+    },
+    {
+      "at": 1795881889026,
+      "processes": 7,
+      "rssBytes": 706871296,
+      "cpuPercent": 7.6000000000000005
+    },
+    {
+      "at": 1795881889263,
+      "processes": 7,
+      "rssBytes": 707919872,
+      "cpuPercent": 4.8
+    },
+    {
+      "at": 1795881889510,
+      "processes": 6,
+      "rssBytes": 414728192,
+      "cpuPercent": 1.2999999999999998
+    },
+    {
+      "at": 1795881889758,
+      "processes": 5,
+      "rssBytes": 414711808,
+      "cpuPercent": 31
+    },
+    {
+      "at": 1795881890011,
+      "processes": 7,
+      "rssBytes": 704626688,
+      "cpuPercent": 78.8
+    },
+    {
+      "at": 1795881890279,
+      "processes": 7,
+      "rssBytes": 704675840,
+      "cpuPercent": 31.799999999999997
+    },
+    {
+      "at": 1795881890515,
+      "processes": 7,
+      "rssBytes": 704741376,
+      "cpuPercent": 12.8
+    },
+    {
+      "at": 1795881890768,
+      "processes": 7,
+      "rssBytes": 704806912,
+      "cpuPercent": 5.9
+    },
+    {
+      "at": 1795881891013,
+      "processes": 7,
+      "rssBytes": 705806336,
+      "cpuPercent": 3.2
+    },
+    {
+      "at": 1795881891260,
+      "processes": 7,
+      "rssBytes": 699744256,
+      "cpuPercent": 77.10000000000001
+    },
+    {
+      "at": 1795881891512,
+      "processes": 7,
+      "rssBytes": 706461696,
+      "cpuPercent": 94.30000000000001
+    },
+    {
+      "at": 1795881891768,
+      "processes": 7,
+      "rssBytes": 707592192,
+      "cpuPercent": 43.3
+    },
+    {
+      "at": 1795881892027,
+      "processes": 7,
+      "rssBytes": 708313088,
+      "cpuPercent": 19.4
+    },
+    {
+      "at": 1795881892284,
+      "processes": 7,
+      "rssBytes": 708313088,
+      "cpuPercent": 8.2
+    },
+    {
+      "at": 1795881892527,
+      "processes": 7,
+      "rssBytes": 709296128,
+      "cpuPercent": 5.6
+    },
+    {
+      "at": 1795881892771,
+      "processes": 7,
+      "rssBytes": 709312512,
+      "cpuPercent": 3.3
+    },
+    {
+      "at": 1795881893034,
+      "processes": 7,
+      "rssBytes": 709312512,
+      "cpuPercent": 3.2
+    },
+    {
+      "at": 1795881893267,
+      "processes": 7,
+      "rssBytes": 706150400,
+      "cpuPercent": 88.3
+    },
+    {
+      "at": 1795881893529,
+      "processes": 7,
+      "rssBytes": 707002368,
+      "cpuPercent": 39.3
+    },
+    {
+      "at": 1795881893770,
+      "processes": 7,
+      "rssBytes": 678608896,
+      "cpuPercent": 27.7
+    },
+    {
+      "at": 1795881894025,
+      "processes": 7,
+      "rssBytes": 706052096,
+      "cpuPercent": 56.8
+    },
+    {
+      "at": 1795881894282,
+      "processes": 7,
+      "rssBytes": 707264512,
+      "cpuPercent": 26.200000000000003
+    },
+    {
+      "at": 1795881894529,
+      "processes": 7,
+      "rssBytes": 707330048,
+      "cpuPercent": 10.3
+    },
+    {
+      "at": 1795881894789,
+      "processes": 7,
+      "rssBytes": 707362816,
+      "cpuPercent": 5.1000000000000005
+    },
+    {
+      "at": 1795881895029,
+      "processes": 7,
+      "rssBytes": 708345856,
+      "cpuPercent": 4
+    },
+    {
+      "at": 1795881895298,
+      "processes": 7,
+      "rssBytes": 708247552,
+      "cpuPercent": 3.2
+    },
+    {
+      "at": 1795881895541,
+      "processes": 7,
+      "rssBytes": 550944768,
+      "cpuPercent": 12.700000000000001
+    },
+    {
+      "at": 1795881895781,
+      "processes": 7,
+      "rssBytes": 706019328,
+      "cpuPercent": 60.4
+    },
+    {
+      "at": 1795881896028,
+      "processes": 7,
+      "rssBytes": 707985408,
+      "cpuPercent": 23.3
+    },
+    {
+      "at": 1795881896287,
+      "processes": 7,
+      "rssBytes": 608600064,
+      "cpuPercent": 47.2
+    },
+    {
+      "at": 1795881896526,
+      "processes": 7,
+      "rssBytes": 707969024,
+      "cpuPercent": 115.4
+    },
+    {
+      "at": 1795881896785,
+      "processes": 7,
+      "rssBytes": 712261632,
+      "cpuPercent": 52.4
+    },
+    {
+      "at": 1795881897038,
+      "processes": 7,
+      "rssBytes": 712310784,
+      "cpuPercent": 20.7
+    },
+    {
+      "at": 1795881897287,
+      "processes": 7,
+      "rssBytes": 712392704,
+      "cpuPercent": 8.2
+    },
+    {
+      "at": 1795881897535,
+      "processes": 7,
+      "rssBytes": 713474048,
+      "cpuPercent": 4.3
+    },
+    {
+      "at": 1795881897785,
+      "processes": 6,
+      "rssBytes": 416563200,
+      "cpuPercent": 1.1
+    },
+    {
+      "at": 1795881898031,
+      "processes": 5,
+      "rssBytes": 416956416,
+      "cpuPercent": 36.199999999999996
+    },
+    {
+      "at": 1795881898283,
+      "processes": 7,
+      "rssBytes": 712900608,
+      "cpuPercent": 72.8
+    },
+    {
+      "at": 1795881898548,
+      "processes": 7,
+      "rssBytes": 712982528,
+      "cpuPercent": 29.9
+    },
+    {
+      "at": 1795881898800,
+      "processes": 7,
+      "rssBytes": 713080832,
+      "cpuPercent": 12.1
+    },
+    {
+      "at": 1795881899051,
+      "processes": 7,
+      "rssBytes": 713113600,
+      "cpuPercent": 5.7
+    },
+    {
+      "at": 1795881899294,
+      "processes": 7,
+      "rssBytes": 714129408,
+      "cpuPercent": 3.7
+    },
+    {
+      "at": 1795881899536,
+      "processes": 7,
+      "rssBytes": 708640768,
+      "cpuPercent": 84.2
+    },
+    {
+      "at": 1795881899787,
+      "processes": 7,
+      "rssBytes": 713637888,
+      "cpuPercent": 97.4
+    },
+    {
+      "at": 1795881900089,
+      "processes": 7,
+      "rssBytes": 584990720,
+      "cpuPercent": 56.39999999999999
+    },
+    {
+      "at": 1795881900292,
+      "processes": 7,
+      "rssBytes": 699629568,
+      "cpuPercent": 83.60000000000001
+    },
+    {
+      "at": 1795881900549,
+      "processes": 7,
+      "rssBytes": 693452800,
+      "cpuPercent": 34.5
+    },
+    {
+      "at": 1795881900806,
+      "processes": 7,
+      "rssBytes": 693518336,
+      "cpuPercent": 16.7
+    },
+    {
+      "at": 1795881901053,
+      "processes": 7,
+      "rssBytes": 693551104,
+      "cpuPercent": 7.1
+    },
+    {
+      "at": 1795881901296,
+      "processes": 7,
+      "rssBytes": 683950080,
+      "cpuPercent": 5.300000000000001
+    },
+    {
+      "at": 1795881901558,
+      "processes": 7,
+      "rssBytes": 668762112,
+      "cpuPercent": 3.5
+    },
+    {
+      "at": 1795881901796,
+      "processes": 4,
+      "rssBytes": 379797504,
+      "cpuPercent": 3.6
+    },
+    {
+      "at": 1795881902051,
+      "processes": 7,
+      "rssBytes": 675840000,
+      "cpuPercent": 88
+    },
+    {
+      "at": 1795881902301,
+      "processes": 7,
+      "rssBytes": 676872192,
+      "cpuPercent": 36.3
+    },
+    {
+      "at": 1795881902546,
+      "processes": 4,
+      "rssBytes": 384040960,
+      "cpuPercent": 44.9
+    },
+    {
+      "at": 1795881902797,
+      "processes": 7,
+      "rssBytes": 663404544,
+      "cpuPercent": 81.19999999999999
+    },
+    {
+      "at": 1795881903056,
+      "processes": 7,
+      "rssBytes": 672907264,
+      "cpuPercent": 60.3
+    },
+    {
+      "at": 1795881903309,
+      "processes": 7,
+      "rssBytes": 672972800,
+      "cpuPercent": 24.200000000000003
+    },
+    {
+      "at": 1795881903569,
+      "processes": 7,
+      "rssBytes": 672972800,
+      "cpuPercent": 10.399999999999999
+    },
+    {
+      "at": 1795881903803,
+      "processes": 7,
+      "rssBytes": 674054144,
+      "cpuPercent": 4.6
+    },
+    {
+      "at": 1795881904053,
+      "processes": 7,
+      "rssBytes": 678559744,
+      "cpuPercent": 2.8
+    },
+    {
+      "at": 1795881904313,
+      "processes": 7,
+      "rssBytes": 578486272,
+      "cpuPercent": 38.900000000000006
+    },
+    {
+      "at": 1795881904559,
+      "processes": 7,
+      "rssBytes": 675119104,
+      "cpuPercent": 66.69999999999999
+    },
+    {
+      "at": 1795881904810,
+      "processes": 7,
+      "rssBytes": 408272896,
+      "cpuPercent": 18.2
+    },
+    {
+      "at": 1795881905059,
+      "processes": 7,
+      "rssBytes": 674611200,
+      "cpuPercent": 69.9
+    },
+    {
+      "at": 1795881905308,
+      "processes": 7,
+      "rssBytes": 677085184,
+      "cpuPercent": 31.7
+    },
+    {
+      "at": 1795881905556,
+      "processes": 6,
+      "rssBytes": 384417792,
+      "cpuPercent": 41.2
+    },
+    {
+      "at": 1795881905814,
+      "processes": 7,
+      "rssBytes": 586285056,
+      "cpuPercent": 48.5
+    },
+    {
+      "at": 1795881906055,
+      "processes": 7,
+      "rssBytes": 668155904,
+      "cpuPercent": 97.89999999999999
+    },
+    {
+      "at": 1795881906304,
+      "processes": 7,
+      "rssBytes": 676937728,
+      "cpuPercent": 110.6
+    },
+    {
+      "at": 1795881906556,
+      "processes": 7,
+      "rssBytes": 641564672,
+      "cpuPercent": 68.1
+    },
+    {
+      "at": 1795881906813,
+      "processes": 7,
+      "rssBytes": 674054144,
+      "cpuPercent": 73
+    },
+    {
+      "at": 1795881907070,
+      "processes": 7,
+      "rssBytes": 674070528,
+      "cpuPercent": 28.6
+    },
+    {
+      "at": 1795881907326,
+      "processes": 7,
+      "rssBytes": 674119680,
+      "cpuPercent": 11.899999999999999
+    },
+    {
+      "at": 1795881907572,
+      "processes": 7,
+      "rssBytes": 674201600,
+      "cpuPercent": 5.4
+    },
+    {
+      "at": 1795881907814,
+      "processes": 7,
+      "rssBytes": 675135488,
+      "cpuPercent": 3.5
+    },
+    {
+      "at": 1795881908062,
+      "processes": 6,
+      "rssBytes": 384942080,
+      "cpuPercent": 36.199999999999996
+    },
+    {
+      "at": 1795881908311,
+      "processes": 7,
+      "rssBytes": 666550272,
+      "cpuPercent": 73.9
+    },
+    {
+      "at": 1795881908563,
+      "processes": 7,
+      "rssBytes": 677756928,
+      "cpuPercent": 111.79999999999998
+    },
+    {
+      "at": 1795881908817,
+      "processes": 7,
+      "rssBytes": 679247872,
+      "cpuPercent": 57.10000000000001
+    },
+    {
+      "at": 1795881909075,
+      "processes": 7,
+      "rssBytes": 679329792,
+      "cpuPercent": 22.299999999999997
+    },
+    {
+      "at": 1795881909317,
+      "processes": 7,
+      "rssBytes": 679329792,
+      "cpuPercent": 8.6
+    },
+    {
+      "at": 1795881909573,
+      "processes": 7,
+      "rssBytes": 680378368,
+      "cpuPercent": 4.9
+    },
+    {
+      "at": 1795881909826,
+      "processes": 7,
+      "rssBytes": 410468352,
+      "cpuPercent": 3.2
+    },
+    {
+      "at": 1795881910073,
+      "processes": 7,
+      "rssBytes": 645087232,
+      "cpuPercent": 36.7
+    },
+    {
+      "at": 1795881910320,
+      "processes": 6,
+      "rssBytes": 388808704,
+      "cpuPercent": 64.6
+    },
+    {
+      "at": 1795881910569,
+      "processes": 7,
+      "rssBytes": 669106176,
+      "cpuPercent": 88.7
+    },
+    {
+      "at": 1795881910824,
+      "processes": 7,
+      "rssBytes": 643252224,
+      "cpuPercent": 73.1
+    },
+    {
+      "at": 1795881910918,
+      "processes": 6,
+      "rssBytes": 388825088,
+      "cpuPercent": 71.5
+    },
+    {
+      "at": 1795881911247,
+      "processes": 5,
+      "rssBytes": 322600960,
+      "cpuPercent": 12.7
+    },
+    {
+      "at": 1795881911491,
+      "processes": 5,
+      "rssBytes": 398786560,
+      "cpuPercent": 107.10000000000001
+    },
+    {
+      "at": 1795881911741,
+      "processes": 7,
+      "rssBytes": 689733632,
+      "cpuPercent": 94.10000000000001
+    },
+    {
+      "at": 1795881912001,
+      "processes": 7,
+      "rssBytes": 695926784,
+      "cpuPercent": 81.5
+    },
+    {
+      "at": 1795881912260,
+      "processes": 7,
+      "rssBytes": 696582144,
+      "cpuPercent": 31.9
+    },
+    {
+      "at": 1795881912513,
+      "processes": 7,
+      "rssBytes": 696582144,
+      "cpuPercent": 13.5
+    },
+    {
+      "at": 1795881912763,
+      "processes": 7,
+      "rssBytes": 697794560,
+      "cpuPercent": 6
+    },
+    {
+      "at": 1795881912999,
+      "processes": 7,
+      "rssBytes": 703283200,
+      "cpuPercent": 4
+    },
+    {
+      "at": 1795881913248,
+      "processes": 4,
+      "rssBytes": 405848064,
+      "cpuPercent": 40.8
+    },
+    {
+      "at": 1795881913498,
+      "processes": 7,
+      "rssBytes": 686505984,
+      "cpuPercent": 50.9
+    },
+    {
+      "at": 1795881913760,
+      "processes": 7,
+      "rssBytes": 532381696,
+      "cpuPercent": 73
+    },
+    {
+      "at": 1795881914000,
+      "processes": 7,
+      "rssBytes": 694796288,
+      "cpuPercent": 78.5
+    },
+    {
+      "at": 1795881914263,
+      "processes": 7,
+      "rssBytes": 700039168,
+      "cpuPercent": 69
+    },
+    {
+      "at": 1795881914501,
+      "processes": 7,
+      "rssBytes": 695091200,
+      "cpuPercent": 36.1
+    },
+    {
+      "at": 1795881914762,
+      "processes": 7,
+      "rssBytes": 700121088,
+      "cpuPercent": 58.599999999999994
+    },
+    {
+      "at": 1795881915004,
+      "processes": 7,
+      "rssBytes": 688095232,
+      "cpuPercent": 24.6
+    },
+    {
+      "at": 1795881915259,
+      "processes": 7,
+      "rssBytes": 648396800,
+      "cpuPercent": 61.699999999999996
+    },
+    {
+      "at": 1795881915505,
+      "processes": 7,
+      "rssBytes": 695664640,
+      "cpuPercent": 89.89999999999999
+    },
+    {
+      "at": 1795881915759,
+      "processes": 7,
+      "rssBytes": 700399616,
+      "cpuPercent": 125.1
+    },
+    {
+      "at": 1795881916008,
+      "processes": 7,
+      "rssBytes": 701661184,
+      "cpuPercent": 52.900000000000006
+    },
+    {
+      "at": 1795881916274,
+      "processes": 7,
+      "rssBytes": 701792256,
+      "cpuPercent": 21.1
+    },
+    {
+      "at": 1795881916509,
+      "processes": 7,
+      "rssBytes": 702365696,
+      "cpuPercent": 11
+    },
+    {
+      "at": 1795881916763,
+      "processes": 7,
+      "rssBytes": 703315968,
+      "cpuPercent": 5.3
+    },
+    {
+      "at": 1795881917021,
+      "processes": 7,
+      "rssBytes": 703332352,
+      "cpuPercent": 2.5
+    },
+    {
+      "at": 1795881917277,
+      "processes": 7,
+      "rssBytes": 703348736,
+      "cpuPercent": 1.7000000000000002
+    },
+    {
+      "at": 1795881917521,
+      "processes": 7,
+      "rssBytes": 703528960,
+      "cpuPercent": 1.6
+    },
+    {
+      "at": 1795881917764,
+      "processes": 7,
+      "rssBytes": 700530688,
+      "cpuPercent": 56.1
+    },
+    {
+      "at": 1795881918027,
+      "processes": 7,
+      "rssBytes": 701382656,
+      "cpuPercent": 47.9
+    },
+    {
+      "at": 1795881918271,
+      "processes": 7,
+      "rssBytes": 702087168,
+      "cpuPercent": 20.9
+    },
+    {
+      "at": 1795881918515,
+      "processes": 7,
+      "rssBytes": 689831936,
+      "cpuPercent": 10.5
+    },
+    {
+      "at": 1795881918773,
+      "processes": 7,
+      "rssBytes": 701612032,
+      "cpuPercent": 63
+    },
+    {
+      "at": 1795881919023,
+      "processes": 7,
+      "rssBytes": 702398464,
+      "cpuPercent": 28.4
+    },
+    {
+      "at": 1795881919282,
+      "processes": 7,
+      "rssBytes": 702414848,
+      "cpuPercent": 11.3
+    },
+    {
+      "at": 1795881919521,
+      "processes": 7,
+      "rssBytes": 703365120,
+      "cpuPercent": 5.300000000000001
+    },
+    {
+      "at": 1795881919776,
+      "processes": 7,
+      "rssBytes": 703430656,
+      "cpuPercent": 2.8
+    },
+    {
+      "at": 1795881920040,
+      "processes": 7,
+      "rssBytes": 703447040,
+      "cpuPercent": 2.4
+    },
+    {
+      "at": 1795881920271,
+      "processes": 7,
+      "rssBytes": 698204160,
+      "cpuPercent": 28.6
+    },
+    {
+      "at": 1795881920529,
+      "processes": 7,
+      "rssBytes": 703774720,
+      "cpuPercent": 55
+    },
+    {
+      "at": 1795881920775,
+      "processes": 7,
+      "rssBytes": 703102976,
+      "cpuPercent": 30.2
+    },
+    {
+      "at": 1795881921039,
+      "processes": 4,
+      "rssBytes": 410238976,
+      "cpuPercent": 59.8
+    },
+    {
+      "at": 1795881921383,
+      "processes": 5,
+      "rssBytes": 450347008,
+      "cpuPercent": 61.400000000000006
+    },
+    {
+      "at": 1795881921530,
+      "processes": 7,
+      "rssBytes": 665993216,
+      "cpuPercent": 83.29999999999998
+    },
+    {
+      "at": 1795881921780,
+      "processes": 7,
+      "rssBytes": 679936000,
+      "cpuPercent": 119.7
+    },
+    {
+      "at": 1795881922026,
+      "processes": 7,
+      "rssBytes": 680673280,
+      "cpuPercent": 56.5
+    },
+    {
+      "at": 1795881922283,
+      "processes": 7,
+      "rssBytes": 679559168,
+      "cpuPercent": 21.6
+    },
+    {
+      "at": 1795881922529,
+      "processes": 7,
+      "rssBytes": 679608320,
+      "cpuPercent": 8.600000000000001
+    },
+    {
+      "at": 1795881922787,
+      "processes": 7,
+      "rssBytes": 680722432,
+      "cpuPercent": 4.699999999999999
+    },
+    {
+      "at": 1795881923066,
+      "processes": 7,
+      "rssBytes": 636108800,
+      "cpuPercent": 59.099999999999994
+    },
+    {
+      "at": 1795881923299,
+      "processes": 7,
+      "rssBytes": 531333120,
+      "cpuPercent": 48.3
+    },
+    {
+      "at": 1795881923532,
+      "processes": 7,
+      "rssBytes": 674545664,
+      "cpuPercent": 90.60000000000001
+    },
+    {
+      "at": 1795881923784,
+      "processes": 7,
+      "rssBytes": 675479552,
+      "cpuPercent": 38.3
+    },
+    {
+      "at": 1795881924035,
+      "processes": 7,
+      "rssBytes": 675528704,
+      "cpuPercent": 16.1
+    },
+    {
+      "at": 1795881924292,
+      "processes": 7,
+      "rssBytes": 675577856,
+      "cpuPercent": 6.6
+    },
+    {
+      "at": 1795881924542,
+      "processes": 7,
+      "rssBytes": 676593664,
+      "cpuPercent": 3.2
+    },
+    {
+      "at": 1795881924787,
+      "processes": 7,
+      "rssBytes": 675037184,
+      "cpuPercent": 2.8
+    },
+    {
+      "at": 1795881925041,
+      "processes": 5,
+      "rssBytes": 383123456,
+      "cpuPercent": 0.6
+    },
+    {
+      "at": 1795881925291,
+      "processes": 7,
+      "rssBytes": 672694272,
+      "cpuPercent": 67.5
+    },
+    {
+      "at": 1795881925543,
+      "processes": 7,
+      "rssBytes": 672235520,
+      "cpuPercent": 43.7
+    },
+    {
+      "at": 1795881925790,
+      "processes": 7,
+      "rssBytes": 671006720,
+      "cpuPercent": 57.70000000000001
+    },
+    {
+      "at": 1795881926043,
+      "processes": 7,
+      "rssBytes": 671088640,
+      "cpuPercent": 36.8
+    },
+    {
+      "at": 1795881926294,
+      "processes": 7,
+      "rssBytes": 671203328,
+      "cpuPercent": 14.799999999999999
+    },
+    {
+      "at": 1795881926548,
+      "processes": 7,
+      "rssBytes": 671219712,
+      "cpuPercent": 5.7
+    },
+    {
+      "at": 1795881926795,
+      "processes": 7,
+      "rssBytes": 672235520,
+      "cpuPercent": 3.8
+    },
+    {
+      "at": 1795881927053,
+      "processes": 5,
+      "rssBytes": 382353408,
+      "cpuPercent": 19.099999999999998
+    },
+    {
+      "at": 1795881927301,
+      "processes": 7,
+      "rssBytes": 637321216,
+      "cpuPercent": 83.60000000000001
+    },
+    {
+      "at": 1795881927546,
+      "processes": 6,
+      "rssBytes": 382156800,
+      "cpuPercent": 62.199999999999996
+    },
+    {
+      "at": 1795881927797,
+      "processes": 7,
+      "rssBytes": 671481856,
+      "cpuPercent": 76.6
+    },
+    {
+      "at": 1795881928056,
+      "processes": 7,
+      "rssBytes": 671531008,
+      "cpuPercent": 30.300000000000004
+    },
+    {
+      "at": 1795881928302,
+      "processes": 7,
+      "rssBytes": 671563776,
+      "cpuPercent": 12.2
+    },
+    {
+      "at": 1795881928554,
+      "processes": 7,
+      "rssBytes": 671596544,
+      "cpuPercent": 5
+    },
+    {
+      "at": 1795881928802,
+      "processes": 7,
+      "rssBytes": 672645120,
+      "cpuPercent": 2.8
+    },
+    {
+      "at": 1795881929052,
+      "processes": 7,
+      "rssBytes": 662274048,
+      "cpuPercent": 99.3
+    },
+    {
+      "at": 1795881929302,
+      "processes": 7,
+      "rssBytes": 672841728,
+      "cpuPercent": 103.50000000000001
+    },
+    {
+      "at": 1795881929557,
+      "processes": 7,
+      "rssBytes": 673677312,
+      "cpuPercent": 42.8
+    },
+    {
+      "at": 1795881929807,
+      "processes": 7,
+      "rssBytes": 674414592,
+      "cpuPercent": 18.200000000000003
+    },
+    {
+      "at": 1795881930057,
+      "processes": 7,
+      "rssBytes": 655130624,
+      "cpuPercent": 84.4
+    },
+    {
+      "at": 1795881930306,
+      "processes": 7,
+      "rssBytes": 673923072,
+      "cpuPercent": 50
+    },
+    {
+      "at": 1795881930558,
+      "processes": 7,
+      "rssBytes": 674578432,
+      "cpuPercent": 21.999999999999996
+    },
+    {
+      "at": 1795881930808,
+      "processes": 6,
+      "rssBytes": 382631936,
+      "cpuPercent": 9.9
+    },
+    {
+      "at": 1795881931057,
+      "processes": 6,
+      "rssBytes": 382730240,
+      "cpuPercent": 34.800000000000004
+    },
+    {
+      "at": 1795881931321,
+      "processes": 7,
+      "rssBytes": 549814272,
+      "cpuPercent": 66.1
+    },
+    {
+      "at": 1795881931557,
+      "processes": 7,
+      "rssBytes": 680919040,
+      "cpuPercent": 70.7
+    },
+    {
+      "at": 1795881931815,
+      "processes": 7,
+      "rssBytes": 681000960,
+      "cpuPercent": 28
+    },
+    {
+      "at": 1795881932072,
+      "processes": 7,
+      "rssBytes": 681082880,
+      "cpuPercent": 10.899999999999999
+    },
+    {
+      "at": 1795881932311,
+      "processes": 7,
+      "rssBytes": 681099264,
+      "cpuPercent": 5.1000000000000005
+    },
+    {
+      "at": 1795881932562,
+      "processes": 7,
+      "rssBytes": 682131456,
+      "cpuPercent": 3.2
+    },
+    {
+      "at": 1795881932809,
+      "processes": 7,
+      "rssBytes": 677101568,
+      "cpuPercent": 95.79999999999998
+    },
+    {
+      "at": 1795881933061,
+      "processes": 7,
+      "rssBytes": 674414592,
+      "cpuPercent": 98
+    },
+    {
+      "at": 1795881933316,
+      "processes": 7,
+      "rssBytes": 674512896,
+      "cpuPercent": 41.4
+    },
+    {
+      "at": 1795881933567,
+      "processes": 7,
+      "rssBytes": 674578432,
+      "cpuPercent": 16.3
+    },
+    {
+      "at": 1795881933822,
+      "processes": 7,
+      "rssBytes": 674578432,
+      "cpuPercent": 7
+    },
+    {
+      "at": 1795881934076,
+      "processes": 7,
+      "rssBytes": 675627008,
+      "cpuPercent": 4.5
+    },
+    {
+      "at": 1795881934323,
+      "processes": 7,
+      "rssBytes": 400687104,
+      "cpuPercent": 16.7
+    },
+    {
+      "at": 1795881934584,
+      "processes": 7,
+      "rssBytes": 488013824,
+      "cpuPercent": 51
+    },
+    {
+      "at": 1795881934819,
+      "processes": 7,
+      "rssBytes": 664354816,
+      "cpuPercent": 102.5
+    },
+    {
+      "at": 1795881935066,
+      "processes": 7,
+      "rssBytes": 671318016,
+      "cpuPercent": 113.29999999999998
+    },
+    {
+      "at": 1795881935323,
+      "processes": 7,
+      "rssBytes": 608485376,
+      "cpuPercent": 82
+    },
+    {
+      "at": 1795881935567,
+      "processes": 7,
+      "rssBytes": 676429824,
+      "cpuPercent": 125.7
+    },
+    {
+      "at": 1795881935817,
+      "processes": 7,
+      "rssBytes": 676970496,
+      "cpuPercent": 87.80000000000001
+    },
+    {
+      "at": 1795881936074,
+      "processes": 7,
+      "rssBytes": 677036032,
+      "cpuPercent": 36.2
+    },
+    {
+      "at": 1795881936333,
+      "processes": 7,
+      "rssBytes": 677117952,
+      "cpuPercent": 14.799999999999997
+    },
+    {
+      "at": 1795881936583,
+      "processes": 7,
+      "rssBytes": 677183488,
+      "cpuPercent": 6.199999999999999
+    },
+    {
+      "at": 1795881936828,
+      "processes": 7,
+      "rssBytes": 678232064,
+      "cpuPercent": 3.8
+    },
+    {
+      "at": 1795881937088,
+      "processes": 7,
+      "rssBytes": 641007616,
+      "cpuPercent": 60.099999999999994
+    },
+    {
+      "at": 1795881937331,
+      "processes": 7,
+      "rssBytes": 659439616,
+      "cpuPercent": 99.50000000000001
+    },
+    {
+      "at": 1795881937576,
+      "processes": 7,
+      "rssBytes": 678477824,
+      "cpuPercent": 60.1
+    },
+    {
+      "at": 1795881937835,
+      "processes": 7,
+      "rssBytes": 678543360,
+      "cpuPercent": 24
+    },
+    {
+      "at": 1795881938086,
+      "processes": 7,
+      "rssBytes": 678608896,
+      "cpuPercent": 9.8
+    },
+    {
+      "at": 1795881938337,
+      "processes": 7,
+      "rssBytes": 678920192,
+      "cpuPercent": 4.9
+    },
+    {
+      "at": 1795881938585,
+      "processes": 7,
+      "rssBytes": 679657472,
+      "cpuPercent": 3.9000000000000004
+    },
+    {
+      "at": 1795881938826,
+      "processes": 7,
+      "rssBytes": 673185792,
+      "cpuPercent": 92
+    },
+    {
+      "at": 1795881939078,
+      "processes": 7,
+      "rssBytes": 681820160,
+      "cpuPercent": 99.19999999999999
+    },
+    {
+      "at": 1795881939330,
+      "processes": 7,
+      "rssBytes": 681951232,
+      "cpuPercent": 42.3
+    },
+    {
+      "at": 1795881939587,
+      "processes": 7,
+      "rssBytes": 682049536,
+      "cpuPercent": 16.4
+    },
+    {
+      "at": 1795881939843,
+      "processes": 7,
+      "rssBytes": 682082304,
+      "cpuPercent": 6.9
+    },
+    {
+      "at": 1795881940096,
+      "processes": 7,
+      "rssBytes": 683098112,
+      "cpuPercent": 4.9
+    },
+    {
+      "at": 1795881940338,
+      "processes": 7,
+      "rssBytes": 418283520,
+      "cpuPercent": 16.1
+    },
+    {
+      "at": 1795881940584,
+      "processes": 7,
+      "rssBytes": 668008448,
+      "cpuPercent": 101.89999999999999
+    },
+    {
+      "at": 1795881940834,
+      "processes": 7,
+      "rssBytes": 678871040,
+      "cpuPercent": 108.6
+    },
+    {
+      "at": 1795881941085,
+      "processes": 4,
+      "rssBytes": 386957312,
+      "cpuPercent": 60.1
+    },
+    {
+      "at": 1795881941337,
+      "processes": 7,
+      "rssBytes": 667107328,
+      "cpuPercent": 115.3
+    },
+    {
+      "at": 1795881941589,
+      "processes": 7,
+      "rssBytes": 678658048,
+      "cpuPercent": 61.400000000000006
+    },
+    {
+      "at": 1795881941841,
+      "processes": 7,
+      "rssBytes": 679821312,
+      "cpuPercent": 26.6
+    },
+    {
+      "at": 1795881942093,
+      "processes": 7,
+      "rssBytes": 679870464,
+      "cpuPercent": 10.7
+    },
+    {
+      "at": 1795881942350,
+      "processes": 7,
+      "rssBytes": 680837120,
+      "cpuPercent": 4.1
+    },
+    {
+      "at": 1795881942597,
+      "processes": 7,
+      "rssBytes": 680853504,
+      "cpuPercent": 3.3
+    },
+    {
+      "at": 1795881942848,
+      "processes": 7,
+      "rssBytes": 671924224,
+      "cpuPercent": 2.3
+    },
+    {
+      "at": 1795881943117,
+      "processes": 7,
+      "rssBytes": 615727104,
+      "cpuPercent": 26.100000000000005
+    },
+    {
+      "at": 1795881943345,
+      "processes": 7,
+      "rssBytes": 677101568,
+      "cpuPercent": 69.2
+    },
+    {
+      "at": 1795881943601,
+      "processes": 7,
+      "rssBytes": 677707776,
+      "cpuPercent": 27.5
+    },
+    {
+      "at": 1795881943846,
+      "processes": 7,
+      "rssBytes": 677494784,
+      "cpuPercent": 98.4
+    },
+    {
+      "at": 1795881944094,
+      "processes": 7,
+      "rssBytes": 677642240,
+      "cpuPercent": 97.7
+    },
+    {
+      "at": 1795881944163,
+      "processes": 6,
+      "rssBytes": 386957312,
+      "cpuPercent": 50.300000000000004
+    }
+  ],
+  "telemetryErrors": [],
+  "resourceUsage": {
+    "userCPUTime": 4697550,
+    "systemCPUTime": 1259452,
+    "maxRSS": 197184,
+    "sharedMemorySize": 0,
+    "unsharedDataSize": 0,
+    "unsharedStackSize": 0,
+    "minorPageFault": 30853,
+    "majorPageFault": 93,
+    "swappedOut": 0,
+    "fsRead": 0,
+    "fsWrite": 0,
+    "ipcSent": 38736,
+    "ipcReceived": 23436,
+    "signalsCount": 0,
+    "voluntaryContextSwitches": 128,
+    "involuntaryContextSwitches": 81063
+  },
+  "hostLoad": [
+    2.58154296875,
+    2.400390625,
+    2.34130859375
+  ],
+  "maxConcurrency": 1,
+  "apiUsage": {
+    "model": null,
+    "calls": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "usd": 0,
+    "scope": "scripted detector only"
+  },
+  "costs": {
+    "newRentalTransactionsUsd": 0,
+    "newLicenceTransactionsUsd": 0,
+    "existingHardwareAllocationUsd": null,
+    "licenceAllocationUsd": null,
+    "energyUsd": null,
+    "environmentBootMs": null,
+    "dependencyInstallMs": null,
+    "savings": null
+  },
+  "fatalError": null
+}
