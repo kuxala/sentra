@@ -16,6 +16,8 @@ const TESTING_PHASES: ReadonlySet<string> = new Set(["preparing", "mapping", "te
 /** Keeps a running execution's `start` strictly before `time`, so its elapsed clock never divides by zero. */
 const MIN_RUNNING_LOCAL = 0.05;
 const MIN_DONE_DURATION = 0.05;
+/** A run with no end marker and no step for this long is reported as stopped without finishing. */
+const STALL_MS = 2 * 60 * 1000;
 
 const ROLE_NAMES: Record<LiveRole, string> = { functional: "Functional", chaos: "Chaos user", visual: "Visual" };
 const ROLE_DESCRIPTIONS: Record<LiveRole, string> = {
@@ -317,12 +319,30 @@ function metaOf(item: RunListItem): RunMeta {
   return { title: item.name, project, simulated: false, idleMessage: "Waiting for the first execution…" };
 }
 
+interface StallParams {
+  steps: StepLogEntry[];
+  startMs: number;
+  untilMs: number;
+}
+
+/** True when the view position is the live edge, nothing was logged for STALL_MS and the run has no end marker. */
+function isStalled({ steps, startMs, untilMs }: StallParams): boolean {
+  let lastMs = startMs;
+  for (const entry of steps) {
+    const at = timeOf(entry);
+    if (at > untilMs) return false;
+    lastMs = Math.max(lastMs, at);
+  }
+  return untilMs - lastMs > STALL_MS;
+}
+
 export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
   const { item, detail, steps, untilMs } = input;
   const startMs = Date.parse(item.startedAt);
   const toDemo = (ms: number) => Math.max(0, (ms - startMs) / 1000 / RUN_SECONDS_PER_DEMO_SECOND);
   const endMs = endOfRunMs({ item, detail });
   const finished = endMs !== null && untilMs >= endMs;
+  const stalled = !finished && endMs === null && isStalled({ steps, startMs, untilMs });
   const rows = indexRows(detail);
   const testingOver = !TESTING_PHASES.has(item.phase);
   const traces = groupExecutions({ steps, untilMs });
@@ -347,7 +367,7 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
   for (const trace of traces) {
     const last = trace.steps[trace.steps.length - 1];
     if (!last) continue;
-    const done = rows.has(trace.key) || testingOver || finished;
+    const done = rows.has(trace.key) || testingOver || finished || stalled;
     const agent = buildAgent({ runId: item.runId, trace, done, foundAtDemo: foundAtByKey.get(trace.key) ?? null, startMs, untilMs });
     agents.push(agent);
     const shot = latestScreenshot({ runId: item.runId, steps: trace.steps });
@@ -386,6 +406,6 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
   return {
     agents,
     findings,
-    state: { meta: metaOf(item), time: toDemo(untilMs), finished, agents: runtimes, findings: findingRuntimes, log: newestFirst },
+    state: { meta: metaOf(item), time: toDemo(untilMs), finished, stalled, agents: runtimes, findings: findingRuntimes, log: newestFirst },
   };
 }
