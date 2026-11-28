@@ -61,7 +61,7 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
   const coverage = Math.min(78.2, 8 + time * 2.1);
   const critical = state.findings.some((finding) => findFinding(finding.findingId).sev === "critical");
   const verified = state.findings.filter((finding) => finding.stage >= 4).length;
-  const status = state.finished ? "Complete" : playing ? "Running" : "Paused";
+  const status = state.finished ? "Complete" : state.stalled ? "Stopped" : playing ? "Running" : "Paused";
 
   return (
     <header className="flex h-[48px] flex-none items-center gap-5 border-b border-subtle px-4">
@@ -95,7 +95,7 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
       <span className="flex-1" />
 
       <span className="inline-flex items-center gap-2 text-sm">
-        <StatusDot status={state.finished ? "success" : playing ? "live" : "paused"} pulse={playing && !state.finished} />
+        <StatusDot status={state.finished ? "success" : playing ? "live" : "paused"} pulse={playing && !state.finished && !state.stalled} />
         <span className="text-secondary">{status}</span>
         <span className="font-mono font-medium text-primary tabular-nums">{clock(time)}</span>
       </span>

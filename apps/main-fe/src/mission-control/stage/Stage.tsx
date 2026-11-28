@@ -21,7 +21,11 @@ export interface StageProps {
 export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding, onOpenFindings }: StageProps) {
   const { ref, size } = useElementSize<HTMLDivElement>();
   const focusId = layout.focus?.agentId ?? null;
-  const ordered = focusId ? [focusId, ...layout.active.filter((agentId) => agentId !== focusId)] : layout.active;
+  // Between executions the last finished one keeps the stage. The idle text is only for before any execution exists.
+  const heldAgentId = layout.active.length === 0 && !state.finished && !state.stalled ? (layout.retired[layout.retired.length - 1] ?? null) : null;
+  const stageAgentIds = heldAgentId ? [heldAgentId] : layout.active;
+  const stripAgentIds = heldAgentId ? layout.retired.filter((agentId) => agentId !== heldAgentId) : layout.retired;
+  const ordered = focusId ? [focusId, ...stageAgentIds.filter((agentId) => agentId !== focusId)] : stageAgentIds;
   const shape = computeGridShape({ count: ordered.length, hasFocus: focusId !== null, width: size.width, height: size.height });
   const gridStyle: CssVars = {
     "--columns": `repeat(${shape.columns}, minmax(0, 1fr))`,
@@ -35,6 +39,14 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
           {ordered.length === 0 ? (
             state.finished ? (
               <RunSummary state={state} onOpenFindings={onOpenFindings} />
+            ) : state.stalled ? (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="absolute inset-0 flex items-center justify-center font-mono text-sm text-tertiary"
+              >
+                Run stopped without finishing
+              </motion.p>
             ) : (
               <motion.p
                 initial={{ opacity: 0 }}
@@ -65,7 +77,7 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
             </div>
           )}
         </div>
-        <RetiredStrip agentIds={layout.retired} state={state} onOpenAgent={onOpenAgent} />
+        <RetiredStrip agentIds={stripAgentIds} state={state} onOpenAgent={onOpenAgent} />
       </section>
     </LayoutGroup>
   );
