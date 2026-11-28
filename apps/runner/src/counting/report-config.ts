@@ -235,6 +235,27 @@ export function writeReportInputs({ summary, locations }: { summary: RunSummary;
   mkdirSync(locations.projectedBugsDir, { recursive: true });
   for (const bug of summary.confirmed) {
     if (bug.note === null) {
+      // The confirmed record stays counted: project an explicitly incomplete card so report KPIs match chat and metrics.
+      writeFileSync(
+        join(locations.projectedBugsDir, `${bug.bugId}.md`),
+        [
+          "---",
+          `id: ${bug.bugId}`,
+          "priority: medium",
+          "qa-severity: unknown",
+          `status: ${projectedStatus({ summary, bug })}`,
+          `area: ${bug.area}`,
+          `refs: ${bug.executionKeys.join(", ")}`,
+          "---",
+          `# ${bug.bugId}: ${bug.title.replace(/\s+/g, " ").trim()} (INCOMPLETE: bug note missing)`,
+          "",
+          `- **Defect:** confirmed in triage.json (signature \`${bug.defectSignature}\`); the bug note is missing or unreadable, so severity and repro steps are unknown`,
+          `- **Scenario:** ${bug.executionKeys.join(", ")}`,
+          `- **Found:** ${bug.agent ?? "unknown"} agent`,
+          "",
+        ].join("\n"),
+        "utf8",
+      );
       continue;
     }
     const frontmatter: BugNoteFrontmatter = {

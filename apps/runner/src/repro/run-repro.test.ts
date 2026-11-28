@@ -15,6 +15,7 @@ const CLEAN: EnvironmentEvidence = {
   infrastructureError: null,
   policyDenials: [],
   navigationRefused: null,
+  failedAction: null,
   unshapedPageEventIds: [],
   unfiredInjections: [],
   uncoveredSelectors: [],

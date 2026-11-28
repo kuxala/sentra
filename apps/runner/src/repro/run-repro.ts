@@ -92,6 +92,7 @@ function evidenceFrom({ summary, child, selectors }: { summary: ExecutionSummary
     infrastructureError: child.infrastructureError ?? (summary === null ? "session was already closed" : null),
     policyDenials: (summary?.policyDenials ?? []).map((denial) => `${denial.method} ${denial.url} (${denial.reason})`),
     navigationRefused: child.navigationRefused,
+    failedAction: child.failedAction,
     unshapedPageEventIds: events.filter((event) => event.condition === "unshaped-page").map((event) => event.id),
     unfiredInjections: events
       .filter((event) => event.origin === "expected-injection" && event.firedAt === null)
@@ -104,6 +105,7 @@ const NO_EVIDENCE: EnvironmentEvidence = {
   infrastructureError: null,
   policyDenials: [],
   navigationRefused: null,
+  failedAction: null,
   unshapedPageEventIds: [],
   unfiredInjections: [],
   uncoveredSelectors: [],
@@ -323,6 +325,7 @@ export async function runRepro(params: RunReproParams): Promise<RunReproOutcome>
       info,
       timeoutMs: limits.limits.reproTimeoutMs,
       signal: limits.signal,
+      ownership: { journal: run.journal, processId: `repro-child-${attemptId}` },
       executeAction: (action) =>
         executor.execute({
           session,

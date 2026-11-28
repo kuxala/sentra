@@ -1,3 +1,5 @@
+import { lstat } from "node:fs/promises";
+import { join } from "node:path";
 import { hashFile, hashManifest, isExcludedPath, SOURCE_EXCLUSIONS } from "../run/source-fingerprint";
 import type { SourceManifest } from "../run/source-fingerprint";
 import { runGit } from "./git-exec";
@@ -20,6 +22,16 @@ export interface PatchFingerprint {
   headSha: string;
   /** True when the fix author committed in the worktree. The changes are still measured against the recorded commit. */
   headMoved: boolean;
+}
+
+/** Git tracks only the executable bit (and symlink-ness, which the content hash already covers). */
+async function modeMarker({ worktreePath, path }: { worktreePath: string; path: string }): Promise<string> {
+  try {
+    const stats = await lstat(join(worktreePath, path));
+    return stats.isFile() && (stats.mode & 0o111) !== 0 ? "x" : "-";
+  } catch {
+    return "-";
+  }
 }
 
 export type PatchFingerprintResult = { ok: true; patch: PatchFingerprint } | { ok: false; reason: string };
@@ -60,7 +72,7 @@ async function listChanges({ worktreePath, recordedCommit }: { worktreePath: str
 /**
  * Identity of a fix: every tracked change against the RECORDED commit (staged or not, committed or not) plus every new
  * untracked, non-ignored source file, each with its content hash. Same exclusions as the source fingerprint
- * (`.git`, `.sentra`, `node_modules`, `dist`). Mode-only changes are not distinguished.
+ * (`.git`, `.sentra`, `node_modules`, `dist`). The executable bit is part of each file's identity.
  */
 export async function computePatchFingerprint({ worktreePath, recordedCommit }: { worktreePath: string; recordedCommit: string }): Promise<PatchFingerprintResult> {
   const listed = await listChanges({ worktreePath, recordedCommit });
@@ -74,7 +86,8 @@ export async function computePatchFingerprint({ worktreePath, recordedCommit }: 
   const manifest: SourceManifest = {};
   for (const change of listed.changes) {
     const contentHash = change.status === "deleted" ? "deleted" : await hashFile({ repoPath: worktreePath, path: change.path });
-    manifest[change.path] = `${change.status}:${contentHash}`;
+    const mode = change.status === "deleted" ? "-" : await modeMarker({ worktreePath, path: change.path });
+    manifest[change.path] = `${change.status}:${mode}:${contentHash}`;
   }
   const headSha = head.stdout.trim();
   return {

@@ -4,6 +4,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { ScenarioActionSchema } from "@sentra/contracts";
 import type { ScenarioAction } from "@sentra/contracts";
 import type { StepExecution } from "../browser/execute-step";
+import { readProcessIdentity } from "../run/process-identity";
+import type { ResourceJournal } from "../run/resources";
 import { redactText } from "../browser/redact";
 import type { ChildEnd, ChildReport } from "./decide-outcome";
 import type { ChildMessage, ParentMessage, ReproInfo, ReproStepResult } from "./context";
@@ -14,6 +16,8 @@ const MAX_ACTIONS = 200;
 const OUTPUT_KEEP_CHARS = 4_000;
 const OUTPUT_TAIL_CHARS = 2_000;
 const CHILD_HEAP_MB = 256;
+/** The child kills itself this long after the parent's own limit, whether or not the parent is alive. */
+const CHILD_WATCHDOG_GRACE_MS = 5_000;
 
 export interface RunReproChildParams {
   /** Private, hashed copy of the module. */
@@ -21,8 +25,16 @@ export interface RunReproChildParams {
   info: ReproInfo;
   timeoutMs: number;
   signal: AbortSignal;
+  /** When set, the child's PID and start time are journaled while it runs so `run recover` can kill an orphan. */
+  ownership?: ReproChildOwnership;
   /** Executes one validated action through the runner's step executor. Never gives the child a page. */
   executeAction(action: ScenarioAction): Promise<StepExecution>;
+}
+
+export interface ReproChildOwnership {
+  journal: ResourceJournal;
+  /** Journal process id, unique per attempt. */
+  processId: string;
 }
 
 export interface ReproChildRun {
@@ -31,6 +43,8 @@ export interface ReproChildRun {
   stepsExecuted: number;
   navigationRefused: string | null;
   infrastructureError: string | null;
+  /** First action that came back with an error text (not a refused navigation). Never bug evidence. */
+  failedAction: string | null;
   outputTail: string;
 }
 
@@ -77,18 +91,45 @@ function send({ child, message }: { child: ChildProcess; message: ParentMessage 
   }
 }
 
+/** Journals the forked child (PID + start time) before it is used. Kills it and throws when it cannot be journaled. */
+function journalChild({ child, ownership }: { child: ChildProcess; ownership: ReproChildOwnership | undefined }): boolean {
+  if (ownership === undefined) {
+    return false;
+  }
+  try {
+    const pid = child.pid;
+    const identity = pid === undefined ? null : readProcessIdentity({ pid });
+    if (pid === undefined || identity === null) {
+      throw new Error("repro child exited before it could be journaled");
+    }
+    // Group is null on purpose: the child shares the daemon's process group, which recovery must never signal.
+    ownership.journal.addProcess({
+      process: { id: ownership.processId, pid, processGroupId: null, startedAt: identity.startedAt, kind: "other", command: "repro-child" },
+    });
+    return true;
+  } catch (error) {
+    child.kill("SIGKILL");
+    throw error;
+  }
+}
+
 /**
  * Runs one repro module in a bounded child process. The child gets IPC only: every action it asks for is validated
  * against `ScenarioActionSchema` and executed by the runner's step executor on the runner-owned session, so the
  * module never holds a page, context, endpoint, base URL or process control.
  */
 export async function runReproChild(params: RunReproChildParams): Promise<ReproChildRun> {
-  const { modulePath, info, timeoutMs, signal, executeAction } = params;
+  const { modulePath, info, timeoutMs, signal, ownership, executeAction } = params;
   const child = fork(CHILD_ENTRY, [modulePath, JSON.stringify(info)], {
     execArgv: ["--import", HOOK_REGISTRATION, `--max-old-space-size=${CHILD_HEAP_MB}`],
-    env: { SENTRA_REPRO_MODULE_URL: pathToFileURL(modulePath).href },
+    env: {
+      SENTRA_REPRO_MODULE_URL: pathToFileURL(modulePath).href,
+      SENTRA_REPRO_LIFETIME_MS: String(timeoutMs + CHILD_WATCHDOG_GRACE_MS),
+    },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
+
+  const journaledId = journalChild({ child, ownership });
 
   let output = "";
   const collect = (chunk: Buffer): void => {
@@ -102,6 +143,7 @@ export async function runReproChild(params: RunReproChildParams): Promise<ReproC
   let stepsExecuted = 0;
   let navigationRefused: string | null = null;
   let infrastructureError: string | null = null;
+  let failedAction: string | null = null;
   let chain: Promise<unknown> = Promise.resolve();
 
   const stop = ({ end }: { end: ChildEnd }): void => {
@@ -130,6 +172,8 @@ export async function runReproChild(params: RunReproChildParams): Promise<ReproC
       stepsExecuted += 1;
       if (navigationRefused === null && execution.entry.errorText?.startsWith("navigation refused") === true) {
         navigationRefused = execution.entry.errorText;
+      } else if (failedAction === null && execution.entry.errorText !== null) {
+        failedAction = execution.entry.errorText;
       }
       send({ child, message: { type: "result", id, result: toStepResult({ execution }) } });
     } catch (error) {
@@ -183,6 +227,9 @@ export async function runReproChild(params: RunReproChildParams): Promise<ReproC
   clearTimeout(timer);
   signal.removeEventListener("abort", onAbort);
   await chain;
+  if (ownership !== undefined && journaledId) {
+    ownership.journal.removeProcess({ id: ownership.processId });
+  }
 
   return {
     end: forced ?? natural,
@@ -190,6 +237,7 @@ export async function runReproChild(params: RunReproChildParams): Promise<ReproC
     stepsExecuted,
     navigationRefused,
     infrastructureError,
+    failedAction,
     outputTail: redactText(output.slice(-OUTPUT_TAIL_CHARS)),
   };
 }

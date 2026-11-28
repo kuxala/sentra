@@ -74,8 +74,8 @@ Raw `ReproObservationSchema` shape (packages/contracts `run.ts`): `result, defec
 | valid `defect-present`, signature equal, steps ran, conditions fired | `bug-present` | 1 |
 | valid `expected-behavior`, same checks | `bug-absent` | 0 |
 | `unsupported`; cancelled; origin-policy denial; refused off-origin navigation; unshaped page; profile hash changed; fixture undeclared; unfired injected condition or API-fault selector; no slot/session | `blocked` | null or the child's |
-| thrown error, rejected module, missing/invalid completion, wrong signature, no steps, empty `measuredActual`, exit code not matching the observation, signal, timeout, `error` observation | `script-error` | child's or null |
-An unexpected exception is never bug evidence.
+| thrown error, rejected module, a browser action that came back with an error text (timeout, missing element; `expectationMet:false` alone is fine), missing/invalid completion, wrong signature, no steps, empty `measuredActual`, exit code not matching the observation, signal, timeout, `error` observation | `script-error` | child's or null |
+An unexpected exception is never bug evidence. The child's PID and start time are journaled (`repro-child-<attemptId>`, kind `other`, no group) in `resources.json` while it runs so `run recover` can kill an orphan. A watchdog thread inside the child SIGKILLs it `reproTimeoutMs` + 5 s after start even if the daemon is gone or the module spins synchronously.
 
 ## Conditions and profile
 Engine, profile (screen, network shaping, API rules, user behavior, CPU, cache) and fixture come from `triage.json` +

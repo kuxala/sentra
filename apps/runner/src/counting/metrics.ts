@@ -70,20 +70,27 @@ function peakOverlap({ intervals }: { intervals: Interval[] }): number {
 
 /**
  * P3 journals every context with open/close times in resources.json and never deletes closed entries, so context
- * and page peaks are exact overlaps. Processes carry no end time, so the process peak is the number of distinct
- * engine processes the run owned (journaled engines plus the process ids its contexts referenced).
+ * and page peaks are exact overlaps. Processes carry no end time: each engine process is taken to live from its
+ * journaled start (or its first context) to its last context close, or to the run end while a context is open or
+ * no context used it. Sequential restarts therefore do not add up.
  */
 function peaksFrom({ resources, endedAtMs }: { resources: RunResources; endedAtMs: number }): { processes: number; contexts: number; pages: number } {
   const intervals = resources.contexts.map((context) => ({
     startMs: Date.parse(context.openedAt),
     endMs: context.closedAt === null ? endedAtMs : Date.parse(context.closedAt),
     pageCount: context.pageCount,
+    processId: context.processId,
   }));
+  const engineStartById = new Map(resources.processes.filter((process) => process.kind === "engine").map((process) => [process.id, Date.parse(process.startedAt)] as const));
+  const processIds = new Set([...engineStartById.keys(), ...intervals.flatMap((interval) => (interval.processId === null ? [] : [interval.processId]))]);
+  const processIntervals = [...processIds].map((processId): Interval => {
+    const own = intervals.filter((interval) => interval.processId === processId);
+    const startMs = Math.min(engineStartById.get(processId) ?? Infinity, ...own.map((interval) => interval.startMs));
+    const endMs = own.length === 0 ? endedAtMs : Math.max(...own.map((interval) => interval.endMs));
+    return { startMs, endMs: Math.max(endMs, startMs + 1), weight: 1 };
+  });
   return {
-    processes: new Set([
-      ...resources.processes.filter((process) => process.kind === "engine").map((process) => process.id),
-      ...resources.contexts.flatMap((context) => (context.processId === null ? [] : [context.processId])),
-    ]).size,
+    processes: peakOverlap({ intervals: processIntervals }),
     contexts: peakOverlap({ intervals: intervals.map((interval) => ({ ...interval, weight: 1 })) }),
     pages: peakOverlap({ intervals: intervals.map((interval) => ({ ...interval, weight: interval.pageCount })) }),
   };
