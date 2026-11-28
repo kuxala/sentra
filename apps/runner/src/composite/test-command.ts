@@ -59,6 +59,8 @@ export interface RunHandTestsParams {
   requestedSlots: number;
   headed: boolean;
   recalibrate: boolean;
+  /** The start command takes PORT from the environment; the runner proves it by starting the app. */
+  declaresPortEnv?: boolean;
   /** Print the "npm test does not triage failures" hint; only the demo composite wants it. */
   printDemoHints: boolean;
   /** Printed as `Dashboard: <url>` after a successful run; null skips the line. */
@@ -355,6 +357,7 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
       engines: ["chromium"],
       requestedBrowserSlots: params.requestedSlots,
       fixture,
+      ...(params.declaresPortEnv ? { declaresPortEnv: true } : {}),
       ...(params.headed ? { headed: true } : {}),
     },
   });
