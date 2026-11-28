@@ -6,6 +6,7 @@ import { root,load,compare,experiment } from './compare.js';
 const project=resolve(root,'../..');
 const v2=resolve(project,'baselines/v2');await mkdir(v2,{recursive:true});
 const image=execFileSync('docker',['image','inspect','sentra-fidelity:v2','--format','{{.Id}}'],{encoding:'utf8'}).trim();
+const lock=JSON.parse(await readFile(resolve(root,'runtime-lock.json'),'utf8')) as {image:string;files:Record<string,string>};if(image!==lock.image)throw Error('Pinned image mismatch');for(const [file,expected]of Object.entries(lock.files))if(createHash('sha256').update(await readFile(resolve(root,file))).digest('hex')!==expected)throw Error('Frozen runtime input changed '+file);
 const phase=process.argv[2];if(!phase)throw Error('Choose e0,controls,windows,macos,identity,report');
 interface CommandOptions { args:string[]; fontconfig?:string; families?:Record<string,string>; headed?:boolean; log:string }
 async function command({args,fontconfig='base',families,headed,log}:CommandOptions):Promise<boolean>{

@@ -1,0 +1,15 @@
+{
+  "registeredAt": "2026-11-28T16:57:59.548228+00:00",
+  "image": "sha256:f3936cbe98cb2f79699bf79d583bff910fb87051856c3a1e02e6a22c5b97bbd5",
+  "scope": "Expanded profile captures; legacy E0 used unchanged v1 source in this same image",
+  "files": {
+    "src/capture.ts": "331ccc564291099875cc15896bac3691930761d414efca07fffe7dec2783ea84",
+    "src/identity.ts": "5e41c36599db62b51a8fbd4bff87a30a14a1036504c54fd723172bd7d2d1f31b",
+    "config/base.conf": "279c4fa7ddff34201f3a2c12ee3dade9f834ed6dd28c07af4cf415ef9839aed9",
+    "config/clones.conf": "eee33d2a39ed3a28868af1dc50fac9ad3652bdddbe126d0a559a2ed55fc967e6",
+    "config/core.conf": "1e5f60e79dd7f6531ccd84a4881a062fc5afb3400fd3d45420d6747d4c7c2d99",
+    "config/none.conf": "9469c7a966841f3385639dc30a7b58ef719b9034c4e7f7ace0349438745d4841",
+    "config/slight.conf": "79b22941fecd2696fc8900994b9d593fb8872c63d91be38763c80cd4afe4fbeb",
+    "split.json": "689789fa8a35251855527adc07c491b2360e707935f81c0c99aec7b454edda68"
+  }
+}
