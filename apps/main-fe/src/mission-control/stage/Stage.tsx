@@ -1,4 +1,4 @@
-import { LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import type { CssVars } from "../screens/cssVars";
 import type { RunState } from "../stream/runState";
 import { RetiredStrip } from "./RetiredStrip";
@@ -53,6 +53,7 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
             )
           ) : (
             <div className="grid h-full grid-cols-(--columns) grid-rows-(--rows) gap-3" style={gridStyle}>
+              <AnimatePresence mode="popLayout" initial={false}>
               {ordered.map((agentId) => {
                 const runtime = state.agents.find((agent) => agent.agentId === agentId);
                 if (!runtime) return null;
@@ -69,6 +70,7 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
                   />
                 );
               })}
+              </AnimatePresence>
             </div>
           )}
         </div>

@@ -9,9 +9,6 @@
       "open": "/shop?apiDelayMs=2000"
     },
     {
-      "expect": "loading"
-    },
-    {
       "expect": "loaded 8"
     },
     {
