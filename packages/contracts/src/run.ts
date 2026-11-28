@@ -1140,6 +1140,8 @@ export const CapacityResultSchema = z
     budgets: CapacityBudgetsSchema,
     /** Telemetry the engine cannot supply (per-context memory, GPU memory, host CPU). */
     unsupportedTelemetry: z.array(z.object({ field: IdSchema, reason: IdSchema })),
+    /** Set only when this run reused an earlier measurement: tiers and `measuredAt` belong to that run, not this one. */
+    reusedFrom: z.object({ runId: IdSchema, measuredAt: TimestampSchema, reusedAt: TimestampSchema }).optional(),
   })
   .superRefine((capacity, ctx) => {
     capacity.tiers.forEach((tier, index) => {
@@ -2024,6 +2026,8 @@ export const HandTestFileSchema = z.strictObject({
   name: z.string().regex(SCENARIO_KEY_PATTERN),
   profiles: z.array(BuiltInProfileIdSchema).min(1),
   steps: z.array(HandStepSchema).min(1),
+  /** Per-action timeout in ms for this test; absent means the compile default for hand-written tests (3000). */
+  timeoutMs: z.number().int().positive().optional(),
 });
 export type HandTestFile = z.infer<typeof HandTestFileSchema>;
 
@@ -2165,6 +2169,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     fixtureId: IdSchema,
     requestedCeiling: z.number().int().min(1).max(50),
     budgets: CapacityBudgetsSchema,
+    /** Ignore the 24-hour per-machine capacity cache and measure again. */
+    recalibrate: z.boolean().optional(),
   }),
   // Steps and scenarios (P4)
   z.object({

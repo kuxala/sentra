@@ -1,0 +1,26 @@
+{
+  "name": "FN-ADD",
+  "profiles": [
+    "desktop-baseline",
+    "mobile-layout"
+  ],
+  "steps": [
+    {
+      "open": "/flow-a"
+    },
+    {
+      "expect": "Flow A: cart"
+    },
+    {
+      "click": "catalog-load",
+      "expect": "loaded 3"
+    },
+    {
+      "click": "add-widget",
+      "expect": "Widget x1"
+    },
+    {
+      "expect": "$12.50"
+    }
+  ]
+}

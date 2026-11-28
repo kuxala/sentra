@@ -52,19 +52,18 @@ describe("shared cap", () => {
 });
 
 describe("baseline barrier", () => {
-  it("runs baseline alone at one slot and holds adverse work until baseline completes", async () => {
+  it("runs baseline in parallel up to the effective slots and holds adverse work until baseline completes", async () => {
     const scheduler = new SlotScheduler({ effectiveSlots: 4 });
     scheduler.armBaselineBarrier();
     const baselineA = await scheduler.acquire({ workClass: "baseline" });
     const baselineB = settled(scheduler.acquire({ workClass: "baseline" }));
     const adverse = settled(scheduler.acquire({ workClass: "adverse" }));
     await tick();
-    assert.equal(scheduler.stats().admissionCap, 1);
-    assert.equal(baselineB.state, "pending");
+    assert.equal(scheduler.stats().admissionCap, 4);
+    assert.equal(baselineB.state, "granted");
     assert.equal(adverse.state, "pending");
     baselineA.release();
     await tick();
-    assert.equal(baselineB.state, "granted");
     assert.equal(adverse.state, "pending");
     baselineB.lease?.release();
     scheduler.completeBaseline();

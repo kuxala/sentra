@@ -1,0 +1,29 @@
+{
+  "name": "FN-QTY",
+  "profiles": [
+    "desktop-baseline"
+  ],
+  "steps": [
+    {
+      "open": "/flow-a"
+    },
+    {
+      "expect": "Flow A: cart"
+    },
+    {
+      "click": "catalog-load",
+      "expect": "loaded 3"
+    },
+    {
+      "click": "add-widget",
+      "expect": "Widget x1"
+    },
+    {
+      "click": "add-widget",
+      "expect": "Widget x2"
+    },
+    {
+      "expect": "$25.00"
+    }
+  ]
+}

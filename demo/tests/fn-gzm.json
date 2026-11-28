@@ -1,0 +1,25 @@
+{
+  "name": "FN-GZM",
+  "profiles": [
+    "desktop-baseline"
+  ],
+  "steps": [
+    {
+      "open": "/flow-a"
+    },
+    {
+      "expect": "Flow A: cart"
+    },
+    {
+      "click": "catalog-load",
+      "expect": "loaded 3"
+    },
+    {
+      "click": "add-gizmo",
+      "expect": "Gizmo x1"
+    },
+    {
+      "expect": "$4.50"
+    }
+  ]
+}

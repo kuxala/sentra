@@ -27,7 +27,8 @@ export const PROFILE_KEY_SUFFIX: Record<BuiltInProfileId, string> = {
   "impatient-user": "IU",
 };
 
-const ACTION_TIMEOUT_MS = 10_000;
+/** Hand-written tests fail fast; a test overrides this with `timeoutMs`. Model-authored plans keep their own timings. */
+const HAND_TEST_ACTION_TIMEOUT_MS = 3000;
 const NORMAL_EXECUTION_TIMEOUT_MS = 60_000;
 const ADVERSE_EXECUTION_TIMEOUT_MS = 90_000;
 
@@ -163,7 +164,7 @@ function compileExecution({ test, profileId, flow, routeIds, agent, config, prof
       setup: [],
       actions,
       checks: [],
-      timings: { actionTimeoutMs: ACTION_TIMEOUT_MS, executionTimeoutMs: adverse ? ADVERSE_EXECUTION_TIMEOUT_MS : NORMAL_EXECUTION_TIMEOUT_MS },
+      timings: { actionTimeoutMs: test.timeoutMs ?? HAND_TEST_ACTION_TIMEOUT_MS, executionTimeoutMs: adverse ? ADVERSE_EXECUTION_TIMEOUT_MS : NORMAL_EXECUTION_TIMEOUT_MS },
       triggers: requiredTriggersOf({ profile }),
       expectedResult,
       routeIds,

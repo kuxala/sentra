@@ -98,7 +98,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-full flex-col">
+      <div className="flex h-full min-w-0 flex-col">
         <RunBar
           state={state}
           playing={playing}
@@ -111,7 +111,7 @@ export function App() {
           onRestart={replay}
           onTheme={toggleTheme}
         />
-        <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {view.kind === "stage" ? (
             <Stage
               state={state}
