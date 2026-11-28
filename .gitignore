@@ -27,3 +27,9 @@ node_modules/
 dist/
 .claude/*
 !.claude/skills/
+
+# Fidelity test screenshots and evidence images (local only)
+sentra-fidelity/**/*.png
+sentra-fidelity/**/*.jpg
+sentra-fidelity/**/*.jpeg
+sentra-fidelity/**/*.webp
