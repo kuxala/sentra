@@ -2,6 +2,10 @@ name: Sentra fidelity v2 baselines
 on:
   workflow_dispatch:
     inputs:
+      windowsLayoutOnly:
+        type: boolean
+        default: false
+        description: Genuine Windows layout and webfont controls
       fontControlOnly:
         type: boolean
         default: false
@@ -18,6 +22,7 @@ permissions:
   contents: read
 jobs:
   native:
+    if: ${{ !inputs.windowsLayoutOnly }}
     strategy:
       fail-fast: false
       matrix:
@@ -46,4 +51,39 @@ jobs:
         with:
           name: v2-${{ matrix.runner }}
           path: sentra-fidelity/baselines/v2/
+          if-no-files-found: error
+
+  windows-layout:
+    if: ${{ inputs.windowsLayoutOnly }}
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: sentra-fidelity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: pip install -r tools/requirements.txt
+      - run: python tools/prepare-probes.py
+      - name: Pin genuine Windows Chrome
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.88/win64/chrome-win64.zip -OutFile "$env:RUNNER_TEMP/chrome.zip"
+          Expand-Archive "$env:RUNNER_TEMP/chrome.zip" "$env:RUNNER_TEMP/pinned-chrome"
+          "CHROME_PATH=$env:RUNNER_TEMP/pinned-chrome/chrome-win64/chrome.exe" >> $env:GITHUB_ENV
+      - run: npm run typecheck
+      - run: node --import tsx src/windows-layout-suite.ts native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-layout-native
+          path: |
+            sentra-fidelity/windows-layout/results/
+            sentra-fidelity/windows-layout/probes/metrics-manifest.json
           if-no-files-found: error

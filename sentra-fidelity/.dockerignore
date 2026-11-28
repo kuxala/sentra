@@ -6,3 +6,5 @@ references
 analysis/font-and-capture-experiments/raw
 analysis/font-and-capture-experiments/artifacts
 analysis/font-and-capture-experiments/evidence
+
+.cache/
