@@ -122,11 +122,16 @@ interface GithubRequest {
   body?: unknown;
 }
 
-function describeError(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message.replace(/\s+/g, " ").slice(0, 300);
-  }
-  return "unknown error";
+/** Collapses whitespace and removes every occurrence of the token from an error message. */
+function redactToken(value: string, token: string): string {
+  const secrets = [token, token.trim(), token.replace(/\s+/g, " ").trim()]
+    .filter((secret) => secret.length > 0)
+    .sort((left, right) => right.length - left.length);
+  return secrets.reduce((text, secret) => text.replaceAll(secret, "[redacted]"), value);
+}
+
+function failureMessage(value: string, token: string): string {
+  return redactToken(value.replace(/\s+/g, " "), token).slice(0, 300);
 }
 
 export class GithubClient {
@@ -273,14 +278,14 @@ export class GithubClient {
         },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
-    } catch (error) {
-      return { ok: false, status: null, message: `network error: ${describeError(error)}` };
+    } catch {
+      return { ok: false, status: null, message: "network error: GitHub request failed" };
     }
     const value = await this.readJson(response);
     if (!response.ok) {
       const parsed = GithubErrorBodySchema.safeParse(value);
       const detail = parsed.success && parsed.data.message ? parsed.data.message : `HTTP ${response.status}`;
-      return { ok: false, status: response.status, message: detail.replace(/\s+/g, " ").slice(0, 300) };
+      return { ok: false, status: response.status, message: failureMessage(detail, this.token) };
     }
     return { ok: true, value };
   }

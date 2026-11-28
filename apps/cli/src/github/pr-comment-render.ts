@@ -54,6 +54,7 @@ function escapeUntrusted(value: string): string {
     .replace(/\n+/g, " ")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
+    .replaceAll("\\", "\\\\")
     .replaceAll("`", "\\`")
     .replaceAll("@", `@${ZERO_WIDTH_SPACE}`);
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { CommentReplyModel, PrCommentModel, PrProblem, UsageSummary } from "@sentra/contracts";
+import { GithubClient } from "./github-client";
 import { SUMMARY_MARKER, renderReplyComment, renderSummaryComment } from "./pr-comment-render";
 
 type TestedModel = Extract<PrCommentModel, { status: "tested" }>;
@@ -193,12 +194,15 @@ describe("renderSummaryComment", () => {
         problems: [
           {
             ...cartProblem,
-            whatHappened: "@everyone <script>alert(1)</script> `boom`",
+            // A backslash immediately before a backtick must not open a code span: the
+            // backslash becomes `\\` and the backtick becomes `\``.
+            whatHappened: "Cost \\`5, @everyone <script>alert(1)</script> `boom`",
           },
         ],
       }),
     });
 
+    assert.ok(body.includes(`Cost ${["\\", "\\", "\\", "`"].join("")}5`));
     assert.ok(body.includes(`@${ZERO_WIDTH_SPACE}everyone`));
     assert.ok(!body.includes("@everyone"));
     assert.ok(!body.includes("<script>"));
@@ -376,5 +380,51 @@ describe("renderReplyComment", () => {
       assert.ok(!renderReplyComment({ model, usage: null }).includes("sentra:pr-summary"), model.kind);
     }
     assert.ok(renderSummaryComment({ model: testedModel() }).includes("sentra:pr-summary"));
+  });
+});
+
+describe("GithubClient token safety", () => {
+  const token = "ghp_SEC\nRET";
+
+  it("never returns the token in a transport failure message", async () => {
+    const client = new GithubClient({
+      token,
+      repository: "acme/shop",
+      fetchImpl: async () => {
+        throw new Error(`Headers.append: "Bearer ${token}" is an invalid header value.`);
+      },
+    });
+
+    const result = await client.findSummaryComment({ prNumber: 7 });
+
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.equal(result.status, null);
+      assert.equal(result.message, "network error: GitHub request failed");
+      assert.ok(!result.message.includes("ghp_SEC"));
+      assert.ok(!result.message.includes("RET"));
+    }
+  });
+
+  it("redacts the token from an HTTP error body", async () => {
+    const client = new GithubClient({
+      token,
+      repository: "acme/shop",
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ message: `Bad credentials for Bearer ${token}` }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        }),
+    });
+
+    const result = await client.findSummaryComment({ prNumber: 7 });
+
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.equal(result.status, 401);
+      assert.ok(result.message.includes("[redacted]"));
+      assert.ok(!result.message.includes("ghp_SEC"));
+      assert.ok(!result.message.includes("RET"));
+    }
   });
 });
