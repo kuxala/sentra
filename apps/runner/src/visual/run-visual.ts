@@ -336,16 +336,16 @@ export interface WriteFindingsParams {
   planKeys: string[];
 }
 
-function cell({ value }: { value: string }): string {
+export function cell({ value }: { value: string }): string {
   return value.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ").trim();
 }
 
-function rowKeyOf({ line }: { line: string }): string | null {
+export function rowKeyOf({ line }: { line: string }): string | null {
   const match = /^\|\s*([^|\s]+)\s*\|/.exec(line);
   return match === null || match[1] === "ID" || /^-+$/.test(match[1] ?? "") ? null : (match[1] ?? null);
 }
 
-function existingRows({ findingsPath }: { findingsPath: string }): Map<string, string> {
+export function existingRows({ findingsPath }: { findingsPath: string }): Map<string, string> {
   const rows = new Map<string, string>();
   let text: string;
   try {

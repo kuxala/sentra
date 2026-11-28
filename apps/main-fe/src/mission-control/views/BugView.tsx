@@ -12,6 +12,7 @@ import type { Finding } from "../types";
 export interface BugViewProps {
   t: number;
   findingId: string;
+  simulated: boolean;
   onAgent: (agentId: string) => void;
 }
 
@@ -73,7 +74,7 @@ function looksLikeRequest(step: string): boolean {
 }
 
 /** One finding as a plain report: what broke, the evidence, how to reproduce it, the fix and its verification. */
-export function BugView({ t, findingId, onAgent }: BugViewProps) {
+export function BugView({ t, findingId, simulated, onAgent }: BugViewProps) {
   const finding = findFinding(findingId);
   const stage = Math.max(0, stageOf(finding, t));
   const agent = findAgent(finding.agentId);
@@ -137,25 +138,27 @@ export function BugView({ t, findingId, onAgent }: BugViewProps) {
               action={agent.actions[Math.min(3, agent.actions.length - 1)]}
               elapsed={null}
             >
-              <SimScreen agent={agent} time={evidenceTime} />
+              <SimScreen agent={{ ...agent, screenshotUrl: finding.screenshotUrl ?? agent.screenshotUrl }} time={evidenceTime} />
             </AgentScreen>
-            <div className="flex flex-wrap gap-1">
-              <Button size="sm" variant="ghost" icon="play">
-                Replay · 0:14
-              </Button>
-              <Button size="sm" variant="ghost" icon="file-down">
-                req_0x3f.har
-              </Button>
-              <Button size="sm" variant="ghost" icon="scroll-text">
-                Console log
-              </Button>
-            </div>
+            {simulated ? (
+              <div className="flex flex-wrap gap-1">
+                <Button size="sm" variant="ghost" icon="play">
+                  Replay · 0:14
+                </Button>
+                <Button size="sm" variant="ghost" icon="file-down">
+                  req_0x3f.har
+                </Button>
+                <Button size="sm" variant="ghost" icon="scroll-text">
+                  Console log
+                </Button>
+              </div>
+            ) : null}
           </div>
         </Section>
 
         <Section
           title="Reproduce"
-          aside={stage >= 1 ? <span className="text-xs text-life-reproduced">20/20 runs</span> : null}
+          aside={simulated && stage >= 1 ? <span className="text-xs text-life-reproduced">20/20 runs</span> : null}
         >
           <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
             {finding.steps.map((step, index) => (
@@ -170,15 +173,19 @@ export function BugView({ t, findingId, onAgent }: BugViewProps) {
         <Section title="Fix">
           {fixReady && finding.diff ? (
             <div className="flex flex-col gap-3">
-              {FIX_SUMMARY[finding.id] ? <p className="m-0 text-md leading-relaxed text-secondary">{FIX_SUMMARY[finding.id]}</p> : null}
+              {simulated && FIX_SUMMARY[finding.id] ? <p className="m-0 text-md leading-relaxed text-secondary">{FIX_SUMMARY[finding.id]}</p> : null}
               <CodeDiff file={finding.file} lines={finding.diff} />
               <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" variant={verified ? "primary" : "secondary"} icon="git-pull-request" disabled={!verified}>
-                  {verified ? "Open pull request" : "Pull request after verification"}
-                </Button>
-                <Button size="sm" variant="ghost" icon="copy">
-                  Copy patch
-                </Button>
+                {simulated ? (
+                  <Button size="sm" variant={verified ? "primary" : "secondary"} icon="git-pull-request" disabled={!verified}>
+                    {verified ? "Open pull request" : "Pull request after verification"}
+                  </Button>
+                ) : null}
+                {simulated ? (
+                  <Button size="sm" variant="ghost" icon="copy">
+                    Copy patch
+                  </Button>
+                ) : null}
               </div>
             </div>
           ) : (

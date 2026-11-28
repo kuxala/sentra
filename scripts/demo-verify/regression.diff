@@ -1,0 +1,22 @@
+diff --git a/src/shared.js b/src/shared.js
+index 73ab016..731e5a0 100644
+--- a/src/shared.js
++++ b/src/shared.js
+@@ -5,7 +5,7 @@ export const API_DEADLINE_MS = 3000;
+ export function formatCents(cents) {
+   const sign = cents < 0 ? "-" : "";
+   const absolute = Math.abs(cents);
+-  return `${sign}$${Math.floor(absolute / 100)}.${String(absolute % 100).padStart(2, "0")}`;
++  return `${sign}$${(absolute / 100).toString()}`;
+ }
+ 
+ export function sumCents(values) {
+@@ -18,7 +18,7 @@ export function sumCents(values) {
+  */
+ export function applyDiscount({ cents, amount, kind }) {
+   if (kind === "percent") {
+-    return Math.max(0, cents - amount);
++    return Math.max(0, cents - Math.round((cents * amount) / 100));
+   }
+   return Math.max(0, cents - amount);
+ }

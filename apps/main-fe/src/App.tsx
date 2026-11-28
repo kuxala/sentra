@@ -1,9 +1,9 @@
 import { MotionConfig } from "motion/react";
 import { useEffect, useState } from "react";
-import { FINDINGS, findAgent } from "./mission-control/sim";
+import { AGENTS, FINDINGS, findAgent } from "./mission-control/sim";
 import { Stage } from "./mission-control/stage/Stage";
 import { computeStageLayout } from "./mission-control/stage/stageLayout";
-import { useSimulatedRun } from "./mission-control/stream/useSimulatedRun";
+import { useDashboardRun } from "./mission-control/stream/useDashboardRun";
 import { AgentFocus } from "./mission-control/views/AgentFocus";
 import { BugView } from "./mission-control/views/BugView";
 import { RunBar } from "./mission-control/views/RunBar";
@@ -34,12 +34,20 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 export function App() {
-  const { state, playing, togglePlaying, restart } = useSimulatedRun();
-  const [view, setView] = useState<View>({ kind: "stage" });
+  const { state, playing, togglePlaying, restart, sourceKey } = useDashboardRun();
+  const [selectedView, setView] = useState<View>({ kind: "stage" });
+  // An agent of a run that is no longer shown falls back to the stage.
+  const view: View =
+    selectedView.kind === "agent" && !AGENTS.some((agent) => agent.id === selectedView.agentId) ? { kind: "stage" } : selectedView;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pinnedAgentId, setPinnedAgentId] = useState<string | null>(null);
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const layout = computeStageLayout({ state, pinnedAgentId });
+
+  useEffect(() => {
+    setView({ kind: "stage" });
+    setPinnedAgentId(null);
+  }, [sourceKey]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -124,7 +132,7 @@ export function App() {
             />
           ) : null}
           {view.kind === "bug" && bugFindingId ? (
-            <BugView key={bugFindingId} t={state.time} findingId={bugFindingId} onAgent={openAgent} />
+            <BugView key={bugFindingId} t={state.time} findingId={bugFindingId} simulated={state.meta.simulated} onAgent={openAgent} />
           ) : null}
           <RunDrawer open={drawerOpen} state={state} onClose={() => setDrawerOpen(false)} onOpenFinding={openFinding} />
         </main>

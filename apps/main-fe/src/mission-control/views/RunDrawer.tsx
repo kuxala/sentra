@@ -3,7 +3,7 @@ import { ActivityItem } from "../../components/ui/ActivityItem";
 import type { ActivityItemKind } from "../../components/ui/ActivityItem";
 import { FindingRow } from "../../components/ui/FindingRow";
 import { IconButton } from "../../components/ui/IconButton";
-import { clock, findAgent, findFinding } from "../sim";
+import { AGENTS, clock, findAgent, findFinding } from "../sim";
 import type { RunEvent } from "../stream/events";
 import type { RunState } from "../stream/runState";
 import type { AgentKey } from "../types";
@@ -48,7 +48,9 @@ function toActivity(event: RunEvent): ActivityEntry | null {
     case "finding_stage": {
       const finding = findFinding(event.findingId);
       const byFinder = event.stage === 0;
-      const agentId = byFinder ? finding.agentId : event.stage < 3 ? "A-09" : "A-10";
+      const helperId = event.stage < 3 ? "A-09" : "A-10";
+      // Live runs have no reproduction or verification agents: those stages credit the finder's execution.
+      const agentId = byFinder || !AGENTS.some((agent) => agent.id === helperId) ? finding.agentId : helperId;
       const kind: ActivityItemKind = byFinder ? "finding" : event.stage === 1 ? "repro" : event.stage === 2 ? "fix" : "verify";
       const text = byFinder ? `Found: ${finding.title}` : `${STAGE_VERBS[event.stage] ?? "Updated"} ${finding.id}`;
       return { key: `${finding.id}-stage-${event.stage}`, at: event.at, agent: findAgent(agentId).key, agentId, kind, text, detail: byFinder ? finding.location : null, findingId: finding.id };

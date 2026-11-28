@@ -1,0 +1,18 @@
+{
+  "name": "FN-GIFT",
+  "profiles": [
+    "desktop-baseline",
+    "mobile-layout"
+  ],
+  "steps": [
+    {
+      "open": "/flow-b"
+    },
+    {
+      "expect": "$30.00"
+    },
+    {
+      "expect": "Redeem $5.00 gift card"
+    }
+  ]
+}

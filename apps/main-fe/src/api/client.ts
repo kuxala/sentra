@@ -1,0 +1,104 @@
+import { RunDetailSchema, RunEventSchema, RunListItemSchema, RunListSchema } from "@sentra/contracts";
+import type { RunDetail, RunEvent, RunList, RunListItem } from "@sentra/contracts";
+
+/** Vite proxies this prefix to apps/api and strips it. */
+export const API_BASE = "/api";
+
+/** The part of a contract schema this module uses. Every schema in `@sentra/contracts` satisfies it. */
+interface Parser<T> {
+  safeParse: (input: unknown) => { success: true; data: T } | { success: false; error: { message: string } };
+}
+
+/** The API answered but not with the contract, or did not answer at all. Never thrown: callers branch on `kind`. */
+export type ApiResult<T> =
+  | { kind: "ok"; data: T }
+  | { kind: "unreachable"; reason: string }
+  | { kind: "invalid"; message: string };
+
+interface FetchParsedParams<T> {
+  path: string;
+  schema: Parser<T>;
+}
+
+async function fetchParsed<T>({ path, schema }: FetchParsedParams<T>): Promise<ApiResult<T>> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { headers: { accept: "application/json" } });
+  } catch (error) {
+    return { kind: "unreachable", reason: error instanceof Error ? error.message : "network error" };
+  }
+  // A dev proxy with no upstream answers 5xx; a static host without the proxy answers index.html.
+  if (response.status >= 500) return { kind: "unreachable", reason: `HTTP ${response.status}` };
+  if (!(response.headers.get("content-type") ?? "").includes("json")) {
+    return { kind: "unreachable", reason: "no JSON API behind /api" };
+  }
+  if (!response.ok) return { kind: "invalid", message: `HTTP ${response.status} for ${path}` };
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    return { kind: "invalid", message: `Response for ${path} is not JSON` };
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return { kind: "invalid", message: `Response for ${path} does not match the contract: ${parsed.error.message}` };
+  return { kind: "ok", data: parsed.data };
+}
+
+export function fetchRunList(): Promise<ApiResult<RunList>> {
+  return fetchParsed({ path: "/runs", schema: RunListSchema });
+}
+
+export function fetchRunDetail(runId: string): Promise<ApiResult<RunDetail>> {
+  return fetchParsed({ path: `/runs/${encodeURIComponent(runId)}`, schema: RunDetailSchema });
+}
+
+export function runEventsUrl(runId: string): string {
+  return `${API_BASE}/runs/${encodeURIComponent(runId)}/events`;
+}
+
+export interface RunFileUrlParams {
+  runId: string;
+  /** Path relative to the run folder. */
+  relativePath: string;
+}
+
+export function runFileUrl({ runId, relativePath }: RunFileUrlParams): string {
+  const encoded = relativePath.split("/").map(encodeURIComponent).join("/");
+  return `${API_BASE}/runs/${encodeURIComponent(runId)}/files/${encoded}`;
+}
+
+export interface RunEventHandlers {
+  onStep: (event: RunEvent) => void;
+  onRunChanged: (item: RunListItem) => void;
+  /** A payload failed its schema. The stream stays open. */
+  onInvalid: (message: string) => void;
+}
+
+/** Subscribes to `GET /runs/:id/events`. The browser reconnects with Last-Event-ID; callers dedupe by `seq`. */
+export function subscribeRunEvents({ runId, handlers }: { runId: string; handlers: RunEventHandlers }): () => void {
+  const source = new EventSource(runEventsUrl(runId));
+  source.onmessage = (message: MessageEvent<string>) => {
+    const parsed = parseJson({ text: message.data, schema: RunEventSchema });
+    if (parsed.kind === "ok") handlers.onStep(parsed.data);
+    else handlers.onInvalid(parsed.message);
+  };
+  source.addEventListener("run", (message) => {
+    const parsed = parseJson({ text: (message as MessageEvent<string>).data, schema: RunListItemSchema });
+    if (parsed.kind === "ok") handlers.onRunChanged(parsed.data);
+    else handlers.onInvalid(parsed.message);
+  });
+  return () => source.close();
+}
+
+type ParseResult<T> = { kind: "ok"; data: T } | { kind: "invalid"; message: string };
+
+function parseJson<T>({ text, schema }: { text: string; schema: Parser<T> }): ParseResult<T> {
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return { kind: "invalid", message: "Event payload is not JSON" };
+  }
+  const parsed = schema.safeParse(body);
+  return parsed.success ? { kind: "ok", data: parsed.data } : { kind: "invalid", message: `Event payload does not match the contract: ${parsed.error.message}` };
+}

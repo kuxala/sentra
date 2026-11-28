@@ -59,11 +59,11 @@ Stages talk only through `packages/contracts`. A stage that needs a new field ad
 
 ## Open
 
-- How the optional dashboard reads a run: the run folder on disk, or through the API
+- How the optional dashboard reads a run: the run folder on disk, or through the API. **Proposed (docs/sentra-demo, D1):** through `apps/api` only, never the runner or the disk directly
 - Dashboard run-event contracts remain open (run artifact schemas and all command signatures are implemented)
 - Routing support beyond React Router and crawl-only discovery; persistent application-state isolation
 - Model routing: tiers, the escalation signal, which Claude model does which job
-- Storage, event transport to the dashboard, and the API error shape as a contract
+- Storage, event transport to the dashboard, and the API error shape as a contract. **Proposed (docs/sentra-demo, D2):** the API reads `<SENTRA_REPO>/.sentra/runs/*` parsed with contract schemas; events are SSE tailing `steps.jsonl`. Error shape still open
 - Resolved by P0 for Chromium/Playwright 1.65.1 (see Runtime and Isolation): engine pin, bandwidth/latency (per page target), offline, API faults, CPU (per page, optional), strict-port start. Still unproven: `Network.emulateNetworkConditionsByRule`, popup shaping, MilitarySpend start command and framework (P0 used `apps/main-fe` as a stand-in; a Vite app needs `--port {port}`, `PORT` alone is ignored)
 - Front end: which screens come first, data-fetching library, how JSON mocks give way to real endpoints
 - P8-B follow-ups (deferred): durable checkpoint across daemon restarts, per-attempt fixture instance replay, real P7 fixture identity

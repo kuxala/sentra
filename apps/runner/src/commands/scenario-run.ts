@@ -1,11 +1,15 @@
 import { readFileSync } from "node:fs";
+import { isAbsolute, join, relative } from "node:path";
 import { ScenarioPlanSchema } from "@sentra/contracts";
-import type { PlanExecution, ReproTarget, RunnerError, ScenarioOutcome, ScenarioPlan } from "@sentra/contracts";
+import type { DeferredExecution, PlanExecution, ReproTarget, RunnerError, ScenarioOutcome, ScenarioPlan } from "@sentra/contracts";
 import { executeScenario, workClassFor } from "../browser/execute-scenario";
 import type { StepExecutor } from "../browser/execute-step";
 import { isLocalOrPrivateHost } from "../browser/network-policy";
 import type { SessionManager } from "../browser/session-manager";
+import { writeScenarioFindings } from "../findings/agent-findings";
+import type { ScenarioFindingRow, ScenarioFindingsAgent } from "../findings/agent-findings";
 import type { RunManager } from "../run/run-manager";
+import type { RunPaths } from "../run/run-folder";
 import { readStepLog } from "../run/step-log";
 import type { CommandHandler } from "./registry";
 
@@ -75,6 +79,57 @@ function blockedByBarrier({ execution, pending }: { execution: PlanExecution; pe
   return { executionKey: execution.executionKey, attemptId: null, status: "BLOCKED", observed: `BLOCKED: ${reason}`, firedConditionIds: [], blockedReason: reason, unshapedPageEventIds: [] };
 }
 
+interface FindingsRowsParams {
+  executions: PlanExecution[];
+  outcomes: ScenarioOutcome[];
+  deferredKeys: ReadonlySet<string>;
+  stepsPath: string;
+  runFolder: string;
+}
+
+/** Rows for the executions that actually ran (barrier-held ones get none); evidence is the attempt's last captured screenshot. */
+async function findingsRowsByAgent({ executions, outcomes, deferredKeys, stepsPath, runFolder }: FindingsRowsParams): Promise<Map<ScenarioFindingsAgent, ScenarioFindingRow[]>> {
+  const logged = await readStepLog({ path: stepsPath });
+  const agentByKey = new Map(executions.map((execution) => [execution.executionKey, execution.agent]));
+  const rowsByAgent = new Map<ScenarioFindingsAgent, ScenarioFindingRow[]>();
+  for (const outcome of outcomes) {
+    const agent = agentByKey.get(outcome.executionKey);
+    if (deferredKeys.has(outcome.executionKey) || (agent !== "functional" && agent !== "chaos")) {
+      continue;
+    }
+    const lastShot = logged
+      .filter((entry) => entry.attemptId === outcome.attemptId)
+      .flatMap((entry) => (entry.screenshot.status === "captured" ? [entry.screenshot.path] : []))
+      .at(-1);
+    const row: ScenarioFindingRow = {
+      executionKey: outcome.executionKey,
+      status: outcome.status,
+      observed: outcome.observed,
+      evidence: lastShot === undefined ? [] : [isAbsolute(lastShot) ? relative(runFolder, lastShot) : lastShot],
+    };
+    rowsByAgent.set(agent, [...(rowsByAgent.get(agent) ?? []), row]);
+  }
+  return rowsByAgent;
+}
+
+interface WriteFindingsParams {
+  paths: RunPaths;
+  plan: ScenarioPlan;
+  rowsByAgent: Map<ScenarioFindingsAgent, ScenarioFindingRow[]>;
+}
+
+function writeFindings({ paths, plan, rowsByAgent }: WriteFindingsParams): void {
+  const folderByAgent: Record<ScenarioFindingsAgent, string> = { functional: paths.functionalDir, chaos: paths.chaosDir };
+  for (const [agent, rows] of rowsByAgent) {
+    writeScenarioFindings({
+      findingsPath: join(folderByAgent[agent], "findings.md"),
+      agent,
+      rows,
+      planKeys: plan.executions.filter((execution) => execution.agent === agent).map((execution) => execution.executionKey),
+    });
+  }
+}
+
 /**
  * `scenario run`: executes the selected plan executions deterministically. Executions advance concurrently up to the
  * scheduler's effective slot limit (each holds one lease); the baseline barrier keeps adverse executions behind the
@@ -127,6 +182,7 @@ export function createScenarioRunHandler({ sessions, runs, executor }: ScenarioR
     };
 
     const outcomesByKey = new Map<string, ScenarioOutcome>();
+    const deferred: DeferredExecution[] = [];
     const baselineRuns = executions
       .filter((execution) => workClassFor({ execution }) === "baseline")
       .map(async (execution) => outcomesByKey.set(execution.executionKey, await runOne(execution)));
@@ -139,6 +195,7 @@ export function createScenarioRunHandler({ sessions, runs, executor }: ScenarioR
           const pending = pendingBaseline();
           if (barrierHeld && pending.length > 0) {
             outcomesByKey.set(execution.executionKey, blockedByBarrier({ execution, pending }));
+            deferred.push({ executionKey: execution.executionKey, code: "baseline-barrier-held", pending });
             return;
           }
         }
@@ -149,6 +206,21 @@ export function createScenarioRunHandler({ sessions, runs, executor }: ScenarioR
       const outcome = outcomesByKey.get(execution.executionKey);
       return outcome === undefined ? [] : [outcome];
     });
-    return { ok: true, result: { outcomes } };
+    // A replay on a worktree target (verify) never overwrites the dev findings.
+    if (!isReplay) {
+      try {
+        const rowsByAgent = await findingsRowsByAgent({
+          executions: read.plan.executions,
+          outcomes,
+          deferredKeys: new Set(deferred.map((entry) => entry.executionKey)),
+          stepsPath: view.paths.stepsJsonl,
+          runFolder: view.paths.runFolder,
+        });
+        writeFindings({ paths: view.paths, plan: read.plan, rowsByAgent });
+      } catch (error) {
+        return failure("findings-write-failed", error instanceof Error ? error.message : String(error));
+      }
+    }
+    return { ok: true, result: { outcomes, deferred } };
   };
 }

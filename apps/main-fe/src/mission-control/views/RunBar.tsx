@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Icon } from "../../components/ui/Icon";
 import { IconButton } from "../../components/ui/IconButton";
 import { StatusDot } from "../../components/ui/StatusDot";
+import { Badge } from "../../components/ui/Badge";
 import { clock, findFinding } from "../sim";
 import type { RunState } from "../stream/runState";
 
@@ -12,7 +13,7 @@ export type Theme = "light" | "dark";
 export interface RunBarProps {
   state: RunState;
   playing: boolean;
-  /** Extra crumbs after "Run #482" (agent or finding detail). */
+  /** Extra crumbs after the run title (agent or finding detail). */
   detail: string | null;
   drawerOpen: boolean;
   theme: Theme;
@@ -68,14 +69,14 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
         <span className="size-2 flex-none rounded-full bg-signal" />
         <span className="font-semibold text-primary">Sentra</span>
         <span className="text-disabled">/</span>
-        <span className="text-tertiary">acme/storefront</span>
+        <span className="text-tertiary">{state.meta.project}</span>
         <span className="text-disabled">/</span>
         <button
           type="button"
           onClick={onHome}
           className={`cursor-pointer rounded-xs font-medium focus-visible:shadow-focus ${detail ? "text-tertiary hover:text-primary" : "text-primary"}`}
         >
-          Run #482
+          {state.meta.title}
         </button>
         {detail ? (
           <>
@@ -85,6 +86,12 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
         ) : null}
       </nav>
 
+      {state.meta.simulated ? (
+        <Badge tone="warning" dot>
+          Simulated · API offline
+        </Badge>
+      ) : null}
+
       <span className="flex-1" />
 
       <span className="inline-flex items-center gap-2 text-sm">
@@ -93,12 +100,16 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
         <span className="font-mono font-medium text-primary tabular-nums">{clock(time)}</span>
       </span>
       <Metric label="VMs">{live}</Metric>
-      <Metric label="Coverage">
-        <Ticker value={coverage} format={(value) => `${value.toFixed(1)}%`} />
-      </Metric>
-      <Metric label="Cost">
-        <Ticker value={time * 0.055} format={(value) => `$${value.toFixed(2)}`} />
-      </Metric>
+      {state.meta.simulated ? (
+        <>
+          <Metric label="Coverage">
+            <Ticker value={coverage} format={(value) => `${value.toFixed(1)}%`} />
+          </Metric>
+          <Metric label="Cost">
+            <Ticker value={time * 0.055} format={(value) => `$${value.toFixed(2)}`} />
+          </Metric>
+        </>
+      ) : null}
       <Metric label="Verified">{verified}</Metric>
 
       <button

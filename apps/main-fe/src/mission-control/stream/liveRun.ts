@@ -1,0 +1,391 @@
+import type { ActionTarget, Expectation, FindingRow, RunDetail, RunListItem, StepLogEntry } from "@sentra/contracts";
+import { runFileUrl } from "../../api/client";
+import type { Agent, Finding, Severity } from "../types";
+import type { Frame, RunEvent } from "./events";
+import type { AgentRuntime, FindingRuntime, RunMeta, RunState } from "./runState";
+
+/*
+  Pure adapter: API data (run list item, run detail, step log entries) -> the state the views consume.
+  Nothing here fetches, subscribes or reads the clock.
+*/
+
+/** The views show clock(t) = t * 7 seconds (sim.ts), so live time is divided by the same factor. */
+const RUN_SECONDS_PER_DEMO_SECOND = 7;
+const LOG_LIMIT = 60;
+const TESTING_PHASES: ReadonlySet<string> = new Set(["preparing", "mapping", "testing"]);
+/** Keeps a running execution's `start` strictly before `time`, so its elapsed clock never divides by zero. */
+const MIN_RUNNING_LOCAL = 0.05;
+const MIN_DONE_DURATION = 0.05;
+
+const ROLE_NAMES: Record<LiveRole, string> = { functional: "Functional", chaos: "Chaos user", visual: "Visual" };
+const ROLE_DESCRIPTIONS: Record<LiveRole, string> = {
+  functional: "Hand-written functional checks",
+  chaos: "Checks under adverse conditions",
+  visual: "Layout checks",
+};
+
+type LiveRole = "functional" | "chaos" | "visual";
+
+export interface LiveRunInput {
+  item: RunListItem;
+  detail: RunDetail | null;
+  /** Step log entries in `seq` order. */
+  steps: StepLogEntry[];
+  /** Epoch ms the view is positioned at. Entries and stages after it are not shown yet. */
+  untilMs: number;
+}
+
+export interface LiveRunSnapshot {
+  state: RunState;
+  agents: Agent[];
+  findings: Finding[];
+}
+
+interface ExecutionTrace {
+  key: string;
+  role: LiveRole;
+  /** Entries up to the view position. */
+  steps: StepLogEntry[];
+}
+
+function roleOf({ key, entry }: { key: string; entry: StepLogEntry }): LiveRole {
+  if (entry.agent === "functional" || entry.agent === "chaos" || entry.agent === "visual") return entry.agent;
+  if (key.startsWith("CH-")) return "chaos";
+  if (key.startsWith("VS-")) return "visual";
+  return "functional";
+}
+
+function timeOf(entry: StepLogEntry): number {
+  return Date.parse(entry.timestamp);
+}
+
+function describeTarget(target: ActionTarget | undefined): string | null {
+  if (!target) return null;
+  if (target.by === "point") return `(${target.x}, ${target.y})`;
+  return target.by === "text" ? `"${target.value}"` : target.value;
+}
+
+function describeExpectation(expectation: Expectation): string {
+  switch (expectation.kind) {
+    case "text-visible":
+      return `"${expectation.text}" visible`;
+    case "url-contains":
+      return `url contains "${expectation.text}"`;
+    case "selector-present":
+      return `${expectation.selector} present`;
+  }
+}
+
+/** One log line: action kind, its target, then whether the expectation held. */
+function actionLabel(entry: StepLogEntry): string {
+  const prefix = entry.purpose === "test" ? "" : `[${entry.purpose}] `;
+  const target = describeTarget(entry.target);
+  const head = target
+    ? `${entry.actionKind} ${target}`
+    : entry.instruction.toLowerCase().startsWith(entry.actionKind)
+      ? entry.instruction
+      : `${entry.actionKind} ${entry.instruction}`;
+  let verdict = "";
+  if (entry.expectation) {
+    const text = describeExpectation(entry.expectation);
+    verdict = entry.expectationMet === true ? ` ✓ ${text}` : entry.expectationMet === false ? ` ✗ expected ${text}` : ` · ${text}`;
+  }
+  const error = entry.errorText ? ` ! ${entry.errorText}` : "";
+  return `${prefix}${head}${verdict}${error}`;
+}
+
+function displayUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.host}${parsed.pathname === "/" ? "" : parsed.pathname}${parsed.search}`;
+  } catch {
+    return url;
+  }
+}
+
+function pathOf(url: string): string {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return url;
+  }
+}
+
+function engineLabel(engine: StepLogEntry["engine"]): string {
+  return engine === "chromium" ? "Chromium" : engine === "webkit" ? "WebKit" : "Firefox";
+}
+
+interface ScreenshotUrlParams {
+  runId: string;
+  entry: StepLogEntry;
+}
+
+/** The runner stores the absolute path it wrote. The API serves paths relative to the run folder. */
+function screenshotUrl({ runId, entry }: ScreenshotUrlParams): string | null {
+  if (entry.screenshot.status !== "captured") return null;
+  const path = entry.screenshot.path;
+  const marker = `/${runId}/`;
+  const at = path.lastIndexOf(marker);
+  const relativePath = at >= 0 ? path.slice(at + marker.length) : path.startsWith("/") ? null : path;
+  return relativePath ? runFileUrl({ runId, relativePath }) : null;
+}
+
+function latestScreenshot({ runId, steps }: { runId: string; steps: StepLogEntry[] }): { url: string; entry: StepLogEntry } | null {
+  for (let index = steps.length - 1; index >= 0; index -= 1) {
+    const entry = steps[index];
+    if (!entry) continue;
+    const url = screenshotUrl({ runId, entry });
+    if (url) return { url, entry };
+  }
+  return null;
+}
+
+function groupExecutions({ steps, untilMs }: { steps: StepLogEntry[]; untilMs: number }): ExecutionTrace[] {
+  const traces = new Map<string, ExecutionTrace>();
+  for (const entry of steps) {
+    if (entry.executionKey === null || timeOf(entry) > untilMs) continue;
+    const trace = traces.get(entry.executionKey);
+    if (trace) trace.steps.push(entry);
+    else traces.set(entry.executionKey, { key: entry.executionKey, role: roleOf({ key: entry.executionKey, entry }), steps: [entry] });
+  }
+  return [...traces.values()];
+}
+
+function indexRows(detail: RunDetail | null): Map<string, FindingRow> {
+  const rows = new Map<string, FindingRow>();
+  if (!detail) return rows;
+  for (const row of [...detail.findings.functional, ...detail.findings.chaos, ...detail.findings.visual]) rows.set(row.scenarioKey, row);
+  return rows;
+}
+
+function endOfRunMs({ item, detail }: Pick<LiveRunInput, "item" | "detail">): number | null {
+  if (item.endedState === null) return null;
+  const state = detail?.record.state;
+  return Date.parse(state && "endedAt" in state ? state.endedAt : item.updatedAt);
+}
+
+interface AgentBuildParams {
+  runId: string;
+  trace: ExecutionTrace;
+  done: boolean;
+  foundAtDemo: number | null;
+  startMs: number;
+  untilMs: number;
+}
+
+function buildAgent({ runId, trace, done, foundAtDemo, startMs, untilMs }: AgentBuildParams): Agent {
+  const first = trace.steps[0];
+  const last = trace.steps[trace.steps.length - 1];
+  if (!first || !last) throw new Error(`Execution ${trace.key} has no steps`);
+  const toDemo = (ms: number) => Math.max(0, (ms - startMs) / 1000 / RUN_SECONDS_PER_DEMO_SECOND);
+  const time = toDemo(untilMs);
+  const firstAt = toDemo(timeOf(first));
+  const lines = trace.steps.map(actionLabel);
+  const count = lines.length;
+  // The simulation derives the current action and progress from start and dur. A live agent has no planned length:
+  // while running, dur is chosen so the newest action is current; once done, dur is the real elapsed time.
+  const start = done ? firstAt : Math.min(firstAt, time - MIN_RUNNING_LOCAL);
+  const dur = done ? Math.max(toDemo(timeOf(last)) - firstAt, MIN_DONE_DURATION) : ((time - start) * count) / (count - 0.5);
+  const shot = latestScreenshot({ runId, steps: trace.steps });
+  const address = displayUrl(last.currentUrl ?? last.transportUrl);
+  return {
+    id: trace.key,
+    platform: {
+      // The model of the browser actually used. OS and device are emulated or the runner host: never claimed.
+      // "linux" is the most neutral icon the existing Platform type allows.
+      os: "linux",
+      icon: "linux",
+      label: engineLabel(last.engine),
+      version: engineLabel(last.engine),
+      app: `${last.profile.id} (simulated)`,
+      window: "browser",
+      address,
+      viewport: `${last.viewport.width} × ${last.viewport.height}`,
+    },
+    key: trace.role,
+    name: ROLE_NAMES[trace.role],
+    resp: ROLE_DESCRIPTIONS[trace.role],
+    kind: "terminal",
+    url: address,
+    start,
+    dur,
+    found: foundAtDemo === null ? undefined : [foundAtDemo],
+    actions: lines,
+    log: lines,
+    thoughts: [],
+    screenshotUrl: shot?.url ?? null,
+  };
+}
+
+interface FindingBuildParams {
+  input: LiveRunInput;
+  trace: ExecutionTrace | undefined;
+  row: FindingRow;
+  startMs: number;
+  allSteps: StepLogEntry[];
+}
+
+interface BuiltFinding {
+  finding: Finding;
+  /** Epoch ms of each stage reached, by stage index. */
+  stageMs: number[];
+}
+
+function buildFinding({ input, trace, row, startMs, allSteps }: FindingBuildParams): BuiltFinding | null {
+  const { item, detail, untilMs } = input;
+  const toDemo = (ms: number) => Math.max(0, (ms - startMs) / 1000 / RUN_SECONDS_PER_DEMO_SECOND);
+  const ownSteps = allSteps.filter((entry) => entry.executionKey === row.scenarioKey);
+  const failing = ownSteps.find((entry) => entry.expectationMet === false) ?? ownSteps[ownSteps.length - 1];
+  const triage = detail?.triage.find((result) => result.executionKey === row.scenarioKey);
+  const bugId = triage?.outcome === "confirmed" ? triage.bugId : undefined;
+  const bug = bugId ? detail?.bugs.find((candidate) => candidate.id === bugId) : undefined;
+  const discoveredMs = failing ? timeOf(failing) : Date.parse(item.updatedAt);
+  if (discoveredMs > untilMs) return null;
+
+  const stageMs: number[] = [discoveredMs];
+  const pushStage = (candidate: number | null) => {
+    if (candidate === null) return false;
+    stageMs.push(Math.max(candidate, stageMs[stageMs.length - 1] ?? candidate));
+    return true;
+  };
+  const bugSteps = (purpose: StepLogEntry["purpose"]) => allSteps.filter((entry) => entry.purpose === purpose && entry.bugId === bugId && bugId !== undefined);
+  const firstOf = (entries: StepLogEntry[]) => (entries[0] ? timeOf(entries[0]) : null);
+  const lastOf = (entries: StepLogEntry[]) => (entries.length ? timeOf(entries[entries.length - 1] as StepLogEntry) : null);
+  const ownTriageStep = ownSteps.find((entry) => entry.purpose === "triage" || entry.purpose === "repro");
+
+  if (triage?.outcome === "confirmed") {
+    pushStage(ownTriageStep ? timeOf(ownTriageStep) : (firstOf(bugSteps("repro")) ?? discoveredMs));
+    const fix = bugId ? detail?.fixes.find((record) => record.bugId === bugId && record.outcome === "patch-ready") : undefined;
+    const verifyState = bugId ? detail?.verifyStates[bugId] : undefined;
+    if (fix && pushStage(Date.parse(fix.recordedAt))) {
+      if (verifyState && verifyState.status !== "awaiting-scenarios") {
+        pushStage(firstOf(bugSteps("verify")) ?? Date.parse(fix.recordedAt));
+        if (verifyState.status === "verified") pushStage(lastOf(bugSteps("verify")) ?? stageMs[stageMs.length - 1] ?? discoveredMs);
+      }
+    }
+  }
+  const reached = stageMs.filter((ms) => ms <= untilMs).map(toDemo);
+  const key = trace?.key ?? row.scenarioKey;
+  const role = failing ? roleOf({ key, entry: failing }) : key.startsWith("CH-") ? "chaos" : key.startsWith("VS-") ? "visual" : "functional";
+  const location = failing ? pathOf(failing.currentUrl ?? failing.transportUrl) : "unknown";
+  const severity: Severity = bug?.severity ?? "info";
+  const shot = failing ? screenshotUrl({ runId: item.runId, entry: failing }) : null;
+  return {
+    stageMs: stageMs.slice(0, reached.length),
+    finding: {
+      id: bugId ?? row.scenarioKey,
+      sev: severity,
+      title: bug?.title ?? `${row.scenarioKey} failed`,
+      agent: role,
+      agentId: key,
+      location,
+      stages: reached,
+      desc: row.observed || "No observation recorded.",
+      expected: failing?.expectation ? `Expected ${describeExpectation(failing.expectation)}.` : "The step expectation holds.",
+      actual: row.observed || failing?.errorText || "No observation recorded.",
+      steps: ownSteps.filter((entry) => entry.purpose === "test").map((entry) => entry.instruction),
+      screenshotUrl: shot,
+    },
+  };
+}
+
+function placeholderAgent({ finding, startMs, untilMs }: { finding: Finding; startMs: number; untilMs: number }): Agent {
+  const time = Math.max(0, (untilMs - startMs) / 1000 / RUN_SECONDS_PER_DEMO_SECOND);
+  return {
+    id: finding.agentId,
+    platform: { os: "linux", icon: "linux", label: "Chromium", version: "Chromium", app: "profile unknown (simulated)", window: "browser" },
+    key: finding.agent,
+    name: ROLE_NAMES[finding.agent === "chaos" || finding.agent === "visual" ? finding.agent : "functional"],
+    resp: "No step log recorded",
+    kind: "terminal",
+    url: finding.location,
+    start: 0,
+    dur: Math.max(time, MIN_DONE_DURATION),
+    actions: ["no steps recorded"],
+    log: ["no steps recorded"],
+    thoughts: [],
+  };
+}
+
+function metaOf(item: RunListItem): RunMeta {
+  let project = item.appUrl;
+  try {
+    project = new URL(item.appUrl).host;
+  } catch {
+    // Keep the raw URL.
+  }
+  return { title: item.name, project, simulated: false, idleMessage: "Waiting for the first execution…" };
+}
+
+export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
+  const { item, detail, steps, untilMs } = input;
+  const startMs = Date.parse(item.startedAt);
+  const toDemo = (ms: number) => Math.max(0, (ms - startMs) / 1000 / RUN_SECONDS_PER_DEMO_SECOND);
+  const endMs = endOfRunMs({ item, detail });
+  const finished = endMs !== null && untilMs >= endMs;
+  const rows = indexRows(detail);
+  const testingOver = !TESTING_PHASES.has(item.phase);
+  const traces = groupExecutions({ steps, untilMs });
+  const traceByKey = new Map(traces.map((trace) => [trace.key, trace]));
+
+  const findingResults: BuiltFinding[] = [];
+  const seenFindingIds = new Set<string>();
+  for (const row of rows.values()) {
+    if (row.status !== "FAIL") continue;
+    const built = buildFinding({ input, trace: traceByKey.get(row.scenarioKey), row, startMs, allSteps: steps });
+    if (!built || seenFindingIds.has(built.finding.id)) continue;
+    seenFindingIds.add(built.finding.id);
+    findingResults.push(built);
+  }
+  findingResults.sort((a, b) => (a.stageMs[0] ?? 0) - (b.stageMs[0] ?? 0));
+  const findings = findingResults.map((built) => built.finding);
+  const foundAtByKey = new Map(findings.map((finding) => [finding.agentId, finding.stages[0] ?? 0]));
+
+  const runtimes: AgentRuntime[] = [];
+  const agents: Agent[] = [];
+  const log: RunEvent[] = [];
+  for (const trace of traces) {
+    const last = trace.steps[trace.steps.length - 1];
+    if (!last) continue;
+    const done = rows.has(trace.key) || testingOver || finished;
+    const agent = buildAgent({ runId: item.runId, trace, done, foundAtDemo: foundAtByKey.get(trace.key) ?? null, startMs, untilMs });
+    agents.push(agent);
+    const shot = latestScreenshot({ runId: item.runId, steps: trace.steps });
+    const frame: Frame = shot
+      ? { kind: "screenshot", url: shot.url, width: shot.entry.viewport.width, height: shot.entry.viewport.height }
+      : { kind: "simulated" };
+    runtimes.push({ agentId: trace.key, phase: done ? "done" : "running", stepIndex: trace.steps.length - 1, action: actionLabel(last), frame });
+    log.push({ type: "agent_provisioning", at: agent.start, agentId: trace.key }, { type: "agent_started", at: agent.start, agentId: trace.key });
+    trace.steps.forEach((entry, stepIndex) =>
+      log.push({ type: "agent_step", at: toDemo(timeOf(entry)), agentId: trace.key, stepIndex, action: actionLabel(entry), frame: { kind: "simulated" } }),
+    );
+    if (done) log.push({ type: "agent_finished", at: toDemo(timeOf(last)), agentId: trace.key });
+  }
+
+  const knownAgentIds = new Set(agents.map((agent) => agent.id));
+  for (const finding of findings) {
+    if (!knownAgentIds.has(finding.agentId)) agents.push(placeholderAgent({ finding, startMs, untilMs }));
+  }
+
+  const findingRuntimes: FindingRuntime[] = findingResults.map((built) => ({
+    findingId: built.finding.id,
+    stage: built.finding.stages.length - 1,
+    stageTimes: built.finding.stages,
+  }));
+  for (const finding of findings) {
+    finding.stages.forEach((at, stage) => log.push({ type: "finding_stage", at, findingId: finding.id, stage }));
+  }
+  if (finished) log.push({ type: "run_finished", at: toDemo(untilMs) });
+
+  const newestFirst = log
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) => b.event.at - a.event.at || b.index - a.index)
+    .slice(0, LOG_LIMIT)
+    .map(({ event }) => event);
+
+  return {
+    agents,
+    findings,
+    state: { meta: metaOf(item), time: toDemo(untilMs), finished, agents: runtimes, findings: findingRuntimes, log: newestFirst },
+  };
+}

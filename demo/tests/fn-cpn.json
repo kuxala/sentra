@@ -1,0 +1,30 @@
+{
+  "name": "FN-CPN",
+  "profiles": [
+    "desktop-baseline"
+  ],
+  "steps": [
+    {
+      "open": "/flow-a"
+    },
+    {
+      "expect": "Flow A: cart"
+    },
+    {
+      "click": "catalog-load",
+      "expect": "loaded 3"
+    },
+    {
+      "click": "add-widget",
+      "expect": "Widget x1"
+    },
+    {
+      "click": "add-gadget",
+      "expect": "$20.49"
+    },
+    {
+      "click": "coupon-apply",
+      "expect": "$18.44"
+    }
+  ]
+}

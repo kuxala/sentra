@@ -1,24 +1,33 @@
 import { randomUUID } from "node:crypto";
 import { readFile, rename, writeFile, unlink } from "node:fs/promises";
 import { ProfilesDocumentSchema, RouteMapSchema, RunRecordSchema } from "@sentra/contracts";
-import type { PlanValidationResult, RouteMap } from "@sentra/contracts";
+import type { PlanValidationResult, ProfilesDocument, RouteMap, RunRecord } from "@sentra/contracts";
 import type { RunManager } from "../run/run-manager";
+import { writeJsonAtomic } from "../run/run-folder";
 import type { RunPaths } from "../run/run-folder";
+import { compilePlan } from "../map/compile-plan";
 import { renderScenarioPlan, validateScenarioPlan } from "../map/scenario-plan";
 import type { CommandHandler } from "./registry";
 
 interface ReadPlanParams { paths: RunPaths }
-interface ValidatedPlanArtifact { validation: PlanValidationResult; routeMap: RouteMap }
-async function readValidatedPlan({ paths }: ReadPlanParams): Promise<ValidatedPlanArtifact> {
-  const [input, routes, record, profiles] = await Promise.all([
-    readFile(paths.planJson, "utf8"), readFile(paths.routesJson, "utf8"),
-    readFile(paths.runJson, "utf8"), readFile(paths.profilesJson, "utf8"),
+interface PlanContext { routeMap: RouteMap; run: RunRecord; profiles: ProfilesDocument }
+async function readPlanContext({ paths }: ReadPlanParams): Promise<PlanContext> {
+  const [routes, record, profiles] = await Promise.all([
+    readFile(paths.routesJson, "utf8"), readFile(paths.runJson, "utf8"), readFile(paths.profilesJson, "utf8"),
   ]);
-  const raw: unknown = JSON.parse(input);
-  const routeMap = RouteMapSchema.parse(JSON.parse(routes));
   const run = RunRecordSchema.parse(JSON.parse(record));
   if (run.config.runId !== paths.runId) throw new Error("Run artifact does not match requested run id");
-  return { routeMap, validation: validateScenarioPlan({ input: raw, routeMap, config: run.config, profiles: ProfilesDocumentSchema.parse(JSON.parse(profiles)) }) };
+  return { routeMap: RouteMapSchema.parse(JSON.parse(routes)), run, profiles: ProfilesDocumentSchema.parse(JSON.parse(profiles)) };
+}
+
+interface ValidatedPlanArtifact { validation: PlanValidationResult; routeMap: RouteMap }
+function validateAgainstContext({ input, context }: { input: unknown; context: PlanContext }): ValidatedPlanArtifact {
+  return { routeMap: context.routeMap, validation: validateScenarioPlan({ input, routeMap: context.routeMap, config: context.run.config, profiles: context.profiles }) };
+}
+
+async function readValidatedPlan({ paths }: ReadPlanParams): Promise<ValidatedPlanArtifact> {
+  const [input, context] = await Promise.all([readFile(paths.planJson, "utf8"), readPlanContext({ paths })]);
+  return validateAgainstContext({ input: JSON.parse(input), context });
 }
 
 export function createPlanValidateHandler(runs: RunManager): CommandHandler<"plan validate"> {
@@ -49,5 +58,31 @@ export function createPlanRenderHandler(runs: RunManager): CommandHandler<"plan 
     } finally {
       await unlink(temporary).catch(() => undefined);
     }
+  };
+}
+
+/**
+ * `plan compile`: hand-written tests -> `plan.json`, validated with the `plan validate` logic before anything is written.
+ * Only in the mapping phase (routes.json exists, testing has not started), so a running plan is never replaced.
+ */
+export function createPlanCompileHandler(runs: RunManager): CommandHandler<"plan compile"> {
+  return async (request) => {
+    const location = runs.locateRun({ runId: request.runId });
+    if (location === null) return { ok: false, error: { code: "unknown-run", message: `Unknown run ${request.runId}` } };
+    let context: PlanContext;
+    try {
+      context = await readPlanContext({ paths: location.paths });
+    } catch (error) {
+      return { ok: false, error: { code: "invalid-plan-artifact", message: error instanceof Error ? error.message : String(error) } };
+    }
+    if (context.run.state.phase !== "mapping") {
+      return { ok: false, error: { code: "wrong-phase", message: `plan compile runs in the mapping phase; the run is in ${context.run.state.phase}` } };
+    }
+    const compiled = compilePlan({ tests: request.tests, routeMap: context.routeMap, config: context.run.config, profiles: context.profiles });
+    if (!compiled.ok) return { ok: false, error: { code: compiled.code, message: compiled.message } };
+    const { validation } = validateAgainstContext({ input: compiled.plan, context });
+    if (!validation.valid) return { ok: false, error: { code: "invalid-plan", message: validation.issues.join("; ") } };
+    writeJsonAtomic({ path: location.paths.planJson, value: validation.plan });
+    return { ok: true, result: { planPath: location.paths.planJson, executionKeys: validation.plan.executions.map((execution) => execution.executionKey) } };
   };
 }
