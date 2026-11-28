@@ -4,6 +4,7 @@ import { platform } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Os, Run } from './types.js';
+export const CAPTURE_CONTRACT='fidelity-v2-text-geometry';
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export function hostOs(): Os { const os = platform(); if (os === 'darwin') return 'macos'; if (os === 'win32') return 'windows'; if (os === 'linux') return 'linux'; throw new Error(`Unsupported host ${os}`); }
 export async function filesHash(directory: string): Promise<string> { const hash = createHash('sha256'); for (const name of (await readdir(directory)).sort()) { hash.update(name); hash.update((await readFile(resolve(directory, name),'utf8')).replaceAll('\r\n','\n')); } return hash.digest('hex'); }
@@ -16,7 +17,7 @@ export async function findBaseline(options: { os: Os; major?: number }): Promise
   for(const name of await readdir(dir).catch(()=>[])) {
    if(!/^\d+(\.\d+){3}$/.test(name))continue;
    const path=resolve(dir,name),run=await loadRun(path);
-   if(run.mode!=='real'||run.hostOs!==options.os||run.suiteHash!==suiteHash||(options.major!==undefined&&run.chromeMajor!==options.major))continue;
+   if(run.mode!=='real'||run.hostOs!==options.os||run.captureContract!==CAPTURE_CONTRACT||run.suiteHash!==suiteHash||(options.major!==undefined&&run.chromeMajor!==options.major))continue;
    candidates.push({path,version:name.split('.').map(Number)});
   }
  }

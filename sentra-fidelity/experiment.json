@@ -1,1 +1,16 @@
-{"mode":"Rapid","claim":"Configuration-only profiles can reproduce selected observable Chrome behaviors of another OS","predeclaredThresholds":{"boxToleranceCssPx":1,"textToleranceCssPx":1,"perceptualYiqThreshold":0.1,"maximumDifferentPixelShare":0.01},"controls":{"repeatRealMinimumCategoryScore":99,"negativeControl":"Linux real vs genuine Windows baseline must have at least one mismatching layout/text/input observation, not identity alone"},"limits":"No overall score. One static fixture per behavior, not whole OS equivalence. Optimization on these probes is development-set fitting, not held-out generalization."}
+{
+  "mode": "Rapid",
+  "claim": "Configuration-only profiles can reproduce selected observable Chrome behaviors of another OS",
+  "predeclaredThresholds": {
+    "boxToleranceCssPx": 1,
+    "textToleranceCssPx": 1,
+    "perceptualYiqThreshold": 0.1,
+    "screenshot": "Per probe maximum changed-pixel count over three genuine repeats on each OS, plus one physical pixel. Freeze before new profile scores; repeat 4 held out."
+  },
+  "controls": {
+    "repeatRealMinimumCategoryScore": 99,
+    "negativeControl": "Linux real vs genuine Windows baseline must have at least one mismatching layout/text/input observation, not identity alone"
+  },
+  "limits": "No overall score. One static fixture per behavior, not whole OS equivalence. Optimization on these probes is development-set fitting, not held-out generalization.",
+  "calibrationDecision": "Revised after user review of provisional fixed-threshold scores. New thresholds depend only on new real-vs-real captures, not any profile capture."
+}

@@ -55,15 +55,15 @@ If Actions cannot run, those commands are the handoff. A Linux fallback needs ge
 
 - **Layout:** share of matched element boxes where x, y, width and height all differ by at most 1 CSS pixel. Missing/extra elements fail. Layout probe JSON is additional named diagnostics, not extra boxes in this denominator.
 - **Text:** share of scalar observations matched; numeric metrics tolerate at most 1 CSS pixel. Strings match exactly.
-- **Pixels:** share of screenshots passing a fixed YIQ perceptual pixel-difference threshold 0.1 and maximum different-pixel share 0.01. Size differences count. Each report includes expected/actual/diff PNGs; tiny localized defects can fall below this viewport-level limit.
+- **Pixels:** share of screenshots passing a fixed YIQ perceptual pixel-difference threshold 0.1 and a per-probe changed-pixel cutoff calibrated from real-vs-real noise. Size differences count. Each report includes expected/actual/diff PNGs; the independent fourth repeat measures the ceiling rather than participating in calibration.
 - **Identity and input:** share of exact scalar observations matched; missing/extra JSON fields fail. No identity/version normalization.
 - There is no overall number. Probe failures are measurement errors, not platform defects. Residual profile mismatches are listed under `notSimulable`, meaning not reproduced by the declared flags/CDP configuration, not a proof of impossibility under all possible tools.
 
-Thresholds are fixed before comparison in `experiment.json` and code. Never loosen them or edit a baseline to improve a score. Different probe hashes or Chrome majors stop scoring. Full Chrome patch versions may differ within a major; they are reported and can still affect results.
+Geometry/text tolerances and pixel color distance are fixed in `experiment.json` and code. Screenshot cutoffs are frozen in a SHA-256 checked calibration artifact using only real controls, before new profile scores. Never loosen them or edit a baseline to improve a score. Different probe hashes or Chrome majors stop scoring. Full Chrome patch versions may differ within a major; they are reported and can still affect results.
 
 ## Current evidence
 
-Measurements are being collected; no cross-platform fidelity claim yet. This section will be replaced with measured per-profile scores and named mismatch lists after the control suite completes.
+The initial fixed-1%-pixel results are provisional and retired. Revised Linux-hosted measurements are being collected with calibrated screenshot cutoffs, unprofiled/profiled/held-out ceiling columns, counts and layout/text overlap analysis. No real OS equivalence is claimed.
 
 ## What these scores do not cover
 
