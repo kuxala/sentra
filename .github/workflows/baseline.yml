@@ -2,6 +2,10 @@ name: Sentra fidelity v2 baselines
 on:
   workflow_dispatch:
     inputs:
+      fontControlOnly:
+        type: boolean
+        default: false
+        description: Same-file web font and audited font-file reference
       identityOnly:
         type: boolean
         default: false
@@ -20,6 +24,7 @@ jobs:
         runner: [windows-latest, macos-latest]
     runs-on: ${{ matrix.runner }}
     env:
+      FONT_CONTROL_ONLY: ${{ inputs.fontControlOnly }}
       SETTINGS_ONLY: ${{ inputs.settingsOnly }}
       IDENTITY_ONLY: ${{ inputs.identityOnly }}
     timeout-minutes: 25

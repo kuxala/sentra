@@ -1,0 +1,9 @@
+{
+  "image": "sha256:f3936cbe98cb2f79699bf79d583bff910fb87051856c3a1e02e6a22c5b97bbd5",
+  "files": {
+    "controls/same-font.html": "06f098a1b37b73f8b57483ec9bfc28a568ec1fc6f5dcd73cfb81b746689389cf",
+    "controls/fonts/selawk.ttf": "e9d98518d8ac2817782a9a382430463a2e0793ea68350b695bb727d9a830ee1c",
+    "reporting/font-control.ts": "2f50d58d76f7d54713612d2ee606e7f1a3c894c9a5a485eb46f6b03aa01e8128",
+    "reporting/font-inventory.ts": "db34ccffe12f38abacb3493809796634aff92e029faacf3272f422aa9cc2a07f"
+  }
+}
