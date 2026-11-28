@@ -50,6 +50,33 @@ export interface RenderTestStepsParams {
   steps: readonly HandStep[];
 }
 
+export interface RenderFailureBodyParams {
+  failure: FailedExecution;
+}
+
+export interface RenderStepsBlockParams {
+  test: HandTestFile | null;
+}
+
+export interface RenderUntrustedParams {
+  label: string;
+  value: string;
+}
+
+export interface AppendExpectationParams {
+  lines: string[];
+  expectation: string | undefined;
+}
+
+export interface NeutralizeParams {
+  value: string;
+}
+
+export interface CutTextParams {
+  value: string;
+  max: number;
+}
+
 const SUMMARIZE_SYSTEM_PROMPT = [
   "You write problem descriptions for a pull request comment. The reader is not a developer.",
   "Use only facts that appear in the data blocks and the test steps. Never guess a cause, a fix or a detail.",
@@ -117,10 +144,10 @@ export function buildExplainMessages({ problem, test, observed }: BuildExplainMe
   const label = CUSTOMER_TYPE_LABELS[problem.customerType];
   const lines = [
     "Explain this failed check and how to reproduce it.",
-    `Title: ${problem.title}`,
     `Customer type: ${label}`,
-    `Reported: ${problem.whatHappened}`,
-    `Expected: ${problem.expected}`,
+    renderUntrusted({ label: "Title", value: problem.title }),
+    renderUntrusted({ label: "What happened", value: problem.whatHappened }),
+    renderUntrusted({ label: "Expected", value: problem.expected }),
     renderUntrusted({ label: "Observed", value: observed }),
     "Test steps:",
     ...renderStepsBlock({ test }),
@@ -131,7 +158,7 @@ export function buildExplainMessages({ problem, test, observed }: BuildExplainMe
   ];
 }
 
-function renderFailureBody({ failure }: { failure: FailedExecution }): string {
+function renderFailureBody({ failure }: RenderFailureBodyParams): string {
   return [
     `Execution key: ${failure.executionKey}`,
     `Customer type: ${CUSTOMER_TYPE_LABELS[failure.profileId]}`,
@@ -143,7 +170,7 @@ function renderFailureBody({ failure }: { failure: FailedExecution }): string {
   ].join("\n");
 }
 
-function renderStepsBlock({ test }: { test: HandTestFile | null }): string[] {
+function renderStepsBlock({ test }: RenderStepsBlockParams): string[] {
   if (test === null) {
     return ["(not recorded)"];
   }
@@ -151,20 +178,29 @@ function renderStepsBlock({ test }: { test: HandTestFile | null }): string[] {
   return steps.length === 0 ? ["(not recorded)"] : steps.map((step) => `- ${step}`);
 }
 
-function renderUntrusted({ label, value }: { label: string; value: string }): string {
+function renderUntrusted({ label, value }: RenderUntrustedParams): string {
   const trimmed = value.trim();
   if (trimmed.length === 0) {
     return `${label}: (none recorded)`;
   }
-  return [`${label}:`, DATA_OPEN, cutText({ value: trimmed, max: MAX_UNTRUSTED_CHARS }), DATA_CLOSE].join("\n");
+  const clean = neutralize({ value: trimmed });
+  return [`${label}:`, DATA_OPEN, cutText({ value: clean, max: MAX_UNTRUSTED_CHARS }), DATA_CLOSE].join("\n");
 }
 
-function appendExpectation({ lines, expectation }: { lines: string[]; expectation: string | undefined }): void {
+function appendExpectation({ lines, expectation }: AppendExpectationParams): void {
   if (expectation !== undefined && expectation.length > 0) {
     lines.push(`expect '${expectation}'`);
   }
 }
 
-function cutText({ value, max }: { value: string; max: number }): string {
+/** Control characters out and markers defanged, mirroring `apps/runner/src/browser/step-targets.ts`. */
+function neutralize({ value }: NeutralizeParams): string {
+  return value
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
+    .replaceAll("<<<", "< < <")
+    .replaceAll(">>>", "> > >");
+}
+
+function cutText({ value, max }: CutTextParams): string {
   return value.length > max ? value.slice(0, max) : value;
 }

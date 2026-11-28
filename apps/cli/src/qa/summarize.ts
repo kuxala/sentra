@@ -153,10 +153,12 @@ export async function explainProblem({
   const test = findTest({ scenarioKey: matched.scenarioKey, tests });
   const finding = findings.find((row) => row.scenarioKey === matched.scenarioKey);
   const observed = finding !== undefined && finding.observed.trim().length > 0 ? finding.observed : matched.whatHappened;
+  const testSteps = test === null ? [] : renderTestSteps({ steps: test.steps });
   const explanation = fallbackExplanation({ problem: matched });
-  const reproSteps = fallbackReproSteps({ test });
+  const reproSteps = fallbackReproSteps({ steps: testSteps });
 
-  if (provider === null) {
+  // Without test steps the model has no source for reproduction steps, so answer deterministically.
+  if (provider === null || testSteps.length === 0) {
     return { kind: "explanation", matched, explanation, reproSteps };
   }
 
@@ -228,7 +230,7 @@ function findTest({ scenarioKey, tests }: FindTestParams): HandTestFile | null {
   return byPrefix.reduce((longest, test) => (test.name.length > longest.name.length ? test : longest));
 }
 
-function lastExpectText({ test }: { test: HandTestFile | null }): string | null {
+function lastExpectText({ test }: LastExpectTextParams): string | null {
   if (test === null) {
     return null;
   }
@@ -241,26 +243,39 @@ function lastExpectText({ test }: { test: HandTestFile | null }): string | null 
   return null;
 }
 
-function fallbackExplanation({ problem }: { problem: PrProblem }): string {
+interface LastExpectTextParams {
+  test: HandTestFile | null;
+}
+
+function fallbackExplanation({ problem }: FallbackExplanationParams): string {
   return cutText({
     value: `${problem.whatHappened} Expected: ${problem.expected}`,
     max: MAX_EXPLANATION_CHARS,
   });
 }
 
-function fallbackReproSteps({ test }: { test: HandTestFile | null }): string[] {
-  if (test === null) {
-    return [NO_RECORDED_STEPS];
-  }
-  const steps = renderTestSteps({ steps: test.steps }).slice(0, MAX_REPRO_STEPS);
-  return steps.length === 0 ? [NO_RECORDED_STEPS] : steps;
+interface FallbackExplanationParams {
+  problem: PrProblem;
 }
 
-function fallbacks({ failures }: { failures: readonly FailedExecution[] }): PrProblem[] {
+function fallbackReproSteps({ steps }: FallbackReproStepsParams): string[] {
+  const bounded = steps.slice(0, MAX_REPRO_STEPS);
+  return bounded.length === 0 ? [NO_RECORDED_STEPS] : bounded;
+}
+
+interface FallbackReproStepsParams {
+  steps: readonly string[];
+}
+
+function fallbacks({ failures }: FallbacksParams): PrProblem[] {
   return failures.map((failure) => fallbackProblem({ failure }));
 }
 
-function failureNote({ result }: { result: Exclude<ModelChatResult, { kind: "ok" }> }): string {
+interface FallbacksParams {
+  failures: readonly FailedExecution[];
+}
+
+function failureNote({ result }: FailureNoteParams): string {
   if (result.kind === "over-quota") {
     return "AI budget used up";
   }
@@ -270,7 +285,11 @@ function failureNote({ result }: { result: Exclude<ModelChatResult, { kind: "ok"
   return `AI unavailable: ${result.message}`;
 }
 
-function parseSummarizeOutput({ content }: { content: string }): SummarizeOutput | null {
+interface FailureNoteParams {
+  result: Exclude<ModelChatResult, { kind: "ok" }>;
+}
+
+function parseSummarizeOutput({ content }: ParseContentParams): SummarizeOutput | null {
   const parsed = parseJson({ content });
   if (parsed === undefined) {
     return null;
@@ -279,7 +298,7 @@ function parseSummarizeOutput({ content }: { content: string }): SummarizeOutput
   return output.success ? output.data : null;
 }
 
-function parseExplainOutput({ content }: { content: string }): ExplainOutput | null {
+function parseExplainOutput({ content }: ParseContentParams): ExplainOutput | null {
   const parsed = parseJson({ content });
   if (parsed === undefined) {
     return null;
@@ -288,7 +307,7 @@ function parseExplainOutput({ content }: { content: string }): ExplainOutput | n
   return output.success ? output.data : null;
 }
 
-function parseJson({ content }: { content: string }): unknown {
+function parseJson({ content }: ParseContentParams): unknown {
   try {
     return JSON.parse(content) as unknown;
   } catch {
@@ -296,6 +315,15 @@ function parseJson({ content }: { content: string }): unknown {
   }
 }
 
-function cutText({ value, max }: { value: string; max: number }): string {
+interface ParseContentParams {
+  content: string;
+}
+
+function cutText({ value, max }: CutTextParams): string {
   return value.length > max ? value.slice(0, max) : value;
+}
+
+interface CutTextParams {
+  value: string;
+  max: number;
 }
