@@ -356,8 +356,12 @@ export class CloudClient {
   }
 }
 
+/** Network errors and 5xx are worth another try; a missing OIDC token is not (it will not appear). */
 function isTransient({ result }: { result: CloudResult<unknown> }): boolean {
-  return result.kind === "failed" && (result.status === 0 || result.status >= 500);
+  if (result.kind !== "failed") {
+    return false;
+  }
+  return result.status === 0 ? result.code === "network_error" : result.status >= 500;
 }
 
 async function toFailure({ response }: { response: Response }): Promise<CloudClientFailure> {
