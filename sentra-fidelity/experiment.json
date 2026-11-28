@@ -12,5 +12,11 @@
     "negativeControl": "Linux real vs genuine Windows baseline must have at least one mismatching layout/text/input observation, not identity alone"
   },
   "limits": "No overall score. One static fixture per behavior, not whole OS equivalence. Optimization on these probes is development-set fitting, not held-out generalization.",
-  "calibrationDecision": "Revised after user review of provisional fixed-threshold scores. New thresholds depend only on new real-vs-real captures, not any profile capture."
+  "calibrationDecision": "Revised after user review of provisional fixed-threshold scores. New thresholds depend only on new real-vs-real captures, not any profile capture.",
+  "categoryUnits": {
+    "layout": "Rendered positive-area boxes in either run; all elements remain in the raw dump.",
+    "text": "Width and height only: two numeric observations per text probe. Fixed input strings and requested font names are diagnostics, not score padding.",
+    "pixels": "Screenshots/probes passing noise-calibrated cutoff.",
+    "identityAndInput": "Exact JSON leaf observations, missing/extra leaves fail."
+  }
 }
