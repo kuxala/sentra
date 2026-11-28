@@ -10,3 +10,7 @@ Registered before reading new genuine Windows results. No tuning on held-out.
 - No assumptions about USE_TYPO_METRICS. Initial implementation is explicit unsupported/byte no-op. Only implement a rule after Windows CI measurements of the distinct-metrics control; record the result and justification.
 - Save every layout/text mismatch with reference and actual values. Missing requested fonts and native controls are known limitations. A cause is a hypothesis unless isolated by intervention or a specifically measured metric difference; report unknowns rather than inventing explanations.
 - Web-font capture must prove the font actually loaded using CSS.getPlatformFontsForNode; a font load error is infrastructure failure, not layout pass.
+
+## Implementation correction before final measurement
+
+The initial candidate had a working fontconfig system-ui alias but Chrome bypassed it and selected DejaVu Sans for CSS system-ui. Font proof, not scores, exposed this implementation failure. Added Chromium's existing documented `--system-font-family=Sentra Layout Sans` switch; a CDP assertion now requires the actual face on the system-ui node. This is a required-mechanism correction after viewing provisional held-out output, not a choice between tuned profiles. The earlier provisional candidate is retained separately and excluded from final results. Full suite is rerun after the correction; no further parameter selection follows.

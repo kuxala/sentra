@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Patch Windows legacy line metrics, preserving advances and font container.
 
-Typographic-metrics fonts are deliberately unsupported until a recorded genuine
-Windows experiment establishes the behavior. Unsupported inputs are byte no-ops.
+Genuine Windows CI and Linux Chrome both honor typographic metrics when the bit
+is set. Preserve those fonts byte-for-byte; see typo-metrics-evidence.json.
 """
 import argparse
 import hashlib
@@ -21,7 +21,7 @@ def patch(source, destination, family=None):
         if "OS/2" not in font or "hhea" not in font:
             result["reason"] = "missing metrics tables"
         elif font["OS/2"].fsSelection & (1 << 7):
-            result["reason"] = "USE_TYPO_METRICS: unsupported pending Windows evidence"
+            result["reason"] = "USE_TYPO_METRICS: native typo metrics preserved (Windows CI 46177229883)"
         else:
             os2, hhea = font["OS/2"], font["hhea"]
             target = (os2.usWinAscent, -os2.usWinDescent)

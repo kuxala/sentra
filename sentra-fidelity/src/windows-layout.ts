@@ -89,7 +89,7 @@ export async function installWindowsFonts({ context, cacheDirectory }: InstallOp
       for (const frame of page.frames()) {
         const requests = await frame.evaluate(() => {
           const webFamilies = new Set(Array.from(document.fonts).filter(font => font.status === 'loaded').map(font => font.family.replace(/^["']|["']$/g, '').toLowerCase()));
-          return Array.from(document.querySelectorAll('*')).filter(element => element.textContent?.trim()).map((element, index) => ({ selector: element.id ? '#' + element.id : `${index}:${element.tagName.toLowerCase()}`, families: getComputedStyle(element).fontFamily.split(',').map(family => family.trim().replace(/^["']|["']$/g, '')).filter(family => !webFamilies.has(family.toLowerCase())) }));
+          return Array.from(document.querySelectorAll('*')).flatMap((element, index) => element.textContent?.trim() || (element instanceof HTMLInputElement && element.value.trim()) ? [{ selector: element.id ? '#' + element.id : `${index}:${element.tagName.toLowerCase()}`, families: getComputedStyle(element).fontFamily.split(',').map(family => family.trim().replace(/^["']|["']$/g, '')).filter(family => !webFamilies.has(family.toLowerCase())) }] : []);
         });
         for (const request of requests) {
           const missing = request.families.filter(family => !installed.has(family.toLowerCase()));

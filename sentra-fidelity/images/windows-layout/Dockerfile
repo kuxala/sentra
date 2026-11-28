@@ -12,6 +12,7 @@ RUN mv /usr/bin/wget /usr/bin/wget.original && install -m755 /tmp/wget-curl /usr
 COPY tools /work/tools
 COPY analysis/font-and-capture-experiments/vendor/Selawik_Release.zip /tmp/selawik.zip
 RUN unzip -q /tmp/selawik.zip -d /tmp/selawik && mkdir -p /usr/local/share/fonts/sentra-layout && python tools/patch-metrics.py /tmp/selawik/selawk.ttf /usr/local/share/fonts/sentra-layout/sentra-layout.ttf --family 'Sentra Layout Sans' && rm -rf /tmp/selawik*
+COPY analysis/font-and-capture-experiments/vendor/Selawik-LICENSE.txt /usr/share/doc/sentra-layout/OFL.txt
 COPY images/windows-layout/fonts.conf /etc/fonts/conf.d/00-sentra-windows-layout.conf
 RUN fc-cache -f && dpkg-query -W > /opt/dpkg-manifest.txt && fc-list --format '%{family}\n' > /opt/font-families.txt
 COPY package.json package-lock.json ./

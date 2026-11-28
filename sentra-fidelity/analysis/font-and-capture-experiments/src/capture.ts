@@ -62,6 +62,7 @@ export async function run(options: RunOptions): Promise<string> {
  if(options.profileName) { if(!/^[a-z0-9-]+$/.test(options.profileName)) throw new Error('Invalid profile name'); profile=parseProfile(JSON.parse(await readFile(resolve(projectRoot,'profiles',options.profileName+'.json'),'utf8')) as unknown);if(process.env.SENTRA_FONT_FAMILIES)profile={...profile,fonts:JSON.parse(process.env.SENTRA_FONT_FAMILIES) as Record<string,string>}; }
  const executable=await chromeExecutable();
  const flags: string[]=[];
+ if(profile?.name==='windows-layout')flags.push('--system-font-family=Sentra Layout Sans');
  if(profile?.scrollbarStyle==='overlay') flags.push('--enable-features=OverlayScrollbar,FluentOverlayScrollbar');
  if(profile?.scrollbarStyle==='classic') flags.push('--disable-features=OverlayScrollbar,FluentOverlayScrollbar');
  if(options.experiment==='E5'||options.experiment==='E6'||options.experiment?.startsWith('E7')||(options.experiment?.startsWith('E8')&&profile?.targetOs==='macos')){const i=flags.findIndex(f=>f.startsWith('--enable-features='));if(i>=0)flags.splice(i,1);flags.push('--enable-features=OverlayScrollbar');}
@@ -144,7 +145,7 @@ export async function run(options: RunOptions): Promise<string> {
    } catch(error) { observations.push({probe:name,category:name.split('-')[0] as Category,value:null,boxes:[],screenshot:'',error:String(error)}); }
    finally { await page.close(); }
   }
-  let suiteRevision='unknown';try {suiteRevision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();}catch {/* Source archive without git metadata. */}
+  let suiteRevision=process.env.SENTRA_SOURCE_REVISION??'unknown';try {if(suiteRevision==='unknown')suiteRevision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();}catch {/* Source archive without git metadata. */}
   const result={schema:1,captureContract:'fidelity-v2-font-capture',commandLine,experimentalSettings:{workerShim:process.env.SENTRA_WORKER_IDENTITY_SHIM==='1',experiment:options.experiment,commands:options.commands,legacy:options.legacy,imageId:process.env.SENTRA_IMAGE_ID??null,fontconfig:process.env.FONTCONFIG_FILE??null},fontPreferences,fontProof,identityPreflight,identityTargets:deepControl?.records??[],id:basename(output),capturedAt:new Date().toISOString(),mode:profile?'profile':'real',hostOs:hostOs(),osRelease:release(),architecture:arch(),chromeVersion,chromeMajor,executable,headless:!options.headed,viewport,deviceScaleFactor,suiteHash,harnessHash,suiteRevision,profile,baselineSource,applied,limitations,observations};
   await writeFile(resolve(output,'run.json'),JSON.stringify(result,null,2)+'\n');
   await fontLayer?.write(output);
