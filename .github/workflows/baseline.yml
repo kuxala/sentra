@@ -1,0 +1,48 @@
+name: Sentra fidelity baselines
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'sentra-fidelity/**'
+      - '.github/workflows/baseline.yml'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            os: linux
+          - runner: windows-latest
+            os: windows
+          - runner: macos-latest
+            os: macos
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: sentra-fidelity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: sentra-fidelity/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chrome
+      - run: npm run typecheck
+      - run: npm run baseline
+      - run: npm run baseline -- --out runs/repeat-real
+      - run: npm run prove -- --repeat runs/repeat-real
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fidelity-${{ matrix.os }}
+          path: |
+            sentra-fidelity/baselines/
+            sentra-fidelity/runs/
+            sentra-fidelity/reports/
+          if-no-files-found: error
