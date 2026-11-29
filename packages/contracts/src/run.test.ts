@@ -1018,6 +1018,16 @@ describe("run contracts: local vision model (P2)", () => {
     assert.equal(RunConfigSchema.safeParse({ ...withoutVision, visionUrl: "http://10.0.0.5:8080" }).success, false);
   });
 
+  it("carries why vision is unavailable and defaults it to null", () => {
+    const config = clone(partialRun.config);
+    const { visionUrl: _visionUrl, visionUnavailableReason: _reason, ...withoutVision } = config;
+    assert.equal(RunConfigSchema.parse(withoutVision).visionUnavailableReason, null);
+    for (const reason of ["off", "not-installed", "unsupported-platform", "server-failed"]) {
+      assert.ok(RunConfigSchema.safeParse({ ...withoutVision, visionUnavailableReason: reason }).success, reason);
+    }
+    assert.equal(RunConfigSchema.safeParse({ ...withoutVision, visionUnavailableReason: "down" }).success, false);
+  });
+
   it("defaults the healed count to 0 for old metrics", () => {
     const metrics = metricsSample();
     assert.equal("healed" in metrics.executions, false);

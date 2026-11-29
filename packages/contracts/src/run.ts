@@ -484,6 +484,10 @@ export const VisionUrlSchema = z.url().refine(
 );
 export type VisionUrl = z.infer<typeof VisionUrlSchema>;
 
+/** Why the runner received no `visionUrl`: AI off, model not installed, unsupported platform, or server failed. */
+export const VisionUnavailableReasonSchema = z.enum(["off", "not-installed", "unsupported-platform", "server-failed"]);
+export type VisionUnavailableReason = z.infer<typeof VisionUnavailableReasonSchema>;
+
 /** Immutable configuration inside `run.json`. Field names for the run input match `RunInput`. */
 export const RunConfigSchema = z
   .object({
@@ -513,6 +517,8 @@ export const RunConfigSchema = z
     headed: z.boolean().optional(),
     /** Local vision server the runner may use for healing. Absent in old run folders: defaults to null. */
     visionUrl: VisionUrlSchema.nullable().default(null).optional(),
+    /** Why `visionUrl` is null. Absent in old run folders: defaults to null. */
+    visionUnavailableReason: VisionUnavailableReasonSchema.nullable().default(null).optional(),
   })
   .superRefine((config, ctx) => {
     if (new Set(config.engines).size !== config.engines.length) {
@@ -2208,6 +2214,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     limits: RunLimitsSchema.partial().optional(),
     /** Local vision server the runner may use for healing; null or absent means unavailable. */
     visionUrl: VisionUrlSchema.nullable().optional(),
+    /** Why there is no vision URL; null or absent when vision is available. */
+    visionUnavailableReason: VisionUnavailableReasonSchema.nullable().optional(),
     })
     .refine((request) => request.startCommand.includes("{port}") || request.declaresPortEnv === true, {
       message: "start command needs a {port} placeholder unless PORT-env support is declared",
