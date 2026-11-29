@@ -7,11 +7,13 @@ import { runCi } from "./commands/ci-run";
 import { runComment, runGate } from "./commands/comment-run";
 import { findRepoRoot, readCliConfig, runLocal } from "./commands/local-run";
 import type { LocalRunArgs } from "./commands/local-run";
+import { runModelCommand } from "./commands/model";
+import type { ModelCommand } from "./commands/model";
 import { runInitGithub } from "./init/init-github";
 import { PACKAGE_VERSION } from "./version";
 
 /**
- * The one `sentra` binary: local run, `ci`, `gate`, `init github`, `--version` and `--help`.
+ * The one `sentra` binary: local run, `ci`, `gate`, `model`, `init github`, `--version` and `--help`.
  *
  * The bundle (`scripts/bundle.mjs`) carries the dashboard, the qa-run-report skill and the runner's
  * repro helpers in `dist/`; `dist/assets` is `SENTRA_HOME`, so the report command finds the skill.
@@ -28,10 +30,13 @@ const ENV_CLOUD_URL: string | null = process.env["SENTRA_CLOUD_URL"] || null;
 const NO_CLOUD_URL_MESSAGE =
   "No Sentra Cloud address: set \"cloudUrl\" in sentra.config.json or the SENTRA_CLOUD_URL environment variable.";
 
-const USAGE = `usage: sentra [command] [options]
+export const USAGE = `usage: sentra [command] [options]
 
 Commands:
   (no command)   Test the app in this repository as the configured customer types.
+  model install  Download the vision model for this machine (about 2.1 GB).
+  model status   Show whether the vision model is installed, its size and its path.
+  model remove   Delete the downloaded vision model.
   ci             Run in GitHub Actions: pull_request, or issue_comment for @sentra commands.
   gate           Check an @sentra comment before checkout (issue_comment events).
   init github    Write .github/workflows/sentra.yml; pass --force to replace it.
@@ -43,28 +48,43 @@ Options of the local run:
   --once         Run once and exit; do not keep the dashboard open.
   --headed       Show the browser windows while the tests run.
   --no-open      Do not open the dashboard in the default browser.
+  --no-ai        Do not download or start the vision model (same as "localModel": "off").
   --recalibrate  Measure browser capacity again.`;
 
 const LOCAL_VALUE_FLAGS: readonly string[] = ["url"];
-const LOCAL_BOOLEAN_FLAGS: readonly string[] = ["once", "headed", "no-open", "recalibrate"];
+const LOCAL_BOOLEAN_FLAGS: readonly string[] = ["once", "headed", "no-open", "no-ai", "recalibrate"];
+
+const NO_AI_WITH_CI_MESSAGE =
+  "ci has no --no-ai; set \"ai\": { \"localModel\": \"off\" } in sentra.config.json instead.";
+
+const MODEL_TARGETS: readonly ModelCommand["kind"][] = ["install", "status", "remove"];
+
+function isModelTarget(word: string): word is ModelCommand["kind"] {
+  return MODEL_TARGETS.some((target) => target === word);
+}
 
 type Command =
-  | { kind: "local"; args: LocalRunArgs }
+  | { kind: "local"; args: LocalRunArgs; noAi: boolean }
   | { kind: "ci" }
   | { kind: "gate" }
+  | { kind: "model"; command: ModelCommand }
   | { kind: "init-github"; force: boolean }
   | { kind: "version" }
   | { kind: "help" };
 
 type ParseResult = { kind: "ok"; command: Command } | { kind: "error"; message: string };
 
-type ParseLocalResult = { kind: "ok"; args: LocalRunArgs } | { kind: "error"; message: string };
+type ParseLocalResult = { kind: "ok"; args: LocalRunArgs; noAi: boolean } | { kind: "error"; message: string };
 
 interface ParseLocalParams {
   argv: readonly string[];
 }
 
 interface ParseInitParams {
+  argv: readonly string[];
+}
+
+interface ParseModelParams {
   argv: readonly string[];
 }
 
@@ -164,6 +184,7 @@ function parseLocalArgs({ argv }: ParseLocalParams): ParseLocalResult {
       open: !flags.has("no-open"),
       recalibrate: flags.has("recalibrate"),
     },
+    noAi: flags.has("no-ai"),
   };
 }
 
@@ -179,13 +200,32 @@ function parseInitArgs({ argv }: ParseInitParams): ParseResult {
   return { kind: "ok", command: { kind: "init-github", force: rest.length > 0 } };
 }
 
+/** `model install`, `model status`, `model remove`: one target, no options. */
+function parseModelArgs({ argv }: ParseModelParams): ParseResult {
+  const [target = "", ...rest] = argv;
+  if (target === "") {
+    return { kind: "error", message: `model needs a target: ${MODEL_TARGETS.join(", ")}` };
+  }
+  if (!isModelTarget(target)) {
+    return { kind: "error", message: `unknown model command: ${target}` };
+  }
+  if (rest.length > 0) {
+    return { kind: "error", message: `model ${target} takes no arguments` };
+  }
+  return { kind: "ok", command: { kind: "model", command: { kind: target } } };
+}
+
 /** No dependency, the same `--name value` and `--name=value` forms as the runner's test command. */
-function parseInvocation({ argv }: { argv: readonly string[] }): ParseResult {
+export function parseInvocation({ argv }: { argv: readonly string[] }): ParseResult {
   const [first = ""] = argv;
   if (first === "") {
     return {
       kind: "ok",
-      command: { kind: "local", args: { url: null, once: false, headed: false, open: true, recalibrate: false } },
+      command: {
+        kind: "local",
+        args: { url: null, once: false, headed: false, open: true, recalibrate: false },
+        noAi: false,
+      },
     };
   }
   if (first === "--version") {
@@ -200,13 +240,19 @@ function parseInvocation({ argv }: { argv: readonly string[] }): ParseResult {
   }
   if (first.startsWith("--")) {
     const parsed = parseLocalArgs({ argv });
-    return parsed.kind === "ok" ? { kind: "ok", command: { kind: "local", args: parsed.args } } : parsed;
+    return parsed.kind === "ok" ? { kind: "ok", command: { kind: "local", args: parsed.args, noAi: parsed.noAi } } : parsed;
   }
   if (first === "ci" || first === "gate") {
+    if (argv.includes("--no-ai")) {
+      return { kind: "error", message: NO_AI_WITH_CI_MESSAGE };
+    }
     if (argv.length > 1) {
       return { kind: "error", message: `${first} takes no arguments` };
     }
     return { kind: "ok", command: { kind: first } };
+  }
+  if (first === "model") {
+    return parseModelArgs({ argv: argv.slice(1) });
   }
   if (first === "init") {
     return parseInitArgs({ argv: argv.slice(1) });
@@ -248,12 +294,17 @@ async function runCiCommand({ cwd, assetsDir }: { cwd: string; assetsDir: string
 
 async function runCommand({ command, cwd, assetsDir }: RunCommandParams): Promise<number> {
   switch (command.kind) {
-    case "local":
-      return runLocal({ cwd, args: command.args, assetsDir });
+    case "local": {
+      // `--no-ai` equals `ai.localModel: "off"`; the run wiring reads it from these args.
+      const args = { ...command.args, noAi: command.noAi };
+      return runLocal({ cwd, args, assetsDir });
+    }
     case "ci":
       return runCiCommand({ cwd, assetsDir });
     case "gate":
       return runGate({ env: process.env });
+    case "model":
+      return runModelCommand({ command: command.command });
     case "init-github": {
       const repoPath = findRepoRoot({ cwd }) ?? cwd;
       const result = runInitGithub({ repoPath, force: command.force });
@@ -282,12 +333,23 @@ async function main(): Promise<number> {
   return runCommand({ command: parsed.command, cwd: process.cwd(), assetsDir: resolveAssetsDir() });
 }
 
-main().then(
-  (code) => {
-    process.exitCode = code;
-  },
-  (error: unknown) => {
-    console.error(`[unexpected] ${error instanceof Error ? error.message : String(error)}`);
-    process.exitCode = 2;
-  },
-);
+/** `false` when a test imports this module: only the real entry point runs the command. */
+function isEntryPoint(): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) {
+    return false;
+  }
+  return toRealPath({ path: entry }) === toRealPath({ path: fileURLToPath(import.meta.url) });
+}
+
+if (isEntryPoint()) {
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error: unknown) => {
+      console.error(`[unexpected] ${error instanceof Error ? error.message : String(error)}`);
+      process.exitCode = 2;
+    },
+  );
+}
