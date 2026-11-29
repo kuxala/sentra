@@ -15,6 +15,7 @@ import {
   SourceManifestSchema,
   plannedPhases,
   FindingRowSchema,
+  HandStepSchema,
   NetworkSettingsSchema,
   ReproObservationSchema,
   ReproResultSchema,
@@ -31,6 +32,7 @@ import {
   StepLogEntrySchema,
   TriageResultSchema,
   VerifyResultSchema,
+  VisionUrlSchema,
   VisualIssueSchema,
 } from "./run.js";
 import type {
@@ -933,5 +935,98 @@ describe("run contracts: P4 handoff amendments", () => {
     assert.ok(RunnerRequestSchema.safeParse(request).success);
     assert.ok(RunnerRequestSchema.safeParse({ ...request, inRepro: true, escalation: { secondModelLabel: "m", secondClickPoint: null, expectationMetBy: "neither" } }).success);
     assert.ok(ConditionEventSchema.safeParse({ ...firedDelay, observedCounts: { clickCount: 2, requestCount: 2 } }).success);
+  });
+});
+
+describe("run contracts: local vision model (P2)", () => {
+  it("accepts a trimmed plain-English clickOn step with an optional expectation", () => {
+    const parsed = HandStepSchema.parse({ clickOn: "  Place order  " });
+    assert.deepEqual(parsed, { clickOn: "Place order" });
+    assert.ok(HandStepSchema.safeParse({ clickOn: "Place order", expect: "Order placed" }).success);
+    assert.ok(HandStepSchema.safeParse({ clickOn: "a".repeat(200) }).success);
+    assert.ok(HandStepSchema.safeParse({ clickOn: `  ${"a".repeat(200)}  ` }).success);
+  });
+
+  it("rejects an empty, too long or extra-key clickOn step", () => {
+    assert.equal(HandStepSchema.safeParse({ clickOn: "" }).success, false);
+    assert.equal(HandStepSchema.safeParse({ clickOn: "   " }).success, false);
+    assert.equal(HandStepSchema.safeParse({ clickOn: "a".repeat(201) }).success, false);
+    assert.equal(HandStepSchema.safeParse({ clickOn: "Place order", id: "submit" }).success, false);
+  });
+
+  it("keeps the existing hand steps unchanged", () => {
+    assert.ok(HandStepSchema.safeParse({ open: "/cart" }).success);
+    assert.ok(HandStepSchema.safeParse({ click: "submit", expect: "Order placed" }).success);
+    assert.ok(HandStepSchema.safeParse({ clickText: "Place order" }).success);
+    assert.ok(HandStepSchema.safeParse({ type: "email", text: "a@b.c" }).success);
+    assert.ok(HandStepSchema.safeParse({ press: "Enter" }).success);
+    assert.ok(HandStepSchema.safeParse({ expect: "Order placed" }).success);
+  });
+
+  it("records a healing decision on a step log entry", () => {
+    const healing = {
+      outcome: "healed", trigger: "click-failed", originalTarget: "submit", instruction: "Output the center point of the position corresponding to the following instruction: Submit",
+      clickPoint: { x: 720, y: 512 }, modelLabel: "UI-Venus-1.5-2B Q4_K_M", durationMs: 2400, note: null,
+    };
+    const parsed = StepLogEntrySchema.parse({ ...step, healing });
+    assert.deepEqual(parsed.healing, healing);
+    const foundNothing = StepLogEntrySchema.parse({
+      ...step, healing: { ...healing, outcome: "not-found", trigger: "click-on", clickPoint: null, note: "model returned [-1,-1]" },
+    });
+    assert.equal(foundNothing.healing?.outcome, "not-found");
+    assert.equal(foundNothing.healing?.clickPoint, null);
+  });
+
+  it("parses an old step log entry without healing", () => {
+    assert.equal("healing" in step, false);
+    const parsed = StepLogEntrySchema.parse(step);
+    assert.equal(parsed.healing, undefined);
+    assert.equal(StepLogEntrySchema.safeParse({ ...step, healing: { outcome: "healed" } }).success, false);
+  });
+
+  it("accepts only a loopback vision URL", () => {
+    const init = {
+      command: "run init", name: "demo", appUrl: "http://localhost:5173", repoPath: "/r", startCommand: "npm run dev -- --port {port}",
+      scope: { kind: "all" }, mode: "fix", agents: ["functional"],
+    };
+    assert.ok(RunnerRequestSchema.safeParse({ ...init, visionUrl: "http://127.0.0.1:8080" }).success);
+    assert.ok(RunnerRequestSchema.safeParse({ ...init, visionUrl: "http://localhost:8080/" }).success);
+    assert.ok(RunnerRequestSchema.safeParse({ ...init, visionUrl: null }).success);
+    assert.ok(RunnerRequestSchema.safeParse(init).success);
+
+    for (const visionUrl of [
+      "http://10.0.0.5:8080",
+      "http://192.168.1.2:8080",
+      "http://localhost.example.com:8080",
+      "https://127.0.0.1:8080",
+      "http://127.0.0.1",
+      "http://127.0.0.1:8080/chat/completions",
+    ]) {
+      assert.equal(RunnerRequestSchema.safeParse({ ...init, visionUrl }).success, false, visionUrl);
+      assert.equal(VisionUrlSchema.safeParse(visionUrl).success, false, visionUrl);
+    }
+    assert.equal(VisionUrlSchema.safeParse("ftp://127.0.0.1:8080").success, false);
+  });
+
+  it("defaults visionUrl to null in a run config written by an older run", () => {
+    const config = clone(partialRun.config);
+    assert.equal(config.visionUrl, undefined);
+    const { visionUrl: _visionUrl, ...withoutVision } = config;
+    assert.ok(RunConfigSchema.safeParse(withoutVision).success);
+    assert.equal(RunConfigSchema.parse(withoutVision).visionUrl, null);
+    assert.ok(RunConfigSchema.safeParse({ ...withoutVision, visionUrl: "http://127.0.0.1:8080" }).success);
+    assert.equal(RunConfigSchema.safeParse({ ...withoutVision, visionUrl: "http://10.0.0.5:8080" }).success, false);
+  });
+
+  it("defaults the healed count to 0 for old metrics", () => {
+    const metrics = metricsSample();
+    assert.equal("healed" in metrics.executions, false);
+    const parsed = RunMetricsSchema.parse(metrics);
+    assert.equal(parsed.executions.healed, 0);
+    assert.equal(parsed.breakdown[0]?.healed, 0);
+
+    const healed = { ...metrics, executions: { ...metrics.executions, healed: 2 }, breakdown: metrics.breakdown.map((row) => ({ ...row, healed: 2 })) };
+    assert.equal(RunMetricsSchema.parse(healed).executions.healed, 2);
+    assert.equal(RunMetricsSchema.safeParse({ ...metrics, executions: { ...metrics.executions, healed: -1 } }).success, false);
   });
 });
