@@ -54,7 +54,8 @@ jobs:
       # npm pack needs the destination folder to exist.
       - name: Prepare the pack folder
         shell: node {0}
-        run: require('node:fs').mkdirSync('ci-pack', { recursive: true });
+        run: |
+          require('node:fs').mkdirSync('ci-pack', { recursive: true });
       - run: npm pack -w @sentra/cli --pack-destination ci-pack
       # `shell: node {0}` keeps the smoke steps identical on both OSes.
       - name: Smoke the bundle (--version)
