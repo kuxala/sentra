@@ -258,7 +258,7 @@ def build_html(run_dir: Path) -> str:
 
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>GUI Grounding Eval v2</title><style>{STYLE}</style></head><body>
 <section class="page">
-  <div class="kicker">AI Training Lab · GUI grounding eval v2 · MilitarySpend · {len(cases)} frozen cases · 2026-11-27</div>
+  <div class="kicker">AI Training Lab · GUI grounding eval v2 · internal test app · {len(cases)} frozen cases · 2026-11-27</div>
   <h1>Can a self-hosted GUI model match Claude at finding what to click?</h1>
   <p class="lede">Each system gets one instruction per screen and must pick the element to click. Claude and fuzzy matching read the page's
   accessibility snapshot; the UI-Venus and Qwen models read only the screenshot and answer with a click point. A click counts when it lands on the

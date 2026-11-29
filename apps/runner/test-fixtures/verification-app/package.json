@@ -2,7 +2,7 @@
   "name": "sentra-verification-fixture",
   "version": "1.0.0",
   "private": true,
-  "description": "Controlled, dependency-free fixture app for Sentra P11 integration (one visible defect, one passing flow, shared-file dependency). Never MilitarySpend evidence.",
+  "description": "Controlled, dependency-free fixture app for Sentra P11 integration (one visible defect, one passing flow, shared-file dependency). Never the target app evidence.",
   "type": "module",
   "scripts": {
     "start": "node server.mjs"

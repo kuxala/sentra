@@ -1598,7 +1598,7 @@ Real P0 tiers (preliminary, tiny fixture workload, one machine, one run per tier
     "runId": "2026-11-28-demo",
     "name": "demo",
     "appUrl": "http://localhost:5173",
-    "repoPath": "/Users/dev/militaryspend",
+    "repoPath": "/Users/dev/example-shop",
     "startCommand": "npm run dev -- --port {port}",
     "portBinding": {
       "kind": "placeholder"
@@ -1702,7 +1702,7 @@ Real P0 tiers (preliminary, tiny fixture workload, one machine, one run per tier
 Request, discriminated by `command`:
 
 ```json
-{ "command": "run init", "name": "demo", "appUrl": "http://localhost:5173", "repoPath": "/Users/dev/militaryspend",
+{ "command": "run init", "name": "demo", "appUrl": "http://localhost:5173", "repoPath": "/Users/dev/example-shop",
   "startCommand": "npm run dev -- --port {port}", "scope": { "kind": "all" }, "mode": "fix",
   "agents": ["functional", "chaos", "visual"], "requestedBrowserSlots": 10 }
 ```

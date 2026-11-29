@@ -1,6 +1,6 @@
 # Verification fixture app (P11 Slice A)
 
-Controlled, dependency-free Node app for manual Sentra integration. Never MilitarySpend evidence; its results never enter real-demo counts. No external network, no database; same-origin only; state is in memory.
+Controlled, dependency-free Node app for manual Sentra integration. Never the target app evidence; its results never enter real-demo counts. No external network, no database; same-origin only; state is in memory.
 
 Status: server, identity, payload, API and patch arithmetic were smoke-tested with curl and Node. The page itself has **not** been driven in a browser yet (P11 does that).
 
