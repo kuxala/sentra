@@ -471,7 +471,8 @@ async function runDownload({ artifact, rootDir, onProgress, log = () => {}, deps
   });
 
   try {
-    await pipeline(Readable.fromWeb(body), counter, createWriteStream(partialPath, { flags: from > 0 ? "a" : "w" }));
+    // lib.dom's ReadableStream and @types/node's differ at the type level only; fetch's body is the same stream.
+    await pipeline(Readable.fromWeb(body as unknown as Parameters<typeof Readable.fromWeb>[0]), counter, createWriteStream(partialPath, { flags: from > 0 ? "a" : "w" }));
   } catch (error) {
     return fail({
       code: "network",
