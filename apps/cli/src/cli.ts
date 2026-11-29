@@ -23,8 +23,10 @@ const DEV_ASSETS_FOLDER = "sentra-dev-assets";
 const DASHBOARD_FOLDER = "dashboard";
 const DEV_DASHBOARD = join("apps", "main-fe", "dist");
 
-/** Open item 5: placeholder cloud address; `SENTRA_CLOUD_URL` overrides it, `config.cloudUrl` wins. */
-export const DEFAULT_CLOUD_URL = process.env["SENTRA_CLOUD_URL"] ?? "https://cloud.sentra.dev";
+/** Open item 5: no hosted cloud yet, so there is no built-in address. `config.cloudUrl` wins over `SENTRA_CLOUD_URL`. */
+const ENV_CLOUD_URL: string | null = process.env["SENTRA_CLOUD_URL"] || null;
+const NO_CLOUD_URL_MESSAGE =
+  "No Sentra Cloud address: set \"cloudUrl\" in sentra.config.json or the SENTRA_CLOUD_URL environment variable.";
 
 const USAGE = `usage: sentra [command] [options]
 
@@ -216,24 +218,29 @@ function parseInvocation({ argv }: { argv: readonly string[] }): ParseResult {
 // Commands
 // ---------------------------------------------------------------------------
 
-/** `config.cloudUrl`, then `SENTRA_CLOUD_URL`, then the placeholder (see `DEFAULT_CLOUD_URL`). */
-function cloudUrlFor({ cwd }: { cwd: string }): string {
+/** `config.cloudUrl`, then `SENTRA_CLOUD_URL`; null when neither is set. */
+function cloudUrlFor({ cwd }: { cwd: string }): string | null {
   const repoRoot = findRepoRoot({ cwd });
   if (repoRoot === null) {
-    return DEFAULT_CLOUD_URL;
+    return ENV_CLOUD_URL;
   }
   const config = readCliConfig({ repoPath: repoRoot });
-  return config.kind === "ok" ? (config.config.cloudUrl ?? DEFAULT_CLOUD_URL) : DEFAULT_CLOUD_URL;
+  return config.kind === "ok" ? (config.config.cloudUrl ?? ENV_CLOUD_URL) : ENV_CLOUD_URL;
 }
 
 /** `ci` is the workflow entry point for both events: a pull request push and an @sentra comment. */
 async function runCiCommand({ cwd, assetsDir }: { cwd: string; assetsDir: string }): Promise<number> {
   const eventName = process.env["GITHUB_EVENT_NAME"] ?? "";
-  if (eventName === "pull_request") {
-    return runCi({ cwd, cloudUrl: cloudUrlFor({ cwd }), assetsDir });
+  const cloudUrl = cloudUrlFor({ cwd });
+  if (cloudUrl === null && (eventName === "pull_request" || eventName === "issue_comment")) {
+    console.error(NO_CLOUD_URL_MESSAGE);
+    return 2;
   }
-  if (eventName === "issue_comment") {
-    return runComment({ cwd, cloudUrl: cloudUrlFor({ cwd }), assetsDir });
+  if (cloudUrl !== null && eventName === "pull_request") {
+    return runCi({ cwd, cloudUrl, assetsDir });
+  }
+  if (cloudUrl !== null && eventName === "issue_comment") {
+    return runComment({ cwd, cloudUrl, assetsDir });
   }
   console.error("ci handles pull_request and issue_comment events");
   return 2;

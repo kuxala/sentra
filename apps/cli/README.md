@@ -38,7 +38,7 @@ Optional, at the repository root. Every field has a default, so the file is only
   "testsDir": "sentra-tests",
   "ai": { "mode": "auto", "maxAuthoredTests": 8 },
   "failOnProblems": false,
-  "cloudUrl": "https://cloud.sentra.dev"
+  "cloudUrl": "https://your-sentra-cloud.example.com"
 }
 ```
 
@@ -54,7 +54,7 @@ Optional, at the repository root. Every field has a default, so the file is only
 | `ai.mode` | `"auto"` | `"auto"` uses the free QA AI in CI; `"off"` turns it off. Local runs have no AI in this version. |
 | `ai.maxAuthoredTests` | `8` | Upper bound on AI-authored checks per CI run. |
 | `failOnProblems` | `false` | `true` makes a problem fail the run and the pull request check with exit code 1. |
-| `cloudUrl` | absent | Sentra Cloud address for `ci` and comment commands. Falls back to `SENTRA_CLOUD_URL`, then the built-in default. |
+| `cloudUrl` | absent | Sentra Cloud address for `ci` and comment commands. Falls back to `SENTRA_CLOUD_URL`. Required for `ci` and comment commands; there is no built-in default yet. |
 
 `url` is for an app that is already running; otherwise Sentra detects and starts one app. One app per repository in this version.
 
