@@ -171,6 +171,36 @@ describe("startLocalVisionServer", () => {
     assert.ok(Date.now() - startedAt < 5_000);
   });
 
+  it("stops on Ctrl-C without re-raising it when the host CLI handles the signal", { skip: POSIX_ONLY }, async () => {
+    const binaryPath = writeFakeBinary({ script: HEALTHY_SERVER_SCRIPT });
+    const server = readyServer({ result: await startLocalVisionServer(startOptions({ binaryPath })) });
+    const selfSignals: (string | number | undefined)[] = [];
+    const realKill = process.kill.bind(process);
+    process.kill = (pid: number, signal?: string | number): true => {
+      if (pid === process.pid) {
+        selfSignals.push(signal);
+        return true;
+      }
+      return realKill(pid, signal);
+    };
+    // Like the CLI's `waitForStopSignal`: the host listener removes itself as soon as it runs.
+    const hostListener = (): void => {
+      process.off("SIGINT", hostListener);
+    };
+    process.on("SIGINT", hostListener);
+    try {
+      process.emit("SIGINT", "SIGINT");
+      await server.stop();
+      await new Promise((resolve) => setImmediate(resolve));
+    } finally {
+      process.kill = realKill;
+      process.off("SIGINT", hostListener);
+    }
+
+    assert.ok(server.process.exitCode !== null || server.process.signalCode !== null, "the server process is still running");
+    assert.deepEqual(selfSignals, []);
+  });
+
   it("returns unavailable when health never comes up, and does not leak the process", { skip: POSIX_ONLY }, async () => {
     const markerDirectory = mkdtempSync(join(tmpdir(), "sentra-local-vision-server-"));
     tempDirectories.push(markerDirectory);

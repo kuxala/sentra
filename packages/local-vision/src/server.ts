@@ -455,8 +455,8 @@ async function stopServer({ url, child, options, detachHooks }: StopServerOption
 
 /**
  * A crashed CLI must not leak a server. `exit` force-kills synchronously; Ctrl-C first tries the
- * graceful stop, then lets the default signal disposition end the process once the host CLI has
- * had its listeners run.
+ * graceful stop, then lets the default signal disposition end the process, unless the host CLI has
+ * its own listener for that signal (then the host owns the shutdown).
  */
 function installServerHooks({
   server,
@@ -486,9 +486,12 @@ function installServerHooks({
   }
 
   function handleSignal(signal: NodeJS.Signals): void {
+    // Counted now, before the host's own listener runs (and possibly removes itself): when the host
+    // handles the signal it owns the shutdown, so re-raising would cut its cleanup short.
+    const hostHandlesSignal = process.listenerCount(signal) > 1;
     void stop().finally(() => {
       detach();
-      if (process.listenerCount(signal) === 0) {
+      if (!hostHandlesSignal && process.listenerCount(signal) === 0) {
         process.kill(process.pid, signal);
       }
     });
