@@ -1,10 +1,59 @@
-import type { Agent, TablePhase, VerifyResult } from "@sentra/contracts";
+import type { Agent, Point, TablePhase, VerifyResult } from "@sentra/contracts";
 import { absoluteEvidencePath } from "./read-run";
 import type { ArtifactRead, ReadProblem } from "./read-run";
 import { countExecutions, runnerLabelFor } from "./summary";
 import type { ConfirmedBug, ExecutionOutcome, RunSummary } from "./summary";
 
 /** Chat tables. Exact column names come from the PRD "Progress in the chat" section. */
+
+/**
+ * A step the vision model clicked on the agent's behalf (`healing.outcome === "healed"`).
+ * A healed step is a pass with a warning, never a failure, so counts show it beside passed.
+ */
+export interface HealedStepView {
+  executionKey: string | null;
+  stepIndex: number;
+  originalTarget: string;
+  clickPoint: Point | null;
+  /** Run-folder-relative path of the screenshot already captured for the step. */
+  screenshotPath: string | null;
+}
+
+/**
+ * Healing only affects initial test executions: repro and verification replays must not inflate the
+ * initial counts (same rule as `RunMetricsSchema`). Old run folders have no `healing` field.
+ */
+export function healedSteps({ summary }: { summary: RunSummary }): HealedStepView[] {
+  const steps = summary.model.steps.status === "ok" ? summary.model.steps.value : [];
+  return steps
+    .filter((step) => step.healing?.outcome === "healed" && step.purpose === "test" && !step.inRepro)
+    .map((step) => ({
+      executionKey: step.executionKey,
+      stepIndex: step.stepIndex,
+      originalTarget: step.healing?.originalTarget ?? "",
+      clickPoint: step.healing?.clickPoint ?? null,
+      screenshotPath: step.screenshot.status === "captured" ? step.screenshot.path : null,
+    }));
+}
+
+/** Passed executions that needed at least one healed step (the contract's `healed` count). */
+export function healedPassedKeys({ summary }: { summary: RunSummary }): Set<string> {
+  const passed = new Set(summary.executions.filter((execution) => execution.status === "PASS").map((execution) => execution.executionKey));
+  return new Set(
+    healedSteps({ summary })
+      .map((step) => step.executionKey)
+      .filter((key): key is string => key !== null && passed.has(key)),
+  );
+}
+
+function healedPassedCount({ healedKeys, executions }: { healedKeys: ReadonlySet<string>; executions: readonly ExecutionOutcome[] }): number {
+  return executions.filter((execution) => healedKeys.has(execution.executionKey)).length;
+}
+
+/** `2 passed (1 healed)` when healing happened; plain `2 passed` otherwise. */
+function passedText({ passed, healed }: { passed: number; healed: number }): string {
+  return healed === 0 ? `${passed} passed` : `${passed} passed (${healed} healed)`;
+}
 
 export interface RenderTableParams {
   summary: RunSummary;
@@ -82,14 +131,19 @@ function testTable({ summary }: { summary: RunSummary }): string {
     group.executions.push(execution);
     groups.set(id, group);
   }
+  const healedKeys = healedPassedKeys({ summary });
   const rows = [...groups.values()].map((group) => {
     const counts = countExecutions({ executions: group.executions });
     const first = group.executions[0];
     const runner = first === undefined ? "" : runnerLabelFor({ summary, agentExecution: first }).displayText;
-    return [group.key.agent, group.key.engine, group.key.profileId, runner, String(counts.run), String(counts.passed), String(counts.failed), String(counts.blocked), String(counts.skipped)];
+    // Healed is a suffix on the Passed cell, not a new column: the PRD fixes this table's columns.
+    const groupHealed = healedPassedCount({ healedKeys, executions: group.executions });
+    const passed = groupHealed === 0 ? String(counts.passed) : `${counts.passed} (${groupHealed} healed)`;
+    return [group.key.agent, group.key.engine, group.key.profileId, runner, String(counts.run), passed, String(counts.failed), String(counts.blocked), String(counts.skipped)];
   });
   const total = countExecutions({ executions: summary.executions });
-  rows.push(["Total", "", "", "", String(total.run), String(total.passed), String(total.failed), String(total.blocked), String(total.skipped)]);
+  const healed = healedPassedCount({ healedKeys, executions: summary.executions });
+  rows.push(["Total", "", "", "", String(total.run), healed === 0 ? String(total.passed) : `${total.passed} (${healed} healed)`, String(total.failed), String(total.blocked), String(total.skipped)]);
   return markdownTable({
     headers: ["Agent", "Engine", "Profile", "Runner", "Executions run", "Passed", "Failed", "Blocked", "Skipped"],
     rows,
@@ -219,6 +273,20 @@ function untriagedFailures({ summary, failed }: { summary: RunSummary; failed: n
   return failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok";
 }
 
+/** Chat-level warning naming each healed step; null when nothing was healed. */
+function healedNote({ summary }: { summary: RunSummary }): string | null {
+  const steps = healedSteps({ summary });
+  if (steps.length === 0) {
+    return null;
+  }
+  const items = steps.map((step) => {
+    const where = step.executionKey ?? `step ${step.stepIndex}`;
+    const point = step.clickPoint === null ? "" : `, clicked at ${step.clickPoint.x},${step.clickPoint.y}`;
+    return `${where}: "${step.originalTarget}" not found${point}`;
+  });
+  return `Healed by vision (passed with a warning): ${items.join("; ")}. Update your tests.`;
+}
+
 function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { summary: RunSummary }): string {
   const parts: string[] = [];
   const terminal = summary.terminal;
@@ -226,7 +294,10 @@ function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { sum
     parts.push(`Run ${terminal.state}: ${terminal.reason ?? "no reason recorded"}. Partial results.`);
   }
   const totals = countExecutions({ executions: summary.executions });
-  const totalsLine = `Scenario executions: ${totals.planned} planned, ${totals.run} run, ${totals.passed} passed, ${totals.failed} failed, ${totals.blocked} blocked, ${totals.skipped} skipped.`;
+  const healedKeys = healedPassedKeys({ summary });
+  const healedPassed = healedPassedCount({ healedKeys, executions: summary.executions });
+  const totalsLine = `Scenario executions: ${totals.planned} planned, ${totals.run} run, ${passedText({ passed: totals.passed, healed: healedPassed })}, ${totals.failed} failed, ${totals.blocked} blocked, ${totals.skipped} skipped.`;
+  const healedLine = healedNote({ summary });
   if (summary.confirmed.length === 0) {
     parts.push(untriagedFailures({ summary, failed: totals.failed }) ? `${totals.failed} failed check(s) (not triaged: report-only run). ${totalsLine}` : `No confirmed bugs. ${totalsLine}`);
     if (summary.flaky.length + summary.inconclusive.length > 0) {
@@ -240,6 +311,10 @@ function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { sum
       }),
     );
     parts.push(totalsLine);
+  }
+  // Healing is never hidden: a run is not "no problems" when the model had to click for the test.
+  if (healedLine !== null) {
+    parts.push(healedLine);
   }
   if (reportPath !== undefined) {
     parts.push(`Report: ${reportPath}`);
