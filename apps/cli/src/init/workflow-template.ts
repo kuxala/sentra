@@ -108,7 +108,12 @@ jobs:
         with:
           node-version: '22'
           cache: ${cacheFor(packageManager)}
-${corepackStep(packageManager)}${installStep(packageManager)}      - name: Run Sentra
+${corepackStep(packageManager)}${installStep(packageManager)}      - name: Install replay and report encoders
+        if: ${CHECKED_OUT_CONDITION}
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg webp
+      - name: Run Sentra
         if: ${CHECKED_OUT_CONDITION}
         env:
           GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
