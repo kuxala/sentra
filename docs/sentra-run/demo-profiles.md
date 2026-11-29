@@ -58,7 +58,7 @@ The same profile revision, engine and fault trigger are used for triage, both de
 
 `plan.json` separates logical scenario id from unique execution key (scenario + engine + profile revision). Each planned initial execution yields one findings row and screenshot key, e.g. `FN-01-DB` versus `FN-01-SC`. Metrics count executions, with distinct scenario/profile/engine counts separately; repeat evidence never inflates initial counts. Confirmed defects deduplicate across profile variants while retaining every affected execution reference. Coverage counts distinct routes and explicit executed combinations, never an implied full matrix.
 
-The report states desktop/mobile web under simulated conditions, lists actual engines/profiles, requested and peak concurrency, independently measured process/context counts, settings and exclusions. It does not claim actual Windows/Linux/Android/iOS or iPhone Safari coverage. Controlled fault-injection results and capacity measurements are separate from real target-app bug counts.
+The report states desktop/mobile web under simulated conditions, lists actual engines/profiles, requested and peak concurrency, independently measured process/context counts, settings and exclusions. It does not claim actual Windows/Linux/Android/iOS or iPhone Safari coverage. Controlled fault-injection results and capacity measurements are separate from real MilitarySpend bug counts.
 
 ## Ownership and rollout
 

@@ -5,17 +5,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runCi } from "./commands/ci-run";
 import { runComment, runGate } from "./commands/comment-run";
-import { parseInvocation } from "./cli-args";
-import type { Command } from "./cli-args";
 import { findRepoRoot, readCliConfig, runLocal } from "./commands/local-run";
-import { resolveSkillSources, runInitClaude } from "./init/init-claude";
+import type { LocalRunArgs } from "./commands/local-run";
 import { runInitGithub } from "./init/init-github";
-import { runRunner } from "./runner/runner-passthrough";
 import { PACKAGE_VERSION } from "./version";
 
 /**
- * The one `sentra` binary: local run, `ci`, `gate`, `init github`, `init claude`, `runner`,
- * `--version` and `--help`.
+ * The one `sentra` binary: local run, `ci`, `gate`, `init github`, `--version` and `--help`.
  *
  * The bundle (`scripts/bundle.mjs`) carries the dashboard, the qa-run-report skill and the runner's
  * repro helpers in `dist/`; `dist/assets` is `SENTRA_HOME`, so the report command finds the skill.
@@ -39,10 +35,6 @@ Commands:
   ci             Run in GitHub Actions: pull_request, or issue_comment for @sentra commands.
   gate           Check an @sentra comment before checkout (issue_comment events).
   init github    Write .github/workflows/sentra.yml; pass --force to replace it.
-  init claude    Write the /sentra Claude Code skill to .claude/skills/sentra; pass --force to replace it.
-  runner <command words> [--key value ...] [--json <object|@file|->]
-                 Run a verification-runner command (daemon start, run init, map, table, ...);
-                 \`sentra runner --help\` lists them. Used by the /sentra skill.
   --version      Print the version.
   --help         Print this help.
 
@@ -52,6 +44,29 @@ Options of the local run:
   --headed       Show the browser windows while the tests run.
   --no-open      Do not open the dashboard in the default browser.
   --recalibrate  Measure browser capacity again.`;
+
+const LOCAL_VALUE_FLAGS: readonly string[] = ["url"];
+const LOCAL_BOOLEAN_FLAGS: readonly string[] = ["once", "headed", "no-open", "recalibrate"];
+
+type Command =
+  | { kind: "local"; args: LocalRunArgs }
+  | { kind: "ci" }
+  | { kind: "gate" }
+  | { kind: "init-github"; force: boolean }
+  | { kind: "version" }
+  | { kind: "help" };
+
+type ParseResult = { kind: "ok"; command: Command } | { kind: "error"; message: string };
+
+type ParseLocalResult = { kind: "ok"; args: LocalRunArgs } | { kind: "error"; message: string };
+
+interface ParseLocalParams {
+  argv: readonly string[];
+}
+
+interface ParseInitParams {
+  argv: readonly string[];
+}
 
 interface RunCommandParams {
   command: Command;
@@ -116,6 +131,90 @@ function resolveAssetsDir(): string {
 }
 
 // ---------------------------------------------------------------------------
+// argv
+// ---------------------------------------------------------------------------
+
+function parseLocalArgs({ argv }: ParseLocalParams): ParseLocalResult {
+  const flags = new Map<string, string>();
+  for (let index = 0; index < argv.length; index += 1) {
+    const word = argv[index] ?? "";
+    if (!word.startsWith("--")) {
+      return { kind: "error", message: `unknown argument: ${word}` };
+    }
+    const [name = "", inlineValue] = word.slice(2).split("=", 2) as [string, string | undefined];
+    if (LOCAL_BOOLEAN_FLAGS.includes(name) && inlineValue === undefined) {
+      flags.set(name, "true");
+      continue;
+    }
+    if (!LOCAL_VALUE_FLAGS.includes(name)) {
+      return { kind: "error", message: `unknown option: --${name}` };
+    }
+    const value = inlineValue ?? argv[(index += 1)];
+    if (value === undefined) {
+      return { kind: "error", message: `--${name} needs a value` };
+    }
+    flags.set(name, value);
+  }
+  return {
+    kind: "ok",
+    args: {
+      url: flags.get("url") ?? null,
+      once: flags.has("once"),
+      headed: flags.has("headed"),
+      open: !flags.has("no-open"),
+      recalibrate: flags.has("recalibrate"),
+    },
+  };
+}
+
+function parseInitArgs({ argv }: ParseInitParams): ParseResult {
+  if (argv[0] !== "github") {
+    return { kind: "error", message: "init needs the `github` target" };
+  }
+  const rest = argv.slice(1);
+  const unknown = rest.filter((word) => word !== "--force");
+  if (unknown.length > 0) {
+    return { kind: "error", message: `unknown option for init github: ${unknown.join(", ")}` };
+  }
+  return { kind: "ok", command: { kind: "init-github", force: rest.length > 0 } };
+}
+
+/** No dependency, the same `--name value` and `--name=value` forms as the runner's test command. */
+function parseInvocation({ argv }: { argv: readonly string[] }): ParseResult {
+  const [first = ""] = argv;
+  if (first === "") {
+    return {
+      kind: "ok",
+      command: { kind: "local", args: { url: null, once: false, headed: false, open: true, recalibrate: false } },
+    };
+  }
+  if (first === "--version") {
+    return argv.length === 1
+      ? { kind: "ok", command: { kind: "version" } }
+      : { kind: "error", message: "--version takes no arguments" };
+  }
+  if (first === "--help") {
+    return argv.length === 1
+      ? { kind: "ok", command: { kind: "help" } }
+      : { kind: "error", message: "--help takes no arguments" };
+  }
+  if (first.startsWith("--")) {
+    const parsed = parseLocalArgs({ argv });
+    return parsed.kind === "ok" ? { kind: "ok", command: { kind: "local", args: parsed.args } } : parsed;
+  }
+  if (first === "ci" || first === "gate") {
+    if (argv.length > 1) {
+      return { kind: "error", message: `${first} takes no arguments` };
+    }
+    return { kind: "ok", command: { kind: first } };
+  }
+  if (first === "init") {
+    return parseInitArgs({ argv: argv.slice(1) });
+  }
+  return { kind: "error", message: `unknown command: ${first}` };
+}
+
+// ---------------------------------------------------------------------------
 // Commands
 // ---------------------------------------------------------------------------
 
@@ -155,17 +254,6 @@ async function runCommand({ command, cwd, assetsDir }: RunCommandParams): Promis
       return runCiCommand({ cwd, assetsDir });
     case "gate":
       return runGate({ env: process.env });
-    case "init-claude": {
-      const repoPath = findRepoRoot({ cwd }) ?? cwd;
-      const result = runInitClaude({ repoPath, force: command.force, sources: resolveSkillSources({ assetsDir }) });
-      if (result.kind === "failed") {
-        console.error(result.reason);
-        return 2;
-      }
-      return 0;
-    }
-    case "runner":
-      return runRunner({ args: command.args });
     case "init-github": {
       const repoPath = findRepoRoot({ cwd }) ?? cwd;
       const result = runInitGithub({ repoPath, force: command.force });

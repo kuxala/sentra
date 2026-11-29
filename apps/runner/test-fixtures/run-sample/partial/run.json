@@ -3,7 +3,7 @@
     "runId": "2026-11-28-partial",
     "name": "partial",
     "appUrl": "http://localhost:5173",
-    "repoPath": "/Users/dev/example-shop",
+    "repoPath": "/Users/dev/militaryspend",
     "startCommand": "npm run dev -- --port {port}",
     "portBinding": {
       "kind": "placeholder"

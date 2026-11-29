@@ -87,7 +87,7 @@ Impatient-user behaviours (V, fixture with 800 ms server hold and no duplicate g
 
 ## Item 5 — Disposable worktree, strict port, dependencies (V)
 
-Target: `.ai/PROJECT.md` does not locate the target app, so this repo's `apps/main-fe` at HEAD `61b43edc7589f78ca7716d8a1c2ffaec94b1c7d2` was used as the stand-in app. the target app itself was **not** tested (see contradictions).
+Target: `.ai/PROJECT.md` does not locate MilitarySpend, so this repo's `apps/main-fe` at HEAD `61b43edc7589f78ca7716d8a1c2ffaec94b1c7d2` was used as the stand-in app. MilitarySpend itself was **not** tested (see contradictions).
 
 Commands: `git worktree add --detach <scratch>/wt 61b43ed…` → `git -C wt status --porcelain` empty. Start from `apps/main-fe`: `node ../../node_modules/vite/bin/vite.js --port <P> --strictPort --host 127.0.0.1` (Vite 8.4.0). `<P>` from binding port 0 and closing it (small race window; P2 should retry on collision, not auto-switch).
 
@@ -172,12 +172,12 @@ Missing measurements imply one browser slot; neither `validated` nor `effective`
 ## Open / contradictions (reported, not reinterpreted)
 
 1. **Per-context vs per-page transport control.** `.ai/architecture/README.md`, `index.md` and `demo-profiles.md` assume per-context bandwidth/latency; the only working mechanism is per CDP page target (not inherited by new pages/popups). P2 must enforce one page per context or block popups; P1 profile `scope` should say `page`.
-2. **`{port}` / `PORT` start-command rule.** The locked decision says the start command takes the port from `{port}` or `PORT`. Vite (the only app tried) ignores `PORT` (no reference found by grep, not executed) and `main-fe` pins 5180; a `PORT`-only command would hit the developer's port. Needs `--port {port} --strictPort` for Vite; the target app's actual start command/framework is unknown.
-3. **Target app not located.** `.ai/PROJECT.md` does not give its path; item 5 used `apps/main-fe` as a stand-in. Dependency/identity findings are indicative, not proof for the target app.
+2. **`{port}` / `PORT` start-command rule.** The locked decision says the start command takes the port from `{port}` or `PORT`. Vite (the only app tried) ignores `PORT` (no reference found by grep, not executed) and `main-fe` pins 5180; a `PORT`-only command would hit the developer's port. Needs `--port {port} --strictPort` for Vite; MilitarySpend's actual start command/framework is unknown.
+3. **MilitarySpend not located.** `.ai/PROJECT.md` does not give its path; item 5 used `apps/main-fe` as a stand-in. Dependency/identity findings are indicative, not proof for MilitarySpend.
 4. **"Safely link compatible dependencies"** — whole-directory `node_modules` symlinks are unsafe for npm workspaces (see item 5); P8 must use the per-entry plus worktree-local `@sentra` link, or reject workspace targets. Also Vite 8 refuses a second dev server in the **same** project directory even on a different port (different worktrees are fine).
 5. **Cache policy** — shaping is bypassed by the HTTP cache; plan says "explicit repeatable cache policy", which is now `setCacheDisabled` + no-store + SW block; real apps with SW or cache-dependent behavior change under it.
 6. **Capacity tier 50 untested** by the pre-declared admission rule, not by failure. No claim for 50. Observed 20 passed only for the tiny fixture workload.
-7. **Not verified (?):** `emulateNetworkConditionsByRule`; popup shaping workaround; WebKit/Firefox anything; full-chromium (`channel:'chromium'`) capacity; screenshots of a heavy app; repeatability across runs (single run per tier); the target app.
+7. **Not verified (?):** `emulateNetworkConditionsByRule`; popup shaping workaround; WebKit/Firefox anything; full-chromium (`channel:'chromium'`) capacity; screenshots of a heavy app; repeatability across runs (single run per tier); MilitarySpend.
 
 ## Recommended pins for P2
 

@@ -121,24 +121,6 @@ A comment Sentra cannot understand gets the list of commands and nothing runs.
 
 Only the repository's owners, members and collaborators can start Sentra. A comment from anyone else gets a short note and nothing runs. Replies come from `github-actions[bot]`; GitHub does not suggest `@sentra` while typing in this version. Pull requests from forks are skipped.
 
-## Use with Claude Code: `/sentra`
-
-```bash
-npx sentra-qa init claude
-```
-
-This writes the `/sentra` skill into `.claude/skills/sentra/` (`SKILL.md`, the agent prompts in `agents/`, and the repro and plan contracts the agents read). If the folder already exists it is left unchanged; pass `--force` to replace it. Then open Claude Code in this repository and type `/sentra`: it maps the running app, tests it with parallel agents, reproduces each failure, proposes a fix in a git worktree, verifies it and builds an HTML report. Fixes stay in worktrees; nothing is committed.
-
-The skill drives the browser through the verification runner in this package, pinned to the version that wrote it:
-
-```bash
-npx sentra-qa@<version> runner daemon start
-npx sentra-qa@<version> runner run init --name demo --appUrl http://127.0.0.1:5301/ --repoPath "$PWD" --startCommand 'npm run dev -- --port {port}' --scope all
-npx sentra-qa@<version> runner --help    # every runner command
-```
-
-The daemon listens on `SENTRA_RUNNER_PORT`, else `PORT`, else 5182; stop it with `runner daemon stop`. The runner uses Playwright's Chromium; if a browser session fails to launch, run `npx playwright@1.65.1 install chromium` once. No Sentra checkout is needed.
-
 ## Exit codes
 
 | Code | Meaning |

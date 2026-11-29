@@ -1,6 +1,6 @@
 {
   "runId": "2026-11-28-full",
-  "repoPath": "/Users/dev/example-shop",
+  "repoPath": "/Users/dev/militaryspend",
   "owner": {
     "identity": "runner-1",
     "pid": 4242,
@@ -59,7 +59,7 @@
   "fixtureInstances": [],
   "worktrees": [
     {
-      "path": "/Users/dev/example-shop/.sentra/worktrees/2026-11-28-full/fix-SN-1",
+      "path": "/Users/dev/militaryspend/.sentra/worktrees/2026-11-28-full/fix-SN-1",
       "bugId": "SN-1",
       "kind": "fix",
       "createdAt": "2026-11-28T10:10:00.000Z",

@@ -4,7 +4,7 @@ Infra benchmark analysis + unit economics + report.
 Inputs (all produced by this benchmark, nothing hand-typed except the PRICES / ASSUMPTIONS blocks below):
   runs/infra_bench/raw/<run>/{meta.json,samples.csv,agent-*.jsonl,launch.jsonl}   <- rsync from VPS /root/qalab/bench2
   runs/infra_bench/planner_calls.jsonl                                           <- planner_eval.py (Haiku/Sonnet, synthetic app)
-  ml/runs/gui_eval_v2/{haiku,sonnet}.jsonl                                          <- step 3 eval (real target-app pages)
+  ml/runs/gui_eval_v2/{haiku,sonnet}.jsonl                                          <- step 3 eval (real MilitarySpend pages)
   ml/runs/gui_eval_v2/venus8b_ft.jsonl                                              <- step 4 GPU eval (L40S latency)
 Outputs:
   results/infra_report/{index.html,runs.csv,cost_model.json}
@@ -331,7 +331,7 @@ Throughput-bound (CI batch, used for costs): level with the most steps/min with 
 <div class="grid">{''.join(f'<div>{c}</div>' for c in charts)}</div>
 <h2>All runs <span class="tag">MEASURED</span></h2>{table(runs, run_cols)}
 <h2>LLM token profiles per step</h2>{table(prof_rows, list(prof_rows[0]))}
-<p>Synthetic = this benchmark's small test app (accessibility text only). Real = the target app pages with screenshot + snapshot (step 3 eval).
+<p>Synthetic = this benchmark's small test app (accessibility text only). Real = MilitarySpend pages with screenshot + snapshot (step 3 eval).
 Both models scored 100% on the synthetic steps, so that set can't separate them; use the real-page accuracy (Haiku vs Sonnet) for quality.
 GPU vision step: {profiles['vision_8b_gpu']['latency_s']:.2f} s on L40S = {money(profiles['vision_8b_gpu']['cost_step'])}/step <span class="tag">MEASURED-EARLIER</span>.</p>
 <h2>Unit economics <span class="tag">ESTIMATE</span></h2>
