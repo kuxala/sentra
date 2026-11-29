@@ -675,6 +675,8 @@ export type ActionKind = z.infer<typeof ActionKindSchema>;
 export const ActionTargetSchema = z.discriminatedUnion("by", [
   z.object({ by: z.literal("selector"), value: IdSchema }),
   z.object({ by: z.literal("text"), value: IdSchema }),
+  /** Plain-English description (`clickOn`); resolved by accessible name, then by the local vision model. */
+  z.object({ by: z.literal("described"), value: IdSchema }),
   z.object({ by: z.literal("point"), x: z.number().nonnegative(), y: z.number().nonnegative() }),
 ]);
 export type ActionTarget = z.infer<typeof ActionTargetSchema>;

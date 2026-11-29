@@ -1018,6 +1018,12 @@ describe("run contracts: local vision model (P2)", () => {
     assert.equal(RunConfigSchema.safeParse({ ...withoutVision, visionUrl: "http://10.0.0.5:8080" }).success, false);
   });
 
+  it("accepts a described action target for clickOn", () => {
+    assert.ok(ActionTargetSchema.safeParse({ by: "described", value: "add to cart button" }).success);
+    assert.equal(ActionTargetSchema.safeParse({ by: "described" }).success, false);
+    assert.equal(ActionTargetSchema.safeParse({ by: "described", value: "" }).success, false);
+  });
+
   it("carries why vision is unavailable and defaults it to null", () => {
     const config = clone(partialRun.config);
     const { visionUrl: _visionUrl, visionUnavailableReason: _reason, ...withoutVision } = config;
