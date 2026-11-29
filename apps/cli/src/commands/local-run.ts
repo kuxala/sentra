@@ -18,6 +18,7 @@ import { ensureBrowser } from "../browser/ensure-browser";
 import { detectApp } from "../detect/detect-app";
 import { startLocalStack } from "../serve/local-stack";
 import type { LocalStack } from "../serve/local-stack";
+import { ensureVision, healingHintLine, readHealingGaps } from "../vision/ensure-vision";
 
 /**
  * The one-command local run: no cloud and no model. It loads `sentra.config.json`, detects and starts
@@ -51,6 +52,8 @@ export interface LocalRunArgs {
   /** Open the dashboard in the default browser when one is served. Defaults to true. */
   open?: boolean;
   recalibrate: boolean;
+  /** `--no-ai`: never download or start the vision model; equals `ai.localModel: "off"`. */
+  noAi?: boolean;
 }
 
 export interface RunLocalParams {
@@ -120,6 +123,8 @@ interface OpenDashboardParams {
 interface StopEverythingParams {
   app: StartedApp | null;
   stack: LocalStack | null;
+  /** Stops the local vision server; null when none started. */
+  visionStop: (() => Promise<void>) | null;
 }
 
 interface ExitCodeParams {
@@ -319,7 +324,7 @@ function openDashboard({ url }: OpenDashboardParams): void {
 }
 
 /** The app first, then the stack: the runner is still needed to close a run that is under way. */
-async function stopEverything({ app, stack }: StopEverythingParams): Promise<void> {
+async function stopEverything({ app, stack, visionStop }: StopEverythingParams): Promise<void> {
   if (app !== null) {
     try {
       await app.stop();
@@ -332,6 +337,13 @@ async function stopEverything({ app, stack }: StopEverythingParams): Promise<voi
       await stack.stop();
     } catch {
       // Already closed.
+    }
+  }
+  if (visionStop !== null) {
+    try {
+      await visionStop();
+    } catch {
+      // Already stopped.
     }
   }
 }
@@ -373,6 +385,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
   const givenUrl = args.url ?? config.url ?? null;
   let app: StartedApp | null = null;
   let stack: LocalStack | null = null;
+  let visionStop: (() => Promise<void>) | null = null;
   let declaresPortEnv = false;
   let appUrl: string;
   let startCommand: string;
@@ -451,6 +464,19 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       console.log(`No tests in ${config.testsDir}/. Ran a basic home-page check. Add tests: see the README.`);
     }
 
+    // Decision 7: the model is ensured after the tests are known and before `run init`.
+    const vision = await ensureVision({
+      tests,
+      localModel: config.ai.localModel,
+      noAi: args.noAi === true,
+    });
+    if (vision.notice !== null) {
+      console.log(vision.notice);
+    }
+    if (vision.kind === "ready") {
+      visionStop = vision.stop;
+    }
+
     const run = await runHandTests({
       tests,
       appUrl,
@@ -463,6 +489,8 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       declaresPortEnv,
       printDemoHints: false,
       dashboardUrl: stack.dashboardUrl,
+      visionUrl: vision.kind === "ready" ? vision.url : null,
+      visionUnavailableReason: vision.kind === "ready" ? null : vision.reason,
     });
     if (run.kind === "failed") {
       console.error(`[${run.code}] ${run.message}`);
@@ -476,6 +504,12 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     }
     printRunResults({ results: read.results });
     console.log(run.reportPath === null ? REPORT_NOT_BUILT : `Report: ${run.reportPath}`);
+
+    // The re-run subset the prompt would need does not exist yet, so a run tells the user to install.
+    const gaps = readHealingGaps({ runFolder: run.runFolder });
+    if (gaps.length > 0 && vision.kind === "unavailable") {
+      console.log(healingHintLine({ count: gaps.length, installHint: vision.installHint }));
+    }
 
     const exitCode = exitCodeFor({ results: read.results, failOnProblems: config.failOnProblems });
     if (args.once) {
@@ -492,6 +526,6 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     console.error(`[unexpected] ${messageOf(error)}`);
     return 2;
   } finally {
-    await stopEverything({ app, stack });
+    await stopEverything({ app, stack, visionStop });
   }
 }

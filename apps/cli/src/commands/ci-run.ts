@@ -18,6 +18,7 @@ import type {
   LocalRunId,
   OverQuotaError,
   PrCommentModel,
+  PrHealedCheck,
   PrProblem,
   RunGrant,
   ScenarioPlan,
@@ -44,6 +45,7 @@ import { buildReplay, pruneReplayIntermediates } from "../replay/build-replay";
 import { startLocalStack } from "../serve/local-stack";
 import type { LocalStack } from "../serve/local-stack";
 import { PACKAGE_VERSION } from "../version";
+import { ensureVision, readHealedSteps } from "../vision/ensure-vision";
 import { buildBasicHomeTest, findRepoRoot, loadRepoTests, readCliConfig } from "./local-run";
 
 /**
@@ -202,6 +204,8 @@ interface TestedModelParams {
   resolvedSinceLastRun: readonly string[];
   aiNote: string | null;
   urls: ArtifactUrls;
+  /** The finished run's folder: healed steps are read from its `steps.jsonl`. */
+  runFolder: string;
 }
 
 interface UploadRunParams {
@@ -420,6 +424,7 @@ export async function runCiTests({
   let aiNote = aiNoteFor({ grant });
   let app: StartedApp | null = null;
   let stack: LocalStack | null = null;
+  let visionStop: (() => Promise<void>) | null = null;
 
   try {
     const userApp = await startUserApp({ repoPath: context.repoRoot, config });
@@ -487,6 +492,13 @@ export async function runCiTests({
       console.log(`No tests in ${config.testsDir}/. Ran a basic home-page check. Add tests: see the README.`);
     }
 
+    // Decision 7: AI-authored tests may carry `clickOn`, so the model is ensured once tests are final.
+    const vision = await ensureVision({ tests, localModel: config.ai.localModel });
+    console.log(`Vision model: ${vision.message}`);
+    if (vision.kind === "ready") {
+      visionStop = vision.stop;
+    }
+
     const run = await runHandTests({
       tests,
       appUrl: userApp.appUrl,
@@ -499,6 +511,8 @@ export async function runCiTests({
       declaresPortEnv: userApp.declaresPortEnv,
       printDemoHints: false,
       dashboardUrl: null,
+      visionUrl: vision.kind === "ready" ? vision.url : null,
+      visionUnavailableReason: vision.kind === "ready" ? null : vision.reason,
     });
     if (run.kind === "failed") {
       return failedOutcome({ context, usage: grant.usage, reason: `[${run.code}] ${run.message}` });
@@ -545,6 +559,7 @@ export async function runCiTests({
       resolvedSinceLastRun,
       aiNote,
       urls: { dashboardUrl: grant.dashboardUrl, replayUrl: null, reportUrl: null },
+      runFolder: run.runFolder,
     });
     writeFileSync(join(artifactsDir, PR_COMMENT_ARTIFACT), `${JSON.stringify(stagedModel, null, 2)}\n`, "utf8");
 
@@ -600,12 +615,13 @@ export async function runCiTests({
         replayUrl: completed.data.replayUrl,
         reportUrl: completed.data.reportUrl,
       },
+      runFolder: run.runFolder,
     });
     return { kind: "tested", model, problemCount: model.problemCount };
   } catch (error) {
     return failedOutcome({ context, usage: grant.usage, reason: `[unexpected] ${messageOf(error)}` });
   } finally {
-    await stopEverything({ app, stack });
+    await stopEverything({ app, stack, visionStop });
   }
 }
 
@@ -862,7 +878,21 @@ async function uploadRun({
   return { kind: "ok", collection };
 }
 
-function testedCommentModel({ context, grant, analysis, problems, resolvedSinceLastRun, aiNote, urls }: TestedModelParams): TestedCommentModel {
+/**
+ * The tested comment. Healed steps are read from the run folder and listed only when there are any,
+ * so a run without healing renders exactly as before.
+ */
+export function testedCommentModel({
+  context,
+  grant,
+  analysis,
+  problems,
+  resolvedSinceLastRun,
+  aiNote,
+  urls,
+  runFolder,
+}: TestedModelParams): TestedCommentModel {
+  const healed = healedChecks({ runFolder });
   return {
     status: "tested",
     commitSha: context.headSha,
@@ -875,11 +905,17 @@ function testedCommentModel({ context, grant, analysis, problems, resolvedSinceL
     droppedProfiles: grant.droppedProfiles,
     problems: [...problems],
     resolvedSinceLastRun: [...resolvedSinceLastRun],
+    ...(healed.length === 0 ? {} : { healed }),
     aiNote,
     dashboardUrl: urls.dashboardUrl,
     replayUrl: urls.replayUrl,
     reportUrl: urls.reportUrl,
   };
+}
+
+/** The run's healed steps as comment entries; the renderer applies its own cap. */
+function healedChecks({ runFolder }: { runFolder: string }): PrHealedCheck[] {
+  return readHealedSteps({ runFolder }).map((step) => ({ scenarioKey: step.scenarioKey, target: step.target }));
 }
 
 function overQuotaCommentModel({ context, error }: { context: CiContext; error: OverQuotaError }): OverQuotaCommentModel {
@@ -910,7 +946,15 @@ function failedOutcome({ context, usage, reason }: FailedOutcomeParams): CiTestO
 }
 
 /** The app first, then the stack: the runner is still needed to close a run that is under way. */
-async function stopEverything({ app, stack }: { app: StartedApp | null; stack: LocalStack | null }): Promise<void> {
+async function stopEverything({
+  app,
+  stack,
+  visionStop,
+}: {
+  app: StartedApp | null;
+  stack: LocalStack | null;
+  visionStop: (() => Promise<void>) | null;
+}): Promise<void> {
   if (app !== null) {
     try {
       await app.stop();
@@ -923,6 +967,13 @@ async function stopEverything({ app, stack }: { app: StartedApp | null; stack: L
       await stack.stop();
     } catch {
       // Already closed.
+    }
+  }
+  if (visionStop !== null) {
+    try {
+      await visionStop();
+    } catch {
+      // Already stopped.
     }
   }
 }
