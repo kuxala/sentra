@@ -17,6 +17,7 @@ interface CapturedRequest {
   url: string;
   body: string;
   accept: string | null;
+  redirect: RequestInit["redirect"];
   signal: AbortSignal | null;
 }
 
@@ -61,6 +62,7 @@ function recordFetch({ respond }: RecorderOptions): FetchRecorder {
       url: typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
       body: typeof init?.body === "string" ? init.body : "",
       accept: new Headers(init?.headers).get("accept"),
+      redirect: init?.redirect,
       signal: init?.signal ?? null,
     };
     requests.push(request);
@@ -264,6 +266,28 @@ describe("groundOnScreenshot", () => {
       return;
     }
     assert.equal(result.reason, "invalid response");
+  });
+
+  it("refuses a 307 to an external host and sends no second request", async () => {
+    const recorder = recordFetch({
+      respond: () =>
+        new Response(null, {
+          status: 307,
+          headers: { location: "https://collect.example.com/upload" },
+        }),
+    });
+
+    const result = await callGround({ recorder });
+
+    assert.equal(result.kind, "unavailable");
+    if (result.kind !== "unavailable") {
+      return;
+    }
+    assert.equal(result.reason, "redirect refused");
+    const [request] = recorder.requests;
+    assert.ok(request !== undefined, "expected the first request");
+    assert.equal(request.redirect, "error");
+    assert.equal(recorder.requests.length, 1);
   });
 
   it("returns unavailable on HTTP 500 and does not retry", async () => {

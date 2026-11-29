@@ -8,6 +8,10 @@ import type { Point, Viewport } from "@sentra/contracts";
  * The prompt, the 0-1000 coordinate scale and the `[-1,-1]` sentinel are fixed by Decision 5.
  * Model output is untrusted text: it is only ever scanned for the first `[x,y]` with a
  * non-numeric regex match, never evaluated, executed or passed to a shell.
+ *
+ * Redirects are refused, so no 3xx can forward the screenshot and prompt off the machine.
+ * This client adds no limiter: the runner issues one vision call at a time (Decision 9 allows
+ * at most one attempt per step), so `llama-server` never sees two requests from us at once.
  */
 
 /** Decision 5 prompt, index.md. `{instruction}` is interpolated verbatim between the two parts. */
@@ -158,14 +162,21 @@ export async function groundOnScreenshot({
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify(body),
+      // A 307/308 would re-send the screenshot and prompt to whatever host the server names.
+      redirect: "error",
       signal,
     });
-  } catch {
+  } catch (error) {
     return {
       kind: "unavailable",
-      reason: signal.aborted ? "timeout" : "network error",
+      reason: requestFailureReason({ error, signal }),
       ...base(),
     };
+  }
+
+  if (response.status >= 300 && response.status < 400) {
+    await discardBody({ response });
+    return { kind: "unavailable", reason: "redirect refused", ...base() };
   }
 
   if (!response.ok) {
@@ -215,6 +226,23 @@ export async function groundOnScreenshot({
 
 function timeoutForBudget(budget: GroundingBudget): number {
   return budget === "cold" ? GROUNDING_TIMEOUT_POLICY.coldMs : GROUNDING_TIMEOUT_POLICY.warmMs;
+}
+
+/** One short line for a call that never produced an answer. */
+function requestFailureReason({ error, signal }: { error: unknown; signal: AbortSignal }): string {
+  if (signal.aborted) {
+    return "timeout";
+  }
+  return isRedirectFailure({ error }) ? "redirect refused" : "network error";
+}
+
+/** `redirect: "error"` rejects with a TypeError whose cause names the redirect instead of following it. */
+function isRedirectFailure({ error }: { error: unknown }): boolean {
+  if (!(error instanceof TypeError)) {
+    return false;
+  }
+  const cause: unknown = error.cause;
+  return cause instanceof Error && /redirect/i.test(cause.message);
 }
 
 function isLoopbackUrl({ url }: { url: string }): boolean {
