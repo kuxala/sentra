@@ -4,8 +4,8 @@ import { ProfilesDocumentSchema, RouteMapSchema, RunRecordSchema, ScenarioPlanSc
 import type { Route, RouteMap } from "@sentra/contracts";
 import type { StepExecutor } from "../browser/execute-step";
 import type { SessionManager } from "../browser/session-manager";
-import { canonicalCrawlUrl, crawlApp } from "../map/crawl";
-import type { CrawlResult } from "../map/crawl";
+import { canonicalCrawlUrl, crawlApp, crawlLimitsFor, crawlWorkersFor } from "../map/crawl";
+import type { CrawlLimits, CrawlResult } from "../map/crawl";
 import { discoverRepoRoutes } from "../map/repo-routes";
 import { validateScenarioPlan } from "../map/scenario-plan";
 import { writeJsonAtomic } from "../run/run-folder";
@@ -16,7 +16,7 @@ import type { CommandHandler } from "./registry";
 export interface MapHandlerDeps { runs: RunManager; sessions: SessionManager; executor: StepExecutor }
 interface RouteMatchParams { pattern: string; pathname: string }
 interface MatchingRoutesParams { routes: Route[]; url: string }
-interface MergeMapParams { repository: RouteMap; crawl: CrawlResult }
+interface MergeMapParams { repository: RouteMap; crawl: CrawlResult; limits: CrawlLimits }
 
 /** Rank only consumed optional segments; an absent optional segment adds no specificity. */
 function routeMatchScore({ pattern, pathname }: RouteMatchParams): number | null {
@@ -54,7 +54,7 @@ function matchingRoutes({ routes, url }: MatchingRoutesParams): Route[] {
   return matches.filter((match) => match.score === maximum).map((match) => match.route);
 }
 
-export function mergeRouteMaps({ repository, crawl }: MergeMapParams): RouteMap {
+export function mergeRouteMaps({ repository, crawl, limits }: MergeMapParams): RouteMap {
   const routes: Route[] = repository.routes.map((route) => ({ ...route, concreteUrls: [...route.concreteUrls], sources: [...route.sources] }));
   const gaps = new Set(repository.unsupportedRouterDetails.filter((gap) => !gap.startsWith("Untested dynamic pattern until a concrete URL is crawled:")));
   for (const page of crawl.pages) {
@@ -84,7 +84,7 @@ export function mergeRouteMaps({ repository, crawl }: MergeMapParams): RouteMap 
   for (const gap of crawl.gaps) gaps.add(gap);
   return RouteMapSchema.parse({
     runId: repository.runId, routes: routes.sort((left, right) => left.pathPattern.localeCompare(right.pathPattern)),
-    discoveryLimits: { maxPages: 50, maxDepth: 3, pagesVisited: crawl.pagesVisited, truncated: crawl.truncated },
+    discoveryLimits: { maxPages: limits.maxPages, maxDepth: limits.maxDepth, pagesVisited: crawl.pagesVisited, truncated: crawl.truncated },
     unsupportedRouterDetails: [...gaps].sort(),
   });
 }
@@ -108,8 +108,10 @@ export function createMapHandler({ runs, sessions, executor }: MapHandlerDeps): 
       if (profile === undefined) throw new Error("Desktop baseline profile is missing");
       if (!run.config.profiles.some((reference) => reference.id === profile.id && reference.revision === profile.revision && reference.resolvedHash === profile.resolvedHash) || !run.config.engines.includes(profile.engine)) throw new Error("Map profile is outside the frozen run configuration");
       const repository = await discoverRepoRoutes({ repoPath: run.config.repoPath, runId: request.runId, appUrl: run.config.appUrl });
-      const crawl = await crawlApp({ run, sessions, executor, profile });
-      const routeMap = mergeRouteMaps({ repository, crawl });
+      const limits = crawlLimitsFor(run.config.targetMode);
+      const workers = crawlWorkersFor({ targetMode: run.config.targetMode, effectiveSlots: run.scheduler.stats().effectiveSlots });
+      const crawl = await runs.withReadOnlyCrawlSlots({ runId: request.runId, slots: workers, task: () => crawlApp({ run, sessions, executor, profile, workers }) });
+      const routeMap = mergeRouteMaps({ repository, crawl, limits });
       writeJsonAtomic({ path: run.paths.routesJson, value: routeMap });
       return { ok: true, result: { routeMap } };
     } catch (error) {

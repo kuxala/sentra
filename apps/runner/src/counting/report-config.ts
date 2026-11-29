@@ -1,12 +1,13 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { NO_GIT_COMMIT } from "@sentra/contracts";
 import type { Agent, BugNoteFrontmatter, RunMetrics } from "@sentra/contracts";
 import { AGENT_FOLDER, absoluteEvidencePath } from "./read-run";
 import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-notes";
 import { createFsLinkSync } from "../instances/fs-paths";
 import { countExecutions } from "./summary";
 import type { ConfirmedBug, RunSummary } from "./summary";
-import { healedSteps, healedPassedKeys } from "./tables";
+import { healedSteps, healedPassedKeys, zeroRunText } from "./tables";
 import type { HealedStepView } from "./tables";
 
 /** `report.config.json` as the qa-run-report script reads it (fields from its example config). */
@@ -116,6 +117,7 @@ function scopeLine({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
 
 function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): ReportConfig["verdict"] {
   const counts = countExecutions({ executions: summary.executions });
+  const zeroRun = zeroRunText({ counts });
   const healed = healedSteps({ summary });
   const healedKeys = healedPassedKeys({ summary });
   const healedExecutions = summary.executions.filter((execution) => healedKeys.has(execution.executionKey)).length;
@@ -123,12 +125,14 @@ function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
   const partial = metrics.terminalState !== "finished";
   const bugIds = summary.confirmed.map((bug) => bug.bugId);
   const points: string[] = [
-    `**${counts.planned}** initial executions planned: ${passedText}, ${counts.failed} failed, ${counts.blocked} blocked, ${counts.skipped} skipped (${counts.run} run; ${metrics.distinctLogicalScenarios} distinct scenarios).`,
-    summary.confirmed.length === 0 && counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
-      ? `**${counts.failed} failed check(s) (not triaged: report-only run).** Failed executions stay counted as failed; no model triage ran, so none is confirmed or ruled out.`
-      : summary.confirmed.length === 0
-      ? `**No confirmed bugs.** ${counts.failed} failed execution(s) remain counted as failed; flaky ${metrics.flakyFailures}, inconclusive ${metrics.inconclusiveRetries}.`
-      : `**${summary.confirmed.length}** confirmed bug(s): ${bugIds.join(", ")}. Flaky failures ${metrics.flakyFailures} and inconclusive retries ${metrics.inconclusiveRetries} stay in the failed count, never in bug cards.`,
+    zeroRun ?? `**${counts.planned}** initial executions planned: ${passedText}, ${counts.failed} failed, ${counts.blocked} blocked, ${counts.skipped} skipped (${counts.run} run; ${metrics.distinctLogicalScenarios} distinct scenarios).`,
+    zeroRun !== null
+      ? `${counts.blocked} blocked, ${counts.skipped} skipped: checks that never executed confirm nothing about the site.`
+      : summary.confirmed.length === 0 && counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
+        ? `**${counts.failed} failed check(s) (not triaged: report-only run).** Failed executions stay counted as failed; no model triage ran, so none is confirmed or ruled out.`
+        : summary.confirmed.length === 0
+          ? `**No confirmed bugs.** ${counts.failed} failed execution(s) remain counted as failed; flaky ${metrics.flakyFailures}, inconclusive ${metrics.inconclusiveRetries}.`
+          : `**${summary.confirmed.length}** confirmed bug(s): ${bugIds.join(", ")}. Flaky failures ${metrics.flakyFailures} and inconclusive retries ${metrics.inconclusiveRetries} stay in the failed count, never in bug cards.`,
     `Repros failing as expected: ${metrics.reprosFailedAsExpected}/${summary.confirmed.length}; fixes verified: ${metrics.fixesVerified}/${summary.confirmed.length} (each patch verified alone).`,
     `Concurrency: requested ${metrics.concurrency.requested}, validated ${metrics.concurrency.validated}, effective ${metrics.concurrency.effective}; peak ${metrics.concurrency.peakContexts} contexts, ${metrics.concurrency.peakPages} pages, ${metrics.concurrency.peakProcesses} browser process(es).`,
   ];
@@ -147,14 +151,16 @@ function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
     const cost = formatCost({ metrics });
     points.push(cost === null ? "Model cost not recorded for this run." : `Model cost: ${cost}.`);
   }
-  const good = !partial && summary.confirmed.length === 0 && counts.failed === 0 && summary.problems.length === 0;
-  const title = partial
-    ? `Partial run (${metrics.terminalState}): ${summary.confirmed.length} confirmed bug(s) so far`
-    : summary.confirmed.length === 0
-      ? counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
-        ? `${counts.failed} failed check(s), not triaged (report-only)`
-        : "No confirmed bugs"
-      : `${summary.confirmed.length} confirmed bug(s), ${metrics.fixesVerified} fix(es) verified`;
+  const good = zeroRun === null && !partial && summary.confirmed.length === 0 && counts.failed === 0 && summary.problems.length === 0;
+  const title = zeroRun !== null
+    ? "No checks ran"
+    : partial
+      ? `Partial run (${metrics.terminalState}): ${summary.confirmed.length} confirmed bug(s) so far`
+      : summary.confirmed.length === 0
+        ? counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
+          ? `${counts.failed} failed check(s), not triaged (report-only)`
+          : "No confirmed bugs"
+        : `${summary.confirmed.length} confirmed bug(s), ${metrics.fixesVerified} fix(es) verified`;
   return { title, tone: good ? "good" : "bad", points };
 }
 
@@ -167,6 +173,7 @@ export interface BuildReportConfigParams {
 export function buildReportConfig({ summary, metrics, locations }: BuildReportConfigParams): ReportConfig {
   const config = summary.model.record.config;
   const cost = formatCost({ metrics });
+  const commitLabel = config.commitSha === NO_GIT_COMMIT ? "no git repository" : `commit \`${config.commitSha.slice(0, 7)}\``;
   const extraKpis: ReportKpi[] = [
     { value: String(metrics.confirmedBugs), label: "bugs found (confirmed)" },
     { value: `${metrics.fixesVerified} / ${metrics.confirmedBugs}`, label: "fixes verified" },
@@ -177,7 +184,7 @@ export function buildReportConfig({ summary, metrics, locations }: BuildReportCo
   }
   return {
     title: `Sentra run ${config.runId}`,
-    meta: `Target \`${config.appUrl}\` (repo \`${config.repoPath}\`), commit \`${config.commitSha.slice(0, 7)}\`; local headless engines ${config.engines.join(", ")}, driven by the Sentra runner (${metrics.terminalState}).`,
+    meta: `Target \`${config.appUrl}\` (repo \`${config.repoPath}\`), ${commitLabel}; local headless engines ${config.engines.join(", ")}, driven by the Sentra runner (${metrics.terminalState}).`,
     verdict: verdictOf({ summary, metrics }),
     scope: scopeLine({ summary, metrics }),
     bugsNote: "Bug cards are deduplicated confirmed defects (SN-n). Flaky and inconclusive observations stay in triage.json and never become bug cards; a failed scenario without a card is flaky, inconclusive or not yet triaged.",

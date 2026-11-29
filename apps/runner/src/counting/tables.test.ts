@@ -326,6 +326,44 @@ describe("zero confirmed bugs", () => {
   });
 });
 
+describe("zero executed checks", () => {
+  const summary = summaryOf({ variant: "zero-bug" });
+  const blocked: RunSummary = { ...summary, executions: summary.executions.map((execution) => ({ ...execution, status: "BLOCKED" })) };
+
+  it("says there are no checks for an empty plan instead of reporting 0 failed", () => {
+    const empty: RunSummary = { ...summary, executions: [] };
+    const final = renderTable({ summary: empty, phase: "final" });
+    assert.match(final, /No checks ran: no checks for this site\./);
+    assert.doesNotMatch(final, /0 failed|failed check\(s\)/);
+  });
+
+  it("says every planned check was blocked or skipped when none executed", () => {
+    const final = renderTable({ summary: blocked, phase: "final" });
+    assert.match(final, /No checks ran: all 3 planned checks were blocked or skipped\./);
+    assert.doesNotMatch(final, /0 failed|failed check\(s\)/);
+    assert.doesNotMatch(final, /Scenario executions:/);
+  });
+
+  it("keeps the verdict honest: No checks ran, not No confirmed bugs and not a good tone", () => {
+    for (const variant of [blocked, { ...summary, executions: [] } as RunSummary]) {
+      const metrics = buildMetrics({ summary: variant });
+      assert.equal(metrics.status, "ok");
+      if (metrics.status !== "ok") return;
+      const config = buildReportConfig({ summary: variant, metrics: metrics.metrics, locations: reportLocations({ reportDir: "/tmp/report" }) });
+      assert.equal(config.verdict.title, "No checks ran");
+      assert.equal(config.verdict.tone, "bad");
+      assert.match(config.verdict.points[0] ?? "", /^No checks ran:/);
+      assert.doesNotMatch(JSON.stringify(config.verdict), /0 failed|failed check\(s\)/);
+    }
+  });
+
+  it("keeps the existing summary when checks ran", () => {
+    const final = renderTable({ summary, phase: "final" });
+    assert.match(final, /No confirmed bugs\. Scenario executions: 3 planned, 3 run, 2 passed, 1 failed/);
+    assert.doesNotMatch(final, /No checks ran/);
+  });
+});
+
 describe("triage record", () => {
   it("assigns bug ids serially, deduplicates by defect signature and refuses a repeat", async () => {
     const run = prepareRun({ variant: "full" });

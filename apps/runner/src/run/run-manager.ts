@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync } from "node:fs";
-import { RunConfigSchema, RunRecordSchema } from "@sentra/contracts";
+import { NO_GIT_COMMIT, NO_GIT_STATUS, RunConfigSchema, RunRecordSchema } from "@sentra/contracts";
 import type {
   ActiveRunPhase,
   BrowserProfile,
@@ -14,6 +14,7 @@ import type {
   RunnerRequest,
   RunnerResponse,
   SourceDriftObservation,
+  SourceFingerprint,
   TargetMode,
   TerminalState,
 } from "@sentra/contracts";
@@ -21,7 +22,7 @@ import { resolveLaunchMode } from "../browser/local-browser";
 import type { BrowserPool, PoolHooks } from "../browser/pool";
 import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
-import { samePath } from "../instances/fs-paths";
+import { canonicalPathSync, samePath } from "../instances/fs-paths";
 import { findFreePort, probeApp, startCommandProcess, substitutePort, waitForApp } from "./app-health";
 import { calibrationWorkloadHash, runCalibration } from "./calibration";
 import { capacityCacheKey, findCachedCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
@@ -114,6 +115,14 @@ interface ActiveRun {
   developerOwnedApp: boolean;
 }
 
+/** A read-only crawl that temporarily needs more browser contexts than the checks do. */
+export interface ReadOnlyCrawlTask<Result> {
+  runId: string;
+  /** Worker count to admit for the crawl; the scheduler and pool are raised to it and restored afterwards. */
+  slots: number;
+  task: () => Promise<Result>;
+}
+
 interface StartupInputs {
   validated: ValidatedInit;
   request: RunInitRequest;
@@ -143,6 +152,42 @@ function plannedPhases({ mode }: { mode: RunConfig["mode"] }): ActiveRunPhase[] 
 
 function isTerminal({ record }: { record: RunRecord }): boolean {
   return TERMINAL_PHASES.includes(record.state.phase);
+}
+
+interface RunRootParams {
+  request: RunInitRequest;
+  targetMode: TargetMode;
+}
+
+type RunRootResult = { ok: true; repoPath: string } | { ok: false; code: string; reason: string };
+
+/**
+ * A local run starts from a git repository, which owns the lock, the fingerprint and the worktree. A public
+ * run starts no app and reads no source, so the folder only has to exist: no `.git` is expected.
+ */
+async function resolveRunRoot({ request, targetMode }: RunRootParams): Promise<RunRootResult> {
+  if (targetMode === "public") {
+    try {
+      return { ok: true, repoPath: canonicalPathSync({ path: request.repoPath }) };
+    } catch {
+      return { ok: false, code: "repo-path-not-found", reason: `${request.repoPath} does not exist` };
+    }
+  }
+  const resolved = await resolveRepo({ repoPath: request.repoPath });
+  return resolved.ok ? resolved : { ok: false, code: "not-a-git-repo", reason: resolved.reason };
+}
+
+interface PublicSourceSnapshot {
+  fingerprint: SourceFingerprint;
+  manifest: SourceManifest;
+}
+
+/** A public run hashed no source: the sentinel says so instead of pretending the tree is clean. */
+function publicSourceSnapshot(): PublicSourceSnapshot {
+  return {
+    fingerprint: { hash: NO_GIT_COMMIT, includesTracked: false, includesUntracked: false, exclusions: [".git", ".sentra"] },
+    manifest: {},
+  };
 }
 
 export class RunManager implements SessionRunAccess {
@@ -213,11 +258,43 @@ export class RunManager implements SessionRunAccess {
     return success(null);
   }
 
+  /**
+   * Raises admission to the crawl's worker count for the duration of a read-only map crawl and restores the
+   * previous scheduler and pool limits in a finally. Mapping runs before any checks, so this never competes
+   * with testing work; the raise does not leak into the phases that follow.
+   */
+  async withReadOnlyCrawlSlots<Result>({ runId, slots, task }: ReadOnlyCrawlTask<Result>): Promise<Result> {
+    const active = this.requireActive({ runId });
+    if (isFailure(active)) {
+      throw new Error(active.error.message);
+    }
+    const crawlSlots = Math.max(1, Math.min(50, Math.floor(slots)));
+    const previousSlots = active.scheduler.stats().effectiveSlots;
+    const previousPoolLimit = this.pool.stats().slotLimit;
+    active.scheduler.setEffectiveSlots({ slots: crawlSlots, reason: `map crawl admits ${crawlSlots} parallel worker(s)` });
+    this.pool.setSlotLimit(crawlSlots);
+    try {
+      return await task();
+    } finally {
+      // Only undo our own raise. A limit lowered meanwhile (resource pressure) stays lowered.
+      const schedulerNow = active.scheduler.stats().effectiveSlots;
+      const poolNow = this.pool.stats().slotLimit;
+      active.scheduler.setEffectiveSlots({
+        slots: schedulerNow === crawlSlots ? previousSlots : Math.min(previousSlots, schedulerNow),
+        reason: `map crawl ended; back to ${previousSlots} slot(s)`,
+      });
+      this.pool.setSlotLimit(poolNow === crawlSlots ? previousPoolLimit : Math.min(previousPoolLimit, poolNow));
+    }
+  }
+
   /** Observed source drift against the fingerprint recorded at init; persists it to `run.json`. */
   async checkSourceDrift({ runId }: { runId: string }): Promise<Outcome<SourceDriftObservation>> {
     const active = this.active;
     if (active === null || active.runId !== runId || active.config === null) {
       return failure({ code: "run-not-available", message: `run ${runId} is not the active run of this runner` });
+    }
+    if (active.config.commitSha === NO_GIT_COMMIT) {
+      return failure({ code: "not-a-git-repo", message: "source drift needs a git repository; this public run records no source fingerprint" });
     }
     const observation = await observeSourceDrift({
       repoPath: active.paths.repoPath,
@@ -320,9 +397,9 @@ export class RunManager implements SessionRunAccess {
     if (!validated.ok) {
       return validated;
     }
-    const resolved = await resolveRepo({ repoPath: request.repoPath });
+    const resolved = await resolveRunRoot({ request, targetMode: validated.value.targetMode });
     if (!resolved.ok) {
-      return failure({ code: "not-a-git-repo", message: resolved.reason });
+      return failure({ code: resolved.code, message: resolved.reason });
     }
     if (this.active !== null || this.starting) {
       const sameRepo = this.active !== null && samePath({ left: this.active.paths.repoPath, right: resolved.repoPath });
@@ -389,9 +466,12 @@ export class RunManager implements SessionRunAccess {
     // 2.. everything after the lock must release it on failure.
     let journal: ResourceJournal | null = null;
     try {
-      const gitStatus = await readGitStatus({ repoPath });
-      const commitSha = await readHeadSha({ repoPath });
-      await ensureSentraExcluded({ repoPath });
+      const publicTarget = validated.targetMode === "public";
+      const gitStatus = publicTarget ? NO_GIT_STATUS : await readGitStatus({ repoPath });
+      const commitSha = publicTarget ? NO_GIT_COMMIT : await readHeadSha({ repoPath });
+      if (!publicTarget) {
+        await ensureSentraExcluded({ repoPath });
+      }
       const paths = runPathsFor({ repoPath, runId });
       createRunFolderTree({ paths });
 
@@ -405,7 +485,7 @@ export class RunManager implements SessionRunAccess {
       };
       writeJsonAtomic({ path: paths.profilesJson, value: profilesDocument });
 
-      const { fingerprint, manifest } = await computeSourceFingerprint({ repoPath });
+      const { fingerprint, manifest } = publicTarget ? publicSourceSnapshot() : await computeSourceFingerprint({ repoPath });
       writeJsonAtomic({ path: paths.sourceManifestJson, value: manifest });
 
       journal = ResourceJournal.create({ path: paths.resourcesJson, runId, repoPath, owner, now: this.now });

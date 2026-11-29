@@ -6,10 +6,12 @@ import type {
   FixtureRequirement,
   HandStep,
   HandTestFile,
+  LogicalScenario,
   PlanExecution,
   PlanFlow,
   ProfileAssessment,
   ProfilesDocument,
+  Route,
   RouteMap,
   RunConfig,
   ScenarioAction,
@@ -31,6 +33,12 @@ export const PROFILE_KEY_SUFFIX: Record<BuiltInProfileId, string> = {
 const HAND_TEST_ACTION_TIMEOUT_MS = 3000;
 const NORMAL_EXECUTION_TIMEOUT_MS = 60_000;
 const ADVERSE_EXECUTION_TIMEOUT_MS = 90_000;
+
+/** Auto-checks are read-only opens of discovered routes: one per route, at most this many. */
+const AUTO_CHECK_ROUTE_CAP = 20;
+const AUTO_CHECK_PROFILE_IDS: readonly BuiltInProfileId[] = ["desktop-baseline", "mobile-layout"];
+const AUTO_CHECK_ACTION_TIMEOUT_MS = 10_000;
+const AUTO_CHECK_EXECUTION_TIMEOUT_MS = 60_000;
 
 export interface CompilePlanParams {
   tests: HandTestFile[];
@@ -188,7 +196,7 @@ function compileExecution({ test, profileId, flow, routeIds, agent, config, prof
  * Expands hand tests into a plan: one logical scenario per test, one execution per listed profile (key = test name + profile
  * suffix), one flow per distinct first-open path. Whatever cannot be compiled honestly is rejected by name, never invented.
  */
-export function compilePlan({ tests, routeMap, config, profiles }: CompilePlanParams): CompilePlanResult {
+function compileHandTests({ tests, routeMap, config, profiles }: CompilePlanParams): CompilePlanResult {
   const flows = new Map<string, PlanFlow>();
   const flowByPath = new Map<string, string>();
   const scenarios: ScenarioPlan["scenarios"] = [];
@@ -242,4 +250,85 @@ export function compilePlan({ tests, routeMap, config, profiles }: CompilePlanPa
     }
   }
   return { ok: true, plan: { runId: config.runId, flows: [...flows.values()], scope: config.scope, scenarios, executions } };
+}
+
+/** A discovered route that can be opened directly: the first concrete URL and its path. */
+interface AutoCheckRoute {
+  route: Route;
+  url: string;
+  pathname: string;
+}
+
+/** One route per discovered route with a concrete URL, in route-map order, capped. */
+function autoCheckRoutesFor({ routeMap }: { routeMap: RouteMap }): AutoCheckRoute[] {
+  const routes = routeMap.routes.flatMap((route) => {
+    const url = route.concreteUrls[0];
+    return url === undefined ? [] : [{ route, url, pathname: new URL(url).pathname }];
+  });
+  return routes.slice(0, AUTO_CHECK_ROUTE_CAP);
+}
+
+interface CompileAutoChecksParams {
+  routeMap: RouteMap;
+  config: RunConfig;
+  profiles: ProfilesDocument;
+}
+
+/**
+ * The fallback plan when there is nothing hand-written to run: one read-only open of each discovered route, as the
+ * desktop and mobile customer types. A rejected or missing profile simply adds no execution.
+ */
+function compileAutoChecks({ routeMap, config, profiles }: CompileAutoChecksParams): CompilePlanResult {
+  const flows: PlanFlow[] = [];
+  const scenarios: LogicalScenario[] = [];
+  const executions: PlanExecution[] = [];
+  const entries = AUTO_CHECK_PROFILE_IDS.flatMap((profileId) => {
+    const entry = profiles.profiles.find((candidate) => candidate.profile.id === profileId);
+    return entry === undefined || entry.assessment.status === "rejected" ? [] : [{ profileId, profile: entry.profile }];
+  });
+  autoCheckRoutesFor({ routeMap }).forEach(({ route, url, pathname }, index) => {
+    const scenarioId = `FN-PAGE-${index + 1}`;
+    const flowName = `page-${index + 1}`;
+    flows.push({ name: flowName, routeIds: [route.id] });
+    scenarios.push({ id: scenarioId, agent: "functional", flow: flowName, title: `Auto-check ${pathname}` });
+    for (const { profileId, profile } of entries) {
+      executions.push({
+        executionKey: `${scenarioId}-${PROFILE_KEY_SUFFIX[profileId]}`,
+        scenarioId,
+        engine: profile.engine,
+        profile,
+        agent: "functional",
+        flow: flowName,
+        setup: [],
+        actions: [{ kind: "open", path: url, instruction: `Open ${pathname}` }],
+        checks: [],
+        timings: { actionTimeoutMs: AUTO_CHECK_ACTION_TIMEOUT_MS, executionTimeoutMs: AUTO_CHECK_EXECUTION_TIMEOUT_MS },
+        triggers: [],
+        expectedResult: {},
+        routeIds: [route.id],
+        fixture: { required: false },
+        support: { status: "supported" },
+        autoCheck: { url },
+      });
+    }
+  });
+  return { ok: true, plan: { runId: config.runId, flows, scope: config.scope, scenarios, executions } };
+}
+
+/** A hand test applies when its first step opens and every `open` step names a discovered route. */
+function isApplicable({ test, routeMap }: { test: HandTestFile; routeMap: RouteMap }): boolean {
+  const first = test.steps[0];
+  if (first === undefined || !("open" in first)) {
+    return false;
+  }
+  return test.steps.every((step) => !("open" in step) || routeIdFor({ path: step.open, routeMap }) !== null);
+}
+
+/**
+ * Hand tests -> `plan.json`. With at least one applicable test the compiled plan is exactly the hand-written one,
+ * including its errors for a partially applicable set. With none, discovered routes become read-only auto-checks.
+ */
+export function compilePlan(params: CompilePlanParams): CompilePlanResult {
+  const applicable = params.tests.some((test) => isApplicable({ test, routeMap: params.routeMap }));
+  return applicable ? compileHandTests(params) : compileAutoChecks(params);
 }

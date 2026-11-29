@@ -2,7 +2,8 @@ import type { ActionTarget, Expectation, FindingRow, PlannedExecution, RunDetail
 import { IS_HOSTED_RUN_PAGE, runFileUrl } from "../../api/client";
 import type { Agent, Finding, Severity } from "../types";
 import type { Frame, RunEvent } from "./events";
-import type { AgentRuntime, FindingRuntime, RunMeta, RunState } from "./runState";
+import { DEFAULT_BOOT_SLOTS } from "./runState";
+import type { AgentRuntime, BootState, FindingRuntime, MappingStageState, MappingTileView, RunCheckSummary, RunMeta, RunState } from "./runState";
 
 /*
   Pure adapter: API data (run list item, run detail, step log entries) -> the state the views consume.
@@ -16,6 +17,8 @@ const TESTING_PHASES: ReadonlySet<string> = new Set(["preparing", "mapping", "te
 /** Keeps a running execution's `start` strictly before `time`, so its elapsed clock never divides by zero. */
 const MIN_RUNNING_LOCAL = 0.05;
 const MIN_DONE_DURATION = 0.05;
+/** Map tiles the stage shows at once; the crawl keeps counting beyond it. */
+const MAX_MAP_TILES = 20;
 /** A run with no end marker and no step for this long is reported as stopped without finishing. */
 const STALL_MS = 2 * 60 * 1000;
 const ROLE_NAMES: Record<LiveRole, string> = { functional: "Functional", chaos: "Chaos user", visual: "Visual" };
@@ -115,6 +118,73 @@ function pathOf(url: string): string {
   } catch {
     return url;
   }
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
+
+interface MappingAtParams {
+  runId: string;
+  steps: StepLogEntry[];
+  /** Map page loads after this epoch ms are not shown yet. */
+  untilMs: number;
+}
+
+interface MappingAt {
+  tiles: MappingTileView[];
+  /** Distinct pages found, uncapped. */
+  pagesFound: number;
+  host: string | null;
+}
+
+/** One tile per distinct page the map crawl loaded, with the crawl's own screenshot. Never invents executions. */
+function mappingAt({ runId, steps, untilMs }: MappingAtParams): MappingAt {
+  const seen = new Set<string>();
+  const tiles: MappingTileView[] = [];
+  let pagesFound = 0;
+  let host: string | null = null;
+  for (const entry of steps) {
+    if (entry.purpose !== "map" || entry.scenarioKey !== null) continue;
+    if (timeOf(entry) > untilMs || !entry.navigationSucceeded || entry.currentUrl === null) continue;
+    const url = entry.currentUrl;
+    host ??= hostOf(url);
+    if (seen.has(url)) continue;
+    seen.add(url);
+    pagesFound += 1;
+    if (tiles.length >= MAX_MAP_TILES) continue;
+    tiles.push({
+      id: `${entry.attemptId}:${entry.stepIndex}`,
+      url,
+      path: displayUrl(url),
+      screenshotUrl: screenshotUrl({ runId, entry }),
+    });
+  }
+  return { tiles, pagesFound, host };
+}
+
+/** The stage's stand-in phase at the view position: boot (no step yet), map crawl, or testing. */
+type PhaseAt = "preparing" | "mapping" | "testing";
+
+interface PhaseAtParams {
+  steps: StepLogEntry[];
+  untilMs: number;
+  /** The run's current phase. A replay of a finished run has no per-phase timing, so steps decide. */
+  phase: RunListItem["phase"];
+}
+
+function phaseAt({ steps, untilMs, phase }: PhaseAtParams): PhaseAt {
+  const seen = (entry: StepLogEntry) => timeOf(entry) <= untilMs;
+  if (!steps.some(seen)) return "preparing";
+  if (steps.some((entry) => entry.purpose === "test" && seen(entry))) return "testing";
+  // A live run past mapping with no test step at all is testing, not crawling; a replay of a finished run still maps by time.
+  if (!steps.some((entry) => entry.purpose === "test") && phase !== "preparing" && phase !== "mapping") return "testing";
+  if (phase === "mapping" || steps.some((entry) => entry.purpose === "map" && seen(entry))) return "mapping";
+  return "preparing";
 }
 
 function engineLabel(engine: StepLogEntry["engine"]): string {
@@ -409,24 +479,53 @@ function queuedAgent({ execution, time }: QueuedAgentParams): Agent {
 interface IdleMessageParams {
   item: RunListItem;
   detail: RunDetail | null;
+  /** Phase at the view position, so a replay shows what the stage showed then. */
+  phase: PhaseAt;
+  mapping: MappingAt;
 }
 
-/** What the stage says before the first execution exists, from the run's phase (and, in preparing, whether browsers were opened). */
-function idleMessageFor({ item, detail }: IdleMessageParams): string {
-  switch (item.phase) {
+function pagesLabel(count: number): string {
+  return `${count} ${count === 1 ? "page" : "pages"}`;
+}
+
+/** What the stage says while no tile exists: booting, crawling, or queueing executions. */
+function idleMessageFor({ item, detail, phase, mapping }: IdleMessageParams): string {
+  switch (phase) {
     case "preparing":
       // Calibration is the only preparing work that opens browser contexts.
       return (detail?.browserContexts.length ?? 0) > 0 ? "Calibrating browsers…" : "Starting browsers…";
     case "mapping":
-      return "Mapping the app…";
+      return `Mapping ${mapping.host ?? hostOf(item.appUrl)}: ${pagesLabel(mapping.pagesFound)} found`;
     case "testing":
       return "Starting executions…";
-    default:
-      return "Finishing up…";
   }
 }
 
-function metaOf({ item, detail }: IdleMessageParams): RunMeta {
+/** The slots the run will use: effective once metrics exist, else requested, else the fixed skeleton count. */
+function bootState({ detail }: Pick<IdleMessageParams, "detail">): BootState {
+  return { slots: detail?.metrics?.concurrency.effective ?? detail?.record.config.requestedBrowserSlots ?? DEFAULT_BOOT_SLOTS };
+}
+
+interface CheckSummaryParams {
+  detail: RunDetail | null;
+  findingsCount: number;
+}
+
+/**
+ * Execution counts for the summary. `metrics.json` is authoritative. Without it, findings rows are the only
+ * failures known, so run and failed are both that count and the summary is marked approximate.
+ */
+function checkSummaryFor({ detail, findingsCount }: CheckSummaryParams): RunCheckSummary {
+  const counts = detail?.metrics?.executions;
+  if (counts) return { planned: counts.planned, run: counts.run, failed: counts.failed };
+  return { planned: detail?.plannedExecutions.length ?? findingsCount, run: findingsCount, failed: findingsCount };
+}
+
+interface RunMetaParams extends IdleMessageParams {
+  checks: RunCheckSummary;
+}
+
+function metaOf({ item, detail, phase, mapping, checks }: RunMetaParams): RunMeta {
   // The app's local URL (ephemeral port) means nothing on a hosted run page, and the run data carries no repository or PR.
   let project: string | null = IS_HOSTED_RUN_PAGE ? null : item.appUrl;
   if (!IS_HOSTED_RUN_PAGE) {
@@ -441,7 +540,9 @@ function metaOf({ item, detail }: IdleMessageParams): RunMeta {
     project,
     reportOnly: detail?.record.config.mode === "report-only",
     simulated: false,
-    idleMessage: idleMessageFor({ item, detail }),
+    idleMessage: idleMessageFor({ item, detail, phase, mapping }),
+    boot: phase === "preparing" ? bootState({ detail }) : undefined,
+    checks,
   };
 }
 
@@ -475,6 +576,8 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
   const spans = executionSpans({ steps });
   const lastStepByKey = new Map(spans.map((span) => [span.key, span.lastMs]));
   const traceByKey = new Map(traces.map((trace) => [trace.key, trace]));
+  const phase = phaseAt({ steps, untilMs, phase: item.phase });
+  const mapping = mappingAt({ runId: item.runId, steps, untilMs });
 
   const findingResults: BuiltFinding[] = [];
   const seenFindingIds = new Set<string>();
@@ -555,7 +658,7 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
     agents,
     findings,
     state: {
-      meta: metaOf({ item, detail }),
+      meta: metaOf({ item, detail, phase, mapping, checks: checkSummaryFor({ detail, findingsCount: findings.length }) }),
       time: toDemo(untilMs),
       finished,
       stalled,
@@ -567,6 +670,8 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
       }),
       agents: runtimes,
       findings: findingRuntimes,
+      // Map pages are stage tiles only while the run maps; testing replaces them with executions.
+      mapping: phase === "mapping" ? { tiles: mapping.tiles, pagesFound: mapping.pagesFound } : undefined,
       log: newestFirst,
     },
   };

@@ -2,7 +2,7 @@ import type { Agent, Point, TablePhase, VerifyResult } from "@sentra/contracts";
 import { absoluteEvidencePath } from "./read-run";
 import type { ArtifactRead, ReadProblem } from "./read-run";
 import { countExecutions, runnerLabelFor } from "./summary";
-import type { ConfirmedBug, ExecutionOutcome, RunSummary } from "./summary";
+import type { ConfirmedBug, ExecutionCountValues, ExecutionOutcome, RunSummary } from "./summary";
 
 /** Chat tables. Exact column names come from the PRD "Progress in the chat" section. */
 
@@ -273,6 +273,17 @@ function untriagedFailures({ summary, failed }: { summary: RunSummary; failed: n
   return failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok";
 }
 
+/**
+ * A run that executed no checks must say so. "0 failed" would read like a clean run, and a plan whose
+ * checks were all blocked or skipped says nothing about the site. Null when at least one check ran.
+ */
+export function zeroRunText({ counts }: { counts: ExecutionCountValues }): string | null {
+  if (counts.run !== 0) {
+    return null;
+  }
+  return counts.planned === 0 ? "No checks ran: no checks for this site." : `No checks ran: all ${counts.planned} planned checks were blocked or skipped.`;
+}
+
 /** Chat-level warning naming each healed step; null when nothing was healed. */
 function healedNote({ summary }: { summary: RunSummary }): string | null {
   const steps = healedSteps({ summary });
@@ -296,10 +307,14 @@ function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { sum
   const totals = countExecutions({ executions: summary.executions });
   const healedKeys = healedPassedKeys({ summary });
   const healedPassed = healedPassedCount({ healedKeys, executions: summary.executions });
-  const totalsLine = `Scenario executions: ${totals.planned} planned, ${totals.run} run, ${passedText({ passed: totals.passed, healed: healedPassed })}, ${totals.failed} failed, ${totals.blocked} blocked, ${totals.skipped} skipped.`;
+  const zeroRun = zeroRunText({ counts: totals });
+  const totalsLine = zeroRun ?? `Scenario executions: ${totals.planned} planned, ${totals.run} run, ${passedText({ passed: totals.passed, healed: healedPassed })}, ${totals.failed} failed, ${totals.blocked} blocked, ${totals.skipped} skipped.`;
   const healedLine = healedNote({ summary });
   if (summary.confirmed.length === 0) {
-    parts.push(untriagedFailures({ summary, failed: totals.failed }) ? `${totals.failed} failed check(s) (not triaged: report-only run). ${totalsLine}` : `No confirmed bugs. ${totalsLine}`);
+    parts.push(
+      zeroRun ??
+        (untriagedFailures({ summary, failed: totals.failed }) ? `${totals.failed} failed check(s) (not triaged: report-only run). ${totalsLine}` : `No confirmed bugs. ${totalsLine}`),
+    );
     if (summary.flaky.length + summary.inconclusive.length > 0) {
       parts.push(`Flaky: ${summary.flaky.length}, inconclusive: ${summary.inconclusive.length} (see triage).`);
     }

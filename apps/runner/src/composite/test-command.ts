@@ -420,7 +420,11 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
   await run.call({ command: "run phase", fields: { runId, phase: "mapping" } });
   await run.call({ command: "map", fields: { runId } });
 
-  run.announce(`compile ${params.tests.length} hand-written test(s) into the plan`);
+  run.announce(
+    params.tests.length === 0
+      ? "compile auto-checks from the discovered routes (no hand-written tests)"
+      : `compile ${params.tests.length} hand-written test(s) into the plan`,
+  );
   const compiled = await run.call({ command: "plan compile", fields: { runId, tests: params.tests } });
   const validation = await run.call({ command: "plan validate", fields: { runId } });
   if (!validation.valid) {

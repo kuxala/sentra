@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { RunRecordSchema, RunResourcesSchema } from "@sentra/contracts";
+import { NO_GIT_COMMIT, NO_GIT_STATUS, RunRecordSchema, RunResourcesSchema } from "@sentra/contracts";
 import type { RunConfig, RunnerRequest } from "@sentra/contracts";
 import { BrowserPool } from "../browser/pool";
 import { SessionManager } from "../browser/session-manager";
@@ -129,6 +130,41 @@ describe("run init for a public target", () => {
       assert.deepEqual(resources.ports, []);
     } finally {
       await fixture.runs.abandonActiveRun({ reason: "public run-init test finished" });
+    }
+  });
+
+  it("records a public run from a folder that is not a git repository", async () => {
+    const repoPath = mkdtempSync(join(tmpdir(), "sentra-public-no-git-"));
+    repoPaths.push(repoPath);
+    const pool = new BrowserPool();
+    const runs = new RunManager({ pool, sessions: new SessionManager(pool) });
+    const request: RunInitRequest = {
+      command: "run init",
+      name: "public-no-git",
+      appUrl: "https://example.com",
+      repoPath,
+      targetMode: "public",
+      allowWrites: false,
+      startCommand: "",
+      scope: { kind: "all" },
+      mode: "report-only",
+      agents: ["functional"],
+      engines: ["chromium"],
+      requestedBrowserSlots: 2,
+    };
+    const outcome = await runs.init(request);
+    try {
+      assert.ok(outcome.ok, outcome.ok ? "" : `${outcome.error.code}: ${outcome.error.message}`);
+      const runFolder = outcome.result.runFolder;
+      const record = RunRecordSchema.parse(JSON.parse(readFileSync(join(runFolder, "run.json"), "utf8")));
+      assert.equal(record.config.commitSha, NO_GIT_COMMIT);
+      assert.equal(record.config.gitStatus, NO_GIT_STATUS);
+      assert.equal(record.config.sourceFingerprint.includesTracked, false);
+      assert.equal(record.config.sourceFingerprint.includesUntracked, false);
+      assert.deepEqual(JSON.parse(readFileSync(join(runFolder, "source-manifest.json"), "utf8")), {});
+      assert.equal(existsSync(join(repoPath, ".git")), false);
+    } finally {
+      await runs.abandonActiveRun({ reason: "public no-git run-init test finished" });
     }
   });
 });

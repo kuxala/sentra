@@ -1,8 +1,10 @@
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import type { CssVars } from "../screens/cssVars";
 import type { RunState } from "../stream/runState";
+import { MappingGrid } from "./MappingGrid";
 import { RetiredStrip } from "./RetiredStrip";
 import { RunSummary } from "./RunSummary";
+import { StageStatusLabel } from "./StageStatusLabel";
 import { StartupWidget } from "./StartupWidget";
 import { StartRunForm } from "./StartRunForm";
 import { computeGridShape } from "./stageLayout";
@@ -28,6 +30,7 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
   const stageAgentIds = heldAgentId ? [heldAgentId] : layout.active;
   const stripAgentIds = heldAgentId ? layout.retired.filter((agentId) => agentId !== heldAgentId) : layout.retired;
   const ordered = focusId ? [focusId, ...stageAgentIds.filter((agentId) => agentId !== focusId)] : stageAgentIds;
+  const mappingTiles = state.mapping && state.mapping.tiles.length > 0 ? state.mapping.tiles : null;
   const shape = computeGridShape({ count: ordered.length, hasFocus: focusId !== null, width: size.width, height: size.height });
   const gridStyle: CssVars = {
     "--columns": `repeat(${shape.columns}, minmax(0, 1fr))`,
@@ -52,7 +55,14 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
             ) : (
               <div className="absolute inset-0 flex flex-col gap-3">
                 <div className="relative min-h-0 flex-1">
-                  <StartupWidget label={state.meta.idleMessage} busy={state.meta.idleBusy !== false} />
+                  {mappingTiles ? (
+                    <div className="absolute inset-0 flex flex-col gap-4">
+                      <MappingGrid tiles={mappingTiles} />
+                      <StageStatusLabel label={state.meta.idleMessage} busy />
+                    </div>
+                  ) : (
+                    <StartupWidget label={state.meta.idleMessage} busy={state.meta.idleBusy !== false} slots={state.meta.boot?.slots} />
+                  )}
                 </div>
                 {/* A form under a live-but-empty stage would invite a duplicate run, so only the idle states get it. */}
                 {state.meta.idleBusy === false ? <StartRunForm /> : null}

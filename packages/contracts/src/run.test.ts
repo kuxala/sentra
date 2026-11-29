@@ -14,6 +14,7 @@ import {
   LockRecordSchema,
   LocalRunCapabilitySchema,
   LocalStartRunRequestSchema,
+  LogicalScenarioSchema,
   ProfilesDocumentSchema,
   SourceManifestSchema,
   allowsTargetHost,
@@ -23,6 +24,8 @@ import {
   FindingRowSchema,
   HandStepSchema,
   NetworkSettingsSchema,
+  NO_GIT_COMMIT,
+  NO_GIT_STATUS,
   ReproObservationSchema,
   ReproResultSchema,
   RouteMapSchema,
@@ -366,6 +369,26 @@ describe("run contracts: lifecycle", () => {
     const config = clone(partialRun.config);
     config.sourceFingerprint.exclusions = ["node_modules"];
     assert.equal(RunConfigSchema.safeParse(config).success, false);
+  });
+
+  it("parses a public config that records no git repository", () => {
+    const config: RunConfig = {
+      ...clone(partialRun.config),
+      targetMode: "public",
+      appUrl: "https://example.com",
+      repoPath: "/tmp/not-a-repo",
+      startCommand: "",
+      portBinding: { kind: "external" },
+      mode: "report-only",
+      requestedBrowserSlots: 2,
+      commitSha: NO_GIT_COMMIT,
+      gitStatus: NO_GIT_STATUS,
+      sourceFingerprint: { hash: NO_GIT_COMMIT, includesTracked: false, includesUntracked: false, exclusions: [".git", ".sentra"] },
+    };
+    assert.ok(RunConfigSchema.safeParse(config).success);
+    assert.ok(RunRecordSchema.safeParse({ ...partialRun, config }).success);
+    // The sentinel is a public-run record only: a local run still needs a real fingerprint.
+    assert.equal(RunConfigSchema.safeParse({ ...config, targetMode: "local", startCommand: "npm run dev -- --port {port}" }).success, false);
   });
 });
 
@@ -923,6 +946,45 @@ describe("run contracts: P4 handoff amendments", () => {
     for (const key of ["FN-03-DB", "FN-2x-DB", "FN-01", "XX-CART-DB", "FN--DB", "FN-CART-", "FN-checkout-DB", "CH-DBLS-IU-2", "FN-CARTXL-DB"]) {
       assert.equal(keyOk(key), false, key);
     }
+  });
+
+  it("accepts discovered-route auto-check keys and keeps a bare PAGE segment invalid", () => {
+    const scenarioOk = (id: string): boolean =>
+      LogicalScenarioSchema.safeParse({ id, agent: "functional", flow: "page-1", title: "Auto-check /" }).success;
+    for (const id of ["FN-PAGE-1", "FN-PAGE-12"]) {
+      assert.ok(scenarioOk(id), id);
+    }
+    for (const id of ["FN-PAGE", "FN-PAGE-x", "FN-PAGE-", "PAGE-1"]) {
+      assert.equal(scenarioOk(id), false, id);
+    }
+
+    const executionOk = (key: string, scenarioId: string): boolean => {
+      const candidate = clone(plan);
+      const first = candidate.executions[0];
+      const scenario = candidate.scenarios[0];
+      assert.ok(first && scenario);
+      first.scenarioId = scenarioId;
+      first.executionKey = key;
+      candidate.executions = [first];
+      candidate.scenarios = [{ ...scenario, id: scenarioId }];
+      return ScenarioPlanSchema.safeParse(candidate).success;
+    };
+    for (const { key, scenarioId } of [
+      { key: "FN-PAGE-1-DB", scenarioId: "FN-PAGE-1" },
+      { key: "FN-PAGE-12-ML", scenarioId: "FN-PAGE-12" },
+    ]) {
+      assert.ok(executionOk(key, scenarioId), key);
+    }
+    for (const { key, scenarioId } of [
+      { key: "FN-PAGE-x-DB", scenarioId: "FN-PAGE-x" },
+      { key: "FN-PAGE", scenarioId: "FN-PAGE" },
+    ]) {
+      assert.equal(executionOk(key, scenarioId), false, key);
+    }
+  });
+
+  it("allows plan compile with no hand-written tests", () => {
+    assert.ok(RunnerRequestSchema.safeParse({ command: "plan compile", runId: "r", tests: [] }).success);
   });
 
   it("records author-declared omitted combinations without inferring a matrix", () => {

@@ -37,7 +37,6 @@ import { checkFirstLoad, isInteractiveTerminal, resolveOwnership } from "./live-
 
 const CONFIG_FILE = "sentra.config.json";
 const DASHBOARD_FOLDER = "dashboard";
-const BASIC_TEST_NAME = "FN-HOME";
 const RUN_NAME_PREFIX = "local-";
 const REQUESTED_SLOTS = 4;
 /** A live site is shared: never open more than two browser sessions against it. */
@@ -108,6 +107,8 @@ export interface RunResults {
   customerTypeCount: number;
   /** Planned executions. */
   checkCount: number;
+  /** Findings rows that actually ran: everything but BLOCKED and SKIPPED. */
+  executedCount: number;
   failures: RunFailure[];
 }
 
@@ -115,10 +116,36 @@ export type ReadRunResultsResult =
   | { kind: "ok"; results: RunResults }
   | { kind: "failed"; message: string };
 
-interface BuildBasicHomeTestParams {
-  profiles: CliConfig["profiles"];
-  readyPath: string;
+export interface TestsForRunParams {
+  /** The repository's own tests, empty when it has none. */
+  tests: HandTestFile[];
+  /** Repository-relative tests folder, for the notice. */
+  testsDir: string;
 }
+
+export interface TestsForRun {
+  tests: HandTestFile[];
+  /** Printed when there is nothing hand-written; plan compile checks the mapped routes instead. */
+  notice: string | null;
+}
+
+/** A repository with no test files runs the route auto-checks: the CLI never invents an `FN-HOME` test. */
+export function testsForRun({ tests, testsDir }: TestsForRunParams): TestsForRun {
+  if (tests.length > 0) {
+    return { tests, notice: null };
+  }
+  return { tests: [], notice: `No tests in ${testsDir}/. Checking the routes the mapper discovered; add tests: see the README.` };
+}
+
+export interface RunScopeParams {
+  /** Git repository root from `findRepoRoot`; null when `cwd` is not inside a repository. */
+  gitRoot: string | null;
+  /** Folder the command was started in. */
+  cwd: string;
+  targetMode: TargetMode;
+}
+
+export type RunScope = { kind: "ok"; repoPath: string } | { kind: "needs-git" };
 
 interface CustomerTypeLabelParams {
   profileId: string;
@@ -172,6 +199,20 @@ export function findRepoRoot({ cwd }: { cwd: string }): string | null {
   });
   const root = result.status === 0 ? result.stdout.trim() : "";
   return root === "" ? null : root;
+}
+
+/**
+ * The folder a run is scoped to. A git root wins; a public run in a plain folder runs against that
+ * folder; a local run needs the repository it detects and starts.
+ */
+export function runScopeFor({ gitRoot, cwd, targetMode }: RunScopeParams): RunScope {
+  if (gitRoot !== null) {
+    return { kind: "ok", repoPath: gitRoot };
+  }
+  if (targetMode === "public") {
+    return { kind: "ok", repoPath: cwd };
+  }
+  return { kind: "needs-git" };
 }
 
 /** `sentra.config.json` at the repository root, or every default when the file is absent. */
@@ -236,15 +277,6 @@ export function loadRepoTests({ repoPath, testsDir, profiles }: LoadRepoTestsPar
   return { kind: "ok", tests, skippedTestNames };
 }
 
-/** The one check used when the repository has no test files: the home page opens. */
-export function buildBasicHomeTest({ profiles, readyPath }: BuildBasicHomeTestParams): HandTestFile {
-  return HandTestFileSchema.parse({
-    name: BASIC_TEST_NAME,
-    profiles,
-    steps: [{ open: readyPath }],
-  });
-}
-
 function customerTypeLabel({ profileId }: CustomerTypeLabelParams): string | null {
   const parsed = BuiltInProfileIdSchema.safeParse(profileId);
   return parsed.success ? CUSTOMER_TYPE_LABELS[parsed.data] : null;
@@ -290,7 +322,8 @@ export function readRunResults({ runFolder }: { runFolder: string }): ReadRunRes
   const labelByKey = new Map(
     plan.data.executions.map((execution) => [execution.executionKey, customerTypeLabel({ profileId: execution.profile.id })]),
   );
-  const failures: RunFailure[] = readFindings({ runFolder })
+  const rows = readFindings({ runFolder });
+  const failures: RunFailure[] = rows
     .filter((row) => row.status === "FAIL")
     .map((row) => ({
       executionKey: row.scenarioKey,
@@ -303,6 +336,7 @@ export function readRunResults({ runFolder }: { runFolder: string }): ReadRunRes
     results: {
       customerTypeCount: new Set(plan.data.executions.map((execution) => execution.profile.id)).size,
       checkCount: plan.data.executions.length,
+      executedCount: rows.filter((row) => row.status !== "BLOCKED" && row.status !== "SKIPPED").length,
       failures,
     },
   };
@@ -314,9 +348,15 @@ function plural({ count, noun }: { count: number; noun: string }): string {
 
 function printRunResults({ results }: PrintRunResultsParams): void {
   const problems = results.failures.length === 0 ? "no problems" : plural({ count: results.failures.length, noun: "problem" });
-  console.log(
-    `Tested as ${plural({ count: results.customerTypeCount, noun: "customer type" })}: ${plural({ count: results.checkCount, noun: "check" })}, ${problems}`,
-  );
+  if (results.checkCount === 0) {
+    console.log("No checks ran: no checks for this site");
+  } else if (results.executedCount === 0) {
+    console.log(`No checks ran: all ${results.checkCount} planned checks were blocked or skipped`);
+  } else {
+    console.log(
+      `Tested as ${plural({ count: results.customerTypeCount, noun: "customer type" })}: ${plural({ count: results.checkCount, noun: "check" })}, ${problems}`,
+    );
+  }
   for (const failure of results.failures) {
     const label = failure.customerTypeLabel ?? "unknown customer type";
     const observed = failure.observed.length > MAX_OBSERVED_CHARS ? failure.observed.slice(0, MAX_OBSERVED_CHARS) : failure.observed;
@@ -431,13 +471,11 @@ function waitForStopSignal(): Promise<void> {
 }
 
 export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promise<number> {
-  const repoPath = findRepoRoot({ cwd });
-  if (repoPath === null) {
-    console.error(NEEDS_GIT_MESSAGE);
-    return 2;
-  }
+  const gitRoot = findRepoRoot({ cwd });
 
-  const configResult = readCliConfig({ repoPath });
+  // A public run in a plain folder still reads the config that folder carries; a local run reads it
+  // from the repository it is about to detect and start.
+  const configResult = readCliConfig({ repoPath: gitRoot ?? cwd });
   if (configResult.kind === "failed") {
     console.error(configResult.message);
     return 2;
@@ -453,6 +491,14 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     }
   }
   const targetMode: TargetMode = givenUrl === null ? "local" : targetModeForUrl(givenUrl);
+
+  const scope = runScopeFor({ gitRoot, cwd, targetMode });
+  if (scope.kind === "needs-git") {
+    console.error(NEEDS_GIT_MESSAGE);
+    return 2;
+  }
+  const repoPath = scope.repoPath;
+
   if (givenUrl !== null && targetMode === "public") {
     const ready = await preparePublicTarget({
       appUrl: givenUrl,
@@ -487,16 +533,13 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     if (loaded.kind === "failed") {
       throw new Error(loaded.message);
     }
-    const tests =
-      loaded.tests.length > 0
-        ? loaded.tests
-        : [buildBasicHomeTest({ profiles: runConfig.profiles, readyPath: runConfig.readyPath })];
+    const planned = testsForRun({ tests: loaded.tests, testsDir: runConfig.testsDir });
     const browser = await ensureBrowser({ log: (message) => console.log(message) });
     if (browser.kind === "failed") {
       throw new Error(browser.hint === browser.reason ? browser.reason : `${browser.reason} ${browser.hint}`);
     }
     const run = await runHandTests({
-      tests,
+      tests: planned.tests,
       appUrl: targetUrl,
       repoPath,
       name: `dashboard-${Date.now().toString(36)}`,
@@ -589,15 +632,14 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     for (const name of loaded.skippedTestNames) {
       console.log(`skipped ${name}: none of its customer types are enabled`);
     }
-    let tests = loaded.tests;
-    if (tests.length === 0) {
-      tests = [buildBasicHomeTest({ profiles: config.profiles, readyPath: config.readyPath })];
-      console.log(`No tests in ${config.testsDir}/. Ran a basic home-page check. Add tests: see the README.`);
+    const tests = testsForRun({ tests: loaded.tests, testsDir: config.testsDir });
+    if (tests.notice !== null) {
+      console.log(tests.notice);
     }
 
     // Decision 7: the model is ensured after the tests are known and before `run init`.
     const vision = await ensureVision({
-      tests,
+      tests: tests.tests,
       localModel: config.ai.localModel,
       noAi: args.noAi === true,
     });
@@ -609,7 +651,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     }
 
     const run = await runHandTests({
-      tests,
+      tests: tests.tests,
       appUrl,
       repoPath,
       name: localRunName(),
