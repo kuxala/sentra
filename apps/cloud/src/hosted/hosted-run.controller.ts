@@ -96,6 +96,12 @@ interface ArtifactHeadersParams {
   isHtml: boolean;
 }
 
+interface SandboxHtmlParams {
+  response: Response;
+  /** Path the delegated read model was asked for; `.html` is HTML even without the content type. */
+  path: string;
+}
+
 interface NotFoundParams {
   context: Context;
 }
@@ -130,12 +136,20 @@ export function createHostedRunController({ storage, dashboardDir, now }: Create
     "/assets/*",
     async (c, next) => {
       c.header("Cache-Control", ASSET_CACHE_CONTROL);
+      c.header("X-Content-Type-Options", "nosniff");
       await next();
     },
     serveDashboardFile,
   );
   // Icons and any other file of the build; a path that is not a file falls through to the 404.
-  controller.get("/*", serveDashboardFile);
+  controller.get(
+    "/*",
+    async (c, next) => {
+      c.header("X-Content-Type-Options", "nosniff");
+      await next();
+    },
+    serveDashboardFile,
+  );
 
   return controller;
 }
@@ -145,6 +159,7 @@ async function serveDashboardPage({ context, indexMiddleware, storage, now }: Da
   if (meta === null) {
     return expiredPage({ context });
   }
+  context.header("X-Content-Type-Options", "nosniff");
   const served = await indexMiddleware(context, async () => undefined);
   return served ?? context.notFound();
 }
@@ -168,7 +183,8 @@ async function delegateToReadModel({ context, storage, now, cloudRunId }: Delega
     headers: context.req.raw.headers,
     signal: context.req.raw.signal,
   });
-  return readModel.fetch(delegated);
+  // `apps/api` serves run-area `.html` as an active page; uploaded HTML must never run on this origin.
+  return sandboxHtml({ response: await readModel.fetch(delegated), path: remainder });
 }
 
 async function serveArtifact({ context, storage, now, cloudRunId }: ArtifactParams): Promise<Response> {
@@ -219,6 +235,26 @@ function artifactHeaders({ served, contentType, isHtml }: ArtifactHeadersParams)
     headers.set("Content-Security-Policy", "sandbox allow-scripts");
   }
   return headers;
+}
+
+/**
+ * The read model serves run-area `.html` as an active page, so the same policy as `/a/` is applied
+ * here: status, content type and body are kept, the document just runs in an opaque origin. HTML is
+ * detected by content type as well as by extension, because the type decides how a browser runs it.
+ */
+function sandboxHtml({ response, path }: SandboxHtmlParams): Response {
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("text/html") && !path.toLowerCase().endsWith(".html")) {
+    return response;
+  }
+  const headers = new Headers(response.headers);
+  headers.set("Content-Security-Policy", "sandbox allow-scripts");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 /** The run when its id is valid, its meta exists, it is `ready` and it has not expired; otherwise null. */
