@@ -148,6 +148,15 @@ export const PrProblemSchema = z.object({
 });
 export type PrProblem = z.infer<typeof PrProblemSchema>;
 
+/** A check that passed only after the vision model healed one of its click targets. */
+export const PrHealedCheckSchema = z.object({
+  /** Execution key of the healed check, as in `plan.json`. */
+  scenarioKey: z.string().min(1),
+  /** The testid, text or description the step asked for and the model located instead. */
+  target: z.string(),
+});
+export type PrHealedCheck = z.infer<typeof PrHealedCheckSchema>;
+
 export const CoverageSummarySchema = z.object({
   testedRoutes: z.array(z.string()),
   untestedRoutes: z.array(z.string()),
@@ -177,6 +186,8 @@ export const PrCommentModelSchema = z.discriminatedUnion("status", [
     problems: z.array(PrProblemSchema),
     /** Execution keys that passed now and failed in the previous run. */
     resolvedSinceLastRun: z.array(z.string().min(1)),
+    /** Checks that passed only after self-healing. Optional so old payloads render as before. */
+    healed: z.array(PrHealedCheckSchema).optional(),
     /** "AI exploration skipped: <reason>", null when the AI ran or was off. */
     aiNote: z.string().nullable(),
     dashboardUrl: z.url(),
