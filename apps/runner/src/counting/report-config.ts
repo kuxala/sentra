@@ -6,6 +6,8 @@ import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-n
 import { createFsLinkSync } from "../instances/fs-paths";
 import { countExecutions } from "./summary";
 import type { ConfirmedBug, RunSummary } from "./summary";
+import { healedSteps, healedPassedKeys } from "./tables";
+import type { HealedStepView } from "./tables";
 
 /** `report.config.json` as the qa-run-report script reads it (fields from its example config). */
 export interface ReportKpi {
@@ -114,10 +116,14 @@ function scopeLine({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
 
 function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): ReportConfig["verdict"] {
   const counts = countExecutions({ executions: summary.executions });
+  const healed = healedSteps({ summary });
+  const healedKeys = healedPassedKeys({ summary });
+  const healedExecutions = summary.executions.filter((execution) => healedKeys.has(execution.executionKey)).length;
+  const passedText = healedExecutions === 0 ? `${counts.passed} passed` : `${counts.passed} passed (${healedExecutions} healed)`;
   const partial = metrics.terminalState !== "finished";
   const bugIds = summary.confirmed.map((bug) => bug.bugId);
   const points: string[] = [
-    `**${counts.planned}** initial executions planned: ${counts.passed} passed, ${counts.failed} failed, ${counts.blocked} blocked, ${counts.skipped} skipped (${counts.run} run; ${metrics.distinctLogicalScenarios} distinct scenarios).`,
+    `**${counts.planned}** initial executions planned: ${passedText}, ${counts.failed} failed, ${counts.blocked} blocked, ${counts.skipped} skipped (${counts.run} run; ${metrics.distinctLogicalScenarios} distinct scenarios).`,
     summary.confirmed.length === 0 && counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
       ? `**${counts.failed} failed check(s) (not triaged: report-only run).** Failed executions stay counted as failed; no model triage ran, so none is confirmed or ruled out.`
       : summary.confirmed.length === 0
@@ -126,6 +132,13 @@ function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
     `Repros failing as expected: ${metrics.reprosFailedAsExpected}/${summary.confirmed.length}; fixes verified: ${metrics.fixesVerified}/${summary.confirmed.length} (each patch verified alone).`,
     `Concurrency: requested ${metrics.concurrency.requested}, validated ${metrics.concurrency.validated}, effective ${metrics.concurrency.effective}; peak ${metrics.concurrency.peakContexts} contexts, ${metrics.concurrency.peakPages} pages, ${metrics.concurrency.peakProcesses} browser process(es).`,
   ];
+  // A healed step is a pass with a warning: the verdict says so instead of leaving the count unexplained.
+  if (healed.length > 0) {
+    const inPassing = healedExecutions === 0 ? "" : ` in ${healedExecutions} passing execution(s)`;
+    points.push(
+      `**${healed.length}** healed step(s)${inPassing}: the vision model clicked targets the tests could not find. A healed step is a pass with a warning; update your tests.`,
+    );
+  }
   if (partial) {
     points.push(`**Partial run (${metrics.terminalState}):** ${metrics.terminalReason ?? "no reason recorded"}. Missing executions are counted BLOCKED.`);
   } else if (summary.problems.length > 0) {
@@ -208,12 +221,37 @@ function projectedStatus({ summary, bug }: { summary: RunSummary; bug: Confirmed
 }
 
 /**
+ * One healed step as the report must show it: original target, the screenshot already captured for the
+ * step (never a new one) and the instruction to update the test.
+ */
+function healedStepText({ step, runFolder }: { step: HealedStepView; runFolder: string }): string {
+  const screenshot =
+    step.screenshotPath === null ? "no screenshot captured" : absoluteEvidencePath({ runFolder, path: step.screenshotPath });
+  const point = step.clickPoint === null ? "" : `, clicked at ${step.clickPoint.x},${step.clickPoint.y}`;
+  return `Healed by vision: "${step.originalTarget}" not found${point} (screenshot ${screenshot}). Update your test.`;
+}
+
+function healedByExecution({ summary }: { summary: RunSummary }): Map<string, HealedStepView[]> {
+  const byExecution = new Map<string, HealedStepView[]>();
+  for (const step of healedSteps({ summary })) {
+    if (step.executionKey === null) {
+      continue;
+    }
+    const steps = byExecution.get(step.executionKey) ?? [];
+    steps.push(step);
+    byExecution.set(step.executionKey, steps);
+  }
+  return byExecution;
+}
+
+/**
  * Report inputs projected from the same validated model as chat and metrics: every planned execution gets a
  * findings row (missing ones as BLOCKED), bug notes carry verified status, and legacy flaky notes get priority
  * none so the template cannot count them as bugs. The run folder itself is never modified.
  */
 export function writeReportInputs({ summary, locations }: { summary: RunSummary; locations: ReportLocations }): void {
   const { model } = summary;
+  const healedStepsByExecution = healedByExecution({ summary });
   for (const agent of model.record.config.agents) {
     const folder = AGENT_FOLDER[agent];
     const directory = join(locations.projectedRunDir, folder);
@@ -227,7 +265,19 @@ export function writeReportInputs({ summary, locations }: { summary: RunSummary;
           .filter((token) => token !== "")
           .map((token) => (/[./]/.test(token) ? absoluteEvidencePath({ runFolder: model.paths.runFolder, path: token }) : token))
           .join(" ");
-        return `| ${cellText({ value: execution.executionKey })} | ${execution.status}${recorded === "" ? "" : ` ${cellText({ value: recorded })}`} | ${cellText({ value: execution.observed })} | ${cellText({ value: evidence })} |`;
+        const healed = healedStepsByExecution.get(execution.executionKey) ?? [];
+        // Healed rows stay PASS (the status word is unchanged); the suffix only carries the count.
+        const status = healed.length === 0 ? execution.status : `${execution.status} (${healed.length} healed)`;
+        const observed = [execution.observed, ...healed.map((step) => healedStepText({ step, runFolder: model.paths.runFolder }))]
+          .filter((part) => part !== "")
+          .join(" ");
+        const healedEvidence = healed
+          .flatMap((step) =>
+            step.screenshotPath === null ? [] : [absoluteEvidencePath({ runFolder: model.paths.runFolder, path: step.screenshotPath })],
+          )
+          .join(" ");
+        const evidenceText = [evidence, healedEvidence].filter((part) => part !== "").join(" ");
+        return `| ${cellText({ value: execution.executionKey })} | ${cellText({ value: status })}${recorded === "" ? "" : ` ${cellText({ value: recorded })}`} | ${cellText({ value: observed })} | ${cellText({ value: evidenceText })} |`;
       });
     writeFileSync(
       join(directory, "findings.md"),
