@@ -443,6 +443,9 @@ export class RunManager implements SessionRunAccess {
           executionDeadlineAt: new Date(limits.executionDeadlineMs()).toISOString(),
           limits: validated.limits,
           ...(validated.headed ? { headed: true } : {}),
+          // Handed over by the CLI; the contract already enforces loopback-only. Absent means null.
+          visionUrl: request.visionUrl ?? null,
+          visionUnavailableReason: request.visionUnavailableReason ?? null,
         });
 
       const scheduler = new SlotScheduler({ effectiveSlots: 1, now: this.now, onEvent: (event) => this.appendAdmissionEvent({ paths, event }) });
