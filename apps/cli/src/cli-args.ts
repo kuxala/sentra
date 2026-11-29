@@ -24,15 +24,17 @@ Commands:
   --help         Print this help.
 
 Options of the local run:
-  --url <url>    Use an app that is already running; start nothing.
+  --url <url>    Test an app or a deployed URL; start nothing.
   --once         Run once and exit; do not keep the dashboard open.
   --headed       Show the browser windows while the tests run.
   --no-open      Do not open the dashboard in the default browser.
   --no-ai        Do not download or start the vision model (same as "localModel": "off").
-  --recalibrate  Measure browser capacity again.`;
+  --recalibrate  Measure browser capacity again.
+  --yes          Ownership confirmation for a non-interactive live-site run.
+  --allow-writes Allow writes to the target origin on a live site.`;
 
 const LOCAL_VALUE_FLAGS: readonly string[] = ["url"];
-const LOCAL_BOOLEAN_FLAGS: readonly string[] = ["once", "headed", "no-open", "no-ai", "recalibrate"];
+const LOCAL_BOOLEAN_FLAGS: readonly string[] = ["once", "headed", "no-open", "no-ai", "recalibrate", "yes", "allow-writes"];
 
 const NO_AI_WITH_CI_MESSAGE =
   "ci has no --no-ai; set \"ai\": { \"localModel\": \"off\" } in sentra.config.json instead.";
@@ -99,6 +101,8 @@ function parseLocalArgs({ argv }: ParseLocalParams): ParseLocalResult {
       headed: flags.has("headed"),
       open: !flags.has("no-open"),
       recalibrate: flags.has("recalibrate"),
+      yes: flags.has("yes"),
+      allowWrites: flags.has("allow-writes"),
     },
     noAi: flags.has("no-ai"),
   };
@@ -144,7 +148,7 @@ export function parseInvocation({ argv }: ParseInvocationParams): ParseResult {
       kind: "ok",
       command: {
         kind: "local",
-        args: { url: null, once: false, headed: false, open: true, recalibrate: false },
+        args: { url: null, once: false, headed: false, open: true, recalibrate: false, yes: false, allowWrites: false },
         noAi: false,
       },
     };

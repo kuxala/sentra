@@ -59,6 +59,14 @@ Optional, at the repository root. Every field has a default, so the file is only
 
 `url` is for an app that is already running; otherwise Sentra detects and starts one app. One app per repository in this version.
 
+## Test a deployed site
+
+```bash
+npx sentra-qa --url https://staging.example.com
+```
+
+This reads and tests the deployed site and starts nothing: Sentra does not detect or run an app from the repository. It first asks `Do you own this site or have permission to test it? [y/N]`; pass `--yes` for CI or any non-interactive terminal. The site is tested read-only by default, and `--allow-writes` lifts that guard with a warning that the run may change live data. A live site gets at most 2 browser slots. If the first load is blocked by bot protection, Sentra stops with `This site blocks automated browsers; test a preview/staging URL instead`. Reproduction, fixes and verification are local-only and are skipped for a deployed site.
+
 ## Writing tests in `sentra-tests/`
 
 Each `*.json` file is one check in the `HandTestFile` format. It runs once per customer type listed in `profiles`.

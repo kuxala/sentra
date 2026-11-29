@@ -1,15 +1,20 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { parseFindingsMarkdown } from "@sentra/api/public";
 import {
+  BOT_PROTECTION_MESSAGE,
   BuiltInProfileIdSchema,
   CUSTOMER_TYPE_LABELS,
   CliConfigSchema,
   HandTestFileSchema,
   ScenarioPlanSchema,
+  TargetUrlSchema,
+  formatLiveSiteLabel,
+  targetModeForUrl,
 } from "@sentra/contracts";
-import type { CliConfig, FindingRow, HandTestFile } from "@sentra/contracts";
+import type { CliConfig, FindingRow, HandTestFile, TargetMode } from "@sentra/contracts";
 import { IS_WINDOWS, fileOpenerCommand, findFreePort, substitutePort } from "@sentra/runner/public";
 import { runHandTests } from "@sentra/runner/test-command";
 import { startApp } from "../app/start-app";
@@ -18,7 +23,9 @@ import { ensureBrowser } from "../browser/ensure-browser";
 import { detectApp } from "../detect/detect-app";
 import { startLocalStack } from "../serve/local-stack";
 import type { LocalStack } from "../serve/local-stack";
+import type { StartLocalRunParams } from "../serve/local-run.controller";
 import { ensureVision, healingHintLine, readHealingGaps } from "../vision/ensure-vision";
+import { checkFirstLoad, isInteractiveTerminal, resolveOwnership } from "./live-site";
 
 /**
  * The one-command local run: no cloud and no model. It loads `sentra.config.json`, detects and starts
@@ -33,12 +40,17 @@ const DASHBOARD_FOLDER = "dashboard";
 const BASIC_TEST_NAME = "FN-HOME";
 const RUN_NAME_PREFIX = "local-";
 const REQUESTED_SLOTS = 4;
+/** A live site is shared: never open more than two browser sessions against it. */
+const PUBLIC_SLOTS = 2;
 const MAX_OBSERVED_CHARS = 120;
 /** Recorded by `run init` when the app already runs: report-only runs never execute it. */
 const PLACEHOLDER_START_COMMAND = "echo {port}";
 const REPORT_NOT_BUILT = "Report: not built (Python 3 missing); results are in the run folder above";
 const KEEP_OPEN_MESSAGE = "Dashboard stays open. Press Ctrl-C to stop.";
 const NEEDS_GIT_MESSAGE = "Sentra needs a git repository. Run git init first.";
+const INVALID_URL_MESSAGE = "Target URL must be an absolute HTTP(S) URL without embedded credentials:";
+const DECLINED_MESSAGE = "Not testing: this site's ownership was not confirmed.";
+const ALLOW_WRITES_WARNING = "Warning: --allow-writes is on; this run may change data on a live site.";
 const ROOT_ISSUE_PATH = "(root)";
 /** Same list as `scripts/start.mjs`: the app's own console receives Ctrl-C on Windows too. */
 const WINDOWS_CTRL_C_GRACE_MS = 300;
@@ -54,6 +66,10 @@ export interface LocalRunArgs {
   recalibrate: boolean;
   /** `--no-ai`: never download or start the vision model; equals `ai.localModel: "off"`. */
   noAi?: boolean;
+  /** `--yes`: the user already confirmed ownership of a non-interactive live site. */
+  yes: boolean;
+  /** `--allow-writes`: leave the read-only guard on the live site's origin. */
+  allowWrites: boolean;
 }
 
 export interface RunLocalParams {
@@ -118,6 +134,13 @@ interface PrintRunResultsParams {
 
 interface OpenDashboardParams {
   url: string;
+}
+
+interface PublicTargetParams {
+  appUrl: string;
+  isInteractive: boolean;
+  yes: boolean;
+  allowWrites: boolean;
 }
 
 interface StopEverythingParams {
@@ -311,6 +334,45 @@ function localRunName(): string {
   return `${RUN_NAME_PREFIX}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
 }
 
+/** One ownership question; the terminal is closed even when the user interrupts. */
+async function askOwnership(question: string): Promise<string> {
+  const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    return await terminal.question(question);
+  } finally {
+    terminal.close();
+  }
+}
+
+/**
+ * A deployed site is not ours: confirm ownership, refuse a bot wall and say what will be touched
+ * before anything starts. False means the run must stop with code 2.
+ */
+async function preparePublicTarget({ appUrl, isInteractive, yes, allowWrites }: PublicTargetParams): Promise<boolean> {
+  const ownership = await resolveOwnership({ isInteractive, yes, confirm: askOwnership });
+  if (ownership.kind === "needs-yes") {
+    console.error(ownership.message);
+    return false;
+  }
+  if (ownership.kind === "declined") {
+    console.error(DECLINED_MESSAGE);
+    return false;
+  }
+  const firstLoad = await checkFirstLoad({ appUrl });
+  if (firstLoad.kind === "blocked") {
+    console.error(BOT_PROTECTION_MESSAGE);
+    return false;
+  }
+  const label = formatLiveSiteLabel({ targetMode: "public", appUrl, allowWrites });
+  if (label !== null) {
+    console.log(label);
+  }
+  if (allowWrites) {
+    console.log(ALLOW_WRITES_WARNING);
+  }
+  return true;
+}
+
 /** Opening the dashboard is a convenience: a missing desktop handler must not stop the run. */
 function openDashboard({ url }: OpenDashboardParams): void {
   try {
@@ -383,6 +445,26 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
   const config = configResult.config;
 
   const givenUrl = args.url ?? config.url ?? null;
+  if (givenUrl !== null) {
+    const parsedUrl = TargetUrlSchema.safeParse(givenUrl);
+    if (!parsedUrl.success) {
+      console.error(`${INVALID_URL_MESSAGE} ${givenUrl}`);
+      return 2;
+    }
+  }
+  const targetMode: TargetMode = givenUrl === null ? "local" : targetModeForUrl(givenUrl);
+  if (givenUrl !== null && targetMode === "public") {
+    const ready = await preparePublicTarget({
+      appUrl: givenUrl,
+      isInteractive: isInteractiveTerminal(),
+      yes: args.yes,
+      allowWrites: args.allowWrites,
+    });
+    if (!ready) {
+      return 2;
+    }
+  }
+
   let app: StartedApp | null = null;
   let stack: LocalStack | null = null;
   let visionStop: (() => Promise<void>) | null = null;
@@ -390,10 +472,58 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
   let appUrl: string;
   let startCommand: string;
 
+  /**
+   * A run asked for from the loopback dashboard. Config and tests are read here, at request time,
+   * because this command already owns the app, the runner and the dashboard: starting another one
+   * would fight them.
+   */
+  const startDashboardRun = async ({ appUrl: targetUrl, targetMode: mode }: StartLocalRunParams): Promise<void> => {
+    const dashboardConfig = readCliConfig({ repoPath });
+    if (dashboardConfig.kind === "failed") {
+      throw new Error(dashboardConfig.message);
+    }
+    const runConfig = dashboardConfig.config;
+    const loaded = loadRepoTests({ repoPath, testsDir: runConfig.testsDir, profiles: runConfig.profiles });
+    if (loaded.kind === "failed") {
+      throw new Error(loaded.message);
+    }
+    const tests =
+      loaded.tests.length > 0
+        ? loaded.tests
+        : [buildBasicHomeTest({ profiles: runConfig.profiles, readyPath: runConfig.readyPath })];
+    const browser = await ensureBrowser({ log: (message) => console.log(message) });
+    if (browser.kind === "failed") {
+      throw new Error(browser.hint === browser.reason ? browser.reason : `${browser.reason} ${browser.hint}`);
+    }
+    const run = await runHandTests({
+      tests,
+      appUrl: targetUrl,
+      repoPath,
+      name: `dashboard-${Date.now().toString(36)}`,
+      startCommand: mode === "public" ? "" : (runConfig.startCommand ?? PLACEHOLDER_START_COMMAND),
+      requestedSlots: mode === "public" ? PUBLIC_SLOTS : REQUESTED_SLOTS,
+      headed: args.headed,
+      recalibrate: false,
+      printDemoHints: false,
+      dashboardUrl: null,
+      visionUrl: null,
+      visionUnavailableReason: "off",
+      targetMode: mode,
+      allowWrites: false,
+    });
+    if (run.kind === "failed") {
+      throw new Error(`[${run.code}] ${run.message}`);
+    }
+    console.log(`Run folder: ${run.runFolder}`);
+    if (run.totalsLine !== null) {
+      console.log(run.totalsLine);
+    }
+  };
+
   try {
     if (givenUrl !== null) {
       appUrl = givenUrl;
-      startCommand = config.startCommand ?? PLACEHOLDER_START_COMMAND;
+      startCommand = targetMode === "public" ? "" : (config.startCommand ?? PLACEHOLDER_START_COMMAND);
     } else {
       const detection = detectApp({ repoPath, config });
       if (detection.kind === "not-found") {
@@ -444,6 +574,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       repoPath,
       dashboardDir: join(assetsDir, DASHBOARD_FOLDER),
       serveDashboard: true,
+      startRun: startDashboardRun,
     });
     if (args.open !== false && stack.dashboardUrl !== null) {
       openDashboard({ url: stack.dashboardUrl });
@@ -483,9 +614,11 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       repoPath,
       name: localRunName(),
       startCommand,
-      requestedSlots: REQUESTED_SLOTS,
+      requestedSlots: targetMode === "public" ? PUBLIC_SLOTS : REQUESTED_SLOTS,
       headed: args.headed,
       recalibrate: args.recalibrate,
+      targetMode,
+      allowWrites: args.allowWrites,
       declaresPortEnv,
       printDemoHints: false,
       dashboardUrl: stack.dashboardUrl,
