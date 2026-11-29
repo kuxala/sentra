@@ -34,6 +34,33 @@ const BANNER = {
   js: 'import { createRequire as __sentraCreateRequire } from "node:module";\nconst require = __sentraCreateRequire(import.meta.url);',
 };
 
+/**
+ * The CLI's real entry, imported behind one side-effect import so `@sentra/local-vision` is always
+ * resolved into the bundle, even on a build where the CLI does not call it yet. The package has no
+ * native deps, so nothing may stay external for it to be loaded at runtime.
+ */
+const BUNDLE_ENTRY = "sentra:cli-entry";
+const BUNDLE_ENTRY_NAMESPACE = "sentra-bundle-entry";
+const BUNDLE_ENTRY_SOURCE = `#!/usr/bin/env node
+import "@sentra/local-vision";
+import "./src/cli.ts";
+`;
+
+const bundleEntryPlugin = {
+  name: "sentra-bundle-entry",
+  setup(context) {
+    context.onResolve({ filter: /^sentra:cli-entry$/ }, () => ({
+      path: BUNDLE_ENTRY,
+      namespace: BUNDLE_ENTRY_NAMESPACE,
+    }));
+    context.onLoad({ filter: /.*/, namespace: BUNDLE_ENTRY_NAMESPACE }, () => ({
+      contents: BUNDLE_ENTRY_SOURCE,
+      loader: "js",
+      resolveDir: CLI_DIR,
+    }));
+  },
+};
+
 const SERVER_MODULE = /[\\/]apps[\\/]runner[\\/]src[\\/]server\.ts$/;
 const SERVER_SELF_START_GUARD =
   "if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {";
@@ -67,7 +94,7 @@ rmSync(DIST_DIR, { recursive: true, force: true });
 mkdirSync(DIST_DIR, { recursive: true });
 
 await build({
-  entryPoints: [ENTRY],
+  entryPoints: [BUNDLE_ENTRY],
   outfile: OUTPUT,
   bundle: true,
   platform: "node",
@@ -75,7 +102,7 @@ await build({
   target: "node22",
   external: EXTERNAL,
   banner: BANNER,
-  plugins: [noServerSelfStartPlugin],
+  plugins: [bundleEntryPlugin, noServerSelfStartPlugin],
   logLevel: "warning",
 });
 
