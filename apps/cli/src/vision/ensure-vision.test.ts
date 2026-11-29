@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 import type { CacheStatus, CachedArtifact, LocalVisionArtifact, LocalVisionManifest } from "@sentra/local-vision";
 import { LocalVisionManifestSchema } from "@sentra/contracts";
 import type { HandTestFile } from "@sentra/contracts";
-import { ensureVision, readHealingGaps, testsNeedVision } from "./ensure-vision";
+import { createModelProgress } from "../commands/model";
+import type { CreateModelProgressParams } from "../commands/model";
+import { ensureVision, readHealedSteps, readHealingGaps, testsNeedVision } from "./ensure-vision";
 import type { VisionDeps, VisionServerResult, VisionSetup } from "./ensure-vision";
 
 /**
@@ -139,6 +141,43 @@ function readyServer(): VisionServerResult {
 }
 
 const NEVER_STARTED = 0;
+
+/** One valid `steps.jsonl` line; the healing field is what the readers under test vary. */
+const LOGGED_STEP = {
+  runId: "local-101010",
+  sessionId: "sess-1",
+  agent: "functional",
+  engine: "chromium",
+  profile: { id: "desktop-baseline", revision: 1, resolvedHash: "hash" },
+  scenarioId: "FN-CART",
+  executionKey: "FN-CART-DB",
+  conditions: [],
+  conditionEventIds: [],
+  errors: [],
+  scenarioKey: "FN-CART-DB",
+  purpose: "test",
+  attemptId: "FN-CART-DB-a1",
+  targetInstance: "dev",
+  currentUrl: "http://localhost:5173/cart",
+  transportUrl: "http://localhost:5173/cart",
+  navigationSucceeded: true,
+  stepIndex: 1,
+  timestamp: "2026-11-29T10:00:00.000Z",
+  actionKind: "click",
+  instruction: "Click checkout",
+  target: { by: "described", value: "the checkout button" },
+  viewport: { width: 1440, height: 900 },
+  clickPoint: null,
+  modelLabel: null,
+  expectationMet: null,
+  screenshot: { status: "captured", path: "step1.png" },
+  durationMs: 12,
+  inputTokens: null,
+  outputTokens: null,
+  costUsd: null,
+  inRepro: false,
+  errorText: null,
+};
 
 describe("ensureVision: Decision 7", () => {
   it("downloads nothing and starts nothing for a plain run without a cached model", async () => {
@@ -309,41 +348,7 @@ describe("testsNeedVision", () => {
 });
 
 describe("readHealingGaps", () => {
-  const step = {
-    runId: "local-101010",
-    sessionId: "sess-1",
-    agent: "functional",
-    engine: "chromium",
-    profile: { id: "desktop-baseline", revision: 1, resolvedHash: "hash" },
-    scenarioId: "FN-CART",
-    executionKey: "FN-CART-DB",
-    conditions: [],
-    conditionEventIds: [],
-    errors: [],
-    scenarioKey: "FN-CART-DB",
-    purpose: "test",
-    attemptId: "FN-CART-DB-a1",
-    targetInstance: "dev",
-    currentUrl: "http://localhost:5173/cart",
-    transportUrl: "http://localhost:5173/cart",
-    navigationSucceeded: true,
-    stepIndex: 1,
-    timestamp: "2026-11-29T10:00:00.000Z",
-    actionKind: "click",
-    instruction: "Click checkout",
-    target: { by: "described", value: "the checkout button" },
-    viewport: { width: 1440, height: 900 },
-    clickPoint: null,
-    modelLabel: null,
-    expectationMet: null,
-    screenshot: { status: "captured", path: "step1.png" },
-    durationMs: 12,
-    inputTokens: null,
-    outputTokens: null,
-    costUsd: null,
-    inRepro: false,
-    errorText: null,
-  };
+  const step = LOGGED_STEP;
 
   it("collects only unavailable healing outcomes, once per key and target", () => {
     const healing = {
@@ -380,5 +385,123 @@ describe("readHealingGaps", () => {
       }),
       [],
     );
+  });
+});
+
+describe("readHealedSteps", () => {
+  const healed = {
+    outcome: "healed",
+    trigger: "click-on",
+    originalTarget: "the checkout button",
+    instruction: "",
+    clickPoint: { x: 10, y: 20 },
+    modelLabel: "ui-venus",
+    durationMs: 40,
+    note: null,
+  };
+
+  it("collects healed outcomes only, once per key and target", () => {
+    const steps = readHealedSteps({
+      runFolder: "/repo/.sentra/runs/local-101010",
+      readSteps: () => [
+        { ...LOGGED_STEP, healing: healed },
+        { ...LOGGED_STEP, healing: healed },
+        { ...LOGGED_STEP, scenarioKey: "FN-CART-MB", executionKey: "FN-CART-MB", healing: { ...healed, originalTarget: "the size picker" } },
+        { ...LOGGED_STEP, healing: { ...healed, outcome: "unavailable", clickPoint: null } },
+        { ...LOGGED_STEP, healing: { ...healed, outcome: "skipped", clickPoint: null } },
+        { ...LOGGED_STEP, healing: undefined },
+        { ...LOGGED_STEP, scenarioKey: null, executionKey: null, healing: healed },
+      ],
+    });
+
+    assert.deepEqual(steps, [
+      { scenarioKey: "FN-CART-DB", target: "the checkout button" },
+      { scenarioKey: "FN-CART-MB", target: "the size picker" },
+    ]);
+  });
+
+  it("returns an empty list when the step log is missing", () => {
+    assert.deepEqual(
+      readHealedSteps({
+        runFolder: "/repo/.sentra/runs/local-101010",
+        readSteps: () => {
+          throw new Error("ENOENT");
+        },
+      }),
+      [],
+    );
+  });
+});
+
+describe("install progress", () => {
+  const TOTAL_BYTES = SERVER.sizeBytes + MODEL.sizeBytes + PROJECTOR.sizeBytes;
+
+  it("uses the shared model progress line and forwards every artifact's bytes", async () => {
+    const lines: string[] = [];
+    const updates: number[] = [];
+    const factoryCalls: CreateModelProgressParams[] = [];
+    let finished = 0;
+
+    const result = await ensureVision({
+      tests: [CLICK_ON_TEST],
+      localModel: "auto",
+      deps: {
+        manifest: MANIFEST,
+        ...PLATFORM,
+        isTerminal: false,
+        stdout: (text) => lines.push(text),
+        log: () => undefined,
+        readCache: async () => missingCache(),
+        progress: (params) => {
+          factoryCalls.push(params);
+          const inner = createModelProgress(params);
+          return {
+            update: (receivedBytes) => {
+              updates.push(receivedBytes);
+              inner.update(receivedBytes);
+            },
+            finish: () => {
+              finished += 1;
+              inner.finish();
+            },
+            stop: inner.stop,
+          };
+        },
+        download: async ({ artifact, rootDir, onProgress }) => {
+          onProgress?.({
+            artifact,
+            receivedBytes: artifact.sizeBytes / 2,
+            totalBytes: artifact.sizeBytes,
+            phase: "downloading",
+          });
+          return {
+            kind: "installed",
+            artifact,
+            path: `${rootDir}/${artifact.kind}`,
+            executablePath: artifact.kind === "server" ? `${rootDir}/${artifact.kind}/llama-server` : null,
+            receivedBytes: artifact.sizeBytes,
+            resumedFromBytes: 0,
+            quarantineNotice: null,
+          };
+        },
+        startServer: async () => readyServer(),
+      },
+    });
+
+    assert.equal(result.kind, "ready");
+    assert.equal(factoryCalls.length, 1);
+    assert.equal(factoryCalls[0]?.totalBytes, TOTAL_BYTES);
+    assert.equal(factoryCalls[0]?.isTerminal, false);
+    assert.deepEqual(updates, [
+      SERVER.sizeBytes / 2,
+      SERVER.sizeBytes,
+      SERVER.sizeBytes + MODEL.sizeBytes / 2,
+      SERVER.sizeBytes + MODEL.sizeBytes,
+      SERVER.sizeBytes + MODEL.sizeBytes + PROJECTOR.sizeBytes / 2,
+      TOTAL_BYTES,
+    ]);
+    assert.equal(finished, 1);
+    // The shared renderer's own non-TTY line: one per 10% step, then 100%.
+    assert.deepEqual(lines, ["Vision model: 40%\n", "Vision model: 90%\n", "Vision model: 100%\n"]);
   });
 });
