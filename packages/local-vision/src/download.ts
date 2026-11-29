@@ -18,8 +18,8 @@ import {
 
 /**
  * Downloads one pinned artifact over HTTPS into the cache: resume when the server honours a Range
- * request, SHA-256 before the bytes are accepted, then an atomic move into place (a zip is extracted
- * for the server build first). Every expected failure is a typed result; nothing here throws.
+ * request, SHA-256 before the bytes are accepted, then an atomic move into place (a tar.gz or zip is
+ * extracted for the server build first). Every expected failure is a typed result; nothing here throws.
  *
  * URLs come from the parsed manifest, where `@sentra/contracts` already enforces HTTPS. `deps` exists
  * for tests (loopback HTTP server, fake platform, a missing extraction tool), not for production use.
@@ -160,32 +160,29 @@ function artifactLabel({ artifact }: { artifact: LocalVisionArtifact }): string 
   return artifact.kind === "server" ? `llama-server (${artifact.platform})` : `${artifact.kind} (${artifact.platform})`;
 }
 
-/** `ditto`/`unzip` on macOS, `unzip` on Linux, `tar` (bsdtar reads zips) on Windows. */
+/**
+ * `tar` on every platform: macOS and Windows ship bsdtar (reads tar.gz and zip), Linux GNU tar
+ * auto-detects gzip. The P1 pins are `.tar.gz` on macOS/Linux and `.zip` on Windows.
+ */
 function extractionTool({ platform, archivePath, destination, override }: { platform: NodeJS.Platform; archivePath: string; destination: string; override?: string }): ExtractionTool | null {
-  const command = override ?? (platform === "darwin" ? "ditto" : platform === "win32" ? "tar" : platform === "linux" ? "unzip" : null);
+  const command = override ?? (platform === "darwin" || platform === "win32" || platform === "linux" ? "tar" : null);
   if (command === null) {
     return null;
   }
   if (override !== undefined) {
     return { command, args: [archivePath, destination] };
   }
-  if (platform === "darwin") {
-    return { command, args: ["-x", "-k", archivePath, destination] };
-  }
-  if (platform === "win32") {
-    return { command, args: ["-xf", archivePath, "-C", destination] };
-  }
-  return { command, args: ["-q", "-o", archivePath, "-d", destination] };
+  return { command, args: ["-xf", archivePath, "-C", destination] };
 }
 
 function extractionHint({ platform }: { platform: NodeJS.Platform }): string {
   if (platform === "darwin") {
-    return "macOS ships ditto; if it is missing, restore it with: xcode-select --install";
+    return "macOS ships bsdtar as /usr/bin/tar; if it is missing, restore it with: xcode-select --install";
   }
   if (platform === "win32") {
     return "Windows 10 and later ship tar.exe; run: where tar";
   }
-  return "install unzip with your package manager (for example: apt install unzip)";
+  return "install tar with your package manager (for example: apt install tar); it must read .tar.gz";
 }
 
 function runTool({ command, args, timeoutMs }: ToolParams): Promise<ToolOutcome> {

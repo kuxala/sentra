@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { crc32 } from "node:zlib";
+import { crc32, gzipSync } from "node:zlib";
 import type { LocalVisionArtifact, LocalVisionDownloadPhase, LocalVisionPlatform } from "@sentra/contracts";
 import { artifactInstallPath, artifactPartialPath, readCacheStatus, resolveArtifactPlatform } from "./cache";
 import { downloadArtifact } from "./download";
@@ -151,7 +151,7 @@ async function installedFile({ rootDir, artifact }: { rootDir: string; artifact:
   return readFile(artifactInstallPath({ rootDir, artifact }));
 }
 
-/** Minimal stored (uncompressed) zip, enough for ditto, unzip and bsdtar. */
+/** Minimal stored (uncompressed) zip, the shape of the win32-x64 llama-server release. */
 function createStoredZip({ entries }: { entries: ZipEntry[] }): Buffer {
   const localParts: Buffer[] = [];
   const centralParts: Buffer[] = [];
@@ -206,6 +206,47 @@ function createStoredZip({ entries }: { entries: ZipEntry[] }): Buffer {
 
 function hostPlatform(): LocalVisionPlatform | null {
   return resolveArtifactPlatform({ platform: process.platform, arch: process.arch });
+}
+
+interface TarEntry {
+  name: string;
+  mode: number;
+  content: Buffer;
+}
+
+const TAR_BLOCK_BYTES = 512;
+
+function createTarHeader({ name, mode, size }: { name: string; mode: number; size: number }): Buffer {
+  const header = Buffer.alloc(TAR_BLOCK_BYTES);
+  header.write(name, 0, 100, "utf8");
+  header.write(`${mode.toString(8).padStart(7, "0")}\0`, 100, 8, "ascii");
+  header.write("0000000\0", 108, 8, "ascii");
+  header.write("0000000\0", 116, 8, "ascii");
+  header.write(`${size.toString(8).padStart(11, "0")}\0`, 124, 12, "ascii");
+  header.write(`${Math.floor(Date.now() / 1000).toString(8).padStart(11, "0")}\0`, 136, 12, "ascii");
+  header.write("        ", 148, 8, "ascii");
+  header.write("0", 156, 1, "ascii");
+  header.write("ustar\0" + "00", 257, 8, "ascii");
+  let checksum = 0;
+  for (const byte of header) {
+    checksum += byte;
+  }
+  header.write(`${checksum.toString(8).padStart(6, "0")}\0 `, 148, 8, "ascii");
+  return header;
+}
+
+/** Minimal gzipped tar, the shape of the macOS/Linux llama-server releases. */
+function createTarGz({ entries }: { entries: TarEntry[] }): Buffer {
+  const parts: Buffer[] = [];
+  for (const entry of entries) {
+    parts.push(createTarHeader({ name: entry.name, mode: entry.mode, size: entry.content.length }), entry.content);
+    const padding = (TAR_BLOCK_BYTES - (entry.content.length % TAR_BLOCK_BYTES)) % TAR_BLOCK_BYTES;
+    if (padding > 0) {
+      parts.push(Buffer.alloc(padding));
+    }
+  }
+  parts.push(Buffer.alloc(TAR_BLOCK_BYTES * 2));
+  return gzipSync(Buffer.concat(parts));
 }
 
 function serverExecutableName(): string {
@@ -375,22 +416,61 @@ describe("downloadArtifact", () => {
     assert.equal(server.requests.length, 0);
   });
 
-  it("extracts a server archive, sets the executable bit and drops the zip", async (context) => {
+  it("extracts a tar.gz server archive into a nested directory, sets the executable bit and drops the archive", async (context) => {
     const platform = hostPlatform();
     if (platform === null) {
       context.skip(`no vision build for ${process.platform}-${process.arch}`);
       return;
     }
     const executable = Buffer.from("#!/bin/sh\nexit 0\n");
-    const archive = createStoredZip({
+    const archivePath = `llama-b12843/${serverExecutableName()}`;
+    const archive = createTarGz({
       entries: [
-        { name: serverExecutableName(), content: executable },
-        { name: "libggml.dylib", content: Buffer.from("shared-library") },
+        { name: archivePath, mode: 0o755, content: executable },
+        { name: "llama-b12843/libggml.dylib", mode: 0o644, content: Buffer.from("shared-library") },
       ],
     });
     const server = await startDownloadServer({ body: archive, mode: { kind: "full" } });
     const rootDir = await createCacheRoot();
-    const artifact = serverArtifact({ url: server.url, body: archive, platform, archivePath: serverExecutableName() });
+    const artifact = serverArtifact({ url: server.url, body: archive, platform, archivePath });
+
+    const result = await downloadArtifact({ artifact, rootDir });
+
+    assert.equal(result.kind, "installed");
+    assert.ok(result.kind === "installed" && result.executablePath !== null);
+    if (result.kind !== "installed" || result.executablePath === null) {
+      return;
+    }
+    assert.equal(result.executablePath, join(result.path, "llama-b12843", serverExecutableName()));
+    assert.deepEqual(await readFile(result.executablePath), executable);
+    assert.equal(existsSync(join(result.path, "llama-b12843", "libggml.dylib")), true);
+    assert.equal(existsSync(artifactPartialPath({ rootDir, artifact })), false);
+    if (process.platform !== "win32") {
+      const mode = (await stat(result.executablePath)).mode;
+      assert.notEqual(mode & 0o111, 0);
+    }
+  });
+
+  it("extracts a win32-style flat zip with bsdtar", async (context) => {
+    if (process.platform === "linux") {
+      context.skip("GNU tar cannot read zip; the win32 zip is only extracted by bsdtar on macOS/Windows");
+      return;
+    }
+    const platform = hostPlatform();
+    if (platform === null) {
+      context.skip(`no vision build for ${process.platform}-${process.arch}`);
+      return;
+    }
+    const executable = Buffer.from("MZ fake llama-server.exe\n");
+    const archive = createStoredZip({
+      entries: [
+        { name: "llama-server.exe", content: executable },
+        { name: "ggml.dll", content: Buffer.from("windows-library") },
+      ],
+    });
+    const server = await startDownloadServer({ body: archive, mode: { kind: "full" } });
+    const rootDir = await createCacheRoot();
+    const artifact = serverArtifact({ url: server.url, body: archive, platform, archivePath: "llama-server.exe" });
 
     const result = await downloadArtifact({ artifact, rootDir });
 
@@ -400,12 +480,8 @@ describe("downloadArtifact", () => {
       return;
     }
     assert.deepEqual(await readFile(result.executablePath), executable);
-    assert.equal(existsSync(join(result.path, "libggml.dylib")), true);
+    assert.equal(existsSync(join(result.path, "ggml.dll")), true);
     assert.equal(existsSync(artifactPartialPath({ rootDir, artifact })), false);
-    if (process.platform !== "win32") {
-      const mode = (await stat(result.executablePath)).mode;
-      assert.notEqual(mode & 0o111, 0);
-    }
   });
 
   it("returns a typed archive failure for a corrupt server archive", async (context) => {
@@ -414,7 +490,7 @@ describe("downloadArtifact", () => {
       context.skip(`no vision build for ${process.platform}-${process.arch}`);
       return;
     }
-    const archive = Buffer.from("this is not a zip");
+    const archive = Buffer.from("this is not an archive");
     const server = await startDownloadServer({ body: archive, mode: { kind: "full" } });
     const rootDir = await createCacheRoot();
     const artifact = serverArtifact({ url: server.url, body: archive, platform, archivePath: serverExecutableName() });
@@ -432,7 +508,7 @@ describe("downloadArtifact", () => {
       context.skip(`no vision build for ${process.platform}-${process.arch}`);
       return;
     }
-    const archive = createStoredZip({ entries: [{ name: serverExecutableName(), content: Buffer.from("#!/bin/sh\n") }] });
+    const archive = createTarGz({ entries: [{ name: serverExecutableName(), mode: 0o755, content: Buffer.from("#!/bin/sh\n") }] });
     const server = await startDownloadServer({ body: archive, mode: { kind: "full" } });
     const rootDir = await createCacheRoot();
     const artifact = serverArtifact({ url: server.url, body: archive, platform, archivePath: serverExecutableName() });
