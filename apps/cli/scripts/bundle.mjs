@@ -9,7 +9,7 @@ import { build } from "esbuild";
  * qa-run-report skill and the runner's repro helpers next to it. `playwright` stays external: it is
  * a runtime dependency pinned in `apps/cli/package.json`.
  *
- * Every path is derived from this script's URL, so `npm run bundle -w @sentra/cli` works from any cwd.
+ * Every path is derived from this script's URL, so `npm run bundle -w sentra-qa` works from any cwd.
  */
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));

@@ -3,7 +3,7 @@
 Test a web app the way real customers use it. Run one command in the root of your repository:
 
 ```bash
-npx @sentra/cli
+npx sentra-qa
 ```
 
 Sentra reads the app, starts it on a free port, picks a browser, runs the checks in `sentra-tests/` as each of the five customer types, and opens a live dashboard in your browser. When the run ends the terminal shows the totals, one line per problem, the report path and the dashboard address. The dashboard stays up until you press Ctrl-C, which stops the app and everything else Sentra started.
@@ -104,7 +104,7 @@ Results always say "simulated": no real device or operating system is used.
 ## GitHub: `init github` and `@sentra` commands
 
 ```bash
-npx @sentra/cli init github
+npx sentra-qa init github
 ```
 
 This writes `.github/workflows/sentra.yml` and prints the next steps. If the file already exists it is left unchanged; pass `--force` to replace it. The workflow asks only for the permissions it needs: read the code, write pull request comments, and prove the repository's identity to Sentra Cloud. There is no account, API key or secret to create. Commit the file and push it, then every pull request gets one Sentra comment per push, updated in place. The workflow runs `ci` on `pull_request` and `gate` on `issue_comment`.

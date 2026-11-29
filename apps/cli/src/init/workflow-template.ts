@@ -4,7 +4,7 @@ import type { PackageManager } from "@sentra/contracts";
  * npm name the generated workflow runs. Open item 4 keeps the name in exactly two places:
  * this constant and `apps/cli/package.json`.
  */
-export const CLI_PACKAGE_NAME = "@sentra/cli";
+export const CLI_PACKAGE_NAME = "sentra-qa";
 
 export interface RenderSentraWorkflowParams {
   packageManager: PackageManager;

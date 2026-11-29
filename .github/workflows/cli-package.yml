@@ -50,13 +50,13 @@ jobs:
         run: npx playwright install --with-deps chromium
       - run: npm run typecheck
       - run: npm run build -w @sentra/main-fe
-      - run: npm run bundle -w @sentra/cli
+      - run: npm run bundle -w sentra-qa
       # npm pack needs the destination folder to exist.
       - name: Prepare the pack folder
         shell: node {0}
         run: |
           require('node:fs').mkdirSync('ci-pack', { recursive: true });
-      - run: npm pack -w @sentra/cli --pack-destination ci-pack
+      - run: npm pack -w sentra-qa --pack-destination ci-pack
       # `shell: node {0}` keeps the smoke steps identical on both OSes.
       - name: Smoke the bundle (--version)
         shell: node {0}

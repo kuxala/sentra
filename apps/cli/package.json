@@ -1,5 +1,5 @@
 {
-  "name": "@sentra/cli",
+  "name": "sentra-qa",
   "version": "0.1.0",
   "type": "module",
   "bin": {
