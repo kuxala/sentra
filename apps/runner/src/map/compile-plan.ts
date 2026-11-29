@@ -93,6 +93,9 @@ function actionFor({ step }: { step: HandStep }): ScenarioAction {
   if ("press" in step) {
     return { kind: "press", key: step.press, instruction: `Press ${step.press}`, ...expectationFor({ text: step.expect }) };
   }
+  if ("clickOn" in step) {
+    throw new Error("clickOn steps need the vision model and are not supported by plan compile yet");
+  }
   return { kind: "check", instruction: `Text visible: ${step.expect}`, expectation: { kind: "text-visible", text: step.expect } };
 }
 
