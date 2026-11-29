@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { NO_GIT_COMMIT } from "@sentra/contracts";
 import type { Agent, BugNoteFrontmatter, RunMetrics } from "@sentra/contracts";
 import { AGENT_FOLDER, absoluteEvidencePath } from "./read-run";
 import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-notes";
@@ -167,6 +168,7 @@ export interface BuildReportConfigParams {
 export function buildReportConfig({ summary, metrics, locations }: BuildReportConfigParams): ReportConfig {
   const config = summary.model.record.config;
   const cost = formatCost({ metrics });
+  const commitLabel = config.commitSha === NO_GIT_COMMIT ? "no git repository" : `commit \`${config.commitSha.slice(0, 7)}\``;
   const extraKpis: ReportKpi[] = [
     { value: String(metrics.confirmedBugs), label: "bugs found (confirmed)" },
     { value: `${metrics.fixesVerified} / ${metrics.confirmedBugs}`, label: "fixes verified" },
@@ -177,7 +179,7 @@ export function buildReportConfig({ summary, metrics, locations }: BuildReportCo
   }
   return {
     title: `Sentra run ${config.runId}`,
-    meta: `Target \`${config.appUrl}\` (repo \`${config.repoPath}\`), commit \`${config.commitSha.slice(0, 7)}\`; local headless engines ${config.engines.join(", ")}, driven by the Sentra runner (${metrics.terminalState}).`,
+    meta: `Target \`${config.appUrl}\` (repo \`${config.repoPath}\`), ${commitLabel}; local headless engines ${config.engines.join(", ")}, driven by the Sentra runner (${metrics.terminalState}).`,
     verdict: verdictOf({ summary, metrics }),
     scope: scopeLine({ summary, metrics }),
     bugsNote: "Bug cards are deduplicated confirmed defects (SN-n). Flaky and inconclusive observations stay in triage.json and never become bug cards; a failed scenario without a card is flaky, inconclusive or not yet triaged.",
