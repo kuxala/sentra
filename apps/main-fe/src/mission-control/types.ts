@@ -4,6 +4,8 @@
   .ai/architecture/README.md; move these to @sentra/contracts once decided.
 */
 
+import type { StepHealing } from "@sentra/contracts";
+
 export type AgentKey =
   | "functional"
   | "exploratory"
@@ -59,6 +61,12 @@ export interface Agent {
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
 
+/** A test step that passed only after the vision model located its target. `stepIndex` indexes `Finding.steps`. */
+export interface HealedStep {
+  stepIndex: number;
+  healing: StepHealing;
+}
+
 export type DiffLine =
   | { type: "hunk"; text: string }
   | { type: "ctx" | "add" | "del"; n: number; text: string };
@@ -86,6 +94,8 @@ export interface Finding {
   expected: string;
   actual: string;
   steps: string[];
+  /** Live runs: the steps that needed vision healing, with the decision the model made. */
+  healedSteps?: HealedStep[];
   file?: string;
   diff?: DiffLine[];
   checks?: VerificationCheck[];

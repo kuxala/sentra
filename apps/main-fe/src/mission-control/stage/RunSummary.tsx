@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Button } from "../../components/ui/Button";
+import { Icon } from "../../components/ui/Icon";
 import { SeverityBadge } from "../../components/ui/SeverityBadge";
 import { clock, findFinding } from "../sim";
 import type { RunState } from "../stream/runState";
@@ -13,6 +14,11 @@ export interface RunSummaryProps {
 export function RunSummary({ state, onOpenFindings }: RunSummaryProps) {
   const verified = state.findings.filter((finding) => finding.stage >= 4).length;
   const count = state.findings.length;
+  // Healed checks are passed executions only; a healed click inside an execution that later failed is not a pass.
+  const healed = state.agents.reduce((total, agent) => {
+    const failed = state.findings.some((finding) => findFinding(finding.findingId).agentId === agent.agentId);
+    return failed ? total : total + (agent.healed ?? 0);
+  }, 0);
   const headline = state.meta.reportOnly
     ? `${count} failed ${count === 1 ? "check" : "checks"} · not triaged`
     : `${count} ${count === 1 ? "finding" : "findings"}, ${verified} fix verified`;
@@ -27,6 +33,12 @@ export function RunSummary({ state, onOpenFindings }: RunSummaryProps) {
       <p className="text-3xl leading-tight font-semibold tracking-display text-primary">
         {headline}
       </p>
+      {healed > 0 ? (
+        <p className="m-0 inline-flex items-center gap-1.5 font-mono text-xs text-warning">
+          <Icon name="sparkle" size={11} />
+          {healed} {healed === 1 ? "check" : "checks"} healed by vision
+        </p>
+      ) : null}
       <div className="flex flex-wrap justify-center gap-1.5">
         {state.findings.map((runtime) => (
           <SeverityBadge key={runtime.findingId} level={findFinding(runtime.findingId).sev} untriaged={findFinding(runtime.findingId).untriaged} />
