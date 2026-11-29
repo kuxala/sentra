@@ -1,5 +1,20 @@
-import { RunDetailSchema, RunEventSchema, RunListItemSchema, RunListSchema } from "@sentra/contracts";
-import type { RunDetail, RunEvent, RunList, RunListItem } from "@sentra/contracts";
+import {
+  LocalRunCapabilitySchema,
+  LocalRunErrorSchema,
+  LocalStartRunAcceptedSchema,
+  RunDetailSchema,
+  RunEventSchema,
+  RunListItemSchema,
+  RunListSchema,
+} from "@sentra/contracts";
+import type {
+  LocalRunCapability,
+  LocalStartRunAccepted,
+  RunDetail,
+  RunEvent,
+  RunList,
+  RunListItem,
+} from "@sentra/contracts";
 
 /** A hosted dashboard page: `/r/<cloudRunId>`, the same id rule as `CloudRunIdSchema`. */
 const CLOUD_RUN_PAGE_PATTERN = /^\/r\/(c[0-9a-f]{24})\/?$/;
@@ -72,6 +87,51 @@ export function fetchRunList(): Promise<ApiResult<RunList>> {
 
 export function fetchRunDetail(runId: string): Promise<ApiResult<RunDetail>> {
   return fetchParsed({ path: `/runs/${encodeURIComponent(runId)}`, schema: RunDetailSchema });
+}
+
+/** Loopback dashboards only: hosted dashboards have no `/local` API, so this comes back unreachable there. */
+export function fetchLocalRunCapability(): Promise<ApiResult<LocalRunCapability>> {
+  return fetchParsed({ path: "/local/capability", schema: LocalRunCapabilitySchema });
+}
+
+export interface StartLocalRunParams {
+  url: string;
+  ownershipConfirmed: boolean;
+}
+
+/** Starts a report-only run of one URL. The local API enforces ownership, bot walls and the slot cap. */
+export async function startLocalRun({ url, ownershipConfirmed }: StartLocalRunParams): Promise<ApiResult<LocalStartRunAccepted>> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}/local/run`, {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json" },
+      body: JSON.stringify({ url, ownershipConfirmed }),
+    });
+  } catch (error) {
+    return { kind: "unreachable", reason: error instanceof Error ? error.message : "network error" };
+  }
+  // A missing endpoint means "no local API" (Vite dev, hosted). A 502 from the endpoint is a real
+  // answer ("cannot reach the target"), so its JSON message must reach the form.
+  if (response.status === 404) return { kind: "unreachable", reason: `HTTP ${response.status}` };
+  if (!(response.headers.get("content-type") ?? "").includes("json")) {
+    return { kind: "unreachable", reason: "no JSON API behind /api" };
+  }
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    return { kind: "invalid", message: "Response for /local/run is not JSON" };
+  }
+  if (!response.ok) {
+    const parsedError = LocalRunErrorSchema.safeParse(body);
+    return { kind: "invalid", message: parsedError.success ? parsedError.data.error : `HTTP ${response.status}` };
+  }
+  const parsed = LocalStartRunAcceptedSchema.safeParse(body);
+  if (!parsed.success) {
+    return { kind: "invalid", message: `Response for /local/run does not match the contract: ${parsed.error.message}` };
+  }
+  return { kind: "ok", data: parsed.data };
 }
 
 export function runEventsUrl(runId: string): string {

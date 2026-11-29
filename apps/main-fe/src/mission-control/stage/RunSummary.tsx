@@ -4,6 +4,7 @@ import { Icon } from "../../components/ui/Icon";
 import { SeverityBadge } from "../../components/ui/SeverityBadge";
 import { clock, findFinding } from "../sim";
 import type { RunState } from "../stream/runState";
+import { StartRunForm } from "./StartRunForm";
 
 export interface RunSummaryProps {
   state: RunState;
@@ -47,6 +48,7 @@ export function RunSummary({ state, onOpenFindings }: RunSummaryProps) {
       <Button variant="secondary" iconRight="chevron-right" onClick={onOpenFindings}>
         Review findings
       </Button>
+      <StartRunForm compact />
     </motion.div>
   );
 }

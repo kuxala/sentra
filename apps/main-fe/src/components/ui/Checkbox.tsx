@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 
@@ -11,11 +12,13 @@ export interface CheckboxProps {
 }
 
 export function Checkbox({ checked = false, onChange, label, description, disabled = false, className = "" }: CheckboxProps) {
+  const labelId = useId();
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={checked}
+      aria-labelledby={label ? labelId : undefined}
       disabled={disabled}
       onClick={() => onChange?.(!checked)}
       className={`group flex cursor-pointer items-start gap-[9px] border-0 bg-transparent p-0 text-left font-sans outline-none disabled:cursor-default disabled:opacity-45 ${className}`}
@@ -29,7 +32,11 @@ export function Checkbox({ checked = false, onChange, label, description, disabl
       </span>
       {label || description ? (
         <span className="flex flex-col gap-0.5">
-          {label ? <span className="text-base text-primary">{label}</span> : null}
+          {label ? (
+            <span id={labelId} className="text-base text-primary">
+              {label}
+            </span>
+          ) : null}
           {description ? <span className="text-sm text-tertiary">{description}</span> : null}
         </span>
       ) : null}
