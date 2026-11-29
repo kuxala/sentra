@@ -115,6 +115,14 @@ interface ActiveRun {
   developerOwnedApp: boolean;
 }
 
+/** A read-only crawl that temporarily needs more browser contexts than the checks do. */
+export interface ReadOnlyCrawlTask<Result> {
+  runId: string;
+  /** Worker count to admit for the crawl; the scheduler and pool are raised to it and restored afterwards. */
+  slots: number;
+  task: () => Promise<Result>;
+}
+
 interface StartupInputs {
   validated: ValidatedInit;
   request: RunInitRequest;
@@ -248,6 +256,35 @@ export class RunManager implements SessionRunAccess {
       return failure({ code: "run-stopping", message: `run ${runId} is ${admission.kind === "stop" ? "stopped" : "past its deadline"}: ${admission.reason}; no new work` });
     }
     return success(null);
+  }
+
+  /**
+   * Raises admission to the crawl's worker count for the duration of a read-only map crawl and restores the
+   * previous scheduler and pool limits in a finally. Mapping runs before any checks, so this never competes
+   * with testing work; the raise does not leak into the phases that follow.
+   */
+  async withReadOnlyCrawlSlots<Result>({ runId, slots, task }: ReadOnlyCrawlTask<Result>): Promise<Result> {
+    const active = this.requireActive({ runId });
+    if (isFailure(active)) {
+      throw new Error(active.error.message);
+    }
+    const crawlSlots = Math.max(1, Math.min(50, Math.floor(slots)));
+    const previousSlots = active.scheduler.stats().effectiveSlots;
+    const previousPoolLimit = this.pool.stats().slotLimit;
+    active.scheduler.setEffectiveSlots({ slots: crawlSlots, reason: `map crawl admits ${crawlSlots} parallel worker(s)` });
+    this.pool.setSlotLimit(crawlSlots);
+    try {
+      return await task();
+    } finally {
+      // Only undo our own raise. A limit lowered meanwhile (resource pressure) stays lowered.
+      const schedulerNow = active.scheduler.stats().effectiveSlots;
+      const poolNow = this.pool.stats().slotLimit;
+      active.scheduler.setEffectiveSlots({
+        slots: schedulerNow === crawlSlots ? previousSlots : Math.min(previousSlots, schedulerNow),
+        reason: `map crawl ended; back to ${previousSlots} slot(s)`,
+      });
+      this.pool.setSlotLimit(poolNow === crawlSlots ? previousPoolLimit : Math.min(previousPoolLimit, poolNow));
+    }
   }
 
   /** Observed source drift against the fingerprint recorded at init; persists it to `run.json`. */
