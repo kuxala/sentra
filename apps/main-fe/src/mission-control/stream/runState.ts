@@ -21,6 +21,42 @@ export interface FindingRuntime {
   stageTimes: number[];
 }
 
+/** Boot state while browsers open, before the plan exists. */
+export interface BootState {
+  /** Browser slots the run asked for (effective count once metrics exist). */
+  slots: number;
+}
+
+/** Skeleton tiles the stage shows before any run data names a slot count. */
+export const DEFAULT_BOOT_SLOTS = 4;
+
+/** One map crawl page load, rendered as a tile while the run is mapping. */
+export interface MappingTileView {
+  /** Stable key: the map step that discovered the page. */
+  id: string;
+  /** Canonical page URL. */
+  url: string;
+  /** Host and path, for the tile caption. */
+  path: string;
+  /** Absent when the crawl's screenshot failed. */
+  screenshotUrl: string | null;
+}
+
+/** Map tiles up to the current view position. Present only while the run is in its mapping window. */
+export interface MappingStageState {
+  /** Capped for display. */
+  tiles: MappingTileView[];
+  /** Every distinct page found so far, including those beyond the tile cap. */
+  pagesFound: number;
+}
+
+/** Execution counts the end-of-run summary reads. Estimated when metrics.json is not available. */
+export interface RunCheckSummary {
+  planned: number;
+  run: number;
+  failed: number;
+}
+
 /** What the run bar and the empty stage say about where the run comes from. */
 export interface RunMeta {
   /** Breadcrumb after the product name's project crumb. */
@@ -35,6 +71,10 @@ export interface RunMeta {
   idleMessage: string;
   /** False when nothing is progressing (no runs yet, API error): the stage shows the message without a spinner. Default true. */
   idleBusy?: boolean;
+  /** Live runs only, while browsers are still opening: per-tile boot labels. */
+  boot?: BootState;
+  /** Execution counts for the end-of-run summary. Absent for the simulation and idle states. */
+  checks?: RunCheckSummary;
 }
 
 export interface RunState {
@@ -52,6 +92,8 @@ export interface RunState {
   agents: AgentRuntime[];
   /** Findings in discovery order. */
   findings: FindingRuntime[];
+  /** Map crawl pages at the view position. Only while the run is mapping. */
+  mapping?: MappingStageState;
   /** Run events received so far, newest first. */
   log: RunEvent[];
 }
