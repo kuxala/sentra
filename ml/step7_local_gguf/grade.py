@@ -18,10 +18,13 @@ Primary table: the 164 non-negative cases (named, svg, duplicate_name, unnamed);
 negative cases get their own row over the 25 negatives. Baseline rows are published
 constants (README.md §1 and the venus2b_zs graded run), not re-measured here.
 
-Latency columns come from results/run-meta.json, expected schema (P1-A contract):
-  {"llama_build": str, "platform": "darwin-arm64",
-   "arms": {"<arm>": {"cold_ms": num, "warm_median_ms": num,
-                      "warm_p95_ms": num, "peak_rss_mb": num}}}
+Latency columns come from results/run-meta.json (P1-A contract):
+  {"llama_build": str, "machine": str,
+   "arms": [{"arm": str, "files": [...], "cold_ms": num, "warm_median_ms": num,
+             "warm_p95_ms": num, "peak_rss_mb": num, "cases": num}, ...]}
+Extra keys are tolerated. A legacy object-keyed `arms` is also accepted. If the
+meta has no "platform" key, the platform is derived from this host (the eval runs
+locally) when meta["machine"] matches the host OS; otherwise the gate fails closed.
 
 Provenance (Decision 4): q4_k_m vs own_q4_k_m predicted points agree when both are
 null (both refused) or both non-null with |dx| <= 20 and |dy| <= 20 on the 0-1000
@@ -42,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform as host_platform
 import re
 import sys
 from dataclasses import dataclass, field
@@ -184,6 +188,31 @@ def fmt_ms(value: object) -> str:
     return f"{value / 1000:.2f} s" if isinstance(value, (int, float)) else "—"
 
 
+def meta_arm_entries(meta: dict) -> dict[str, dict]:
+    """run-meta `arms` is an array of {arm, ...} (P1-A contract); tolerate object form."""
+    arms = meta.get("arms", [])
+    if isinstance(arms, dict):
+        return {name: entry for name, entry in arms.items() if isinstance(entry, dict)}
+    return {entry["arm"]: entry for entry in arms
+            if isinstance(entry, dict) and isinstance(entry.get("arm"), str)}
+
+
+def resolve_platform(meta: dict) -> tuple[str | None, bool]:
+    """(platform, derived_from_host). Explicit meta key wins; else host if machine matches."""
+    explicit = meta.get("platform")
+    if isinstance(explicit, str) and explicit:
+        return explicit, False
+    system = host_platform.system()
+    machine = host_platform.machine()
+    os_markers = {"Darwin": "macOS", "Linux": "Linux", "Windows": "Windows"}
+    marker = os_markers.get(system)
+    if marker and marker.lower() in str(meta.get("machine", "")).lower():
+        arch = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x64", "AMD64": "x64"}.get(machine)
+        if arch:
+            return f"{system.lower()}-{arch}", True
+    return None, False
+
+
 def gate_pass(arm_meta: dict | None, platform: str | None, named_pct: float | None) -> tuple[bool, str]:
     baseline_pct = NAMED_BASELINE[0] / NAMED_BASELINE[1] * 100
     threshold = baseline_pct - GATE_NAMED_SLACK_PTS
@@ -220,17 +249,24 @@ def main() -> int:
         return 1
     targets_cache: dict[str, list[dict]] = {}
     grades: dict[str, ArmGrade] = {}
+    pending: list[str] = []
     for raw_file in raw_files:
         grade = grade_arm(raw_file, arguments.eval_dir, cases, targets_cache)
-        grades[grade.arm] = grade
+        if sum(grade.totals.values()) == len(cases):
+            grades[grade.arm] = grade
+        else:
+            pending.append(grade.arm)  # incomplete arm: do not publish partial numbers
+    for arm in ARM_ORDER:
+        if arm not in grades and arm not in pending:
+            pending.append(arm)
     ordered = [a for a in ARM_ORDER if a in grades] + sorted(set(grades) - set(ARM_ORDER))
 
     meta: dict = {}
     meta_file = arguments.results / "run-meta.json"
     if meta_file.exists():
         meta = json.loads(meta_file.read_text())
-    platform = meta.get("platform")
-    meta_arms: dict = meta.get("arms", {})
+    platform, platform_derived = resolve_platform(meta)
+    meta_arms: dict = meta_arm_entries(meta)
 
     non_negative_total = sum(1 for c in cases.values() if c.group != "negative")
     negative_total = sum(1 for c in cases.values() if c.group == "negative")
@@ -238,7 +274,10 @@ def main() -> int:
           f"({non_negative_total} non-negative, {negative_total} negative), "
           f"eval: {arguments.eval_dir}")
     if meta.get("llama_build"):
-        print(f"llama.cpp build: {meta['llama_build']} · platform: {platform}")
+        derived_note = " (derived from host; run-meta has no platform key)" if platform_derived else ""
+        print(f"llama.cpp build: {meta['llama_build']} · platform: {platform}{derived_note}")
+    if meta.get("machine"):
+        print(f"machine: {meta['machine']}")
     print()
     print("| arm | overall | named | svg | duplicate | unnamed | negative |")
     print("|---|---|---|---|---|---|---|")
@@ -249,6 +288,8 @@ def main() -> int:
         overall = f"{overall_hits}/{overall_total} ({overall_hits / overall_total * 100:.1f}%)" if overall_total else "—"
         print(f"| {arm} | {overall} | " + " | ".join(grade.cell(g) for g in GROUPS)
               + f" | {grade.cell('negative')} |")
+    for arm in pending:
+        print(f"| {arm} (pending) | — | — | — | — | — | — |")
     venus = BASELINE_VENUS2B_ZS
     print(f"| venus2b_zs (published) | {venus['overall'][0]}/{venus['overall'][1]} "
           f"({venus['overall'][0] / venus['overall'][1] * 100:.1f}%) | "
@@ -265,6 +306,8 @@ def main() -> int:
     for arm in ordered:
         for warning in grades[arm].warnings:
             print(f"WARNING {arm}: {warning}")
+    if pending:
+        print(f"NOTE: pending arms (incomplete, need {len(cases)} cases each): {', '.join(pending)}")
 
     print()
     print("| arm | cold | warm median | warm p95 | peak RAM |")
