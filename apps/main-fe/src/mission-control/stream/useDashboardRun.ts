@@ -17,7 +17,7 @@ export interface DashboardRun {
 function emptyState(meta: Partial<RunMeta>): RunState {
   return {
     ...INITIAL_RUN_STATE,
-    meta: { title: "No run", project: "sentra", simulated: false, idleMessage: "", ...meta },
+    meta: { title: "No run", project: "sentra", reportOnly: false, simulated: false, idleMessage: "", ...meta },
   };
 }
 

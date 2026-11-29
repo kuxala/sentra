@@ -412,6 +412,20 @@ async function writeSlideshow({ outputDir, runName, frames }: WriteSlideshowPara
   return path;
 }
 
+export interface PruneReplayIntermediatesParams {
+  outputDir: string;
+}
+
+/**
+ * Drops the inputs of the MP4 (`frames/`, `replay-frames.txt`, `captions.json`) once a video exists.
+ * Callers keep them for a slideshow result, where the frames are the replay.
+ */
+export async function pruneReplayIntermediates({ outputDir }: PruneReplayIntermediatesParams): Promise<void> {
+  await rm(join(outputDir, "frames"), { recursive: true, force: true });
+  await rm(join(outputDir, "replay-frames.txt"), { force: true });
+  await rm(join(outputDir, "captions.json"), { force: true });
+}
+
 export async function buildReplay({
   runFolder,
   outputDir,

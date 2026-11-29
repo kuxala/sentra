@@ -74,6 +74,8 @@ export interface VerificationCheck {
 export interface Finding {
   id: string;
   sev: Severity;
+  /** Live runs: no confirmed bug note, so `sev` is a placeholder and the UI shows "Untriaged". */
+  untriaged?: boolean;
   title: string;
   agent: AgentKey;
   agentId: string;

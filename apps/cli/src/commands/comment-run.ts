@@ -631,7 +631,7 @@ async function replyTestResult({ context, model, reply, dryRun }: ReplyTestResul
   });
 }
 
-/** `@sentra explain <problem>`: a reply run counts, the explanation comes from the latest run. */
+/** `@sentra explain <problem>`: a reply run is read-only and not counted, the explanation comes from the latest run. */
 async function runExplainReply({
   client,
   context,
@@ -673,6 +673,20 @@ async function runExplainReply({
       github: context.github,
       prNumber: context.prNumber,
       model: { kind: "help", reason: `no problem matches '${problemRef}'`, ...reply },
+      usage: grant.usage,
+      dryRun,
+    });
+  }
+  if (explained.kind === "ambiguous") {
+    const listed = explained.candidates.map((problem) => `\`${problem.scenarioKey}\``).join(", ");
+    return replyAndExit({
+      github: context.github,
+      prNumber: context.prNumber,
+      model: {
+        kind: "help",
+        reason: `'${problemRef}' matches several problems (${listed}); use the number or the full key`,
+        ...reply,
+      },
       usage: grant.usage,
       dryRun,
     });
@@ -770,7 +784,7 @@ async function mapWithAi({
   return { kind: "command", command };
 }
 
-/** The reply run of `explain` and `coverage`: it counts, and over quota answers with that model. */
+/** The reply run of `explain` and `coverage`: read-only, never counted against the run quota. */
 async function startReplyGrant({
   client,
   context,

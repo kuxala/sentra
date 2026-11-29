@@ -21,6 +21,7 @@ export interface SummaryResult {
 
 export type ExplainProblemResult =
   | { kind: "explanation"; matched: PrProblem; explanation: string; reproSteps: string[] }
+  | { kind: "ambiguous"; candidates: PrProblem[] }
   | { kind: "not-found" };
 
 export interface SummarizeProblemsParams {
@@ -145,10 +146,14 @@ export async function explainProblem({
   findings,
   provider,
 }: ExplainProblemParams): Promise<ExplainProblemResult> {
-  const matched = matchProblem({ problemRef, problems });
-  if (matched === null) {
+  const match = matchProblem({ problemRef, problems });
+  if (match.kind === "ambiguous") {
+    return { kind: "ambiguous", candidates: match.candidates };
+  }
+  if (match.kind === "none") {
     return { kind: "not-found" };
   }
+  const matched = match.problem;
 
   const test = findTest({ scenarioKey: matched.scenarioKey, tests });
   const finding = findings.find((row) => row.scenarioKey === matched.scenarioKey);
@@ -189,28 +194,76 @@ interface MatchProblemParams {
   problems: readonly PrProblem[];
 }
 
-/** Number from the comment's list first, then an exact execution key, then a title substring. */
-function matchProblem({ problemRef, problems }: MatchProblemParams): PrProblem | null {
-  const ref = problemRef.trim();
-  if (ref.length === 0) {
+type MatchProblemResult =
+  | { kind: "match"; problem: PrProblem }
+  | { kind: "ambiguous"; candidates: PrProblem[] }
+  | { kind: "none" };
+
+interface CompactParams {
+  value: string;
+}
+
+interface ResolvedParams {
+  candidates: PrProblem[];
+}
+
+interface LogicalIdParams {
+  scenarioKey: string;
+}
+
+/** Lowercase letters and digits only: case, dashes, spaces and punctuation do not matter. */
+function compact({ value }: CompactParams): string {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+/** The execution key without its trailing profile segment (`FN-CPN-DB` is `FN-CPN`). */
+function logicalIdOf({ scenarioKey }: LogicalIdParams): string {
+  const dash = scenarioKey.lastIndexOf("-");
+  return dash > 0 ? scenarioKey.slice(0, dash) : scenarioKey;
+}
+
+function resolved({ candidates }: ResolvedParams): MatchProblemResult | null {
+  if (candidates.length === 0) {
     return null;
+  }
+  const [only] = candidates;
+  return candidates.length === 1 && only !== undefined
+    ? { kind: "match", problem: only }
+    : { kind: "ambiguous", candidates };
+}
+
+/**
+ * In order: the comment's list number, the full execution key, the logical scenario id without the
+ * profile suffix, the displayed title, then a title substring. Everything but the number compares
+ * case-, dash- and space-insensitively. Several hits at one step are ambiguous, never a guess.
+ */
+function matchProblem({ problemRef, problems }: MatchProblemParams): MatchProblemResult {
+  const ref = problemRef.trim();
+  const compactRef = compact({ value: ref });
+  if (compactRef.length === 0) {
+    return { kind: "none" };
   }
 
   if (/^[0-9]+$/.test(ref)) {
-    const index = Number(ref) - 1;
-    const byNumber = problems[index];
+    const byNumber = problems[Number(ref) - 1];
     if (byNumber !== undefined) {
-      return byNumber;
+      return { kind: "match", problem: byNumber };
     }
   }
 
-  const lowered = ref.toLowerCase();
-  const byKey = problems.find((problem) => problem.scenarioKey.toLowerCase() === lowered);
-  if (byKey !== undefined) {
-    return byKey;
+  const steps: PrProblem[][] = [
+    problems.filter((problem) => compact({ value: problem.scenarioKey }) === compactRef),
+    problems.filter((problem) => compact({ value: logicalIdOf({ scenarioKey: problem.scenarioKey }) }) === compactRef),
+    problems.filter((problem) => compact({ value: problem.title }) === compactRef),
+    problems.filter((problem) => compact({ value: problem.title }).includes(compactRef)),
+  ];
+  for (const candidates of steps) {
+    const result = resolved({ candidates });
+    if (result !== null) {
+      return result;
+    }
   }
-
-  return problems.find((problem) => problem.title.toLowerCase().includes(lowered)) ?? null;
+  return { kind: "none" };
 }
 
 interface FindTestParams {

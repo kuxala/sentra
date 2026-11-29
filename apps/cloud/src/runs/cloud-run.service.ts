@@ -17,7 +17,7 @@ import type {
   UsageSummary,
 } from "@sentra/contracts";
 import type { RunStorage } from "../storage/run-storage";
-import type { RunQuotaKind, UsageService } from "../usage/usage.service";
+import type { RunQuotaKind, StartRunResult, UsageService } from "../usage/usage.service";
 
 /**
  * Logic of the authenticated `/v1` run endpoints: grant, upload, complete, latest and usage.
@@ -237,7 +237,10 @@ export class CloudRunService {
       }
     }
 
-    const outcome = await this.usage.startRun({ identity });
+    // A reply-only run (explain, what did you test) is read-only: it is never counted against the
+    // monthly quota and never refused for it. Its AI use is still capped by `checkAiBudget`.
+    const outcome: StartRunResult =
+      request.kind === "reply" ? await this.readOnlyOutcome({ identity }) : await this.usage.startRun({ identity });
     if (outcome.status === "over-quota") {
       return { status: "over-quota", quota: outcome.quota, message: outcome.message, usage: outcome.usage };
     }
@@ -275,6 +278,11 @@ export class CloudRunService {
       status: "granted",
       grant: this.buildGrant({ meta, limits: outcome.limits, request, usage: outcome.usage, ai }),
     };
+  }
+
+  private async readOnlyOutcome({ identity }: UsageSummaryParams): Promise<StartRunResult> {
+    const usage = await this.usage.summary({ identity });
+    return { status: "granted", limits: this.plans.tiers[usage.plan], usage };
   }
 
   async putFile(input: PutFileParams): Promise<PutFileResult> {

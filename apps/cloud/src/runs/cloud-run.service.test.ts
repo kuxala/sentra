@@ -312,6 +312,38 @@ describe("CloudRunService start", () => {
     assert.equal(refused.usage.runsUsed, limit);
   });
 
+  it("does not count a reply-only run and never refuses it for the run quota", async () => {
+    const harness = await createHarness();
+    const limit = plans.tiers.free.runsPerMonth;
+    assert.ok(limit !== null);
+
+    const reply = expectGrant(
+      await harness.service.start({
+        identity: identity(),
+        request: startRequest({ kind: "reply", idempotencyKey: "reply-0" }),
+      }),
+    );
+    assert.equal(reply.usage.runsUsed, 0);
+
+    for (let index = 0; index < limit; index += 1) {
+      expectGrant(
+        await harness.service.start({
+          identity: identity(),
+          request: startRequest({ idempotencyKey: `run-${index}` }),
+        }),
+      );
+    }
+    const overQuotaReply = expectGrant(
+      await harness.service.start({
+        identity: identity(),
+        request: startRequest({ kind: "reply", idempotencyKey: "reply-1" }),
+      }),
+    );
+    assert.equal(overQuotaReply.usage.runsUsed, limit);
+    const summary = await harness.service.usageSummary({ identity: identity() });
+    assert.equal(summary.runsUsed, limit);
+  });
+
   it("cuts profiles to the plan maximum and lists the dropped ones in request order", async () => {
     const tiny = withLimits({ maxProfiles: 2 });
     const harness = await createHarness({ plans: tiny });

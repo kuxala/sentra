@@ -122,6 +122,10 @@ function absent<Value>({ record, path, phase }: AbsentParams): ArtifactRead<Valu
   if (!plannedPhases({ mode: record.config.mode }).includes(phase)) {
     return { status: "unavailable", path, reason: { kind: "not-applicable", why: `mode ${record.config.mode} skips ${phase}` } };
   }
+  if (record.config.mode === "report-only" && (phase === "triage" || phase === "reproducing")) {
+    // Report-only closes these phases without running them (no model triage), so their artifacts are never written.
+    return { status: "unavailable", path, reason: { kind: "not-applicable", why: `mode report-only closes ${phase} without running it` } };
+  }
   return {
     status: "unavailable",
     path,

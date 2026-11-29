@@ -31,6 +31,7 @@ import { ensureBrowser } from "../browser/ensure-browser";
 import { CloudClient, collectUploadFiles } from "../cloud/cloud-client";
 import type { UploadCollection } from "../cloud/cloud-client";
 import { CloudModelProvider } from "../cloud/cloud-model-provider";
+import { stageRunForUpload } from "../cloud/stage-run-for-upload";
 import { createOidcTokenSource } from "../cloud/oidc-token";
 import { detectApp } from "../detect/detect-app";
 import { GithubClient } from "../github/github-client";
@@ -39,7 +40,7 @@ import { writeCoverage } from "../qa/coverage";
 import { exploreApp } from "../qa/explore";
 import { summarizeProblems } from "../qa/summarize";
 import type { FailedExecution } from "../qa/summarize";
-import { buildReplay } from "../replay/build-replay";
+import { buildReplay, pruneReplayIntermediates } from "../replay/build-replay";
 import { startLocalStack } from "../serve/local-stack";
 import type { LocalStack } from "../serve/local-stack";
 import { PACKAGE_VERSION } from "../version";
@@ -71,6 +72,7 @@ const ARTIFACTS_FOLDER = "artifacts";
 const TESTS_FOLDER = "tests";
 const REPORT_FOLDER = "report";
 const REPLAY_FOLDER = "replay";
+const STAGED_RUN_FOLDER = "staged-run";
 const MODEL_CALL_LOG = "model-calls.jsonl";
 const PR_COMMENT_ARTIFACT = "pr-comment.json";
 const COVERAGE_ARTIFACT = "coverage.json";
@@ -522,7 +524,11 @@ export async function runCiTests({
     rmSync(artifactsDir, { recursive: true, force: true });
     mkdirSync(artifactsDir, { recursive: true });
 
-    const replay = await buildReplay({ runFolder: run.runFolder, outputDir: join(artifactsDir, REPLAY_FOLDER) });
+    const replayDir = join(artifactsDir, REPLAY_FOLDER);
+    const replay = await buildReplay({ runFolder: run.runFolder, outputDir: replayDir });
+    if (replay.kind === "video") {
+      await pruneReplayIntermediates({ outputDir: replayDir });
+    }
     const reportFile = copyReport({ reportPath: run.reportPath, artifactsDir });
     const replayFile =
       replay.kind === "none" ? null : relative(artifactsDir, replay.path).split(sep).join("/");
@@ -546,11 +552,15 @@ export async function runCiTests({
     if (!localRunId.success) {
       return failedOutcome({ context, usage: grant.usage, reason: `run id ${run.runId} cannot be uploaded` });
     }
+    const stagedRunFolder = await stageRunForUpload({
+      runFolder: run.runFolder,
+      stagingDir: join(cloudFolder, STAGED_RUN_FOLDER),
+    });
     const uploaded = await uploadRun({
       client,
       cloudRunId,
       localRunId: localRunId.data,
-      runFolder: run.runFolder,
+      runFolder: stagedRunFolder,
       artifactsDir,
       limits: grant.uploadLimits,
       failedKeys: failingKeys,

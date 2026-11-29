@@ -10,6 +10,9 @@ const CLOUD_RUN_PAGE_PATTERN = /^\/r\/(c[0-9a-f]{24})\/?$/;
  */
 export const API_BASE = apiBaseFor({ pathname: window.location.pathname });
 
+/** True on a hosted run page (`/r/<cloudRunId>`), false for the local dashboard. */
+export const IS_HOSTED_RUN_PAGE = CLOUD_RUN_PAGE_PATTERN.test(window.location.pathname);
+
 interface ApiBaseParams {
   pathname: string;
 }

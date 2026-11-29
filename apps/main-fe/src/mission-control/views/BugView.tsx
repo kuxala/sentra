@@ -88,7 +88,7 @@ export function BugView({ t, findingId, simulated, onAgent }: BugViewProps) {
       <article className="mx-auto flex max-w-[920px] flex-col px-6 pt-10 pb-20">
         <header className="flex flex-col gap-4 pb-8">
           <div className="flex items-center gap-2.5">
-            <SeverityBadge level={finding.sev} />
+            <SeverityBadge level={finding.sev} untriaged={finding.untriaged} />
             <span className="font-mono text-sm text-tertiary">{finding.id}</span>
             <span className="flex-1" />
             <span

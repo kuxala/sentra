@@ -1,5 +1,5 @@
 import type { ActionTarget, Expectation, FindingRow, PlannedExecution, RunDetail, RunListItem, StepLogEntry } from "@sentra/contracts";
-import { runFileUrl } from "../../api/client";
+import { IS_HOSTED_RUN_PAGE, runFileUrl } from "../../api/client";
 import type { Agent, Finding, Severity } from "../types";
 import type { Frame, RunEvent } from "./events";
 import type { AgentRuntime, FindingRuntime, RunMeta, RunState } from "./runState";
@@ -338,6 +338,7 @@ function buildFinding({ input, trace, row, startMs, allSteps }: FindingBuildPara
     finding: {
       id: bugId ?? row.scenarioKey,
       sev: severity,
+      untriaged: bug === undefined,
       title: bug?.title ?? `${row.scenarioKey} failed`,
       agent: role,
       agentId: key,
@@ -417,13 +418,22 @@ function idleMessageFor({ item, detail }: IdleMessageParams): string {
 }
 
 function metaOf({ item, detail }: IdleMessageParams): RunMeta {
-  let project = item.appUrl;
-  try {
-    project = new URL(item.appUrl).host;
-  } catch {
-    // Keep the raw URL.
+  // The app's local URL (ephemeral port) means nothing on a hosted run page, and the run data carries no repository or PR.
+  let project: string | null = IS_HOSTED_RUN_PAGE ? null : item.appUrl;
+  if (!IS_HOSTED_RUN_PAGE) {
+    try {
+      project = new URL(item.appUrl).host;
+    } catch {
+      // Keep the raw URL.
+    }
   }
-  return { title: item.name, project, simulated: false, idleMessage: idleMessageFor({ item, detail }) };
+  return {
+    title: item.name,
+    project,
+    reportOnly: detail?.record.config.mode === "report-only",
+    simulated: false,
+    idleMessage: idleMessageFor({ item, detail }),
+  };
 }
 
 interface StallParams {

@@ -2,6 +2,8 @@ import type { Severity } from "../../mission-control/types";
 
 export interface SeverityBadgeProps {
   level?: Severity;
+  /** Failed check with no triage: neutral "Untriaged" label instead of a severity. */
+  untriaged?: boolean;
   compact?: boolean;
   className?: string;
 }
@@ -21,8 +23,10 @@ const SEVERITIES: Record<Severity, SeverityClasses> = {
   info: { label: "Info", text: "text-sev-info", soft: "bg-sev-info/14", solid: "bg-sev-info" },
 };
 
-export function SeverityBadge({ level = "medium", compact = false, className = "" }: SeverityBadgeProps) {
-  const classes = SEVERITIES[level];
+const UNTRIAGED: SeverityClasses = { label: "Untriaged", text: "text-tertiary", soft: "bg-sunken", solid: "bg-tertiary" };
+
+export function SeverityBadge({ level = "medium", untriaged = false, compact = false, className = "" }: SeverityBadgeProps) {
+  const classes = untriaged ? UNTRIAGED : SEVERITIES[level];
   if (compact) {
     return <span title={classes.label} className={`inline-block size-2 flex-none rounded-[2px] ${classes.solid} ${className}`} />;
   }

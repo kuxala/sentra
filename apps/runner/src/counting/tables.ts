@@ -214,6 +214,11 @@ function verifyTable({ summary }: { summary: RunSummary }): string {
   });
 }
 
+/** Report-only runs skip model triage, so failed executions are neither confirmed nor ruled out. */
+function untriagedFailures({ summary, failed }: { summary: RunSummary; failed: number }): boolean {
+  return failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok";
+}
+
 function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { summary: RunSummary }): string {
   const parts: string[] = [];
   const terminal = summary.terminal;
@@ -223,7 +228,7 @@ function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { sum
   const totals = countExecutions({ executions: summary.executions });
   const totalsLine = `Scenario executions: ${totals.planned} planned, ${totals.run} run, ${totals.passed} passed, ${totals.failed} failed, ${totals.blocked} blocked, ${totals.skipped} skipped.`;
   if (summary.confirmed.length === 0) {
-    parts.push(`No confirmed bugs. ${totalsLine}`);
+    parts.push(untriagedFailures({ summary, failed: totals.failed }) ? `${totals.failed} failed check(s) (not triaged: report-only run). ${totalsLine}` : `No confirmed bugs. ${totalsLine}`);
     if (summary.flaky.length + summary.inconclusive.length > 0) {
       parts.push(`Flaky: ${summary.flaky.length}, inconclusive: ${summary.inconclusive.length} (see triage).`);
     }
