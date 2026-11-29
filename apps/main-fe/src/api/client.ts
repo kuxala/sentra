@@ -1,8 +1,27 @@
 import { RunDetailSchema, RunEventSchema, RunListItemSchema, RunListSchema } from "@sentra/contracts";
 import type { RunDetail, RunEvent, RunList, RunListItem } from "@sentra/contracts";
 
-/** Vite proxies this prefix to apps/api and strips it. */
-export const API_BASE = "/api";
+/** A hosted dashboard page: `/r/<cloudRunId>`, the same id rule as `CloudRunIdSchema`. */
+const CLOUD_RUN_PAGE_PATTERN = /^\/r\/(c[0-9a-f]{24})\/?$/;
+
+/**
+ * Vite proxies `/api` to apps/api and strips it. On a hosted run page the dashboard is served by
+ * Sentra Cloud and reads that one cloud run's API, mounted at `/api/c/<cloudRunId>`.
+ */
+export const API_BASE = apiBaseFor({ pathname: window.location.pathname });
+
+/** True on a hosted run page (`/r/<cloudRunId>`), false for the local dashboard. */
+export const IS_HOSTED_RUN_PAGE = CLOUD_RUN_PAGE_PATTERN.test(window.location.pathname);
+
+interface ApiBaseParams {
+  pathname: string;
+}
+
+function apiBaseFor({ pathname }: ApiBaseParams): string {
+  const match = CLOUD_RUN_PAGE_PATTERN.exec(pathname);
+  const cloudRunId = match?.[1];
+  return cloudRunId === undefined ? "/api" : `/api/c/${cloudRunId}`;
+}
 
 /** The part of a contract schema this module uses. Every schema in `@sentra/contracts` satisfies it. */
 interface Parser<T> {

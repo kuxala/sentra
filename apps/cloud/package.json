@@ -1,0 +1,24 @@
+{
+  "name": "@sentra/cloud",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc -p .",
+    "test": "node --import tsx --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@sentra/api": "*",
+    "@sentra/contracts": "*",
+    "@sentra/model-provider": "*",
+    "hono": "^4.13.23",
+    "jose": "6.2.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
+  }
+}

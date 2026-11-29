@@ -12,6 +12,10 @@ export interface RunSummaryProps {
 /** Takes the stage once every agent has retired. */
 export function RunSummary({ state, onOpenFindings }: RunSummaryProps) {
   const verified = state.findings.filter((finding) => finding.stage >= 4).length;
+  const count = state.findings.length;
+  const headline = state.meta.reportOnly
+    ? `${count} failed ${count === 1 ? "check" : "checks"} · not triaged`
+    : `${count} ${count === 1 ? "finding" : "findings"}, ${verified} fix verified`;
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -21,11 +25,11 @@ export function RunSummary({ state, onOpenFindings }: RunSummaryProps) {
     >
       <span className="font-mono text-xs tracking-caps text-tertiary uppercase">{state.meta.title} complete · {clock(state.time)}</span>
       <p className="text-3xl leading-tight font-semibold tracking-display text-primary">
-        {state.findings.length} findings, {verified} fix verified
+        {headline}
       </p>
       <div className="flex flex-wrap justify-center gap-1.5">
         {state.findings.map((runtime) => (
-          <SeverityBadge key={runtime.findingId} level={findFinding(runtime.findingId).sev} />
+          <SeverityBadge key={runtime.findingId} level={findFinding(runtime.findingId).sev} untriaged={findFinding(runtime.findingId).untriaged} />
         ))}
       </div>
       <Button variant="secondary" iconRight="chevron-right" onClick={onOpenFindings}>

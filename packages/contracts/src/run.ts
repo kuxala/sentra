@@ -609,7 +609,9 @@ export const RunnerLabelSchema = z.object({
   browserName: IdSchema,
   browserVersion: IdSchema,
   /** Chromium launch mode; null for engines without one. */
-  launchMode: z.enum(["headless-shell", "chromium-new-headless", "headed-chromium"]).nullable(),
+  launchMode: z
+    .enum(["headless-shell", "chromium-new-headless", "headed-chromium", "chrome-new-headless", "chrome-headed"])
+    .nullable(),
   /** Diagnostic host OS only. Never evidence of OS or device coverage. */
   os: IdSchema,
   viewport: ViewportSchema,
@@ -1107,7 +1109,9 @@ export const MachineSchema = z.object({
   playwright: IdSchema,
   engine: EngineSchema,
   engineVersion: IdSchema,
-  launchMode: z.enum(["headless-shell", "chromium-new-headless", "headed-chromium"]).nullable(),
+  launchMode: z
+    .enum(["headless-shell", "chromium-new-headless", "headed-chromium", "chrome-new-headless", "chrome-headed"])
+    .nullable(),
 });
 export type Machine = z.infer<typeof MachineSchema>;
 
@@ -2011,10 +2015,14 @@ export type BuiltInProfileId = z.infer<typeof BuiltInProfileIdSchema>;
 const HandTestIdSchema = z.string().min(1);
 const HandExpectSchema = z.string().min(1);
 
-/** One step of a hand-written test. `click`/`type` name a `data-testid`; `expect` is text visible on the page. */
+/**
+ * One step of a hand-written test. `click`/`type` name a `data-testid`; `clickText` clicks the
+ * element whose visible text matches; `expect` is text visible on the page.
+ */
 export const HandStepSchema = z.union([
   z.strictObject({ open: z.string().startsWith("/") }),
   z.strictObject({ click: HandTestIdSchema, expect: HandExpectSchema.optional() }),
+  z.strictObject({ clickText: HandTestIdSchema.max(120), expect: HandExpectSchema.optional() }),
   z.strictObject({ type: HandTestIdSchema, text: z.string(), expect: HandExpectSchema.optional() }),
   z.strictObject({ press: z.string().min(1), expect: HandExpectSchema.optional() }),
   z.strictObject({ expect: HandExpectSchema }),

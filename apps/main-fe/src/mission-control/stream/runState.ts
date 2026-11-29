@@ -23,7 +23,10 @@ export interface FindingRuntime {
 export interface RunMeta {
   /** Breadcrumb after the product name's project crumb. */
   title: string;
-  project: string;
+  /** Local app host. Null when it means nothing to the viewer (hosted runs): the crumb is omitted. */
+  project: string | null;
+  /** True when the run had no triage or fix stage (report-only), so "fix verified" counts do not apply. */
+  reportOnly: boolean;
   /** True for the offline simulation: its coverage and cost figures are fabricated, and the UI says so. */
   simulated: boolean;
   /** Shown on the stage while no agent exists yet. */
@@ -54,6 +57,7 @@ export interface RunState {
 export const SIMULATED_RUN_META: RunMeta = {
   title: "Run #482",
   project: "acme/storefront",
+  reportOnly: false,
   simulated: true,
   idleMessage: "Provisioning virtual computers…",
 };

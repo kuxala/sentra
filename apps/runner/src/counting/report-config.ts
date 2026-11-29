@@ -118,7 +118,9 @@ function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
   const bugIds = summary.confirmed.map((bug) => bug.bugId);
   const points: string[] = [
     `**${counts.planned}** initial executions planned: ${counts.passed} passed, ${counts.failed} failed, ${counts.blocked} blocked, ${counts.skipped} skipped (${counts.run} run; ${metrics.distinctLogicalScenarios} distinct scenarios).`,
-    summary.confirmed.length === 0
+    summary.confirmed.length === 0 && counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
+      ? `**${counts.failed} failed check(s) (not triaged: report-only run).** Failed executions stay counted as failed; no model triage ran, so none is confirmed or ruled out.`
+      : summary.confirmed.length === 0
       ? `**No confirmed bugs.** ${counts.failed} failed execution(s) remain counted as failed; flaky ${metrics.flakyFailures}, inconclusive ${metrics.inconclusiveRetries}.`
       : `**${summary.confirmed.length}** confirmed bug(s): ${bugIds.join(", ")}. Flaky failures ${metrics.flakyFailures} and inconclusive retries ${metrics.inconclusiveRetries} stay in the failed count, never in bug cards.`,
     `Repros failing as expected: ${metrics.reprosFailedAsExpected}/${summary.confirmed.length}; fixes verified: ${metrics.fixesVerified}/${summary.confirmed.length} (each patch verified alone).`,
@@ -136,7 +138,9 @@ function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
   const title = partial
     ? `Partial run (${metrics.terminalState}): ${summary.confirmed.length} confirmed bug(s) so far`
     : summary.confirmed.length === 0
-      ? "No confirmed bugs"
+      ? counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
+        ? `${counts.failed} failed check(s), not triaged (report-only)`
+        : "No confirmed bugs"
       : `${summary.confirmed.length} confirmed bug(s), ${metrics.fixesVerified} fix(es) verified`;
   return { title, tone: good ? "good" : "bad", points };
 }

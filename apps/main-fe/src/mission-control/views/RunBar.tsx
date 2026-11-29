@@ -68,8 +68,12 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
       <nav className="flex min-w-0 items-center gap-2 text-base" aria-label="Breadcrumb">
         <span className="size-2 flex-none rounded-full bg-signal" />
         <span className="font-semibold text-primary">Sentra</span>
-        <span className="hidden text-disabled sm:inline">/</span>
-        <span className="hidden truncate text-tertiary sm:inline">{state.meta.project}</span>
+        {state.meta.project === null ? null : (
+          <>
+            <span className="hidden text-disabled sm:inline">/</span>
+            <span className="hidden truncate text-tertiary sm:inline">{state.meta.project}</span>
+          </>
+        )}
         <span className="text-disabled">/</span>
         <button
           type="button"

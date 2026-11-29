@@ -131,7 +131,7 @@ function FindingCallout({ findingId, stage, remaining, onOpen }: FindingCalloutP
     >
       <div className="flex flex-col gap-2.5 p-3.5">
         <div className="flex items-center gap-2">
-          <SeverityBadge level={finding.sev} />
+          <SeverityBadge level={finding.sev} untriaged={finding.untriaged} />
           <span className="font-mono text-xs text-tertiary">{finding.id}</span>
           <span className="flex-1" />
           <span className="inline-flex items-center gap-1 font-mono text-2xs text-tertiary">
