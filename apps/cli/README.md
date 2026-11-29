@@ -8,7 +8,7 @@ npx sentra-qa
 
 Sentra reads the app, starts it on a free port, picks a browser, runs the checks in `sentra-tests/` as each of the five customer types, and opens a live dashboard in your browser. When the run ends the terminal shows the totals, one line per problem, the report path and the dashboard address. The dashboard stays up until you press Ctrl-C, which stops the app and everything else Sentra started.
 
-Local runs send nothing to Sentra Cloud and use no AI.
+Local runs send nothing to Sentra Cloud. The vision model, when you use it, runs on your machine.
 
 Requires Node.js 22 or newer and git. Works in macOS, Linux, PowerShell and cmd (no WSL needed).
 
@@ -36,7 +36,7 @@ Optional, at the repository root. Every field has a default, so the file is only
   "startupTimeoutMs": 120000,
   "profiles": ["desktop-baseline", "mobile-layout"],
   "testsDir": "sentra-tests",
-  "ai": { "mode": "auto", "maxAuthoredTests": 8 },
+  "ai": { "mode": "auto", "maxAuthoredTests": 8, "localModel": "auto" },
   "failOnProblems": false,
   "cloudUrl": "https://your-sentra-cloud.example.com"
 }
@@ -51,8 +51,9 @@ Optional, at the repository root. Every field has a default, so the file is only
 | `startupTimeoutMs` | `120000` | How long to wait for the app. |
 | `profiles` | all five | Customer types to test. |
 | `testsDir` | `"sentra-tests"` | Folder with the committed test files. |
-| `ai.mode` | `"auto"` | `"auto"` uses the free QA AI in CI; `"off"` turns it off. Local runs have no AI in this version. |
+| `ai.mode` | `"auto"` | `"auto"` uses the free QA AI in CI; `"off"` turns it off. Local runs use the vision model below, not the hosted AI. |
 | `ai.maxAuthoredTests` | `8` | Upper bound on AI-authored checks per CI run. |
+| `ai.localModel` | `"auto"` | `"auto"` downloads and runs the local vision model on first need; `"off"` never downloads or starts it. `--no-ai` is the same as `"off"`. |
 | `failOnProblems` | `false` | `true` makes a problem fail the run and the pull request check with exit code 1. |
 | `cloudUrl` | absent | Sentra Cloud address for `ci` and comment commands. Falls back to `SENTRA_CLOUD_URL`. Required for `ci` and comment commands; there is no built-in default yet. |
 
@@ -82,12 +83,64 @@ Each `*.json` file is one check in the `HandTestFile` format. It runs once per c
   - `{ "open": "/path" }` opens a path of the app. It must start with `/`.
   - `{ "click": "data-testid" }` clicks an element by `data-testid`.
   - `{ "clickText": "Visible text" }` clicks an element by its visible text.
+  - `{ "clickOn": "Plain-English description" }` clicks by description: an accessible-name match first, then the vision model.
   - `{ "type": "data-testid", "text": "..." }` types into an element by `data-testid`.
   - `{ "press": "Enter" }` presses a key.
   - `{ "expect": "Visible text" }` asserts that text is visible.
-  - `click`, `clickText`, `type` and `press` also take an optional `expect`.
+  - `click`, `clickText`, `clickOn`, `type` and `press` also take an optional `expect`.
 
 Without any test file Sentra runs one basic home-page check and prints how to add tests.
+
+## Plain-English steps (`clickOn`)
+
+```json
+{ "clickOn": "Add to cart" }
+```
+
+`clickOn` names what to click instead of naming a `data-testid` or the exact visible text. Sentra first looks for an element whose accessible name matches the description, with a short budget, then asks the vision model to find the target on the screenshot. The step's screenshot is the one taken after the click.
+
+Use it for named things: buttons, links, fields, labels. It is weak on charts and maps, so keep `click` or `clickText` where you already know the target. With `--no-ai` or `"ai": { "localModel": "off" }` a `clickOn` step fails and says the vision model is off.
+
+## Self-healing clicks
+
+A `click` or `clickText` step whose target is not found, or not actionable, gets one try from the vision model. If the model finds the target, Sentra clicks there and the step passes with a warning: `Healed by vision: update your test (<original target> not found)`. The warning is listed with the other problems, and the totals keep healed checks separate, for example `24 passed (2 healed), 1 failed`.
+
+Healing never applies to `type`, `press`, `expect` or `open`, and it never turns a failed `expect` into a pass. There is one vision attempt per step and at most 20 healed steps per run; after that, steps record `skipped`.
+
+### What is downloaded
+
+- `llama-server`, a prebuilt llama.cpp server for your platform (about 40–55 MB).
+- `UI-Venus-1.5-2B` Q4_K_M GGUF (about 1.3 GB) and its mmproj F16 projector (about 0.8 GB), a total of about 2.1 GB. License: apache-2.0.
+- The URLs and SHA-256 checksums are pinned in the package's model manifest, and every file is verified against its checksum before it is used.
+
+Supported platforms are macOS arm64, macOS x64, Linux x64 and Windows x64. Anywhere else the vision model reports `unavailable` in one line and the run continues.
+
+### Cache folder
+
+| OS | Folder |
+|---|---|
+| macOS | `~/Library/Caches/sentra-qa/models` |
+| Linux | `$XDG_CACHE_HOME/sentra-qa/models`, or `~/.cache/sentra-qa/models` when the variable is unset |
+| Windows | `%LOCALAPPDATA%\sentra-qa\Cache\models` |
+
+`SENTRA_MODEL_DIR` overrides the folder on every OS.
+
+### When it runs
+
+- No `clickOn` step and no cached model: nothing is downloaded and no process is started.
+- Any `clickOn` step: the model is downloaded before testing starts, with a progress bar in the terminal.
+- Model already cached: the server starts with the run and stops when the run ends, Ctrl-C included.
+- A click needed healing while the model was not cached: the step records `unavailable`. At the end, an interactive terminal asks once `Download the vision model (2.1 GB) and re-run the N failed checks? [Y/n]` and re-runs only those checks. A non-interactive run prints `npx sentra-qa model install` instead.
+
+```bash
+npx sentra-qa model install   # download and verify the files now
+npx sentra-qa model status    # installed?, size, folder, platform support
+npx sentra-qa model remove    # delete the cached files
+```
+
+`--no-ai` is the same as `"ai": { "localModel": "off" }`: no download, no server, healing `skipped`, and `clickOn` steps fail with a clear message.
+
+The vision model runs on your machine; screenshots never leave it. The local server listens on loopback only.
 
 ## Five customer types
 

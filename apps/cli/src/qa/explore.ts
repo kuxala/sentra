@@ -469,6 +469,12 @@ function groundingProblem({ steps, pageByPath, pages }: GroundingParams): string
       }
       continue;
     }
+    if ("clickOn" in step) {
+      if (step.expect !== undefined && !expectGrounded({ text: step.expect, pages })) {
+        return "expect text is not in any explored snapshot";
+      }
+      continue;
+    }
     if ("click" in step || "type" in step) {
       return "step kind is not allowed";
     }

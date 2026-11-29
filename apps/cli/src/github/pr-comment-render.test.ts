@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { CommentReplyModel, PrCommentModel, PrProblem, UsageSummary } from "@sentra/contracts";
+import type { CommentReplyModel, PrCommentModel, PrHealedCheck, PrProblem, UsageSummary } from "@sentra/contracts";
+import { PrCommentModelSchema } from "@sentra/contracts";
 import { GithubClient } from "./github-client";
 import { SUMMARY_MARKER, renderReplyComment, renderSummaryComment } from "./pr-comment-render";
 
@@ -222,6 +223,109 @@ describe("renderSummaryComment", () => {
     assert.ok(!body.includes("](javascript:"));
     assert.ok(!body.includes("](data:"));
     assert.ok(!body.includes("[Dashboard]"));
+  });
+
+  it("renders the healed line after the problems, as a warning and not a failure", () => {
+    const body = renderSummaryComment({
+      model: testedModel({
+        healed: [
+          { scenarioKey: "FN-CPN-DB", target: "add to cart" },
+          { scenarioKey: "FN-SEARCH-MB", target: "search box" },
+        ],
+      }),
+    });
+
+    const line = "2 checks passed only after self-healing: update these tests: `FN-CPN-DB` (`add to cart`), `FN-SEARCH-MB` (`search box`).";
+    assert.ok(body.includes(line));
+    assert.ok(body.indexOf(line) > body.indexOf("2. **Search results stay empty**"));
+    assert.ok(body.indexOf(line) < body.indexOf("Commit 0123456"));
+    assert.ok(!line.includes("failed"));
+    assert.ok(!body.match(/^\d+ checks passed[^\n]*$/m)?.[0].includes("failed"));
+  });
+
+  it("uses the singular form when one check healed", () => {
+    const body = renderSummaryComment({
+      model: testedModel({ healed: [{ scenarioKey: "FN-CPN-DB", target: "Checkout" }] }),
+    });
+
+    assert.ok(body.includes("1 check passed only after self-healing: update this test: `FN-CPN-DB` (`Checkout`)."));
+  });
+
+  it("omits the healed line when healed is absent or empty", () => {
+    const absent = renderSummaryComment({ model: testedModel() });
+    const empty = renderSummaryComment({ model: testedModel({ healed: [] }) });
+
+    assert.ok(!absent.includes("self-healing"));
+    assert.equal(absent, empty);
+  });
+
+  it("renders a payload without healed byte for byte as before", () => {
+    const body = renderSummaryComment({
+      model: testedModel({
+        customerTypesTested: 1,
+        checks: 1,
+        problemCount: 1,
+        problems: [cartProblem],
+        testedProfiles: ["desktop-baseline"],
+        replayUrl: null,
+        reportUrl: null,
+      }),
+    });
+
+    const fixture = [
+      SUMMARY_MARKER,
+      "### Sentra: Tested as 1 customer type: 1 check, 1 problem",
+      "1. **Checkout button loses the cart**\n   As a desktop shopper: Clicking Checkout emptied the cart. Expected: The cart keeps its items.\n   `FN-CPN-DB`",
+      "[Dashboard](https://cloud.sentra.example/r/cabc)",
+      "Commit 0123456",
+      "48 of 50 free runs used this month",
+      "Fix with your own tool: run /sentra in Claude Code, or paste a problem into Codex or Cursor.",
+      "<sub>Sentra sends page text and failed-check details to Sentra Cloud and its AI provider (DeepSeek) when AI is on. Source code is not sent. Results are deleted after the retention period.</sub>",
+    ].join("\n\n");
+
+    assert.equal(body, fixture);
+  });
+
+  it("parses old payloads without healed and new payloads with it", () => {
+    const old = PrCommentModelSchema.safeParse(testedModel());
+    const healed = PrCommentModelSchema.safeParse(
+      testedModel({ healed: [{ scenarioKey: "FN-CPN-DB", target: "add to cart" }] }),
+    );
+
+    assert.ok(old.success);
+    assert.equal(old.success && old.data.status === "tested" ? old.data.healed : undefined, undefined);
+    assert.ok(healed.success);
+    assert.equal(healed.success && healed.data.status === "tested" ? healed.data.healed?.length : null, 1);
+  });
+
+  it("escapes a hostile original target inside a code span", () => {
+    const hostileTarget = "`add-to-cart`\n[click](javascript:alert(1)) @everyone <b>x</b>";
+    const body = renderSummaryComment({
+      model: testedModel({ healed: [{ scenarioKey: "FN-CPN-DB", target: hostileTarget }] }),
+    });
+
+    assert.ok(
+      body.includes("`'add-to-cart' [click](javascript:alert(1)) @everyone <b>x</b>`"),
+      "the target stays on one line, without a backtick it could break out of",
+    );
+    assert.ok(!body.includes("`add-to-cart`"));
+    assert.ok(body.includes("(`'add-to-cart' [click](javascript:alert(1)) @everyone <b>x</b>`)"));
+  });
+
+  it("caps many healed checks deterministically and keeps the body inside the budget", () => {
+    const healed: PrHealedCheck[] = Array.from({ length: 400 }, (_, index) => ({
+      scenarioKey: `FN-HEAL-${index}`,
+      target: "x".repeat(200),
+    }));
+    const body = renderSummaryComment({ model: testedModel({ healed }) });
+    const again = renderSummaryComment({ model: testedModel({ healed }) });
+
+    assert.equal(body, again);
+    assert.ok(body.length <= 60_000, `body length ${body.length}`);
+    assert.ok(body.includes("400 checks passed only after self-healing"));
+    assert.ok(body.includes("390 more healed checks are listed on the dashboard."));
+    assert.ok(body.includes("`FN-HEAL-0`"));
+    assert.ok(!body.includes("FN-HEAL-399"));
   });
 });
 

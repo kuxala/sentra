@@ -1,4 +1,4 @@
-import type { CommentReplyModel, PrCommentModel, PrProblem, UsageSummary } from "@sentra/contracts";
+import type { CommentReplyModel, PrCommentModel, PrHealedCheck, PrProblem, UsageSummary } from "@sentra/contracts";
 import { CUSTOMER_TYPE_LABELS } from "@sentra/contracts";
 
 /**
@@ -12,6 +12,9 @@ export const SUMMARY_MARKER = "<!-- sentra:pr-summary -->";
 
 const MAX_BODY_CHARS = 60_000;
 const MAX_ROUTES_PER_LIST = 30;
+const MAX_HEALED_CHECKS_PER_LIST = 10;
+const MAX_HEALED_KEY_CHARS = 80;
+const MAX_HEALED_TARGET_CHARS = 120;
 const ZERO_WIDTH_SPACE = "\u200b";
 const FIX_HINT =
   "Fix with your own tool: run /sentra in Claude Code, or paste a problem into Codex or Cursor.";
@@ -87,6 +90,32 @@ function renderLink(label: string, raw: string | null): string | null {
 
 function countLabel(count: number, singular: string): string {
   return `${count} ${singular}${count === 1 ? "" : "s"}`;
+}
+
+/** Shortens untrusted text before it is escaped, so a hostile value cannot blow the line budget. */
+function truncateUntrusted(value: string, max: number): string {
+  return value.length <= max ? value : `${value.slice(0, max - 1)}…`;
+}
+
+/**
+ * A healed check is a pass with a warning, never a failure. The keys and targets come from the
+ * tests and are untrusted: they are escaped like every other key in the comment and the list is
+ * capped deterministically so the body stays inside its budget.
+ */
+function renderHealedLine(healed: readonly PrHealedCheck[]): string | null {
+  if (healed.length === 0) {
+    return null;
+  }
+  const visible = healed.slice(0, MAX_HEALED_CHECKS_PER_LIST);
+  const tests = visible.map(
+    (check) =>
+      `${inlineCode(truncateUntrusted(check.scenarioKey, MAX_HEALED_KEY_CHARS))} (${inlineCode(truncateUntrusted(check.target, MAX_HEALED_TARGET_CHARS))})`,
+  );
+  const hidden = healed.length - visible.length;
+  const more =
+    hidden === 0 ? "" : ` ${hidden} more healed ${hidden === 1 ? "check is" : "checks are"} listed on the dashboard.`;
+  const noun = healed.length === 1 ? "this test" : "these tests";
+  return `${countLabel(healed.length, "check")} passed only after self-healing: update ${noun}: ${tests.join(", ")}.${more}`;
 }
 
 function renderUsageLine(usage: UsageSummary): string {
@@ -167,6 +196,11 @@ function assembleTestedSummary({ model, keepProblems, includeMarker }: AssembleT
   const dropped = Math.max(0, model.problemCount - keepProblems);
   if (model.problemCount > 0 && dropped > 0) {
     blocks.push(`…and ${dropped} more ${dropped === 1 ? "problem" : "problems"} on the dashboard.`);
+  }
+
+  const healedLine = renderHealedLine(model.healed ?? []);
+  if (healedLine !== null) {
+    blocks.push(healedLine);
   }
 
   if (model.resolvedSinceLastRun.length > 0) {

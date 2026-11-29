@@ -9,6 +9,8 @@ export interface AgentRuntime {
   stepIndex: number;
   action: string | null;
   frame: Frame;
+  /** Steps of this execution that passed only after vision healing. Absent for simulated and old runs. */
+  healed?: number;
 }
 
 export interface FindingRuntime {

@@ -41,6 +41,7 @@ export function StageTile({ ref, runtime, time, focus, findings, onToggleFocus, 
   const focused = focus?.agentId === runtime.agentId;
   const findingCount = findings.filter((finding) => findFinding(finding.findingId).agentId === agent.id).length;
   const status = tileStatus(runtime, time);
+  const healed = runtime.healed ?? 0;
 
   return (
     <motion.div
@@ -79,9 +80,16 @@ export function StageTile({ ref, runtime, time, focus, findings, onToggleFocus, 
         </span>
       ) : null}
       {runtime.phase === "done" ? (
-        <Badge tone={findingCount > 0 ? "danger" : "success"} icon={findingCount > 0 ? "x" : "check"} mono className="pointer-events-none absolute top-[9px] right-[84px] z-10">
-          {findingCount > 0 ? "FAIL" : "PASS"}
-        </Badge>
+        <div className="pointer-events-none absolute top-[9px] right-[84px] z-10 flex items-center gap-1.5">
+          {findingCount === 0 && healed > 0 ? (
+            <Badge tone="warning" icon="sparkle" mono>
+              Healed
+            </Badge>
+          ) : null}
+          <Badge tone={findingCount > 0 ? "danger" : "success"} icon={findingCount > 0 ? "x" : "check"} mono>
+            {findingCount > 0 ? "FAIL" : "PASS"}
+          </Badge>
+        </div>
       ) : null}
       <AnimatePresence>
         {focused && focus.kind === "finding" ? (

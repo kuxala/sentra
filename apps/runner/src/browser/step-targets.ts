@@ -1,7 +1,10 @@
 import type { Locator, Page } from "playwright";
 import type { ActionTarget, Expectation, Point, Viewport } from "@sentra/contracts";
 
-/** Selector, accessible name/text, or a point. Text matches a button or link name, a label, or visible text. */
+/**
+ * Selector, accessible name/text, or a point. Text and `described` (plain-English `clickOn`) targets
+ * match a button or link name, a label, or visible text.
+ */
 export function locatorForTarget({ page, target }: { page: Page; target: Exclude<ActionTarget, { by: "point" }> }): Locator {
   if (target.by === "selector") {
     return page.locator(target.value).first();
@@ -12,6 +15,45 @@ export function locatorForTarget({ page, target }: { page: Page; target: Exclude
     .or(page.getByLabel(target.value))
     .or(page.getByText(target.value))
     .first();
+}
+
+/** Decision 6: a `clickOn` target gets a short accessible-name budget before the vision model. */
+export const DESCRIBED_TARGET_BUDGET_MS = 1_000;
+
+/** No accessible name, label or visible text matched a `described` target: the caller must use the vision model. */
+export class TargetNeedsVisionError extends Error {
+  readonly target: string;
+
+  constructor({ target }: { target: string }) {
+    super(`no accessible name, label or visible text matches "${target}"; the vision model must locate it`);
+    this.name = "TargetNeedsVisionError";
+    this.target = target;
+  }
+}
+
+export interface WaitForAccessibleTargetParams {
+  page: Page;
+  target: Extract<ActionTarget, { by: "described" }>;
+  /** The short budget, never the action deadline: a miss is signalled, not waited out. */
+  timeoutMs: number;
+}
+
+/**
+ * `clickOn` first tries the accessible-name match, for at most `timeoutMs`. A miss throws
+ * `TargetNeedsVisionError` so the caller can heal instead of falling through to a generic timeout.
+ */
+export async function waitForAccessibleTarget({ page, target, timeoutMs }: WaitForAccessibleTargetParams): Promise<Locator> {
+  const locator = locatorForTarget({ page, target });
+  const deadlineAt = Date.now() + timeoutMs;
+  for (;;) {
+    if (await locator.isVisible().catch(() => false)) {
+      return locator;
+    }
+    if (Date.now() + POLL_INTERVAL_MS >= deadlineAt) {
+      throw new TargetNeedsVisionError({ target: target.value });
+    }
+    await new Promise((done) => setTimeout(done, POLL_INTERVAL_MS));
+  }
 }
 
 export class PointOutsideViewportError extends Error {

@@ -462,6 +462,32 @@ export const PortBindingSchema = z.discriminatedUnion("kind", [
 ]);
 export type PortBinding = z.infer<typeof PortBindingSchema>;
 
+/**
+ * Local vision server address handed to the runner (`visionUrl`). Loopback only: the runner must
+ * never send screenshots off-machine through this field. Null or absent means vision unavailable.
+ */
+export const VisionUrlSchema = z.url().refine(
+  (value) => {
+    const url = new URL(value);
+    return (
+      url.protocol === "http:" &&
+      (url.hostname === "127.0.0.1" || url.hostname === "localhost") &&
+      url.port !== "" &&
+      (url.pathname === "/" || url.pathname === "") &&
+      url.search === "" &&
+      url.hash === "" &&
+      url.username === "" &&
+      url.password === ""
+    );
+  },
+  { message: "vision URL must be an http://127.0.0.1:<port> or http://localhost:<port> origin" },
+);
+export type VisionUrl = z.infer<typeof VisionUrlSchema>;
+
+/** Why the runner received no `visionUrl`: AI off, model not installed, unsupported platform, or server failed. */
+export const VisionUnavailableReasonSchema = z.enum(["off", "not-installed", "unsupported-platform", "server-failed"]);
+export type VisionUnavailableReason = z.infer<typeof VisionUnavailableReasonSchema>;
+
 /** Immutable configuration inside `run.json`. Field names for the run input match `RunInput`. */
 export const RunConfigSchema = z
   .object({
@@ -489,6 +515,10 @@ export const RunConfigSchema = z
     limits: RunLimitsSchema,
     /** Real browser windows instead of headless. Absent means headless. */
     headed: z.boolean().optional(),
+    /** Local vision server the runner may use for healing. Absent in old run folders: defaults to null. */
+    visionUrl: VisionUrlSchema.nullable().default(null).optional(),
+    /** Why `visionUrl` is null. Absent in old run folders: defaults to null. */
+    visionUnavailableReason: VisionUnavailableReasonSchema.nullable().default(null).optional(),
   })
   .superRefine((config, ctx) => {
     if (new Set(config.engines).size !== config.engines.length) {
@@ -645,6 +675,8 @@ export type ActionKind = z.infer<typeof ActionKindSchema>;
 export const ActionTargetSchema = z.discriminatedUnion("by", [
   z.object({ by: z.literal("selector"), value: IdSchema }),
   z.object({ by: z.literal("text"), value: IdSchema }),
+  /** Plain-English description (`clickOn`); resolved by accessible name, then by the local vision model. */
+  z.object({ by: z.literal("described"), value: IdSchema }),
   z.object({ by: z.literal("point"), x: z.number().nonnegative(), y: z.number().nonnegative() }),
 ]);
 export type ActionTarget = z.infer<typeof ActionTargetSchema>;
@@ -735,6 +767,27 @@ export const StepEscalationSchema = z.object({
 });
 export type StepEscalation = z.infer<typeof StepEscalationSchema>;
 
+/**
+ * Vision-model decision recorded on a step that needed healing (P2). `click-failed` is a
+ * `click`/`clickText` whose target was not found; `click-on` is a plain-English `clickOn` step.
+ * `healed` with `expectationMet = true` counts as passed and is reported separately.
+ */
+export const StepHealingSchema = z.object({
+  outcome: z.enum(["healed", "not-found", "unavailable", "skipped"]),
+  trigger: z.enum(["click-failed", "click-on"]),
+  /** The testid, text or description the step asked for. */
+  originalTarget: z.string(),
+  /** Text sent to the model; empty when the model was never asked. */
+  instruction: z.string(),
+  /** Center point the model returned, in CSS pixels; null when the model found nothing. */
+  clickPoint: PointSchema.nullable(),
+  modelLabel: z.string(),
+  durationMs: NonNegativeIntSchema,
+  /** Short human reason, e.g. why the model was unavailable. */
+  note: z.string().nullable(),
+});
+export type StepHealing = z.infer<typeof StepHealingSchema>;
+
 /** One line of `steps.jsonl`. */
 export const StepLogEntrySchema = z
   .object({
@@ -777,6 +830,8 @@ export const StepLogEntrySchema = z
     durationMs: z.number().nonnegative(),
     ...ModelUsageSchema.shape,
     escalation: StepEscalationSchema.optional(),
+    /** Vision healing decision; absent when the step needed none. Optional so old logs parse. */
+    healing: StepHealingSchema.optional(),
     inRepro: z.boolean(),
     errorText: IdSchema.nullable(),
   })
@@ -1716,6 +1771,11 @@ const executionCountShape = {
   failed: NonNegativeIntSchema,
   blocked: NonNegativeIntSchema,
   skipped: NonNegativeIntSchema,
+  /**
+   * Passed executions that needed at least one healed step. Defaulted to 0 so old run folders
+   * parse; optional in the type so existing constructions without it stay valid.
+   */
+  healed: NonNegativeIntSchema.default(0).optional(),
 };
 
 interface ExecutionCountValues {
@@ -2017,12 +2077,14 @@ const HandExpectSchema = z.string().min(1);
 
 /**
  * One step of a hand-written test. `click`/`type` name a `data-testid`; `clickText` clicks the
- * element whose visible text matches; `expect` is text visible on the page.
+ * element whose visible text matches; `clickOn` clicks what a plain-English description names;
+ * `expect` is text visible on the page.
  */
 export const HandStepSchema = z.union([
   z.strictObject({ open: z.string().startsWith("/") }),
   z.strictObject({ click: HandTestIdSchema, expect: HandExpectSchema.optional() }),
   z.strictObject({ clickText: HandTestIdSchema.max(120), expect: HandExpectSchema.optional() }),
+  z.strictObject({ clickOn: z.string().trim().min(1).max(200), expect: HandExpectSchema.optional() }),
   z.strictObject({ type: HandTestIdSchema, text: z.string(), expect: HandExpectSchema.optional() }),
   z.strictObject({ press: z.string().min(1), expect: HandExpectSchema.optional() }),
   z.strictObject({ expect: HandExpectSchema }),
@@ -2152,6 +2214,10 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     headed: z.boolean().optional(),
     /** Fixture-only reduced limits; values can only lower the locked defaults. */
     limits: RunLimitsSchema.partial().optional(),
+    /** Local vision server the runner may use for healing; null or absent means unavailable. */
+    visionUrl: VisionUrlSchema.nullable().optional(),
+    /** Why there is no vision URL; null or absent when vision is available. */
+    visionUnavailableReason: VisionUnavailableReasonSchema.nullable().optional(),
     })
     .refine((request) => request.startCommand.includes("{port}") || request.declaresPortEnv === true, {
       message: "start command needs a {port} placeholder unless PORT-env support is declared",

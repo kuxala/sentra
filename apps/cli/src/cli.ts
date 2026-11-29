@@ -5,16 +5,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runCi } from "./commands/ci-run";
 import { runComment, runGate } from "./commands/comment-run";
-import { parseInvocation } from "./cli-args";
+import { USAGE, parseInvocation } from "./cli-args";
 import type { Command } from "./cli-args";
 import { findRepoRoot, readCliConfig, runLocal } from "./commands/local-run";
+import { runModelCommand } from "./commands/model";
 import { resolveSkillSources, runInitClaude } from "./init/init-claude";
 import { runInitGithub } from "./init/init-github";
 import { runRunner } from "./runner/runner-passthrough";
 import { PACKAGE_VERSION } from "./version";
 
 /**
- * The one `sentra` binary: local run, `ci`, `gate`, `init github`, `init claude`, `runner`,
+ * The one `sentra` binary: local run, `ci`, `gate`, `model`, `init github`, `init claude`, `runner`,
  * `--version` and `--help`.
  *
  * The bundle (`scripts/bundle.mjs`) carries the dashboard, the qa-run-report skill and the runner's
@@ -31,27 +32,6 @@ const DEV_DASHBOARD = join("apps", "main-fe", "dist");
 const ENV_CLOUD_URL: string | null = process.env["SENTRA_CLOUD_URL"] || null;
 const NO_CLOUD_URL_MESSAGE =
   "No Sentra Cloud address: set \"cloudUrl\" in sentra.config.json or the SENTRA_CLOUD_URL environment variable.";
-
-const USAGE = `usage: sentra [command] [options]
-
-Commands:
-  (no command)   Test the app in this repository as the configured customer types.
-  ci             Run in GitHub Actions: pull_request, or issue_comment for @sentra commands.
-  gate           Check an @sentra comment before checkout (issue_comment events).
-  init github    Write .github/workflows/sentra.yml; pass --force to replace it.
-  init claude    Write the /sentra Claude Code skill to .claude/skills/sentra; pass --force to replace it.
-  runner <command words> [--key value ...] [--json <object|@file|->]
-                 Run a verification-runner command (daemon start, run init, map, table, ...);
-                 \`sentra runner --help\` lists them. Used by the /sentra skill.
-  --version      Print the version.
-  --help         Print this help.
-
-Options of the local run:
-  --url <url>    Use an app that is already running; start nothing.
-  --once         Run once and exit; do not keep the dashboard open.
-  --headed       Show the browser windows while the tests run.
-  --no-open      Do not open the dashboard in the default browser.
-  --recalibrate  Measure browser capacity again.`;
 
 interface RunCommandParams {
   command: Command;
@@ -149,12 +129,17 @@ async function runCiCommand({ cwd, assetsDir }: { cwd: string; assetsDir: string
 
 async function runCommand({ command, cwd, assetsDir }: RunCommandParams): Promise<number> {
   switch (command.kind) {
-    case "local":
-      return runLocal({ cwd, args: command.args, assetsDir });
+    case "local": {
+      // `--no-ai` equals `ai.localModel: "off"`; the run wiring reads it from these args.
+      const args = { ...command.args, noAi: command.noAi };
+      return runLocal({ cwd, args, assetsDir });
+    }
     case "ci":
       return runCiCommand({ cwd, assetsDir });
     case "gate":
       return runGate({ env: process.env });
+    case "model":
+      return runModelCommand({ command: command.command });
     case "init-claude": {
       const repoPath = findRepoRoot({ cwd }) ?? cwd;
       const result = runInitClaude({ repoPath, force: command.force, sources: resolveSkillSources({ assetsDir }) });

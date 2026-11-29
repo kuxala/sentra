@@ -49,6 +49,11 @@ interface ExecutionTrace {
   steps: StepLogEntry[];
 }
 
+/** Steps that passed only after the vision model found their target. */
+function healedCount(steps: StepLogEntry[]): number {
+  return steps.filter((entry) => entry.healing?.outcome === "healed").length;
+}
+
 function roleOf({ key, entry }: { key: string; entry: StepLogEntry }): LiveRole {
   if (entry.agent === "functional" || entry.agent === "chaos" || entry.agent === "visual") return entry.agent;
   if (key.startsWith("CH-")) return "chaos";
@@ -333,6 +338,7 @@ function buildFinding({ input, trace, row, startMs, allSteps }: FindingBuildPara
   const location = failing ? pathOf(failing.currentUrl ?? failing.transportUrl) : "unknown";
   const severity: Severity = bug?.severity ?? "info";
   const shot = failing ? screenshotUrl({ runId: item.runId, entry: failing }) : null;
+  const testSteps = ownSteps.filter((entry) => entry.purpose === "test");
   return {
     stageMs: stageMs.slice(0, reached.length),
     finding: {
@@ -347,7 +353,10 @@ function buildFinding({ input, trace, row, startMs, allSteps }: FindingBuildPara
       desc: row.observed || "No observation recorded.",
       expected: failing?.expectation ? `Expected ${describeExpectation(failing.expectation)}.` : "The step expectation holds.",
       actual: row.observed || failing?.errorText || "No observation recorded.",
-      steps: ownSteps.filter((entry) => entry.purpose === "test").map((entry) => entry.instruction),
+      steps: testSteps.map((entry) => entry.instruction),
+      healedSteps: testSteps.flatMap((entry, stepIndex) =>
+        entry.healing?.outcome === "healed" ? [{ stepIndex, healing: entry.healing }] : [],
+      ),
       screenshotUrl: shot,
     },
   };
@@ -494,7 +503,7 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
     const frame: Frame = shot
       ? { kind: "screenshot", url: shot.url, width: shot.entry.viewport.width, height: shot.entry.viewport.height }
       : { kind: "simulated" };
-    runtimes.push({ agentId: trace.key, phase: done ? "done" : "running", stepIndex: trace.steps.length - 1, action: actionLabel(last), frame });
+    runtimes.push({ agentId: trace.key, phase: done ? "done" : "running", stepIndex: trace.steps.length - 1, action: actionLabel(last), frame, healed: healedCount(trace.steps) });
     log.push({ type: "agent_provisioning", at: agent.start, agentId: trace.key }, { type: "agent_started", at: agent.start, agentId: trace.key });
     trace.steps.forEach((entry, stepIndex) =>
       log.push({ type: "agent_step", at: toDemo(timeOf(entry)), agentId: trace.key, stepIndex, action: actionLabel(entry), frame: { kind: "simulated" } }),
