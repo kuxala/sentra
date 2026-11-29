@@ -193,6 +193,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
         actionTimeoutMs,
         canonicalBaseUrl: run.config.appUrl,
         settle: nextActionOverlaps({ execution, next: steps[index + 1]?.action }) ? "none" : "full",
+        vision: { url: run.config.visionUrl ?? null, unavailableReason: run.config.visionUnavailableReason ?? null },
       });
       executedSteps += 1;
       const { entry } = result;
