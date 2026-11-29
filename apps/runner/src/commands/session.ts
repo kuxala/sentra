@@ -1,7 +1,7 @@
-import type { FixtureDeclaration, RunnerError } from "@sentra/contracts";
+import type { FixtureDeclaration, RunnerError, TargetMode } from "@sentra/contracts";
+import { allowsTargetHost } from "@sentra/contracts";
 import { ConditionNotAppliedError } from "../browser/execution-session";
 import { FixtureRequiredError } from "../browser/api-faults";
-import { isLocalOrPrivateHost } from "../browser/network-policy";
 import { EngineUnavailableError, NoBrowserSlotError } from "../browser/pool";
 import { assessProfile } from "../browser/profiles";
 import type { SessionManager } from "../browser/session-manager";
@@ -49,6 +49,8 @@ export function createSessionOpenHandler({
     let appUrl = request.baseUrl;
     let fixture: FixtureDeclaration = { declared: false };
     let lease: SlotLease | null = null;
+    let targetMode: TargetMode = "local";
+    let allowWrites = false;
     if (request.runId !== undefined) {
       const prepared = await runs.prepareSession({ runId: request.runId, profile: request.profile, executionKey: request.executionKey });
       if (!prepared.ok) {
@@ -56,17 +58,19 @@ export function createSessionOpenHandler({
       }
       lease = prepared.result.lease;
       fixture = prepared.result.fixture;
+      targetMode = prepared.result.targetMode;
+      allowWrites = prepared.result.allowWrites;
       appUrl = appUrl ?? prepared.result.appUrl;
     }
     if (appUrl === undefined) {
       return failure("run-not-available", "a session without a run needs --baseUrl");
     }
     const baseUrl = new URL(appUrl);
-    if (!isLocalOrPrivateHost(baseUrl.hostname)) {
+    if (!allowsTargetHost({ hostname: baseUrl.hostname, targetMode })) {
       lease?.release();
       return failure("host-not-local", `${baseUrl.hostname} is not a loopback or private host`);
     }
-    const assessment = assessProfile({ profile: request.profile, fixture });
+    const assessment = assessProfile({ profile: request.profile, fixture, targetMode });
     if (assessment.status === "rejected") {
       lease?.release();
       return failure(assessment.code, assessment.reason);
@@ -80,6 +84,8 @@ export function createSessionOpenHandler({
         baseUrl: baseUrl.toString(),
         profile: request.profile,
         fixture,
+        targetMode,
+        allowWrites,
       });
       if (lease !== null) {
         runs.sessionOpened({ sessionId: session.sessionId, lease });

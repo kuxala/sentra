@@ -1,5 +1,5 @@
 import type { BrowserContext, Request, Route } from "playwright";
-import type { ApiRule, ConditionKind, FixtureDeclaration, RelativeRequestMatch } from "@sentra/contracts";
+import type { ApiRule, ConditionKind, FixtureDeclaration, RelativeRequestMatch, TargetMode } from "@sentra/contracts";
 import type { ConditionEventRecorder } from "./condition-events";
 import { ignoreClosedTarget } from "./network-policy";
 import type { TriggerHub } from "./triggers";
@@ -19,6 +19,8 @@ export interface ApiFaultRuleStatus {
 }
 
 export interface InstallApiFaultsParams {
+  targetMode?: TargetMode | undefined;
+  targetOrigin?: string;
   context: BrowserContext;
   rules: readonly ApiRule[];
   fixture: FixtureDeclaration;
@@ -105,7 +107,7 @@ export class ApiFaultController {
   }
 
   static async install(params: InstallApiFaultsParams): Promise<ApiFaultController> {
-    if (params.rules.length > 0 && !params.fixture.declared) {
+    if (params.rules.length > 0 && !params.fixture.declared && params.targetMode !== "public") {
       throw new FixtureRequiredError();
     }
     const controller = new ApiFaultController(params);
@@ -167,6 +169,7 @@ export class ApiFaultController {
   }
 
   private select(request: Request): RuleState | undefined {
+    if (this.params.targetMode === "public" && new URL(request.url()).origin !== this.params.targetOrigin) return undefined;
     for (const state of this.states) {
       if (!state.armed || state.fired || !matchesRequest({ match: state.rule.match, method: request.method(), url: request.url() })) {
         continue;

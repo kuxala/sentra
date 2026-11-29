@@ -3,6 +3,7 @@ import { dirname, relative } from "node:path";
 import type { Page } from "playwright";
 import type { FindingStatus, FixtureDeclaration, PlanExecution, ScenarioAction, ScenarioTarget, StepLogEntry, VisualIssue } from "@sentra/contracts";
 import type { StepExecutor, StepIdentity } from "../browser/execute-step";
+import { PUBLIC_WRITE_BLOCKED } from "../browser/network-policy";
 import { assessProfile } from "../browser/profiles";
 import type { SessionManager } from "../browser/session-manager";
 import type { ScenarioRunState } from "../commands/scenario-run";
@@ -30,6 +31,8 @@ export interface VisualExecutionResult {
   observed: string;
   /** Screenshot paths relative to the run folder. */
   evidence: string[];
+  /** Why the result is BLOCKED; null for any other status. */
+  blockedReason: string | null;
 }
 
 export interface RunVisualParams {
@@ -56,12 +59,12 @@ function workClassFor({ execution }: { execution: PlanExecution }): SlotWorkClas
 type VisualExecutionBody = Omit<VisualExecutionResult, "attemptId">;
 interface AttemptHolder { attemptId: string | null }
 
-function result({ execution, status, observed, issues = [], evidence = [] }: { execution: PlanExecution; status: FindingStatus; observed: string; issues?: VisualIssue[]; evidence?: string[] }): VisualExecutionBody {
-  return { executionKey: execution.executionKey, status, issues, observed, evidence };
+function result({ execution, status, observed, issues = [], evidence = [], blockedReason = null }: { execution: PlanExecution; status: FindingStatus; observed: string; issues?: VisualIssue[]; evidence?: string[]; blockedReason?: string | null }): VisualExecutionBody {
+  return { executionKey: execution.executionKey, status, issues, observed, evidence, blockedReason };
 }
 
 function blocked({ execution, reason, evidence = [] }: { execution: PlanExecution; reason: string; evidence?: string[] }): VisualExecutionBody {
-  return result({ execution, status: "BLOCKED", observed: `BLOCKED: ${reason}`, evidence });
+  return result({ execution, status: "BLOCKED", observed: `BLOCKED: ${reason}`, evidence, blockedReason: reason });
 }
 
 type RouteResolution = { ok: true; path: string } | { ok: false; reason: string };
@@ -141,7 +144,7 @@ async function checkOneExecutionBody({ execution, run, sessions, executor, attem
     return blocked({ execution, reason: route.reason });
   }
   const fixture: FixtureDeclaration = { declared: false };
-  const assessment = assessProfile({ profile: execution.profile, fixture });
+  const assessment = assessProfile({ profile: execution.profile, fixture, targetMode: run.config.targetMode });
   if (assessment.status === "rejected") {
     return blocked({ execution, reason: `${assessment.code}: ${assessment.reason}` });
   }
@@ -174,6 +177,8 @@ async function checkOneExecutionBody({ execution, run, sessions, executor, attem
       baseUrl: targetBaseUrl,
       profile: execution.profile,
       fixture,
+      targetMode: run.config.targetMode,
+      allowWrites: run.config.allowWrites,
     });
     sessionId = session.sessionId;
     const identity: StepIdentity = {
@@ -210,6 +215,9 @@ async function checkOneExecutionBody({ execution, run, sessions, executor, attem
         evidence.push(relativeEvidence(captured));
       }
       currentUrl = step.entry.currentUrl ?? currentUrl;
+      if (step.entry.blockedReason === PUBLIC_WRITE_BLOCKED) {
+        return blocked({ execution, reason: PUBLIC_WRITE_BLOCKED, evidence });
+      }
       if (step.entry.errorText !== null || step.entry.expectationMet === false) {
         const why = step.entry.errorText ?? "expectation not met";
         return blocked({ execution, reason: `page could not be prepared at step ${step.entry.stepIndex} (${step.entry.actionKind}): ${why}`, evidence });
@@ -302,7 +310,10 @@ export async function runVisualChecks({ executions, run, sessions, executor, att
   const runOne = async (execution: PlanExecution): Promise<void> => {
     const outcome = await checkOneExecution({ execution, run, sessions, executor, attempts, target });
     byKey.set(execution.executionKey, outcome);
-    if (!isReplay && workClassFor({ execution }) === "baseline" && outcome.status !== "BLOCKED") {
+    // A baseline stopped by the public write guard was still attempted (the live site simply forbids writes),
+    // so it must not hold adverse work forever; other BLOCKED baselines stay pending.
+    const baselineAttempted = outcome.status !== "BLOCKED" || outcome.blockedReason === PUBLIC_WRITE_BLOCKED;
+    if (!isReplay && workClassFor({ execution }) === "baseline" && baselineAttempted) {
       attempts.markBaselineDone({ runId: run.config.runId, executionKey: execution.executionKey });
       if (pendingBaseline().length === 0) {
         run.scheduler.completeBaseline();

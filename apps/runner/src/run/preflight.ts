@@ -6,8 +6,9 @@ import type {
   RunLimits,
   RunnerCommand,
   RunnerRequest,
+  TargetMode,
 } from "@sentra/contracts";
-import { isLocalOrPrivateHost } from "../browser/network-policy";
+import { allowsTargetHost } from "@sentra/contracts";
 import { assessProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
 import { resolveRunLimits } from "./limits";
@@ -24,7 +25,9 @@ export type RunInitRequest = Extract<RunnerRequest, { command: Extract<RunnerCom
 export interface ValidatedInit {
   name: string;
   appUrl: URL;
-  /** Explicit port of the app URL; the start command receives it. */
+  targetMode: TargetMode;
+  allowWrites: boolean;
+  /** Explicit port of the app URL; the start command receives it. 0 for a public target, which starts no app. */
   port: number;
   engines: Engine[];
   requestedBrowserSlots: number;
@@ -39,14 +42,30 @@ export type ValidateInitResult = { ok: true; value: ValidatedInit } | Failure;
 /** Everything checkable without touching the repository or the app. Order follows the PRD: host first. */
 export function validateInitRequest({ request }: { request: RunInitRequest }): ValidateInitResult {
   const appUrl = new URL(request.appUrl);
-  if (!isLocalOrPrivateHost(appUrl.hostname)) {
+  const targetMode = request.targetMode ?? "local";
+  if (!allowsTargetHost({ hostname: appUrl.hostname, targetMode })) {
     return failure({ code: "host-not-local", message: "Sentra only tests local apps" });
   }
   if (appUrl.protocol !== "http:" && appUrl.protocol !== "https:") {
     return failure({ code: "invalid-request", message: `app URL must be http or https, got ${appUrl.protocol}` });
   }
-  if (appUrl.port === "") {
-    return failure({ code: "invalid-request", message: "app URL needs an explicit port; the start command receives it" });
+  if (targetMode === "public") {
+    if (request.mode !== "report-only") {
+      return failure({ code: "invalid-request", message: "public targets start no app and run no fixes: mode must be report-only" });
+    }
+    if ((request.requestedBrowserSlots ?? 1) > 2) {
+      return failure({ code: "invalid-request", message: "a public target runs at most two browser slots; raise it only for a local run" });
+    }
+    if (request.startCommand !== "") {
+      return failure({ code: "invalid-request", message: "a public target is already running: startCommand must be empty" });
+    }
+  } else {
+    if (appUrl.port === "") {
+      return failure({ code: "invalid-request", message: "app URL needs an explicit port; the start command receives it" });
+    }
+    if (request.startCommand.trim() === "") {
+      return failure({ code: "invalid-request", message: "a local target needs a start command" });
+    }
   }
   if (!isSafeRunName(request.name)) {
     return failure({
@@ -73,7 +92,9 @@ export function validateInitRequest({ request }: { request: RunInitRequest }): V
     value: {
       name: request.name,
       appUrl,
-      port: Number(appUrl.port),
+      targetMode,
+      allowWrites: request.allowWrites === true,
+      port: appUrl.port === "" ? 0 : Number(appUrl.port),
       engines,
       requestedBrowserSlots: request.requestedBrowserSlots ?? 1,
       fixture: request.fixture ?? { declared: false },
@@ -104,8 +125,8 @@ export interface ResolvedProfiles {
 }
 
 /** The five built-in profiles, frozen, each assessed against the run's fixture declaration. */
-export function resolveRunProfiles({ fixture }: { fixture: FixtureDeclaration }): ResolvedProfiles {
-  const entries = listBuiltInProfiles().map((profile): ProfileEntry => ({ profile, assessment: assessProfile({ profile, fixture }) }));
+export function resolveRunProfiles({ fixture, targetMode }: { fixture: FixtureDeclaration; targetMode: TargetMode }): ResolvedProfiles {
+  const entries = listBuiltInProfiles().map((profile): ProfileEntry => ({ profile, assessment: assessProfile({ profile, fixture, targetMode }) }));
   return {
     refs: entries.map(({ profile }) => ({ id: profile.id, revision: profile.revision, resolvedHash: profile.resolvedHash })),
     entries,

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ScenarioPlanSchema } from "@sentra/contracts";
+import { allowsTargetHost, ScenarioPlanSchema } from "@sentra/contracts";
 import type { PlanExecution, RunnerError, ScenarioPlan } from "@sentra/contracts";
 import type { StepExecutor } from "../browser/execute-step";
 import type { SessionManager } from "../browser/session-manager";
@@ -72,6 +72,12 @@ export function createVisualCheckHandler({ sessions, runs, executor }: VisualChe
 
     if (request.target !== undefined && !isLocalOrPrivateHost(new URL(request.target.baseUrl).hostname)) {
       return failure("host-not-local", `${new URL(request.target.baseUrl).hostname} is not a loopback or private host`);
+    }
+    if (request.target === undefined) {
+      const devHostname = new URL(view.config.appUrl).hostname;
+      if (!allowsTargetHost({ hostname: devHostname, targetMode: view.config.targetMode })) {
+        return failure("host-not-local", `${devHostname} is not a loopback or private host`);
+      }
     }
     const results = await runVisualChecks({ executions, run: view, sessions, executor, attempts, baselineKeys, target: request.target });
     // A replay on a worktree instance must not overwrite the dev-run VS findings.

@@ -1,9 +1,9 @@
 import type { BrowserContext, CDPSession, Page } from "playwright";
 import type { FixtureDeclaration } from "@sentra/contracts";
 import { evaluateRequest } from "./network-policy";
-import type { NetworkPolicy } from "./network-policy";
+import type { NetworkPolicy, TargetPolicy } from "./network-policy";
 
-export interface InstallRedirectGuardParams {
+export interface InstallRedirectGuardParams extends TargetPolicy {
   context: BrowserContext;
   /** CDP session of the execution's primary page. */
   cdp: CDPSession;
@@ -28,13 +28,13 @@ export async function installRedirectGuard(params: InstallRedirectGuardParams): 
   cdp.on("Fetch.requestPaused", (event) => {
     const isRedirectHop = event.redirectedRequestId !== undefined;
     const decision = isRedirectHop
-      ? evaluateRequest({ url: event.request.url, method: event.request.method, targetOrigin, fixture })
+      ? evaluateRequest({ url: event.request.url, method: event.request.method, targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites, navigation: event.resourceType === "Document" })
       : ({ allowed: true } as const);
     if (decision.allowed) {
       void cdp.send("Fetch.continueRequest", { requestId: event.requestId }).catch(() => undefined);
       return;
     }
-    policy.record({ method: event.request.method, url: event.request.url, reason: "off-origin-redirect" });
+    policy.record({ method: event.request.method, url: event.request.url, reason: decision.reason === "public-write" ? decision.reason : "off-origin-redirect" });
     void cdp
       .send("Fetch.failRequest", { requestId: event.requestId, errorReason: "BlockedByClient" })
       .catch(() => undefined);
@@ -50,9 +50,9 @@ export async function installRedirectGuard(params: InstallRedirectGuardParams): 
     if (page === primaryPage) {
       return;
     }
-    const decision = evaluateRequest({ url: request.url(), method: request.method(), targetOrigin, fixture });
+    const decision = evaluateRequest({ url: request.url(), method: request.method(), targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites, navigation: request.isNavigationRequest() });
     if (!decision.allowed && page !== null) {
-      policy.record({ method: request.method(), url: request.url(), reason: "off-origin-redirect-detected" });
+      policy.record({ method: request.method(), url: request.url(), reason: decision.reason === "public-write" ? decision.reason : "off-origin-redirect-detected" });
       void page.close().catch(() => undefined);
     }
   });

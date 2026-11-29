@@ -1,8 +1,9 @@
 import type { BrowserContext, Request, Route } from "playwright";
-import type { FixtureDeclaration } from "@sentra/contracts";
+import type { FixtureDeclaration, TargetMode } from "@sentra/contracts";
 import { redactUrl } from "./redact";
 
 export type PolicyDenialReason =
+  | "public-write"
   | "off-origin"
   | "unsupported-scheme"
   | "mutation-not-allowed"
@@ -22,14 +23,22 @@ export interface PolicyDenial {
 
 export type PolicyDecision = { allowed: true } | { allowed: false; reason: PolicyDenialReason };
 
-export interface EvaluateRequestParams {
+export interface TargetPolicy {
+  targetMode?: TargetMode | undefined;
+  allowWrites?: boolean | undefined;
+}
+
+export const PUBLIC_WRITE_BLOCKED = "blocked: write prevented on a live site (pass --allow-writes to permit)";
+
+export interface EvaluateRequestParams extends TargetPolicy {
+  navigation?: boolean;
   url: string;
   method: string;
   targetOrigin: string;
   fixture: FixtureDeclaration;
 }
 
-export interface InstallNetworkPolicyParams {
+export interface InstallNetworkPolicyParams extends TargetPolicy {
   context: BrowserContext;
   targetOrigin: string;
   fixture: FixtureDeclaration;
@@ -39,24 +48,7 @@ export interface InstallNetworkPolicyParams {
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const INERT_SCHEMES = new Set(["data:", "blob:", "about:"]);
 
-/** Loopback, RFC 1918 and `localhost` names. The runner never drives a public app. */
-export function isLocalOrPrivateHost(hostname: string): boolean {
-  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (host === "localhost" || host.endsWith(".localhost") || host === "::1") {
-    return true;
-  }
-  const octets = host.split(".").map(Number);
-  if (octets.length !== 4 || octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255)) {
-    return false;
-  }
-  const [first = 0, second = 0] = octets;
-  return (
-    first === 127 ||
-    first === 10 ||
-    (first === 172 && second >= 16 && second <= 31) ||
-    (first === 192 && second === 168)
-  );
-}
+export { BOT_PROTECTION_MESSAGE, isBotProtection, isLocalOrPrivateHost } from "@sentra/contracts";
 
 function toHttpOrigin(url: URL): string {
   if (url.protocol === "ws:") {
@@ -69,10 +61,12 @@ function toHttpOrigin(url: URL): string {
 }
 
 /**
- * Pure policy decision. Only the target origin is reachable. Same-origin mutating methods need a
- * declared disposable fixture that lists the exact method and path; real apps are read-only.
+ * Pure policy decision. Local mode: only the target origin is reachable, and same-origin mutating methods
+ * need a declared disposable fixture that lists the exact method and path; real apps are read-only.
+ * Public mode: third-party subresources pass untouched, third-party navigations are denied and same-origin
+ * writes are blocked unless the run explicitly allowed writes.
  */
-export function evaluateRequest({ url, method, targetOrigin, fixture }: EvaluateRequestParams): PolicyDecision {
+export function evaluateRequest({ url, method, targetOrigin, fixture, targetMode, allowWrites, navigation }: EvaluateRequestParams): PolicyDecision {
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -84,6 +78,11 @@ export function evaluateRequest({ url, method, targetOrigin, fixture }: Evaluate
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     return { allowed: false, reason: "unsupported-scheme" };
+  }
+  if (targetMode === "public") {
+    if (parsed.origin !== targetOrigin) return navigation ? { allowed: false, reason: "off-origin" } : { allowed: true };
+    if (SAFE_METHODS.has(method.toUpperCase()) || allowWrites === true) return { allowed: true };
+    return { allowed: false, reason: "public-write" };
   }
   if (parsed.origin !== targetOrigin) {
     return { allowed: false, reason: "off-origin" };
@@ -137,9 +136,18 @@ export class NetworkPolicy {
       method: request.method(),
       targetOrigin: this.params.targetOrigin,
       fixture: this.params.fixture,
+      targetMode: this.params.targetMode,
+      allowWrites: this.params.allowWrites,
+      navigation: request.isNavigationRequest(),
     });
     if (decision.allowed) {
-      await route.continue().catch(ignoreClosedTarget);
+      // Public mode: the browser handles the request untouched. Third-party requests are never fetched,
+      // inspected or aborted here; only the same-origin write guard above may deny one.
+      if (this.params.targetMode === "public") {
+        await route.fallback().catch(ignoreClosedTarget);
+      } else {
+        await route.continue().catch(ignoreClosedTarget);
+      }
       return;
     }
     this.deniedRequests.add(request);

@@ -5,6 +5,7 @@ import type { ActiveRunView } from "../run/run-manager";
 import type { SlotLease, SlotWorkClass } from "../run/scheduler";
 import { SchedulerError } from "../run/scheduler";
 import type { StepExecutor, StepIdentity } from "./execute-step";
+import { PUBLIC_WRITE_BLOCKED } from "./network-policy";
 import { assessProfile } from "./profiles";
 import type { SessionManager } from "./session-manager";
 
@@ -105,7 +106,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
   }
   // A real (non-fixture) app is read-only: mutations are only ever allowed on a run-owned fixture instance.
   const sessionFixture: FixtureDeclaration = fixtureRequired ? runFixture : { declared: false };
-  const assessment = assessProfile({ profile: execution.profile, fixture: sessionFixture });
+  const assessment = assessProfile({ profile: execution.profile, fixture: sessionFixture, targetMode: run.config.targetMode });
   if (assessment.status === "rejected") {
     return blocked({ execution, reason: `${assessment.code}: ${assessment.reason}` });
   }
@@ -152,6 +153,8 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
       baseUrl,
       profile: execution.profile,
       fixture: sessionFixture,
+      targetMode: run.config.targetMode,
+      allowWrites: run.config.allowWrites,
     });
     sessionId = session.sessionId;
 
@@ -171,6 +174,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
     const failures: string[] = [];
     let setupFailed = false;
     let navigationRefused = false;
+    let publicWriteBlocked = false;
     let executedSteps = 0;
     const deadlineAt = Date.now() + execution.timings.executionTimeoutMs;
     let stoppedBy: string | null = null;
@@ -198,6 +202,9 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
       executedSteps += 1;
       const { entry } = result;
       const label = `${step.phase} step ${entry.stepIndex} (${entry.actionKind}: ${entry.instruction})`;
+      if (entry.blockedReason === PUBLIC_WRITE_BLOCKED) {
+        publicWriteBlocked = true;
+      }
       if (entry.errorText?.startsWith("navigation refused") === true) {
         navigationRefused = true;
       }
@@ -225,6 +232,11 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
 
     if (stoppedBy !== null) {
       return blocked({ execution, reason: stoppedBy, firedConditionIds });
+    }
+    // A step that tried to write to the live site was stopped by policy. That is not a product failure,
+    // so it outranks every expectation/setup check below.
+    if (publicWriteBlocked) {
+      return blocked({ execution, reason: PUBLIC_WRITE_BLOCKED, firedConditionIds });
     }
     if (unshapedPageEventIds.length > 0) {
       return outcome({

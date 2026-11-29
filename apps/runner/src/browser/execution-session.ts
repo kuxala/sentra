@@ -21,7 +21,7 @@ import type { AppliedScreen } from "./label";
 import { applyNetworkConditions } from "./network-conditions";
 import { NetworkPolicy, ignoreClosedTarget } from "./network-policy";
 import { installRedirectGuard } from "./redirect-guard";
-import type { PolicyDenial } from "./network-policy";
+import type { PolicyDenial, TargetPolicy } from "./network-policy";
 import type { BrowserPool } from "./pool";
 import { TriggerHub } from "./triggers";
 
@@ -32,7 +32,7 @@ export class ConditionNotAppliedError extends Error {
   }
 }
 
-export interface OpenExecutionSessionParams {
+export interface OpenExecutionSessionParams extends TargetPolicy {
   pool: BrowserPool;
   sessionId: string;
   runId: string | null;
@@ -57,7 +57,7 @@ export interface ExecutionSummary {
  * One live execution: a fresh context holding exactly one page, the frozen profile applied, the origin
  * policy installed, and condition/error evidence collected. P4 drives `page` through its step executor.
  */
-export interface ExecutionSession {
+export interface ExecutionSession extends TargetPolicy {
   readonly sessionId: string;
   readonly runId: string | null;
   readonly attemptId: string;
@@ -198,9 +198,20 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
   let errors: ErrorCapture | null = null;
 
   try {
-    policy = await NetworkPolicy.install({ context, targetOrigin: new URL(baseUrl).origin, fixture });
-    faults = await ApiFaultController.install({ context, rules: profile.apiRules, fixture, recorder, triggers });
+    const targetOrigin = new URL(baseUrl).origin;
+    const policyParams = { context, targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites };
+    const faultParams = { context, rules: profile.apiRules, fixture, recorder, triggers, targetMode: params.targetMode, targetOrigin };
+    // Playwright runs the newest handler first. In public mode the write guard must see a request before a
+    // fault could fulfill it, so the policy is installed after the faults; local mode keeps faults innermost.
+    if (params.targetMode === "public") {
+      faults = await ApiFaultController.install(faultParams);
+      policy = await NetworkPolicy.install(policyParams);
+    } else {
+      policy = await NetworkPolicy.install(policyParams);
+      faults = await ApiFaultController.install(faultParams);
+    }
     const faultController = faults;
+    const networkPolicy = policy;
     restorers.push(() => faultController.reset());
     // Registered last, so it runs first: counts the request, arming triggers before faults evaluate it.
     await context.route("**/*", (route) => {
@@ -215,11 +226,13 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       context,
       cdp,
       primaryPage: page,
-      policy,
-      targetOrigin: new URL(baseUrl).origin,
+      targetMode: params.targetMode,
+      allowWrites: params.allowWrites,
+      policy: networkPolicy,
+      targetOrigin,
       fixture,
     });
-    errors = new ErrorCapture({ page, injection: faults, denials: policy });
+    errors = new ErrorCapture({ page, injection: faults, denials: networkPolicy });
 
     const network = await applyNetworkConditions({ context, cdp, profile, recorder, triggers });
     restorers.push(() => network.reset());
@@ -252,7 +265,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       {
         axis: "api",
         requested: describeApiRules(profile),
-        applied: profile.apiRules.length === 0 ? "none" : `armed on fixture ${fixture.declared ? fixture.fixtureId : "none"}, context-scoped`,
+        applied: profile.apiRules.length === 0 ? "none" : params.targetMode === "public" ? "armed on the configured origin, browser-local interception" : `armed on fixture ${fixture.declared ? fixture.fixtureId : "none"}, context-scoped`,
       },
       profile.user.kind === "normal"
         ? { axis: "user", requested: userText, applied: userText }
@@ -287,6 +300,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
 
     const session: ExecutionSession = {
       sessionId: params.sessionId,
+      targetMode: params.targetMode,
       runId: params.runId,
       attemptId,
       executionKey: params.executionKey,
@@ -306,7 +320,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       },
       conditionEvents: () => recorder.list(),
       faultStatus: () => faultController.status(),
-      policyDenials: () => policy?.denials() ?? [],
+      policyDenials: () => networkPolicy.denials(),
       drainErrors: () => errors?.drain() ?? [],
       close: closeAll,
     };

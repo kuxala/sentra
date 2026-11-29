@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
-import { ScenarioPlanSchema } from "@sentra/contracts";
+import { allowsTargetHost, ScenarioPlanSchema } from "@sentra/contracts";
 import type { DeferredExecution, PlanExecution, ReproTarget, RunnerError, ScenarioOutcome, ScenarioPlan } from "@sentra/contracts";
 import { executeScenario, workClassFor } from "../browser/execute-scenario";
 import type { StepExecutor } from "../browser/execute-step";
-import { isLocalOrPrivateHost } from "../browser/network-policy";
+import { isLocalOrPrivateHost, PUBLIC_WRITE_BLOCKED } from "../browser/network-policy";
 import type { SessionManager } from "../browser/session-manager";
 import { writeScenarioFindings } from "../findings/agent-findings";
 import type { ScenarioFindingRow, ScenarioFindingsAgent } from "../findings/agent-findings";
@@ -159,8 +159,13 @@ export function createScenarioRunHandler({ sessions, runs, executor }: ScenarioR
 
     const targetInstance: ReproTarget = request.target?.targetInstance ?? "dev";
     const targetBaseUrl = request.target?.baseUrl ?? view.config.appUrl;
-    if (!isLocalOrPrivateHost(new URL(targetBaseUrl).hostname)) {
-      return failure("host-not-local", `${new URL(targetBaseUrl).hostname} is not a loopback or private host`);
+    const targetHostname = new URL(targetBaseUrl).hostname;
+    // A replay always points at a local instance; the run's dev target follows its target mode.
+    const targetAllowed = request.target !== undefined
+      ? isLocalOrPrivateHost(targetHostname)
+      : allowsTargetHost({ hostname: targetHostname, targetMode: view.config.targetMode });
+    if (!targetAllowed) {
+      return failure("host-not-local", `${targetHostname} is not a loopback or private host`);
     }
 
     // Baseline barrier: adverse work waits for every supported baseline execution of the plan (this request's included).
@@ -172,7 +177,10 @@ export function createScenarioRunHandler({ sessions, runs, executor }: ScenarioR
     const runOne = async (execution: PlanExecution): Promise<ScenarioOutcome> => {
       const attemptId = await state.nextAttemptId({ runId: request.runId, executionKey: execution.executionKey, stepsPath: view.paths.stepsJsonl });
       const outcome = await executeScenario({ execution, run: view, sessions, executor, attemptId, targetInstance, targetBaseUrl });
-      if (!isReplay && workClassFor({ execution }) === "baseline" && outcome.status !== "BLOCKED") {
+      // A baseline stopped by the public write guard was still attempted (the live site simply forbids writes),
+      // so it must not hold adverse work forever; other BLOCKED baselines stay pending.
+      const baselineAttempted = outcome.status !== "BLOCKED" || outcome.blockedReason === PUBLIC_WRITE_BLOCKED;
+      if (!isReplay && workClassFor({ execution }) === "baseline" && baselineAttempted) {
         state.markBaselineDone({ runId: request.runId, executionKey: execution.executionKey });
         if (pendingBaseline().length === 0) {
           view.scheduler.completeBaseline();

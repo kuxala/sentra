@@ -108,6 +108,7 @@ export async function crawlApp({ run, sessions, executor, profile }: CrawlParams
       const session = await sessions.open({
         runId: run.config.runId, attemptId, executionKey: null, targetInstance: "dev",
         baseUrl: run.config.appUrl, profile, fixture: { declared: false },
+        targetMode: run.config.targetMode, allowWrites: run.config.allowWrites,
       });
       sessionId = session.sessionId;
       if (!run.limits.admitWork().admitted) {

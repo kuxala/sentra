@@ -5,7 +5,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { RunRecordSchema } from "@sentra/contracts";
+import { RunRecordSchema, RunResourcesSchema } from "@sentra/contracts";
 import type { RunConfig, RunnerRequest } from "@sentra/contracts";
 import { BrowserPool } from "../browser/pool";
 import { SessionManager } from "../browser/session-manager";
@@ -101,5 +101,34 @@ describe("run init vision config", () => {
     const config = await configWrittenByInit({ fixture, name: "vision-absent", vision: {} });
     assert.equal(config.visionUrl, null);
     assert.equal(config.visionUnavailableReason, null);
+  });
+});
+
+describe("run init for a public target", () => {
+  it("writes an external binding and starts nothing, without contacting the live site", async () => {
+    const fixture = await createFixture();
+    const request: RunInitRequest = {
+      ...initRequest({ fixture, name: "public-url", vision: {} }),
+      appUrl: "https://example.com",
+      targetMode: "public",
+      startCommand: "",
+      requestedBrowserSlots: 2,
+      mode: "report-only",
+    };
+    const outcome = await fixture.runs.init(request);
+    try {
+      assert.ok(outcome.ok, outcome.ok ? "" : `${outcome.error.code}: ${outcome.error.message}`);
+      const runFolder = outcome.result.runFolder;
+      const record = RunRecordSchema.parse(JSON.parse(readFileSync(join(runFolder, "run.json"), "utf8")));
+      assert.equal(record.config.targetMode, "public");
+      assert.equal(record.config.allowWrites, false);
+      assert.deepEqual(record.config.portBinding, { kind: "external" });
+      // Nothing was probed or started: the journal owns no process and no port.
+      const resources = RunResourcesSchema.parse(JSON.parse(readFileSync(join(runFolder, "resources.json"), "utf8")));
+      assert.deepEqual(resources.processes, []);
+      assert.deepEqual(resources.ports, []);
+    } finally {
+      await fixture.runs.abandonActiveRun({ reason: "public run-init test finished" });
+    }
   });
 });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { FixtureDeclaration } from "@sentra/contracts";
 import { evaluateRequest, isLocalOrPrivateHost } from "./network-policy";
+import type { EvaluateRequestParams } from "./network-policy";
 
 const targetOrigin = "http://127.0.0.1:5291";
 const noFixture: FixtureDeclaration = { declared: false };
@@ -52,6 +53,51 @@ describe("evaluateRequest", () => {
       allowed: false,
       reason: "mutation-not-allowed",
     });
+  });
+});
+
+describe("evaluateRequest in public mode", () => {
+  const liveOrigin = "https://shop.example.com";
+  const publicPolicy: Omit<EvaluateRequestParams, "url" | "method"> = {
+    targetOrigin: liveOrigin,
+    fixture: noFixture,
+    targetMode: "public",
+  };
+
+  it("allows same-origin reads", () => {
+    for (const method of ["GET", "HEAD", "OPTIONS"]) {
+      assert.deepEqual(evaluateRequest({ ...publicPolicy, url: `${liveOrigin}/orders`, method }), { allowed: true }, method);
+    }
+  });
+
+  it("denies same-origin writes without allowWrites", () => {
+    for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+      assert.deepEqual(
+        evaluateRequest({ ...publicPolicy, url: `${liveOrigin}/api/orders`, method }),
+        { allowed: false, reason: "public-write" },
+        method,
+      );
+    }
+  });
+
+  it("allows a same-origin write when the run allowed writes", () => {
+    assert.deepEqual(
+      evaluateRequest({ ...publicPolicy, url: `${liveOrigin}/api/orders`, method: "POST", allowWrites: true }),
+      { allowed: true },
+    );
+  });
+
+  it("leaves third-party requests alone but denies third-party navigation", () => {
+    assert.deepEqual(evaluateRequest({ ...publicPolicy, url: "https://analytics.example.com/collect", method: "POST" }), {
+      allowed: true,
+    });
+    assert.deepEqual(evaluateRequest({ ...publicPolicy, url: "https://cdn.example.com/app.js", method: "GET" }), {
+      allowed: true,
+    });
+    assert.deepEqual(
+      evaluateRequest({ ...publicPolicy, url: "https://other.example.com/", method: "GET", navigation: true }),
+      { allowed: false, reason: "off-origin" },
+    );
   });
 });
 
