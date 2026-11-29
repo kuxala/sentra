@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { HandTestFileSchema, RunnerRequestSchema, ScenarioPlanSchema } from "@sentra/contracts";
-import type { CapacityBudgets, CapacityResult, FixtureDeclaration, HandTestFile, RunnerCommand, RunnerRequest } from "@sentra/contracts";
+import type {
+  CapacityBudgets,
+  CapacityResult,
+  FixtureDeclaration,
+  HandTestFile,
+  RunnerCommand,
+  RunnerRequest,
+  VisionUnavailableReason,
+  VisionUrl,
+} from "@sentra/contracts";
 import { runPathsFor } from "../run/run-folder";
 import { isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
 import type { OkResponse } from "./daemon-client";
@@ -61,6 +70,10 @@ export interface RunHandTestsParams {
   recalibrate: boolean;
   /** The start command takes PORT from the environment; the runner proves it by starting the app. */
   declaresPortEnv?: boolean;
+  /** Local vision server handed to the run for healing; absent or null records null (same as old runs). */
+  visionUrl?: VisionUrl | null;
+  /** Why there is no `visionUrl`; absent or null records null. The CLI decides this, not the runner. */
+  visionUnavailableReason?: VisionUnavailableReason | null;
   /** Print the "npm test does not triage failures" hint; only the demo composite wants it. */
   printDemoHints: boolean;
   /** Printed as `Dashboard: <url>` after a successful run; null skips the line. */
@@ -359,6 +372,8 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
       fixture,
       ...(params.declaresPortEnv ? { declaresPortEnv: true } : {}),
       ...(params.headed ? { headed: true } : {}),
+      visionUrl: params.visionUrl ?? null,
+      visionUnavailableReason: params.visionUnavailableReason ?? null,
     },
   });
   const runId = init.record.config.runId;

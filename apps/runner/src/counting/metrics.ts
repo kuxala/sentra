@@ -2,9 +2,31 @@ import { RunMetricsSchema } from "@sentra/contracts";
 import type { Agent, ExecutionBreakdownRow, MissingArtifact, RunMetrics, RunResources } from "@sentra/contracts";
 import type { ArtifactRead } from "./read-run";
 import { countExecutions, runnerLabelFor } from "./summary";
-import type { RunSummary } from "./summary";
+import type { ExecutionCountValues, ExecutionOutcome, RunSummary } from "./summary";
+import { healedPassedKeys } from "./tables";
 
 export type BuildMetricsResult = { status: "ok"; metrics: RunMetrics } | { status: "failed"; code: string; message: string };
+
+/** Execution counts plus the contract's `healed`: passed executions that needed at least one healed step. */
+interface HealedExecutionCounts extends ExecutionCountValues {
+  healed: number;
+}
+
+interface HealedCountParams {
+  executions: readonly ExecutionOutcome[];
+  healedKeys: ReadonlySet<string>;
+}
+
+/**
+ * An execution with two healed steps counts once: the contract counts executions, not steps. `healedKeys`
+ * already holds passed executions only (tables.ts), so a failed execution with a healed step never lands here.
+ */
+function countWithHealed({ executions, healedKeys }: HealedCountParams): HealedExecutionCounts {
+  return {
+    ...countExecutions({ executions }),
+    healed: executions.filter((execution) => healedKeys.has(execution.executionKey)).length,
+  };
+}
 
 function describeRead({ read }: { read: ArtifactRead<unknown> }): MissingArtifact | null {
   if (read.status === "ok") {
@@ -102,17 +124,21 @@ export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetrics
     return { status: "failed", code: "run-in-progress", message: `run is still in phase ${terminal.phase}; end or stop it first` };
   }
   const missingArtifacts = missingArtifactsOf({ summary });
-  const counts = countExecutions({ executions: summary.executions });
+  const healedKeys = healedPassedKeys({ summary });
+  const counts = countWithHealed({ executions: summary.executions, healedKeys });
 
   const groups = new Map<string, ExecutionBreakdownRow>();
   const agents: { agent: Agent; runner: ReturnType<typeof runnerLabelFor> }[] = [];
   for (const execution of summary.executions) {
     const id = `${execution.agent}|${execution.engine}|${execution.profile.resolvedHash}`;
     if (!groups.has(id)) {
-      const groupCounts = countExecutions({
-        executions: summary.executions.filter((other) => `${other.agent}|${other.engine}|${other.profile.resolvedHash}` === id),
+      const groupExecutions = summary.executions.filter((other) => `${other.agent}|${other.engine}|${other.profile.resolvedHash}` === id);
+      groups.set(id, {
+        agent: execution.agent,
+        engine: execution.engine,
+        profile: execution.profile,
+        ...countWithHealed({ executions: groupExecutions, healedKeys }),
       });
-      groups.set(id, { agent: execution.agent, engine: execution.engine, profile: execution.profile, ...groupCounts });
       agents.push({ agent: execution.agent, runner: runnerLabelFor({ summary, agentExecution: execution }) });
     }
   }

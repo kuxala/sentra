@@ -11,8 +11,10 @@ import type {
   ScenarioAction,
   ScreenshotRecord,
   StepAgent,
+  StepHealing,
   StepLogEntry,
   StepPurpose,
+  Viewport,
 } from "@sentra/contracts";
 import type { RunPaths } from "../run/run-folder";
 import { resolveScreenshotLocation, writeScreenshotExclusive } from "../run/screenshots";
@@ -20,12 +22,16 @@ import { appendStepLogEntry } from "../run/step-log";
 import type { ExecutionSession } from "./execution-session";
 import { redactText, redactUrl } from "./redact";
 import {
+  DESCRIBED_TARGET_BUDGET_MS,
   locatorForTarget,
   readAccessibilitySnapshot,
   readTitle,
   resolveClickPoint,
+  waitForAccessibleTarget,
   waitForExpectation,
 } from "./step-targets";
+import { healClick, runnerHealingPage } from "./vision-heal";
+import type { VisionAvailability, VisionHealing } from "./vision-heal";
 
 /**
  * Shared step executor for agent commands, scenario execution, mapping, visual checks and repro/verification.
@@ -75,6 +81,8 @@ export interface ExecuteStepParams {
   settle: "full" | "none";
   /** Test seam for a forced capture failure. */
   captureScreenshot?: ScreenshotCapture;
+  /** The run's local vision server; absent for callers that had none (crawl, dashboard step). */
+  vision?: VisionAvailability;
 }
 
 export interface StepExecution {
@@ -100,11 +108,20 @@ interface ActionResult {
   navigationAttempted: boolean;
 }
 
+/** A run with no vision config: healing records `unavailable`, never a fake success. */
+const NO_VISION: VisionAvailability = { url: null, unavailableReason: null };
+
 function describeError({ error, actionTimeoutMs }: { error: unknown; actionTimeoutMs: number }): string {
   const message = error instanceof Error ? (error.message.split("\n")[0] ?? error.name) : String(error);
   const prefix = error instanceof Error && error.name === "TimeoutError" ? `exceeded the ${actionTimeoutMs} ms action deadline: ` : "";
   const text = redactText(`${prefix}${message}`);
   return text.length > MAX_ERROR_CHARS ? `${text.slice(0, MAX_ERROR_CHARS)}...` : text;
+}
+
+/** Same bound as `describeError`, for a message composed from more than one failure. */
+function clipError({ text }: { text: string }): string {
+  const clean = redactText(text);
+  return clean.length > MAX_ERROR_CHARS ? `${clean.slice(0, MAX_ERROR_CHARS)}...` : clean;
 }
 
 function isHttpUrl(value: string): boolean {
@@ -169,6 +186,8 @@ function awaitTrigger({ session, trigger, deadlineAt }: { session: ExecutionSess
 
 export class StepExecutor {
   private readonly states = new Map<string, StepSessionState>();
+  /** Healed steps per run (Decision 9 cap), keyed by run id so it survives session close within a run. */
+  private readonly healedStepsByRun = new Map<string, number>();
 
   /** Drops per-session bookkeeping after the session closed. */
   forget({ sessionId }: { sessionId: string }): void {
@@ -204,16 +223,27 @@ export class StepExecutor {
     const viewport = session.profile.screen.viewport;
 
     const result = await this.performAction({ params, deadlineAt, touch, viewport });
-    let errorText = result.errorText;
+    const attemptError = result.errorText;
+    let errorText = attemptError;
 
-    if (errorText === null && params.settle === "full" && action.kind !== "snapshot" && action.kind !== "check" && action.kind !== "condition-trigger" && action.kind !== "open") {
+    // Decision 6: one vision attempt after a failed click target, before the expectation and the evidence.
+    const healed = await this.maybeHeal({ params, attemptError, touch, viewport });
+    const healedClickPoint = healed?.clickPoint ?? null;
+    if (healedClickPoint !== null) {
+      result.clickPoint = healedClickPoint;
+      if (params.settle === "full") {
+        await page.waitForLoadState("load", { timeout: Math.max(1, deadlineAt - Date.now()) }).catch(() => undefined);
+      }
+    }
+
+    if (attemptError === null && params.settle === "full" && action.kind !== "snapshot" && action.kind !== "check" && action.kind !== "condition-trigger" && action.kind !== "open") {
       await page.waitForLoadState("load", { timeout: Math.max(1, deadlineAt - Date.now()) }).catch(() => undefined);
     }
 
     const expectation = action.expectation;
     let expectationMet: boolean | null = null;
     if (expectation !== undefined) {
-      if (errorText !== null && action.kind !== "check") {
+      if (attemptError !== null && healedClickPoint === null && action.kind !== "check") {
         expectationMet = false;
       } else if (params.settle === "none") {
         const verdict = await waitForExpectation({ page, expectation, deadlineAt: Date.now() });
@@ -222,6 +252,13 @@ export class StepExecutor {
         const verdict = await waitForExpectation({ page, expectation, deadlineAt });
         expectationMet = verdict.met;
       }
+    }
+    // A healed step passes only when its own expectation holds; the original failure is never erased silently.
+    if (healedClickPoint !== null) {
+      errorText =
+        expectationMet === false
+          ? clipError({ text: `${attemptError}; a healed click at ${healedClickPoint.x},${healedClickPoint.y} did not meet the expectation` })
+          : null;
     }
     const durationMs = Date.now() - startedMs;
 
@@ -283,6 +320,7 @@ export class StepExecutor {
       outputTokens: caller.usage.outputTokens,
       costUsd: caller.usage.costUsd,
       inRepro: identity.inRepro,
+      ...(healed === undefined ? {} : { healing: healed.healing }),
       errorText,
     };
     await appendStepLogEntry({ path: paths.stepsJsonl, entry });
@@ -372,6 +410,60 @@ export class StepExecutor {
     }
   }
 
+  /**
+   * Decision 6: healing applies only to a `click` whose target could not be resolved (`clickText`
+   * compiles to the same kind) and to `clickOn`. Navigation failures (`open`/`back`/`reload`) never
+   * reach this path, and an unmet `expect` never sets `errorText` before it.
+   * At most one attempt per step; the per-run cap lives in `healedStepsByRun`.
+   */
+  private async maybeHeal({
+    params,
+    attemptError,
+    touch,
+    viewport,
+  }: {
+    params: ExecuteStepParams;
+    attemptError: string | null;
+    touch: boolean;
+    viewport: Viewport;
+  }): Promise<VisionHealing | undefined> {
+    const { session, action, identity } = params;
+    if (attemptError === null || action.kind !== "click" || action.target.by === "point") {
+      return undefined;
+    }
+    const trigger: StepHealing["trigger"] = action.target.by === "described" ? "click-on" : "click-failed";
+    const runKey = session.runId ?? identity.runId;
+    const healedStepsInRun = this.healedStepsByRun.get(runKey) ?? 0;
+    const outcome = await healClick({
+      page: runnerHealingPage({ page: session.page }),
+      target: action.target,
+      trigger,
+      vision: params.vision ?? NO_VISION,
+      viewport,
+      healedStepsInRun,
+    });
+    if (outcome.clickPoint === null) {
+      return outcome;
+    }
+    try {
+      await pointerClick({ page: session.page, point: outcome.clickPoint, touch });
+    } catch (error) {
+      // The model found the target but the browser refused the click, so nothing was healed and the
+      // step still fails. The note keeps the reason; no healed step is counted.
+      return {
+        healing: {
+          ...outcome.healing,
+          outcome: "not-found",
+          clickPoint: null,
+          note: `the healed point could not be clicked: ${describeError({ error, actionTimeoutMs: params.actionTimeoutMs })}`,
+        },
+        clickPoint: null,
+      };
+    }
+    this.healedStepsByRun.set(runKey, healedStepsInRun + 1);
+    return outcome;
+  }
+
   private async performAction({
     params,
     deadlineAt,
@@ -406,6 +498,17 @@ export class StepExecutor {
           if (action.target.by === "point") {
             result.clickPoint = await resolveClickPoint({ page, target: action.target, viewport, timeoutMs: remaining() });
             await pointerClick({ page, point: result.clickPoint, touch });
+            break;
+          }
+          // Decision 6: a described (`clickOn`) target gets a short accessible-name budget, then the vision model.
+          if (action.target.by === "described") {
+            const locator = await waitForAccessibleTarget({ page, target: action.target, timeoutMs: Math.min(remaining(), DESCRIBED_TARGET_BUDGET_MS) });
+            result.clickPoint = await resolveClickPoint({ page, target: action.target, viewport, timeoutMs: remaining() });
+            if (touch) {
+              await locator.tap({ timeout: remaining(), noWaitAfter: true });
+            } else {
+              await locator.click({ timeout: remaining(), noWaitAfter: true });
+            }
             break;
           }
           result.clickPoint = await resolveClickPoint({ page, target: action.target, viewport, timeoutMs: remaining() });

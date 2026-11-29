@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, describe, it } from "node:test";
-import { RunMetricsSchema, TriageFileSchema } from "@sentra/contracts";
-import type { TriageResult } from "@sentra/contracts";
+import { RunMetricsSchema, StepLogEntrySchema, TriageFileSchema } from "@sentra/contracts";
+import type { StepLogEntry, TriageResult } from "@sentra/contracts";
 import { createTriageRecordHandler } from "../commands/triage";
 import { runPathsFor } from "../run/run-folder";
 import type { RunPaths } from "../run/run-folder";
@@ -14,7 +14,7 @@ import { loadSummary } from "./load-summary";
 import type { RunLocator } from "./load-summary";
 import { buildMetrics } from "./metrics";
 import { readRun } from "./read-run";
-import { buildReportConfig, reportLocations } from "./report-config";
+import { buildReportConfig, reportLocations, writeReportInputs } from "./report-config";
 import { renderTable } from "./tables";
 import type { RunSummary } from "./summary";
 
@@ -50,6 +50,73 @@ function summaryOf({ variant }: { variant: Variant }): RunSummary {
   return loaded.summary;
 }
 
+interface HealedStepParams {
+  paths: RunPaths;
+  /** Fixture line to clone (0 = FN-CART-DB, a passing initial execution). */
+  lineIndex: number;
+  stepIndex: number;
+  originalTarget: string;
+  screenshotPath: string;
+  /** Attribute the step to another execution than the cloned line's own (defaults to the clone's). */
+  execution?: { executionKey: string; scenarioId: string; scenarioKey: string };
+}
+
+/** Appends one record with `healing.outcome = "healed"`, the field P4-A writes. */
+function appendHealedStep({ paths, lineIndex, stepIndex, originalTarget, screenshotPath, execution }: HealedStepParams): void {
+  const lines = readFileSync(paths.stepsJsonl, "utf8").split(/\r?\n/).filter((line) => line.trim() !== "");
+  const base = StepLogEntrySchema.parse(JSON.parse(lines[lineIndex] ?? ""));
+  const healed: StepLogEntry = {
+    ...base,
+    ...execution,
+    attemptId: `${base.attemptId}-healed-${stepIndex}`,
+    stepIndex,
+    target: { by: "selector", value: "add-to-cart" },
+    clickPoint: { x: 412, y: 318 },
+    screenshot: { status: "captured", path: screenshotPath },
+    healing: {
+      outcome: "healed",
+      trigger: "click-failed",
+      originalTarget,
+      instruction: "Output the center point of the position corresponding to the following instruction: add to cart button",
+      clickPoint: { x: 412, y: 318 },
+      modelLabel: "ui-venus-1.5-2b",
+      durationMs: 820,
+      note: "testid not found",
+    },
+  };
+  appendFileSync(paths.stepsJsonl, `${JSON.stringify(healed)}\n`, "utf8");
+}
+
+/** The full fixture plus two healed steps on the same passing execution (FN-CART-DB). */
+function summaryWithHealedSteps(): RunSummary {
+  const run = prepareRun({ variant: "full" });
+  appendHealedStep({ paths: run.paths, lineIndex: 0, stepIndex: 2, originalTarget: "add-to-cart", screenshotPath: "FN/FN-CART-DB-step1.png" });
+  appendHealedStep({ paths: run.paths, lineIndex: 0, stepIndex: 3, originalTarget: "place order button", screenshotPath: "FN/FN-CART-DB-step3.png" });
+  const loaded = loadSummary({ locator: run.locator, runId: run.runId });
+  if (loaded.status !== "ok") {
+    throw new Error(`healed fixture did not load: ${loaded.message}`);
+  }
+  return loaded.summary;
+}
+
+/** The full fixture plus one healed step on a failing execution (FN-OFAL-SF), which must not count as healed. */
+function summaryWithHealedStepOnFailed(): RunSummary {
+  const run = prepareRun({ variant: "full" });
+  appendHealedStep({
+    paths: run.paths,
+    lineIndex: 0,
+    stepIndex: 4,
+    originalTarget: "orders list",
+    screenshotPath: "FN/FN-OFAL-SF-step4.png",
+    execution: { executionKey: "FN-OFAL-SF", scenarioId: "FN-OFAL", scenarioKey: "FN-OFAL-SF" },
+  });
+  const loaded = loadSummary({ locator: run.locator, runId: run.runId });
+  if (loaded.status !== "ok") {
+    throw new Error(`healed-on-failed fixture did not load: ${loaded.message}`);
+  }
+  return loaded.summary;
+}
+
 after(() => {
   for (const directory of workDirs) {
     rmSync(directory, { recursive: true, force: true });
@@ -76,9 +143,28 @@ describe("full run (confirmed + flaky + inconclusive)", () => {
   it("counts initial executions: planned = passed + failed + blocked + skipped, run = passed + failed", () => {
     assert.equal(metrics.status, "ok");
     if (metrics.status !== "ok") return;
-    assert.deepEqual(metrics.metrics.executions, { planned: 9, run: 7, passed: 2, failed: 5, blocked: 1, skipped: 1 });
+    assert.deepEqual(metrics.metrics.executions, { planned: 9, run: 7, passed: 2, failed: 5, blocked: 1, skipped: 1, healed: 0 });
+    assert.ok(metrics.metrics.breakdown.every((row) => row.healed === 0), "runs without healing keep breakdown healed at 0");
     assert.equal(metrics.metrics.distinctLogicalScenarios, 7);
     assert.equal(RunMetricsSchema.safeParse(metrics.metrics).success, true);
+  });
+
+  it("adds no healed text when no step was healed", () => {
+    assert.doesNotMatch(renderTable({ summary, phase: "test" }), /healed/i);
+    assert.doesNotMatch(renderTable({ summary, phase: "final" }), /healed|update your test/i);
+    if (metrics.status !== "ok") return;
+    const config = buildReportConfig({ summary, metrics: metrics.metrics, locations: reportLocations({ reportDir: "/tmp/report" }) });
+    assert.doesNotMatch(JSON.stringify(config), /healed|update your test/i);
+  });
+
+  it("projects findings rows for the report exactly as before when there is no healing data", () => {
+    const reportDir = mkdtempSync(join(tmpdir(), "sentra-report-"));
+    workDirs.push(reportDir);
+    const locations = reportLocations({ reportDir });
+    writeReportInputs({ summary, locations });
+    const findings = readFileSync(join(locations.projectedRunDir, "FN", "findings.md"), "utf8");
+    const absoluteScreenshot = join(summary.model.paths.runFolder, "FN", "FN-CART-DB-step1.png");
+    assert.ok(findings.includes(`| FN-CART-DB | PASS | Order placed, confirmation shown | ${absoluteScreenshot} |`), findings);
   });
 
   it("deduplicates confirmed defects across profile variants and keeps every execution reference", () => {
@@ -123,6 +209,80 @@ describe("full run (confirmed + flaky + inconclusive)", () => {
     assert.equal(config.extraKpis[0]?.value, String(metrics.metrics.confirmedBugs));
     assert.ok(config.verdict.points.length >= 4 && config.verdict.points.length <= 6);
     assert.deepEqual(config.docs.map((doc) => doc.id), ["FN", "CH", "VS"]);
+  });
+});
+
+describe("healed steps", () => {
+  const summary = summaryWithHealedSteps();
+
+  it("counts a passing execution with healed steps as passed, never failed, and shows it separately", () => {
+    const test = renderTable({ summary, phase: "test" });
+    assert.match(test, /\| Total \| {2}\| {2}\| {2}\| 7 \| 2 \(1 healed\) \| 5 \| 1 \| 1 \|/);
+    assert.doesNotMatch(test, /\| 0 \(/);
+    const final = renderTable({ summary, phase: "final" });
+    assert.match(final, /Scenario executions: 9 planned, 7 run, 2 passed \(1 healed\), 5 failed, 1 blocked, 1 skipped\./);
+    assert.match(final, /Healed by vision \(passed with a warning\): FN-CART-DB: "add-to-cart" not found, clicked at 412,318; FN-CART-DB: "place order button" not found, clicked at 412,318\. Update your tests\./);
+  });
+
+  it("shows healed beside passed in the report verdict instead of an unexplained pass count", () => {
+    const metrics = buildMetrics({ summary });
+    assert.equal(metrics.status, "ok");
+    if (metrics.status !== "ok") return;
+    const config = buildReportConfig({ summary, metrics: metrics.metrics, locations: reportLocations({ reportDir: "/tmp/report" }) });
+    assert.match(config.verdict.points[0] ?? "", /2 passed \(1 healed\)/);
+    assert.ok(config.verdict.points.some((point) => /\*\*2\*\* healed step\(s\) in 1 passing execution\(s\).*update your tests\./i.test(point)));
+    assert.equal(config.verdict.title, "2 confirmed bug(s), 1 fix(es) verified");
+  });
+
+  it("lists each healed step with its original target, the captured screenshot and Update your test", () => {
+    const reportDir = mkdtempSync(join(tmpdir(), "sentra-report-"));
+    workDirs.push(reportDir);
+    const locations = reportLocations({ reportDir });
+    writeReportInputs({ summary, locations });
+    const findings = readFileSync(join(locations.projectedRunDir, "FN", "findings.md"), "utf8");
+    assert.match(findings, /^\| FN-CART-DB \| PASS \(2 healed\) \|/m);
+    const screenshot = join(summary.model.paths.runFolder, "FN", "FN-CART-DB-step1.png");
+    assert.ok(
+      findings.includes(
+        `Healed by vision: "add-to-cart" not found, clicked at 412,318 (screenshot ${screenshot}). Update your test.`,
+      ),
+      findings,
+    );
+    assert.ok(findings.includes("Healed by vision: \"place order button\" not found"), findings);
+    // The screenshot already captured for the step is listed as evidence, not replaced by a new capture.
+    assert.ok(findings.includes(screenshot), findings);
+  });
+});
+
+describe("healed counts in metrics", () => {
+  const FUNCTIONAL_HEALED_HASH = "15e5235397f758a9";
+  const FUNCTIONAL_FAILED_HASH = "a419cba92c4073b5";
+
+  it("counts two healed steps in one passed execution once and only in that execution's group", () => {
+    const result = buildMetrics({ summary: summaryWithHealedSteps() });
+    assert.equal(result.status, "ok");
+    if (result.status !== "ok") return;
+    const { metrics } = result;
+    // Healed executions, not healed steps: FN-CART-DB has two healed steps.
+    assert.deepEqual(metrics.executions, { planned: 9, run: 7, passed: 2, failed: 5, blocked: 1, skipped: 1, healed: 1 });
+    const healedRow = metrics.breakdown.find((row) => row.agent === "functional" && row.profile.resolvedHash === FUNCTIONAL_HEALED_HASH);
+    assert.equal(healedRow?.healed, 1);
+    assert.ok(metrics.breakdown.filter((row) => row !== healedRow).every((row) => row.healed === 0), "other groups are not credited");
+    assert.equal(metrics.breakdown.reduce((total, row) => total + (row.healed ?? 0), 0), metrics.executions.healed);
+    assert.equal(RunMetricsSchema.safeParse(metrics).success, true);
+  });
+
+  it("does not count a healed step on a failed execution", () => {
+    const result = buildMetrics({ summary: summaryWithHealedStepOnFailed() });
+    assert.equal(result.status, "ok");
+    if (result.status !== "ok") return;
+    const { metrics } = result;
+    assert.equal(metrics.executions.healed, 0);
+    const failedRow = metrics.breakdown.find((row) => row.profile.resolvedHash === FUNCTIONAL_FAILED_HASH);
+    assert.equal(failedRow?.failed, 1);
+    assert.equal(failedRow?.healed, 0);
+    assert.ok(metrics.breakdown.every((row) => row.healed === 0));
+    assert.equal(RunMetricsSchema.safeParse(metrics).success, true);
   });
 });
 
