@@ -24,6 +24,7 @@
     "@hono/node-server": "^2.1.11",
     "@sentra/api": "*",
     "@sentra/contracts": "*",
+    "@sentra/local-vision": "*",
     "@sentra/model-provider": "*",
     "@sentra/runner": "*",
     "@types/node": "^26.6.11",
