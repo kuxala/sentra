@@ -161,12 +161,24 @@ export function BugView({ t, findingId, simulated, onAgent }: BugViewProps) {
           aside={simulated && stage >= 1 ? <span className="text-xs text-life-reproduced">20/20 runs</span> : null}
         >
           <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
-            {finding.steps.map((step, index) => (
-              <li key={step} className="grid grid-cols-[24px_minmax(0,1fr)] text-md">
-                <span className="font-mono text-xs leading-[22px] text-tertiary">{index + 1}.</span>
-                <span className={`leading-[22px] text-primary ${looksLikeRequest(step) ? "font-mono text-sm" : ""}`}>{step}</span>
-              </li>
-            ))}
+            {finding.steps.map((step, index) => {
+              const healing = (finding.healedSteps ?? []).find((healed) => healed.stepIndex === index)?.healing;
+              return (
+                <li key={step} className="grid grid-cols-[24px_minmax(0,1fr)] text-md">
+                  <span className="font-mono text-xs leading-[22px] text-tertiary">{index + 1}.</span>
+                  <span className={`leading-[22px] text-primary ${looksLikeRequest(step) ? "font-mono text-sm" : ""}`}>{step}</span>
+                  {healing ? (
+                    <span className="col-start-2 mt-1 flex flex-wrap items-baseline gap-1.5 text-xs text-warning">
+                      <Icon name="sparkle" size={12} />
+                      <span>
+                        Healed by vision: update your test (
+                        <span className="font-mono text-secondary">{healing.originalTarget}</span> not found)
+                      </span>
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
           </ol>
         </Section>
 
