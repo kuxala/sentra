@@ -15,7 +15,7 @@ import {
   targetModeForUrl,
 } from "@sentra/contracts";
 import type { CliConfig, FindingRow, HandTestFile, TargetMode } from "@sentra/contracts";
-import { IS_WINDOWS, fileOpenerCommand, findFreePort, substitutePort } from "@sentra/runner/public";
+import { IS_WINDOWS, fileOpenerCommand, findFreePort, getBuiltInProfile, substitutePort } from "@sentra/runner/public";
 import { runHandTests } from "@sentra/runner/test-command";
 import { startApp } from "../app/start-app";
 import type { StartedApp } from "../app/start-app";
@@ -52,6 +52,8 @@ const INVALID_URL_MESSAGE = "Target URL must be an absolute HTTP(S) URL without 
 const DECLINED_MESSAGE = "Not testing: this site's ownership was not confirmed.";
 const ALLOW_WRITES_WARNING = "Warning: --allow-writes is on; this run may change data on a live site.";
 const ROOT_ISSUE_PATH = "(root)";
+/** A home-page check with no profile left to compile still runs, as the plain desktop customer. */
+const DEFAULT_HOME_PROFILES: CliConfig["profiles"] = ["desktop-baseline"];
 /** Same list as `scripts/start.mjs`: the app's own console receives Ctrl-C on Windows too. */
 const WINDOWS_CTRL_C_GRACE_MS = 300;
 const FINDINGS_FOLDERS = ["FN", "CH"] as const;
@@ -120,6 +122,16 @@ interface BuildBasicHomeTestParams {
   readyPath: string;
 }
 
+export interface RunScopeParams {
+  /** Git repository root from `findRepoRoot`; null when `cwd` is not inside a repository. */
+  gitRoot: string | null;
+  /** Folder the command was started in. */
+  cwd: string;
+  targetMode: TargetMode;
+}
+
+export type RunScope = { kind: "ok"; repoPath: string } | { kind: "needs-git" };
+
 interface CustomerTypeLabelParams {
   profileId: string;
 }
@@ -172,6 +184,20 @@ export function findRepoRoot({ cwd }: { cwd: string }): string | null {
   });
   const root = result.status === 0 ? result.stdout.trim() : "";
   return root === "" ? null : root;
+}
+
+/**
+ * The folder a run is scoped to. A git root wins; a public run in a plain folder runs against that
+ * folder; a local run needs the repository it detects and starts.
+ */
+export function runScopeFor({ gitRoot, cwd, targetMode }: RunScopeParams): RunScope {
+  if (gitRoot !== null) {
+    return { kind: "ok", repoPath: gitRoot };
+  }
+  if (targetMode === "public") {
+    return { kind: "ok", repoPath: cwd };
+  }
+  return { kind: "needs-git" };
 }
 
 /** `sentra.config.json` at the repository root, or every default when the file is absent. */
@@ -236,11 +262,22 @@ export function loadRepoTests({ repoPath, testsDir, profiles }: LoadRepoTestsPar
   return { kind: "ok", tests, skippedTestNames };
 }
 
-/** The one check used when the repository has no test files: the home page opens. */
+/**
+ * The one check used when the repository has no test files: the home page opens. Only profiles the
+ * check can compile are kept: a repeat-action profile such as `impatient-user` needs its own
+ * double-click step, and a profile with API fault rules such as `service-failure` needs a declared
+ * disposable fixture. Both would fail plan compile, so they are dropped here.
+ */
 export function buildBasicHomeTest({ profiles, readyPath }: BuildBasicHomeTestParams): HandTestFile {
+  const compilable = profiles.filter((id) => {
+    const profile = getBuiltInProfile(id);
+    return profile?.user.kind === "normal" && profile.apiRules.length === 0;
+  });
+  // Nothing compilable was requested: the home-page check still runs as the plain desktop customer.
+  const selected = compilable.length > 0 ? compilable : DEFAULT_HOME_PROFILES;
   return HandTestFileSchema.parse({
     name: BASIC_TEST_NAME,
-    profiles,
+    profiles: selected,
     steps: [{ open: readyPath }],
   });
 }
@@ -431,13 +468,11 @@ function waitForStopSignal(): Promise<void> {
 }
 
 export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promise<number> {
-  const repoPath = findRepoRoot({ cwd });
-  if (repoPath === null) {
-    console.error(NEEDS_GIT_MESSAGE);
-    return 2;
-  }
+  const gitRoot = findRepoRoot({ cwd });
 
-  const configResult = readCliConfig({ repoPath });
+  // A public run in a plain folder still reads the config that folder carries; a local run reads it
+  // from the repository it is about to detect and start.
+  const configResult = readCliConfig({ repoPath: gitRoot ?? cwd });
   if (configResult.kind === "failed") {
     console.error(configResult.message);
     return 2;
@@ -453,6 +488,14 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     }
   }
   const targetMode: TargetMode = givenUrl === null ? "local" : targetModeForUrl(givenUrl);
+
+  const scope = runScopeFor({ gitRoot, cwd, targetMode });
+  if (scope.kind === "needs-git") {
+    console.error(NEEDS_GIT_MESSAGE);
+    return 2;
+  }
+  const repoPath = scope.repoPath;
+
   if (givenUrl !== null && targetMode === "public") {
     const ready = await preparePublicTarget({
       appUrl: givenUrl,
