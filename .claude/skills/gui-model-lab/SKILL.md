@@ -26,7 +26,7 @@ The summary of what's already known is in the repo `README.md`. Read it before p
 
 ## Stage 1: capture data from the app (`collect_cases.py`)
 
-1. Start the app (MilitarySpend: `cd ~/dev/personal/militaryspend && npm run dev`, port 5173). For a new app, edit `BASE_URL`, `EVAL_ROUTES` and `TRAIN_ROUTES` at the top of the script.
+1. Start the app (the target app: `cd ~/dev/personal/example-shop && npm run dev`, port 5173). For a new app, edit `BASE_URL`, `EVAL_ROUTES` and `TRAIN_ROUTES` at the top of the script.
 2. **Eval and train routes must be disjoint.** A model must never be tested on a screen it trained on. Five train routes are held back as validation (`VALIDATION_ROUTES` in `build_venus_data.py`).
 3. Drop WebGL/canvas-heavy routes (globe, maps, radar). They overheat the Mac and have no DOM targets.
 4. Run `.venv-vlm/bin/python -I step3_gui_eval/collect_cases.py --split eval`, then `--split train`. It freezes animations (CSS + `reduced_motion`), waits `COOLDOWN_MS` per page, takes Playwright `aria_snapshot(mode="ai")` refs, computes the "clickable owner" of each target, and has Sonnet write visual, human-style instructions from boxed screenshots.

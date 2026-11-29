@@ -1,6 +1,6 @@
 {
   "name": "sentra-qa",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "bin": {
     "sentra": "dist/cli.mjs"
