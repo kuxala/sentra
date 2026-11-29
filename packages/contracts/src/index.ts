@@ -29,4 +29,5 @@ export * from "./run.js";
 export * from "./dashboard.js";
 export * from "./cloud.js";
 export * from "./cli.js";
+export * from "./local-vision.js";
 export * from "./model.js";

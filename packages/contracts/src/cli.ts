@@ -32,8 +32,10 @@ const CliAiConfigSchema = z
   .object({
     mode: AiModeSchema.default("auto"),
     maxAuthoredTests: z.number().int().min(1).max(20).default(8),
+    /** Local vision model: `auto` downloads it on first need, `off` never downloads or starts it. */
+    localModel: z.enum(["auto", "off"]).default("auto"),
   })
-  .default({ mode: "auto", maxAuthoredTests: 8 });
+  .default({ mode: "auto", maxAuthoredTests: 8, localModel: "auto" });
 
 /** `sentra.config.json` at the repository root. Every field is optional; the defaults are the no-config behavior. */
 export const CliConfigSchema = z.strictObject({
