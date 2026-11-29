@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { HandTestFileSchema, RunnerRequestSchema, ScenarioPlanSchema } from "@sentra/contracts";
-import type { CapacityBudgets, CapacityResult, FixtureDeclaration, HandTestFile, RunnerCommand, RunnerRequest } from "@sentra/contracts";
+import type { CapacityBudgets, CapacityResult, FixtureDeclaration, HandTestFile, RunnerCommand, RunnerRequest, VisionUnavailableReason } from "@sentra/contracts";
 import { runPathsFor } from "../run/run-folder";
 import { isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
 import type { OkResponse } from "./daemon-client";
@@ -65,6 +65,10 @@ export interface RunHandTestsParams {
   printDemoHints: boolean;
   /** Printed as `Dashboard: <url>` after a successful run; null skips the line. */
   dashboardUrl: string | null;
+  /** Local vision server the runner may use for healing; null or absent means unavailable. */
+  visionUrl?: string | null;
+  /** Why there is no vision URL (`off`, `not-installed`, ...); absent when vision is available. */
+  visionUnavailableReason?: VisionUnavailableReason | null;
 }
 
 export type RunHandTestsResult =
@@ -359,6 +363,8 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
       fixture,
       ...(params.declaresPortEnv ? { declaresPortEnv: true } : {}),
       ...(params.headed ? { headed: true } : {}),
+      ...(params.visionUrl !== undefined ? { visionUrl: params.visionUrl } : {}),
+      ...(params.visionUnavailableReason !== undefined ? { visionUnavailableReason: params.visionUnavailableReason } : {}),
     },
   });
   const runId = init.record.config.runId;

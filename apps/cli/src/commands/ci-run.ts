@@ -44,6 +44,7 @@ import { buildReplay, pruneReplayIntermediates } from "../replay/build-replay";
 import { startLocalStack } from "../serve/local-stack";
 import type { LocalStack } from "../serve/local-stack";
 import { PACKAGE_VERSION } from "../version";
+import { ensureVision } from "../vision/ensure-vision";
 import { buildBasicHomeTest, findRepoRoot, loadRepoTests, readCliConfig } from "./local-run";
 
 /**
@@ -420,6 +421,7 @@ export async function runCiTests({
   let aiNote = aiNoteFor({ grant });
   let app: StartedApp | null = null;
   let stack: LocalStack | null = null;
+  let visionStop: (() => Promise<void>) | null = null;
 
   try {
     const userApp = await startUserApp({ repoPath: context.repoRoot, config });
@@ -487,6 +489,13 @@ export async function runCiTests({
       console.log(`No tests in ${config.testsDir}/. Ran a basic home-page check. Add tests: see the README.`);
     }
 
+    // Decision 7: AI-authored tests may carry `clickOn`, so the model is ensured once tests are final.
+    const vision = await ensureVision({ tests, localModel: config.ai.localModel });
+    console.log(`Vision model: ${vision.message}`);
+    if (vision.kind === "ready") {
+      visionStop = vision.stop;
+    }
+
     const run = await runHandTests({
       tests,
       appUrl: userApp.appUrl,
@@ -499,6 +508,8 @@ export async function runCiTests({
       declaresPortEnv: userApp.declaresPortEnv,
       printDemoHints: false,
       dashboardUrl: null,
+      visionUrl: vision.kind === "ready" ? vision.url : null,
+      visionUnavailableReason: vision.kind === "ready" ? null : vision.reason,
     });
     if (run.kind === "failed") {
       return failedOutcome({ context, usage: grant.usage, reason: `[${run.code}] ${run.message}` });
@@ -605,7 +616,7 @@ export async function runCiTests({
   } catch (error) {
     return failedOutcome({ context, usage: grant.usage, reason: `[unexpected] ${messageOf(error)}` });
   } finally {
-    await stopEverything({ app, stack });
+    await stopEverything({ app, stack, visionStop });
   }
 }
 
@@ -910,7 +921,15 @@ function failedOutcome({ context, usage, reason }: FailedOutcomeParams): CiTestO
 }
 
 /** The app first, then the stack: the runner is still needed to close a run that is under way. */
-async function stopEverything({ app, stack }: { app: StartedApp | null; stack: LocalStack | null }): Promise<void> {
+async function stopEverything({
+  app,
+  stack,
+  visionStop,
+}: {
+  app: StartedApp | null;
+  stack: LocalStack | null;
+  visionStop: (() => Promise<void>) | null;
+}): Promise<void> {
   if (app !== null) {
     try {
       await app.stop();
@@ -923,6 +942,13 @@ async function stopEverything({ app, stack }: { app: StartedApp | null; stack: L
       await stack.stop();
     } catch {
       // Already closed.
+    }
+  }
+  if (visionStop !== null) {
+    try {
+      await visionStop();
+    } catch {
+      // Already stopped.
     }
   }
 }
