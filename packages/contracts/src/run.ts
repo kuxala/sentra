@@ -975,11 +975,25 @@ export type PlanFlow = z.infer<typeof PlanFlowSchema>;
  * uppercase, letter-led and at most 4 characters. The final segment must be letter-led alphanumeric.
  * Examples: `FN-CART`, `FN-CART-DB`, `CH-DBLS-IU2`, `VS-CATP-ML`. `FN-03-DB`, `FN-checkout-DB` and
  * `CH-DBLS-IU-2` do not link and are rejected.
+ *
+ * `PAGE-<n>` is reserved for the read-only auto-check of one discovered route (`FN-PAGE-1`,
+ * `FN-PAGE-1-DB`). A bare `PAGE` segment is never a key, so `FN-PAGE` and `FN-PAGE-x` stay invalid.
  */
 const SCENARIO_KEY_PATTERN = /^(FN|CH|VS)-(?:[A-Z][A-Z0-9]{0,3}-)*[A-Z][A-Za-z0-9]*$/;
+const AUTO_CHECK_KEY_PATTERN = /^(?:FN|CH|VS)-PAGE-\d+(?:-[A-Z][A-Z0-9]{0,3})*$/;
+const RESERVED_AUTO_CHECK_SEGMENT = "PAGE";
+
+function isScenarioKey(key: string): boolean {
+  if (AUTO_CHECK_KEY_PATTERN.test(key)) {
+    return true;
+  }
+  return SCENARIO_KEY_PATTERN.test(key) && !key.split("-").includes(RESERVED_AUTO_CHECK_SEGMENT);
+}
+
+const SCENARIO_KEY_MESSAGE = "scenario key must follow the qa-run-report key format: <FN|CH|VS>-<segment>[-...], or FN-PAGE-<n> for a discovered-route auto-check";
 
 export const LogicalScenarioSchema = z.object({
-  id: z.string().regex(SCENARIO_KEY_PATTERN),
+  id: z.string().refine(isScenarioKey, { message: SCENARIO_KEY_MESSAGE }),
   agent: AgentSchema,
   flow: IdSchema,
   title: IdSchema,
@@ -1031,12 +1045,14 @@ export const PlanExecutionSchema = z
     routeIds: z.array(IdSchema),
     fixture: FixtureRequirementSchema,
     support: ExecutionSupportSchema,
+    /** Set on a generated read-only check of one discovered route; absent for hand-written executions. */
+    autoCheck: z.object({ url: z.url() }).optional(),
   })
   .superRefine((execution, ctx) => {
     if (execution.engine !== execution.profile.engine) {
       ctx.addIssue({ code: "custom", message: "execution engine must equal profile engine", path: ["engine"] });
     }
-    if (!SCENARIO_KEY_PATTERN.test(execution.executionKey)) {
+    if (!isScenarioKey(execution.executionKey)) {
       ctx.addIssue({
         code: "custom",
         message: "execution key must be <FN|CH|VS>-<segment>[-...]; segments follow the qa-run-report key format",
@@ -1094,7 +1110,7 @@ export type PlanExecution = z.infer<typeof PlanExecutionSchema>;
 export const ScenarioPlanSchema = z
   .object({
     runId: IdSchema,
-    flows: z.array(PlanFlowSchema).min(1),
+    flows: z.array(PlanFlowSchema),
     scope: RunScopeSchema,
     scenarios: z.array(LogicalScenarioSchema),
     executions: z.array(PlanExecutionSchema),
@@ -2418,7 +2434,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     /** Required for a confirmed defect that is not a duplicate. */
     bugNote: BugNoteBodySchema.extend({ severity: SeveritySchema, area: IdSchema }).optional(),
   }),
-  z.object({ command: z.literal("plan compile"), ...runScoped, tests: z.array(HandTestFileSchema).min(1) }),
+  z.object({ command: z.literal("plan compile"), ...runScoped, tests: z.array(HandTestFileSchema) }),
   z
     .object({
       command: z.literal("fix record"),

@@ -1,20 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { BuiltInProfileId } from "@sentra/contracts";
-import { buildBasicHomeTest, runScopeFor } from "./local-run";
+import type { HandTestFile } from "@sentra/contracts";
+import { runScopeFor, testsForRun } from "./local-run";
 
 /**
- * The two decisions `runLocal` makes before it touches an app: which folder a run is scoped to, and
- * which customer types the default home-page check may give to plan compile.
+ * The decisions `runLocal` makes before it touches an app: which folder a run is scoped to, and which
+ * tests it hands to plan compile.
  */
 
-const ALL_PROFILES: BuiltInProfileId[] = [
-  "desktop-baseline",
-  "mobile-layout",
-  "slow-connection",
-  "service-failure",
-  "impatient-user",
-];
+const CART_TEST: HandTestFile = { name: "FN-CART", profiles: ["desktop-baseline"], steps: [{ open: "/" }] };
 
 describe("runScopeFor", () => {
   it("uses the git root in local mode", () => {
@@ -43,22 +37,18 @@ describe("runScopeFor", () => {
   });
 });
 
-describe("buildBasicHomeTest", () => {
-  it("keeps only the profiles a home-page check can compile", () => {
-    const test = buildBasicHomeTest({ profiles: ALL_PROFILES, readyPath: "/home" });
+describe("testsForRun", () => {
+  it("passes a repository with no test files an empty list, never an invented home test", () => {
+    const planned = testsForRun({ tests: [], testsDir: "demo/tests" });
 
-    assert.equal(test.name, "FN-HOME");
-    assert.deepEqual(test.profiles, ["desktop-baseline", "mobile-layout", "slow-connection"]);
-    assert.ok(!test.profiles.includes("impatient-user"), "impatient-user needs an explicit double-click action");
-    assert.ok(!test.profiles.includes("service-failure"), "service-failure injects an API fault and needs a fixture");
-    assert.deepEqual(test.steps, [{ open: "/home" }]);
+    assert.deepEqual(planned.tests, []);
+    assert.match(planned.notice ?? "", /No tests in demo\/tests\//);
   });
 
-  it("falls back to the desktop profile when nothing requested can compile", () => {
-    const test = buildBasicHomeTest({ profiles: ["impatient-user"], readyPath: "/" });
+  it("keeps the repository's own tests untouched", () => {
+    const planned = testsForRun({ tests: [CART_TEST], testsDir: "demo/tests" });
 
-    assert.equal(test.name, "FN-HOME");
-    assert.deepEqual(test.profiles, ["desktop-baseline"]);
-    assert.deepEqual(test.steps, [{ open: "/" }]);
+    assert.deepEqual(planned.tests, [CART_TEST]);
+    assert.equal(planned.notice, null);
   });
 });

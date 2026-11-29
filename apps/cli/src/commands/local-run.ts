@@ -15,7 +15,7 @@ import {
   targetModeForUrl,
 } from "@sentra/contracts";
 import type { CliConfig, FindingRow, HandTestFile, TargetMode } from "@sentra/contracts";
-import { IS_WINDOWS, fileOpenerCommand, findFreePort, getBuiltInProfile, substitutePort } from "@sentra/runner/public";
+import { IS_WINDOWS, fileOpenerCommand, findFreePort, substitutePort } from "@sentra/runner/public";
 import { runHandTests } from "@sentra/runner/test-command";
 import { startApp } from "../app/start-app";
 import type { StartedApp } from "../app/start-app";
@@ -37,7 +37,6 @@ import { checkFirstLoad, isInteractiveTerminal, resolveOwnership } from "./live-
 
 const CONFIG_FILE = "sentra.config.json";
 const DASHBOARD_FOLDER = "dashboard";
-const BASIC_TEST_NAME = "FN-HOME";
 const RUN_NAME_PREFIX = "local-";
 const REQUESTED_SLOTS = 4;
 /** A live site is shared: never open more than two browser sessions against it. */
@@ -52,8 +51,6 @@ const INVALID_URL_MESSAGE = "Target URL must be an absolute HTTP(S) URL without 
 const DECLINED_MESSAGE = "Not testing: this site's ownership was not confirmed.";
 const ALLOW_WRITES_WARNING = "Warning: --allow-writes is on; this run may change data on a live site.";
 const ROOT_ISSUE_PATH = "(root)";
-/** A home-page check with no profile left to compile still runs, as the plain desktop customer. */
-const DEFAULT_HOME_PROFILES: CliConfig["profiles"] = ["desktop-baseline"];
 /** Same list as `scripts/start.mjs`: the app's own console receives Ctrl-C on Windows too. */
 const WINDOWS_CTRL_C_GRACE_MS = 300;
 const FINDINGS_FOLDERS = ["FN", "CH"] as const;
@@ -110,6 +107,8 @@ export interface RunResults {
   customerTypeCount: number;
   /** Planned executions. */
   checkCount: number;
+  /** Findings rows that actually ran: everything but BLOCKED and SKIPPED. */
+  executedCount: number;
   failures: RunFailure[];
 }
 
@@ -117,9 +116,25 @@ export type ReadRunResultsResult =
   | { kind: "ok"; results: RunResults }
   | { kind: "failed"; message: string };
 
-interface BuildBasicHomeTestParams {
-  profiles: CliConfig["profiles"];
-  readyPath: string;
+export interface TestsForRunParams {
+  /** The repository's own tests, empty when it has none. */
+  tests: HandTestFile[];
+  /** Repository-relative tests folder, for the notice. */
+  testsDir: string;
+}
+
+export interface TestsForRun {
+  tests: HandTestFile[];
+  /** Printed when there is nothing hand-written; plan compile checks the mapped routes instead. */
+  notice: string | null;
+}
+
+/** A repository with no test files runs the route auto-checks: the CLI never invents an `FN-HOME` test. */
+export function testsForRun({ tests, testsDir }: TestsForRunParams): TestsForRun {
+  if (tests.length > 0) {
+    return { tests, notice: null };
+  }
+  return { tests: [], notice: `No tests in ${testsDir}/. Checking the routes the mapper discovered; add tests: see the README.` };
 }
 
 export interface RunScopeParams {
@@ -262,26 +277,6 @@ export function loadRepoTests({ repoPath, testsDir, profiles }: LoadRepoTestsPar
   return { kind: "ok", tests, skippedTestNames };
 }
 
-/**
- * The one check used when the repository has no test files: the home page opens. Only profiles the
- * check can compile are kept: a repeat-action profile such as `impatient-user` needs its own
- * double-click step, and a profile with API fault rules such as `service-failure` needs a declared
- * disposable fixture. Both would fail plan compile, so they are dropped here.
- */
-export function buildBasicHomeTest({ profiles, readyPath }: BuildBasicHomeTestParams): HandTestFile {
-  const compilable = profiles.filter((id) => {
-    const profile = getBuiltInProfile(id);
-    return profile?.user.kind === "normal" && profile.apiRules.length === 0;
-  });
-  // Nothing compilable was requested: the home-page check still runs as the plain desktop customer.
-  const selected = compilable.length > 0 ? compilable : DEFAULT_HOME_PROFILES;
-  return HandTestFileSchema.parse({
-    name: BASIC_TEST_NAME,
-    profiles: selected,
-    steps: [{ open: readyPath }],
-  });
-}
-
 function customerTypeLabel({ profileId }: CustomerTypeLabelParams): string | null {
   const parsed = BuiltInProfileIdSchema.safeParse(profileId);
   return parsed.success ? CUSTOMER_TYPE_LABELS[parsed.data] : null;
@@ -327,7 +322,8 @@ export function readRunResults({ runFolder }: { runFolder: string }): ReadRunRes
   const labelByKey = new Map(
     plan.data.executions.map((execution) => [execution.executionKey, customerTypeLabel({ profileId: execution.profile.id })]),
   );
-  const failures: RunFailure[] = readFindings({ runFolder })
+  const rows = readFindings({ runFolder });
+  const failures: RunFailure[] = rows
     .filter((row) => row.status === "FAIL")
     .map((row) => ({
       executionKey: row.scenarioKey,
@@ -340,6 +336,7 @@ export function readRunResults({ runFolder }: { runFolder: string }): ReadRunRes
     results: {
       customerTypeCount: new Set(plan.data.executions.map((execution) => execution.profile.id)).size,
       checkCount: plan.data.executions.length,
+      executedCount: rows.filter((row) => row.status !== "BLOCKED" && row.status !== "SKIPPED").length,
       failures,
     },
   };
@@ -351,9 +348,15 @@ function plural({ count, noun }: { count: number; noun: string }): string {
 
 function printRunResults({ results }: PrintRunResultsParams): void {
   const problems = results.failures.length === 0 ? "no problems" : plural({ count: results.failures.length, noun: "problem" });
-  console.log(
-    `Tested as ${plural({ count: results.customerTypeCount, noun: "customer type" })}: ${plural({ count: results.checkCount, noun: "check" })}, ${problems}`,
-  );
+  if (results.checkCount === 0) {
+    console.log("No checks ran: no checks for this site");
+  } else if (results.executedCount === 0) {
+    console.log(`No checks ran: all ${results.checkCount} planned checks were blocked or skipped`);
+  } else {
+    console.log(
+      `Tested as ${plural({ count: results.customerTypeCount, noun: "customer type" })}: ${plural({ count: results.checkCount, noun: "check" })}, ${problems}`,
+    );
+  }
   for (const failure of results.failures) {
     const label = failure.customerTypeLabel ?? "unknown customer type";
     const observed = failure.observed.length > MAX_OBSERVED_CHARS ? failure.observed.slice(0, MAX_OBSERVED_CHARS) : failure.observed;
@@ -530,16 +533,13 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     if (loaded.kind === "failed") {
       throw new Error(loaded.message);
     }
-    const tests =
-      loaded.tests.length > 0
-        ? loaded.tests
-        : [buildBasicHomeTest({ profiles: runConfig.profiles, readyPath: runConfig.readyPath })];
+    const planned = testsForRun({ tests: loaded.tests, testsDir: runConfig.testsDir });
     const browser = await ensureBrowser({ log: (message) => console.log(message) });
     if (browser.kind === "failed") {
       throw new Error(browser.hint === browser.reason ? browser.reason : `${browser.reason} ${browser.hint}`);
     }
     const run = await runHandTests({
-      tests,
+      tests: planned.tests,
       appUrl: targetUrl,
       repoPath,
       name: `dashboard-${Date.now().toString(36)}`,
@@ -632,15 +632,14 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     for (const name of loaded.skippedTestNames) {
       console.log(`skipped ${name}: none of its customer types are enabled`);
     }
-    let tests = loaded.tests;
-    if (tests.length === 0) {
-      tests = [buildBasicHomeTest({ profiles: config.profiles, readyPath: config.readyPath })];
-      console.log(`No tests in ${config.testsDir}/. Ran a basic home-page check. Add tests: see the README.`);
+    const tests = testsForRun({ tests: loaded.tests, testsDir: config.testsDir });
+    if (tests.notice !== null) {
+      console.log(tests.notice);
     }
 
     // Decision 7: the model is ensured after the tests are known and before `run init`.
     const vision = await ensureVision({
-      tests,
+      tests: tests.tests,
       localModel: config.ai.localModel,
       noAi: args.noAi === true,
     });
@@ -652,7 +651,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
     }
 
     const run = await runHandTests({
-      tests,
+      tests: tests.tests,
       appUrl,
       repoPath,
       name: localRunName(),

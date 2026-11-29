@@ -46,7 +46,7 @@ import { startLocalStack } from "../serve/local-stack";
 import type { LocalStack } from "../serve/local-stack";
 import { PACKAGE_VERSION } from "../version";
 import { ensureVision, readHealedSteps } from "../vision/ensure-vision";
-import { buildBasicHomeTest, findRepoRoot, loadRepoTests, readCliConfig } from "./local-run";
+import { findRepoRoot, loadRepoTests, readCliConfig, testsForRun } from "./local-run";
 
 /**
  * `sentra ci` on a `pull_request` event: get the quota grant, run the repository tests plus the
@@ -488,8 +488,9 @@ export async function runCiTests({
     }
 
     if (tests.length === 0) {
-      tests = [buildBasicHomeTest({ profiles: grant.grantedProfiles, readyPath: config.readyPath })];
-      console.log(`No tests in ${config.testsDir}/. Ran a basic home-page check. Add tests: see the README.`);
+      const planned = testsForRun({ tests, testsDir: config.testsDir });
+      tests = planned.tests;
+      console.log(planned.notice ?? "");
     }
 
     // Decision 7: AI-authored tests may carry `clickOn`, so the model is ensured once tests are final.

@@ -96,6 +96,24 @@ function routeMap(): RouteMap {
   };
 }
 
+/** One route per path, in order, with a concrete URL and no dynamic pattern. */
+function routeMapFor({ paths }: { paths: string[] }): RouteMap {
+  return {
+    runId: RUN_ID,
+    routes: paths.map((path, index) => ({
+      id: `route-${index + 1}`,
+      pathPattern: path,
+      concreteUrls: [`${APP_URL}${path}`],
+      sources: ["crawl"],
+      sourceFiles: [],
+      dependencyFiles: [],
+      mapping: { status: "complete" as const },
+    })),
+    discoveryLimits: { maxPages: 50, maxDepth: 3, pagesVisited: paths.length, truncated: false },
+    unsupportedRouterDetails: [],
+  };
+}
+
 function handTest({ steps, profiles = ["desktop-baseline"] }: { steps: HandTestFile["steps"]; profiles?: HandTestFile["profiles"] }): HandTestFile {
   return { name: "FN-CART", profiles, steps };
 }
@@ -187,5 +205,143 @@ describe("API-fault profiles and the target", () => {
     });
     assert.ok(!compiled.ok);
     assert.equal(compiled.code, "profile-not-compilable");
+  });
+});
+
+function autoProfilesDocument({ rejected = [] }: { rejected?: string[] } = {}): ProfilesDocument {
+  const document = profilesDocument();
+  return {
+    ...document,
+    profiles: document.profiles.map((entry) =>
+      rejected.includes(entry.profile.id)
+        ? { profile: entry.profile, assessment: { status: "rejected" as const, code: "profile-invalid" as const, reason: "test" } }
+        : entry,
+    ),
+  };
+}
+
+describe("auto-checks when no hand test applies", () => {
+  it("checks every discovered route on desktop and mobile when there are no tests", () => {
+    const compiled = compilePlan({
+      tests: [],
+      routeMap: routeMapFor({ paths: ["/", "/cart"] }),
+      config: runConfig(),
+      profiles: profilesDocument(),
+    });
+    assert.ok(compiled.ok, compiled.ok ? "" : compiled.message);
+    assert.ok(ScenarioPlanSchema.safeParse(compiled.plan).success);
+    assert.deepEqual(
+      compiled.plan.executions.map((execution) => execution.executionKey),
+      ["FN-PAGE-1-DB", "FN-PAGE-1-ML", "FN-PAGE-2-DB", "FN-PAGE-2-ML"],
+    );
+    assert.deepEqual(
+      compiled.plan.scenarios.map((scenario) => scenario.id),
+      ["FN-PAGE-1", "FN-PAGE-2"],
+    );
+    assert.deepEqual(
+      compiled.plan.flows.map((flow) => flow.name),
+      ["page-1", "page-2"],
+    );
+    assert.deepEqual(compiled.plan.scenarios[0], { id: "FN-PAGE-1", agent: "functional", flow: "page-1", title: "Auto-check /" });
+    assert.deepEqual(compiled.plan.scenarios[1], { id: "FN-PAGE-2", agent: "functional", flow: "page-2", title: "Auto-check /cart" });
+    const first = compiled.plan.executions[0];
+    assert.ok(first !== undefined);
+    assert.equal(first.scenarioId, "FN-PAGE-1");
+    assert.equal(first.agent, "functional");
+    assert.deepEqual(first.actions, [{ kind: "open", path: `${APP_URL}/`, instruction: "Open /" }]);
+    assert.deepEqual(first.checks, []);
+    assert.deepEqual(first.triggers, []);
+    assert.deepEqual(first.expectedResult, {});
+    assert.deepEqual(first.routeIds, ["route-1"]);
+    assert.deepEqual(first.fixture, { required: false });
+    assert.deepEqual(first.support, { status: "supported" });
+    assert.deepEqual(first.timings, { actionTimeoutMs: 10_000, executionTimeoutMs: 60_000 });
+    assert.deepEqual(first.autoCheck, { url: `${APP_URL}/` });
+  });
+
+  it("generates auto-checks when no test's open steps resolve", () => {
+    const compiled = compilePlan({
+      tests: [handTest({ steps: [{ open: "/missing" }] })],
+      routeMap: routeMapFor({ paths: ["/"] }),
+      config: runConfig(),
+      profiles: profilesDocument(),
+    });
+    assert.ok(compiled.ok, compiled.ok ? "" : compiled.message);
+    assert.deepEqual(
+      compiled.plan.executions.map((execution) => execution.executionKey),
+      ["FN-PAGE-1-DB", "FN-PAGE-1-ML"],
+    );
+  });
+
+  it("keeps an applicable hand test exactly as before", () => {
+    const compiled = compilePlan({
+      tests: [handTest({ steps: [{ open: "/" }, { clickText: "Checkout" }] })],
+      routeMap: routeMapFor({ paths: ["/"] }),
+      config: runConfig(),
+      profiles: profilesDocument(),
+    });
+    assert.ok(compiled.ok, compiled.ok ? "" : compiled.message);
+    assert.deepEqual(
+      compiled.plan.executions.map((execution) => execution.executionKey),
+      ["FN-CART-DB"],
+    );
+    assert.equal(compiled.plan.executions[0]?.autoCheck, undefined);
+    assert.deepEqual(compiled.plan.scenarios.map((scenario) => scenario.id), ["FN-CART"]);
+  });
+
+  it("stops at 20 routes in route-map order", () => {
+    const paths = Array.from({ length: 25 }, (_, index) => `/p${index + 1}`);
+    const compiled = compilePlan({
+      tests: [],
+      routeMap: routeMapFor({ paths }),
+      config: runConfig(),
+      profiles: profilesDocument(),
+    });
+    assert.ok(compiled.ok, compiled.ok ? "" : compiled.message);
+    assert.equal(compiled.plan.scenarios.length, 20);
+    assert.equal(compiled.plan.scenarios[19]?.id, "FN-PAGE-20");
+    assert.equal(compiled.plan.executions.length, 40);
+    assert.deepEqual(compiled.plan.executions[0]?.actions, [{ kind: "open", path: `${APP_URL}/p1`, instruction: "Open /p1" }]);
+    assert.ok(!compiled.plan.scenarios.some((scenario) => scenario.id === "FN-PAGE-21"));
+  });
+
+  it("uses only desktop-baseline and mobile-layout, skipping a rejected profile", () => {
+    const allAccepted = compilePlan({
+      tests: [],
+      routeMap: routeMapFor({ paths: ["/"] }),
+      config: runConfig(),
+      profiles: autoProfilesDocument(),
+    });
+    assert.ok(allAccepted.ok, allAccepted.ok ? "" : allAccepted.message);
+    assert.deepEqual(
+      allAccepted.plan.executions.map((execution) => execution.profile.id),
+      ["desktop-baseline", "mobile-layout"],
+    );
+
+    const mobileRejected = compilePlan({
+      tests: [],
+      routeMap: routeMapFor({ paths: ["/"] }),
+      config: runConfig(),
+      profiles: autoProfilesDocument({ rejected: ["mobile-layout"] }),
+    });
+    assert.ok(mobileRejected.ok, mobileRejected.ok ? "" : mobileRejected.message);
+    assert.deepEqual(
+      mobileRejected.plan.executions.map((execution) => execution.executionKey),
+      ["FN-PAGE-1-DB"],
+    );
+  });
+
+  it("returns a valid plan with no executions when nothing was discovered", () => {
+    const compiled = compilePlan({
+      tests: [],
+      routeMap: routeMapFor({ paths: [] }),
+      config: runConfig(),
+      profiles: profilesDocument(),
+    });
+    assert.ok(compiled.ok, compiled.ok ? "" : compiled.message);
+    assert.deepEqual(compiled.plan.executions, []);
+    assert.deepEqual(compiled.plan.flows, []);
+    assert.deepEqual(compiled.plan.scenarios, []);
+    assert.ok(ScenarioPlanSchema.safeParse(compiled.plan).success);
   });
 });

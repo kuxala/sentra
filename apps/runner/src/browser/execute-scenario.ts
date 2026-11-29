@@ -4,6 +4,7 @@ import type { FixtureInstanceHandle } from "../run/fixture-instances";
 import type { ActiveRunView } from "../run/run-manager";
 import type { SlotLease, SlotWorkClass } from "../run/scheduler";
 import { SchedulerError } from "../run/scheduler";
+import { runAutoCheck } from "./auto-check";
 import type { StepExecutor, StepIdentity } from "./execute-step";
 import { PUBLIC_WRITE_BLOCKED } from "./network-policy";
 import { assessProfile } from "./profiles";
@@ -170,6 +171,9 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
       targetInstance,
       inRepro: false,
     };
+    if (execution.autoCheck !== undefined) {
+      return await runAutoCheck({ execution, session, executor, run, identity, actionTimeoutMs });
+    }
     const steps = plannedSteps({ execution });
     const failures: string[] = [];
     let setupFailed = false;
