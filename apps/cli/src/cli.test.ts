@@ -13,7 +13,15 @@ interface LocalInvocation {
   noAi: boolean;
 }
 
-const DEFAULT_ARGS: LocalRunArgs = { url: null, once: false, headed: false, open: true, recalibrate: false };
+const DEFAULT_ARGS: LocalRunArgs = {
+  url: null,
+  once: false,
+  headed: false,
+  open: true,
+  recalibrate: false,
+  yes: false,
+  allowWrites: false,
+};
 
 function localOf({ argv }: { argv: readonly string[] }): LocalInvocation {
   const parsed = parseInvocation({ argv });
@@ -58,6 +66,22 @@ describe("local run flags", () => {
     assert.equal(errorOf({ argv: ["--no-ai=1"] }), "unknown option: --no-ai");
   });
 
+  it("parses --yes and --allow-writes next to a live-site URL", () => {
+    const invocation = localOf({ argv: ["--url", "https://example.com", "--yes", "--allow-writes"] });
+    assert.deepEqual(invocation.args, {
+      ...DEFAULT_ARGS,
+      url: "https://example.com",
+      yes: true,
+      allowWrites: true,
+    });
+  });
+
+  it("keeps --yes and --allow-writes false by default", () => {
+    const invocation = localOf({ argv: ["--url", "https://example.com"] });
+    assert.equal(invocation.args.yes, false);
+    assert.equal(invocation.args.allowWrites, false);
+  });
+
   it("tells ci users to set ai.localModel instead", () => {
     assert.match(errorOf({ argv: ["ci", "--no-ai"] }), /ai.*localModel.*off/);
     assert.match(errorOf({ argv: ["gate", "--no-ai"] }), /ai.*localModel.*off/);
@@ -89,6 +113,16 @@ describe("help text", () => {
     for (const line of ["model install", "model status", "model remove", "--no-ai"]) {
       assert.ok(USAGE.includes(line), `help text is missing ${line}`);
     }
+  });
+
+  it("mentions --yes and --allow-writes", () => {
+    for (const line of ["--yes", "--allow-writes"]) {
+      assert.ok(USAGE.includes(line), `help text is missing ${line}`);
+    }
+  });
+
+  it("describes --url as testing an app or a deployed URL", () => {
+    assert.match(USAGE, /--url <url>\s+Test an app or a deployed URL; start nothing/);
   });
 
   it("promises no download on --no-ai", () => {

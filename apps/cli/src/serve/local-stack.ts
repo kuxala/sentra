@@ -7,6 +7,8 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { createApp } from "@sentra/api/public";
 import { DEFAULT_RUNNER_PORT, findFreePort, startRunnerServer } from "@sentra/runner/public";
+import { createLocalRunController } from "./local-run.controller";
+import type { StartLocalRunParams } from "./local-run.controller";
 
 /**
  * Runs the runner server and, optionally, the dashboard plus its API inside the CLI process: no
@@ -31,6 +33,11 @@ export interface StartLocalStackParams {
   serveDashboard: boolean;
   /** Dashboard port to use when free. Defaults to 5180; a free port is picked when it is taken. */
   preferredDashboardPort?: number;
+  /**
+   * Starts a run asked for by the loopback dashboard. Omitted by hosted and CI stacks, whose
+   * dashboard never gets the endpoint.
+   */
+  startRun?: (params: StartLocalRunParams) => Promise<void>;
 }
 
 export interface LocalStack {
@@ -58,6 +65,7 @@ interface IsApiPathParams {
 
 interface DashboardAppParams {
   dashboardDir: string;
+  startRun?: (params: StartLocalRunParams) => Promise<void>;
 }
 
 /**
@@ -99,8 +107,12 @@ function isApiPath({ path }: IsApiPathParams): boolean {
 }
 
 /** `/api/*` is the API; every other path is a file of the built dashboard, falling back to `index.html`. */
-function createDashboardApp({ dashboardDir }: DashboardAppParams): Hono {
+function createDashboardApp({ dashboardDir, startRun }: DashboardAppParams): Hono {
   const app = new Hono();
+  // Mounted first: `/api/local/*` belongs to this controller, not to the API's `/api/*` routes.
+  if (startRun !== undefined) {
+    app.route("/api/local", createLocalRunController({ startRun }));
+  }
   app.route("/api", createApp());
   app.use("*", serveStatic({ root: dashboardDir }));
   app.get("*", async (c, next) => {
@@ -133,6 +145,7 @@ export async function startLocalStack({
   dashboardDir,
   serveDashboard,
   preferredDashboardPort = DEFAULT_DASHBOARD_PORT,
+  startRun,
 }: StartLocalStackParams): Promise<LocalStack> {
   const runnerPort = await choosePort({ preferred: DEFAULT_RUNNER_PORT });
   // Read by the runner client of the composite, which only has the environment to discover the daemon.
@@ -147,7 +160,10 @@ export async function startLocalStack({
     // Read by the API at `createApp()` time to locate the run folders; set before the call.
     process.env.SENTRA_REPO = repoPath;
     const dashboardPort = await choosePort({ preferred: preferredDashboardPort });
-    dashboardServer = await listenDashboard({ app: createDashboardApp({ dashboardDir }), port: dashboardPort });
+    dashboardServer = await listenDashboard({
+      app: createDashboardApp({ dashboardDir, startRun }),
+      port: dashboardPort,
+    });
     dashboardUrl = `http://${LOOPBACK_HOST}:${dashboardPort}/`;
   }
 

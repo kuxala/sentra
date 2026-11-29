@@ -8,6 +8,7 @@ import type {
   HandTestFile,
   RunnerCommand,
   RunnerRequest,
+  TargetMode,
   VisionUnavailableReason,
   VisionUrl,
 } from "@sentra/contracts";
@@ -68,6 +69,10 @@ export interface RunHandTestsParams {
   requestedSlots: number;
   headed: boolean;
   recalibrate: boolean;
+  /** `public` targets are deployed sites: never probed for a disposable fixture. Absent means local. */
+  targetMode?: TargetMode;
+  /** Writes stay allowed on a public target; absent keeps the runner's read-only guard. */
+  allowWrites?: boolean;
   /** The start command takes PORT from the environment; the runner proves it by starting the app. */
   declaresPortEnv?: boolean;
   /** Local vision server handed to the run for healing; absent or null records null (same as old runs). */
@@ -290,6 +295,30 @@ interface CalibrateParams {
   recalibrate: boolean;
 }
 
+interface TargetInitFields {
+  targetMode?: TargetMode;
+  allowWrites?: boolean;
+}
+
+interface TargetInitParams {
+  targetMode: TargetMode | undefined;
+  allowWrites: boolean | undefined;
+}
+
+/**
+ * `run init` target fields: a local run states them only when the caller did; a public run always
+ * does, with the write guard on unless the caller allowed writes.
+ */
+function targetInitFields({ targetMode, allowWrites }: TargetInitParams): TargetInitFields {
+  if (targetMode === "public") {
+    return { targetMode, allowWrites: allowWrites ?? false };
+  }
+  if (targetMode === undefined) {
+    return {};
+  }
+  return allowWrites === undefined ? { targetMode } : { targetMode, allowWrites };
+}
+
 /** Runs `capacity calibrate` and prints the effective slot count. Any failure falls back to the measured cap (1) and says why. */
 async function calibrateCapacity({ run, runId, fixture, requestedSlots, recalibrate }: CalibrateParams): Promise<number> {
   if (requestedSlots === 1) {
@@ -356,7 +385,10 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
   await run.call({ command: "run recover", fields: { repoPath: params.repoPath } });
 
   run.announce(`run init (${params.name}, report-only, ${params.headed ? "headed" : "headless"}, ${params.requestedSlots} slot(s) requested)`);
-  const fixture = await declareFixtureFromIdentity({ appUrl: params.appUrl });
+  const targetMode = params.targetMode ?? "local";
+  // A live site is never ours to probe or start: no `/__identity` fetch, no fixture instance.
+  const fixture: FixtureDeclaration =
+    targetMode === "public" ? { declared: false } : await declareFixtureFromIdentity({ appUrl: params.appUrl });
   const init = await run.call({
     command: "run init",
     fields: {
@@ -364,6 +396,7 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
       appUrl: params.appUrl,
       repoPath: params.repoPath,
       startCommand: params.startCommand,
+      ...targetInitFields({ targetMode: params.targetMode, allowWrites: params.allowWrites }),
       scope: { kind: "all" },
       mode: "report-only",
       agents: ["functional", "chaos"],

@@ -1,6 +1,6 @@
 import * as z from "zod";
 import type { BuiltInProfileId } from "./run.js";
-import { BuiltInProfileIdSchema, HandTestFileSchema, RelativePathSchema, RepoRelativePathSchema } from "./run.js";
+import { BuiltInProfileIdSchema, HandTestFileSchema, RelativePathSchema, RepoRelativePathSchema, TargetModeSchema, TargetUrlSchema } from "./run.js";
 import { QuotaKindSchema, UsageSummarySchema } from "./cloud.js";
 
 /**
@@ -50,7 +50,7 @@ export const CliConfigSchema = z.strictObject({
     })
     .optional(),
   /** Already-running app URL; the CLI then starts nothing. */
-  url: z.url().optional(),
+  url: TargetUrlSchema.optional(),
   readyPath: RelativePathSchema.default("/"),
   startupTimeoutMs: z.number().int().min(5000).max(600000).default(120000),
   profiles: z
@@ -166,6 +166,9 @@ export const CoverageSummarySchema = z.object({
 export type CoverageSummary = z.infer<typeof CoverageSummarySchema>;
 
 const prCommentBase = {
+  targetMode: TargetModeSchema.optional(),
+  appUrl: TargetUrlSchema.optional(),
+  allowWrites: z.boolean().optional(),
   /** Lowercase 40-hex commit the comment reports on. */
   commitSha: z.string().regex(/^[0-9a-f]{40}$/),
   trigger: z.enum(["push", "comment"]),

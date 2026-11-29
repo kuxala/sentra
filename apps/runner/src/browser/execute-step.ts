@@ -20,6 +20,8 @@ import type { RunPaths } from "../run/run-folder";
 import { resolveScreenshotLocation, writeScreenshotExclusive } from "../run/screenshots";
 import { appendStepLogEntry } from "../run/step-log";
 import type { ExecutionSession } from "./execution-session";
+import { PUBLIC_WRITE_BLOCKED } from "./network-policy";
+import type { PolicyDenial } from "./network-policy";
 import { redactText, redactUrl } from "./redact";
 import {
   DESCRIBED_TARGET_BUDGET_MS,
@@ -283,7 +285,11 @@ export class StepExecutor {
     const events = session.conditionEvents();
     const unshapedPageEventIds = events.filter((event) => event.condition === "unshaped-page").map((event) => event.id);
     const changed = this.changedEvents({ state, events });
-    const errors: ObservedError[] = [...session.drainErrors(), ...this.newDenials({ state, session }), ...this.unshapedErrors({ changed })];
+    const freshDenials = this.freshDenials({ state, session });
+    // A live site's write was stopped by policy: that is evidence on the step and blocks the execution,
+    // never a product failure.
+    const publicWriteBlocked = freshDenials.some((denial) => denial.reason === "public-write");
+    const errors: ObservedError[] = [...session.drainErrors(), ...this.denialErrors({ denials: freshDenials }), ...this.unshapedErrors({ changed })];
 
     const entry: StepLogEntry = {
       runId: identity.runId,
@@ -321,6 +327,7 @@ export class StepExecutor {
       costUsd: caller.usage.costUsd,
       inRepro: identity.inRepro,
       ...(healed === undefined ? {} : { healing: healed.healing }),
+      ...(publicWriteBlocked ? { blockedReason: PUBLIC_WRITE_BLOCKED } : {}),
       errorText,
     };
     await appendStepLogEntry({ path: paths.stepsJsonl, entry });
@@ -363,11 +370,15 @@ export class StepExecutor {
     return changed;
   }
 
-  private newDenials({ state, session }: { state: StepSessionState; session: ExecutionSession }): ObservedError[] {
+  private freshDenials({ state, session }: { state: StepSessionState; session: ExecutionSession }): PolicyDenial[] {
     const denials = session.policyDenials();
     const fresh = denials.slice(state.denialCursor);
     state.denialCursor = denials.length;
-    return fresh.map((denial) => ({
+    return fresh;
+  }
+
+  private denialErrors({ denials }: { denials: PolicyDenial[] }): ObservedError[] {
+    return denials.map((denial) => ({
       kind: "request",
       text: redactText(`blocked by origin policy (${denial.reason}): ${denial.method} ${denial.url}`),
       injected: false,

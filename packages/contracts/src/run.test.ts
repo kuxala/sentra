@@ -12,9 +12,14 @@ import {
   ConditionSettingRecordSchema,
   AdmissionEventSchema,
   LockRecordSchema,
+  LocalRunCapabilitySchema,
+  LocalStartRunRequestSchema,
   ProfilesDocumentSchema,
   SourceManifestSchema,
+  allowsTargetHost,
+  isBotProtection,
   plannedPhases,
+  targetModeForUrl,
   FindingRowSchema,
   HandStepSchema,
   NetworkSettingsSchema,
@@ -43,6 +48,7 @@ import type {
   ConditionEvent,
   ProfileRef,
   ReproResult,
+  RunConfig,
   RunMetrics,
   RunRecord,
   ScenarioPlan,
@@ -183,7 +189,8 @@ const verifyPending: VerifyResult = {
 
 const partialRun: RunRecord = {
   config: {
-    runId: "2026-11-28-demo", name: "demo", appUrl: "http://localhost:5173", repoPath: "/Users/dev/example-shop", startCommand: "npm run dev -- --port {port}",
+    runId: "2026-11-28-demo", name: "demo", appUrl: "http://localhost:5173", repoPath: "/Users/dev/example-shop",
+    targetMode: "local", allowWrites: false, startCommand: "npm run dev -- --port {port}",
     portBinding: { kind: "placeholder" }, engines: ["chromium"], profiles: bundles.map(ref), requestedBrowserSlots: 10, capacityArtifact: { path: ".sentra/runs/2026-11-28-demo/capacity.json" },
     fixture: { declared: false }, browserLocalState: { supported: true }, scope: { kind: "all" }, mode: "fix", agents: ["functional", "chaos", "visual"],
     commitSha: "61b43ed0000000000000000000000000000000aa", gitStatus: " M src/App.jsx", sourceFingerprint: { hash: "a73c9d10e8b2f465", includesTracked: true, includesUntracked: true, exclusions: [".git", ".sentra", "node_modules", "dist"] },
@@ -1045,5 +1052,98 @@ describe("run contracts: local vision model (P2)", () => {
     const healed = { ...metrics, executions: { ...metrics.executions, healed: 2 }, breakdown: metrics.breakdown.map((row) => ({ ...row, healed: 2 })) };
     assert.equal(RunMetricsSchema.parse(healed).executions.healed, 2);
     assert.equal(RunMetricsSchema.safeParse({ ...metrics, executions: { ...metrics.executions, healed: -1 } }).success, false);
+  });
+});
+
+describe("run contracts: public target mode", () => {
+  const publicConfig = (overrides: Partial<RunConfig> = {}): RunConfig => ({
+    ...clone(partialRun.config),
+    targetMode: "public",
+    appUrl: "https://example.com",
+    startCommand: "",
+    portBinding: { kind: "external" },
+    mode: "report-only",
+    requestedBrowserSlots: 2,
+    ...overrides,
+  });
+
+  it("defaults an old run config to local mode with writes off", () => {
+    const { targetMode: _targetMode, allowWrites: _allowWrites, ...legacy } = clone(partialRun.config);
+    const parsed = RunConfigSchema.parse(legacy);
+    assert.equal(parsed.targetMode, "local");
+    assert.equal(parsed.allowWrites, false);
+  });
+
+  it("accepts a public config only with report-only, external binding, no start command and at most two slots", () => {
+    assert.equal(RunConfigSchema.parse(publicConfig()).targetMode, "public");
+    assert.ok(RunConfigSchema.safeParse(publicConfig({ requestedBrowserSlots: 1 })).success);
+    assert.equal(RunConfigSchema.safeParse(publicConfig({ mode: "fix" })).success, false);
+    assert.equal(RunConfigSchema.safeParse(publicConfig({ portBinding: { kind: "placeholder" } })).success, false);
+    assert.equal(
+      RunConfigSchema.safeParse(publicConfig({ startCommand: "npm run dev -- --port {port}" })).success,
+      false,
+    );
+    assert.equal(RunConfigSchema.safeParse(publicConfig({ requestedBrowserSlots: 3 })).success, false);
+  });
+
+  it("rejects a local config with an external binding or without a start command", () => {
+    assert.equal(RunConfigSchema.safeParse({ ...clone(partialRun.config), portBinding: { kind: "external" } }).success, false);
+    assert.equal(RunConfigSchema.safeParse({ ...clone(partialRun.config), startCommand: "" }).success, false);
+  });
+
+  it("classifies a target URL as local or public", () => {
+    for (const url of [
+      "http://localhost:5173",
+      "http://127.0.0.1:3000",
+      "http://10.0.0.5:8080",
+      "http://192.168.1.2",
+      "http://172.16.0.1",
+    ]) {
+      assert.equal(targetModeForUrl(url), "local", url);
+    }
+    assert.equal(targetModeForUrl("https://example.com"), "public");
+  });
+
+  it("allows a public host only in public target mode", () => {
+    assert.equal(allowsTargetHost({ hostname: "example.com", targetMode: "local" }), false);
+    assert.equal(allowsTargetHost({ hostname: "example.com", targetMode: "public" }), true);
+    assert.equal(allowsTargetHost({ hostname: "localhost", targetMode: "local" }), true);
+    assert.equal(allowsTargetHost({ hostname: "127.0.0.1" }), true);
+    assert.equal(allowsTargetHost({ hostname: "example.com" }), false);
+  });
+
+  it("flags a bot wall by status or challenge title only", () => {
+    assert.equal(isBotProtection({ status: 403, title: "" }), true);
+    assert.equal(isBotProtection({ status: 429, title: "" }), true);
+    assert.equal(isBotProtection({ status: 200, title: "Just a moment..." }), true);
+    assert.equal(isBotProtection({ status: 200, title: "  just a moment…  " }), true);
+    assert.equal(isBotProtection({ status: 200, title: "Checking your browser..." }), true);
+    assert.equal(isBotProtection({ status: 200, title: "Verify you are human" }), true);
+    assert.equal(isBotProtection({ status: 200, title: "attention required! | cloudflare" }), true);
+    assert.equal(isBotProtection({ status: 200, title: "Demo shop" }), false);
+  });
+});
+
+describe("run contracts: local dashboard run endpoint", () => {
+  it("accepts an http or https URL with the ownership answer", () => {
+    assert.ok(LocalStartRunRequestSchema.safeParse({ url: "https://example.com", ownershipConfirmed: true }).success);
+    assert.ok(LocalStartRunRequestSchema.safeParse({ url: "http://localhost:3000/cart", ownershipConfirmed: false }).success);
+  });
+
+  it("rejects a non-http URL and one with embedded credentials", () => {
+    assert.equal(LocalStartRunRequestSchema.safeParse({ url: "ftp://example.com", ownershipConfirmed: true }).success, false);
+    assert.equal(
+      LocalStartRunRequestSchema.safeParse({ url: "https://user:secret@example.com", ownershipConfirmed: true }).success,
+      false,
+    );
+  });
+
+  it("rejects a request without the ownership answer", () => {
+    assert.equal(LocalStartRunRequestSchema.safeParse({ url: "https://example.com" }).success, false);
+  });
+
+  it("announces the capability as the literal true", () => {
+    assert.deepEqual(LocalRunCapabilitySchema.parse({ canStartRuns: true }), { canStartRuns: true });
+    assert.equal(LocalRunCapabilitySchema.safeParse({ canStartRuns: false }).success, false);
   });
 });

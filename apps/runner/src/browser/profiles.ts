@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { BrowserProfileSchema } from "@sentra/contracts";
-import type { BrowserProfile, CapabilityGap, Engine, FixtureDeclaration } from "@sentra/contracts";
+import type { BrowserProfile, CapabilityGap, Engine, FixtureDeclaration, TargetMode } from "@sentra/contracts";
 
 /** A profile before its hash is resolved. Changing any value means a new revision and hash. */
 export type ProfileDefinition = Omit<BrowserProfile, "resolvedHash">;
@@ -20,6 +20,7 @@ export type ProfileRejectionCode =
   | "fixture-required";
 
 export interface AssessProfileParams {
+  targetMode?: TargetMode | undefined;
   profile: unknown;
   fixture: FixtureDeclaration;
 }
@@ -173,7 +174,7 @@ export function getBuiltInProfile(id: string): BrowserProfile | undefined {
  * Accepts a profile only when it parses, its hash matches its content, the engine is runnable here and
  * API rules sit on a declared disposable fixture. Anything else is rejected, never substituted.
  */
-export function assessProfile({ profile, fixture }: AssessProfileParams): ProfileAssessment {
+export function assessProfile({ profile, fixture, targetMode }: AssessProfileParams): ProfileAssessment {
   const parsed = BrowserProfileSchema.safeParse(profile);
   if (!parsed.success) {
     return { status: "rejected", code: "profile-invalid", reason: parsed.error.issues.map((i) => i.message).join("; ") };
@@ -197,7 +198,7 @@ export function assessProfile({ profile, fixture }: AssessProfileParams): Profil
       reason: `engine ${parsed.data.engine} is not available in this runner (Chromium only until P13)`,
     };
   }
-  if (parsed.data.apiRules.length > 0 && !fixture.declared) {
+  if (parsed.data.apiRules.length > 0 && !fixture.declared && targetMode !== "public") {
     return {
       status: "rejected",
       code: "fixture-required",

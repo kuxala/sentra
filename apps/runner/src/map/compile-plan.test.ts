@@ -7,6 +7,7 @@ import { compilePlan } from "./compile-plan";
 
 const RUN_ID = "run-1";
 const APP_URL = "http://127.0.0.1:5173";
+const PUBLIC_APP_URL = "https://example.com";
 
 function profilesDocument(): ProfilesDocument {
   return {
@@ -18,7 +19,7 @@ function profilesDocument(): ProfilesDocument {
   };
 }
 
-function runConfig(): RunConfig {
+function runConfig(overrides: RunConfigOverrides = {}): RunConfig {
   const desktop = getBuiltInProfile("desktop-baseline");
   assert.ok(desktop !== undefined);
   return RunConfigSchema.parse({
@@ -52,6 +53,27 @@ function runConfig(): RunConfig {
       maxModelTestingRoles: 3,
       maxFixAuthors: 2,
     },
+    ...overrides,
+  });
+}
+
+interface RunConfigOverrides {
+  targetMode?: RunConfig["targetMode"];
+  appUrl?: string;
+  startCommand?: string;
+  portBinding?: RunConfig["portBinding"];
+  mode?: RunConfig["mode"];
+  requestedBrowserSlots?: number;
+}
+
+/** A live-site run: report-only, no start command, external binding, at most two slots. */
+function publicRunConfig(): RunConfig {
+  return runConfig({
+    targetMode: "public",
+    appUrl: PUBLIC_APP_URL,
+    startCommand: "",
+    portBinding: { kind: "external" },
+    requestedBrowserSlots: 2,
   });
 }
 
@@ -74,8 +96,8 @@ function routeMap(): RouteMap {
   };
 }
 
-function handTest({ steps }: { steps: HandTestFile["steps"] }): HandTestFile {
-  return { name: "FN-CART", profiles: ["desktop-baseline"], steps };
+function handTest({ steps, profiles = ["desktop-baseline"] }: { steps: HandTestFile["steps"]; profiles?: HandTestFile["profiles"] }): HandTestFile {
+  return { name: "FN-CART", profiles, steps };
 }
 
 /** Actions of the single planned execution, minus the open step. */
@@ -125,5 +147,45 @@ describe("existing hand steps are unchanged", () => {
       { kind: "press", key: "Enter", instruction: "Press Enter", expectation: { kind: "text-visible", text: "Thanks" } },
       { kind: "check", instruction: "Text visible: Order placed", expectation: { kind: "text-visible", text: "Order placed" } },
     ]);
+  });
+});
+
+describe("API-fault profiles and the target", () => {
+  const steps: HandTestFile["steps"] = [{ open: "/" }, { clickOn: "Place order", expect: "Order placed" }];
+
+  it("rejects an API-rule profile on a local run that declares no fixture", () => {
+    const compiled = compilePlan({
+      tests: [handTest({ steps, profiles: ["service-failure"] })],
+      routeMap: routeMap(),
+      config: runConfig(),
+      profiles: profilesDocument(),
+    });
+    assert.ok(!compiled.ok);
+    assert.equal(compiled.code, "profile-not-compilable");
+    assert.match(compiled.message, /declares none/);
+  });
+
+  it("compiles an API-rule profile on a public target without a fixture", () => {
+    const compiled = compilePlan({
+      tests: [handTest({ steps, profiles: ["service-failure"] })],
+      routeMap: routeMap(),
+      config: publicRunConfig(),
+      profiles: profilesDocument(),
+    });
+    assert.ok(compiled.ok, compiled.ok ? "" : compiled.message);
+    const execution = compiled.plan.executions[0];
+    assert.ok(execution !== undefined);
+    assert.deepEqual(execution.fixture, { required: false });
+  });
+
+  it("still rejects an API-rule profile on a public target when the user profile needs an unexpressible action", () => {
+    const compiled = compilePlan({
+      tests: [handTest({ steps, profiles: ["impatient-user"] })],
+      routeMap: routeMap(),
+      config: publicRunConfig(),
+      profiles: profilesDocument(),
+    });
+    assert.ok(!compiled.ok);
+    assert.equal(compiled.code, "profile-not-compilable");
   });
 });

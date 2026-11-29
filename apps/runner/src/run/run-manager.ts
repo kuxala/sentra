@@ -14,6 +14,7 @@ import type {
   RunnerRequest,
   RunnerResponse,
   SourceDriftObservation,
+  TargetMode,
   TerminalState,
 } from "@sentra/contracts";
 import { resolveLaunchMode } from "../browser/local-browser";
@@ -129,7 +130,7 @@ export interface SessionRunAccess {
     runId: string;
     profile: BrowserProfile;
     executionKey: string | null;
-  }): Promise<Outcome<{ appUrl: string; fixture: FixtureDeclaration; lease: SlotLease }>>;
+  }): Promise<Outcome<{ appUrl: string; fixture: FixtureDeclaration; targetMode: TargetMode; allowWrites: boolean; lease: SlotLease }>>;
   sessionOpened(params: { sessionId: string; lease: SlotLease }): void;
   sessionFailed(params: { lease: SlotLease }): void;
   sessionClosed(params: { sessionId: string }): void;
@@ -394,7 +395,7 @@ export class RunManager implements SessionRunAccess {
       const paths = runPathsFor({ repoPath, runId });
       createRunFolderTree({ paths });
 
-      const resolvedProfiles = resolveRunProfiles({ fixture: validated.fixture });
+      const resolvedProfiles = resolveRunProfiles({ fixture: validated.fixture, targetMode: validated.targetMode });
       const profilesDocument: ProfilesDocument = {
         runId,
         resolvedAt: startedAt.toISOString(),
@@ -425,6 +426,8 @@ export class RunManager implements SessionRunAccess {
           name: validated.name,
           appUrl: validated.appUrl.toString(),
           repoPath,
+          targetMode: validated.targetMode,
+          allowWrites: validated.allowWrites,
           startCommand: request.startCommand,
           portBinding,
           engines: validated.engines,
@@ -477,22 +480,28 @@ export class RunManager implements SessionRunAccess {
       this.startTimers({ active });
 
       // run.json first (placeholder binding is known up front). A PORT-env binding cannot be written
-      // until a startup check has proven it, so that run.json follows the check.
-      const placeholder = usesPortPlaceholder({ command: request.startCommand });
-      if (placeholder) {
-        active.config = buildConfig({ kind: "placeholder" });
+      // until a startup check has proven it, so that run.json follows the check. A public target is
+      // already running elsewhere: nothing is probed or started, and the binding is external.
+      if (validated.targetMode === "public") {
+        active.config = buildConfig({ kind: "external" });
         this.writeInitialRecord({ active, config: active.config });
-      }
+      } else {
+        const placeholder = usesPortPlaceholder({ command: request.startCommand });
+        if (placeholder) {
+          active.config = buildConfig({ kind: "placeholder" });
+          this.writeInitialRecord({ active, config: active.config });
+        }
 
-      const startup = await this.prepareApp({ validated, request, journal, paths, signal: limits.signal });
-      if (!startup.ok) {
-        await this.abortInit({ active, reason: startup.reason });
-        return failure({ code: startup.code, message: `${startup.reason}\nrun folder: ${paths.runFolder}` });
-      }
-      active.developerOwnedApp = startup.developerOwnedApp;
-      if (!placeholder) {
-        active.config = buildConfig(startup.portBinding);
-        this.writeInitialRecord({ active, config: active.config });
+        const startup = await this.prepareApp({ validated, request, journal, paths, signal: limits.signal });
+        if (!startup.ok) {
+          await this.abortInit({ active, reason: startup.reason });
+          return failure({ code: startup.code, message: `${startup.reason}\nrun folder: ${paths.runFolder}` });
+        }
+        active.developerOwnedApp = startup.developerOwnedApp;
+        if (!placeholder) {
+          active.config = buildConfig(startup.portBinding);
+          this.writeInitialRecord({ active, config: active.config });
+        }
       }
 
       // Preparing state is updated after the health check.
@@ -847,7 +856,7 @@ export class RunManager implements SessionRunAccess {
     runId: string;
     profile: BrowserProfile;
     executionKey: string | null;
-  }): Promise<Outcome<{ appUrl: string; fixture: FixtureDeclaration; lease: SlotLease }>> {
+  }): Promise<Outcome<{ appUrl: string; fixture: FixtureDeclaration; targetMode: TargetMode; allowWrites: boolean; lease: SlotLease }>> {
     const admission = this.admitWork({ runId });
     if (!admission.ok) {
       return admission;
@@ -859,7 +868,13 @@ export class RunManager implements SessionRunAccess {
     const workClass: SlotWorkClass = executionKey === null ? "general" : profile.id === "desktop-baseline" ? "baseline" : "adverse";
     try {
       const lease = await active.scheduler.acquire({ workClass, signal: active.limits.signal, waitTimeoutMs: active.config.limits.startupTimeoutMs });
-      return success({ appUrl: active.config.appUrl, fixture: active.config.fixture, lease });
+      return success({
+        appUrl: active.config.appUrl,
+        fixture: active.config.fixture,
+        targetMode: active.config.targetMode,
+        allowWrites: active.config.allowWrites,
+        lease,
+      });
     } catch (error) {
       if (error instanceof SchedulerError) {
         const stopped = error.code === "cancelled" || error.code === "closed";

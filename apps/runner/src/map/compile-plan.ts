@@ -142,10 +142,14 @@ function compileExecution({ test, profileId, flow, routeIds, agent, config, prof
   }
   let fixture: FixtureRequirement = { required: false };
   if (profile.apiRules.length > 0) {
-    if (!config.fixture.declared) {
+    if (config.targetMode === "public") {
+      // The rules fake responses inside our own browser context, so a live site needs no disposable fixture.
+      fixture = { required: false };
+    } else if (!config.fixture.declared) {
       return failed({ code: "profile-not-compilable", message: `${where}: the ${profileId} profile injects API faults, which need a declared disposable fixture; this run declares none` });
+    } else {
+      fixture = { required: true, fixtureId: config.fixture.fixtureId, stateSeed: config.fixture.stateSeed };
     }
-    fixture = { required: true, fixtureId: config.fixture.fixtureId, stateSeed: config.fixture.stateSeed };
   }
   const adverse = profile.network.mode !== "normal" || profile.apiRules.length > 0;
   const texts = expectedTextsOf({ steps: test.steps });

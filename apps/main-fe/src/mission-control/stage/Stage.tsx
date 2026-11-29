@@ -4,6 +4,7 @@ import type { RunState } from "../stream/runState";
 import { RetiredStrip } from "./RetiredStrip";
 import { RunSummary } from "./RunSummary";
 import { StartupWidget } from "./StartupWidget";
+import { StartRunForm } from "./StartRunForm";
 import { computeGridShape } from "./stageLayout";
 import type { StageLayout } from "./stageLayout";
 import { StageTile } from "./StageTile";
@@ -49,7 +50,13 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
                 Run stopped without finishing
               </motion.p>
             ) : (
-              <StartupWidget label={state.meta.idleMessage} busy={state.meta.idleBusy !== false} />
+              <div className="absolute inset-0 flex flex-col gap-3">
+                <div className="relative min-h-0 flex-1">
+                  <StartupWidget label={state.meta.idleMessage} busy={state.meta.idleBusy !== false} />
+                </div>
+                {/* A form under a live-but-empty stage would invite a duplicate run, so only the idle states get it. */}
+                {state.meta.idleBusy === false ? <StartRunForm /> : null}
+              </div>
             )
           ) : (
             <div className="grid h-full grid-cols-(--columns) grid-rows-(--rows) gap-3" style={gridStyle}>

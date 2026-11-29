@@ -410,6 +410,90 @@ export const RunScopeSchema = z.discriminatedUnion("kind", [
 ]);
 export type RunScope = z.infer<typeof RunScopeSchema>;
 
+export const TargetModeSchema = z.enum(["local", "public"]);
+export type TargetMode = z.infer<typeof TargetModeSchema>;
+
+export const TargetUrlSchema = z.url({ protocol: /^https?$/ }).refine((value) => {
+  const url = new URL(value);
+  return !url.username && !url.password;
+}, { message: "target URL must use HTTP(S) without embedded credentials" });
+
+/** Match the runner's local targets without resolving DNS or contacting the host. */
+export function isLocalOrPrivateHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  if (host === "localhost" || host.endsWith(".localhost") || host === "::1" || host === "[::1]") return true;
+  if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return false;
+  const octets = host.split(".").map(Number);
+  if (octets.some((octet) => octet > 255)) return false;
+  const [first, second = 0] = octets;
+  return first === 10 || first === 127 || (first === 192 && second === 168) ||
+    (first === 172 && second >= 16 && second <= 31);
+}
+
+export function targetModeForUrl(url: string): TargetMode {
+  return isLocalOrPrivateHost(new URL(url).hostname) ? "local" : "public";
+}
+
+export interface LiveSiteTarget {
+  targetMode?: TargetMode;
+  appUrl?: string;
+  allowWrites?: boolean;
+}
+
+export function formatLiveSiteLabel(target: LiveSiteTarget): string | null {
+  if (target.targetMode !== "public") return null;
+  const url = TargetUrlSchema.safeParse(target.appUrl);
+  if (!url.success) return null;
+  return `Testing live site: ${new URL(url.data).host} (${target.allowWrites ? "writes enabled" : "read-only"})`;
+}
+
+/** Local dashboard only: the CLI's loopback stack can start runs. Hosted dashboards never mount this endpoint. */
+export const LocalRunCapabilitySchema = z.object({ canStartRuns: z.literal(true) });
+export type LocalRunCapability = z.infer<typeof LocalRunCapabilitySchema>;
+
+export const LocalStartRunRequestSchema = z.object({
+  url: TargetUrlSchema,
+  /** The user ticked "I own this site or have permission to test it". Required for public hosts. */
+  ownershipConfirmed: z.boolean(),
+});
+export type LocalStartRunRequest = z.infer<typeof LocalStartRunRequestSchema>;
+
+export const LocalStartRunAcceptedSchema = z.object({
+  status: z.literal("started"),
+  targetMode: TargetModeSchema.default("local"),
+});
+export type LocalStartRunAccepted = z.infer<typeof LocalStartRunAcceptedSchema>;
+
+export const LocalRunErrorSchema = z.object({ error: z.string().min(1) });
+export type LocalRunError = z.infer<typeof LocalRunErrorSchema>;
+
+export const BOT_PROTECTION_MESSAGE = "This site blocks automated browsers; test a preview/staging URL instead";
+
+/** First load of a target: status and document title, both untrusted page data. */
+export interface BotProtectionLoad {
+  status: number;
+  title: string;
+}
+
+const BOT_PROTECTION_TITLE_PATTERN =
+  /^(?:just a moment(?:[.!… ]*)|checking your browser(?:[.!… ]*)|verify you are human|attention required! \| cloudflare)$/i;
+
+/** Pure check: a bot wall is never evidence about the app under test. */
+export function isBotProtection({ status, title }: BotProtectionLoad): boolean {
+  if (status === 403 || status === 429) return true;
+  return BOT_PROTECTION_TITLE_PATTERN.test(title.trim());
+}
+
+export interface TargetHostCheck {
+  hostname: string;
+  targetMode?: TargetMode | undefined;
+}
+
+/** Public targets may point anywhere; every other mode stays on the local/private network. */
+export function allowsTargetHost({ hostname, targetMode }: TargetHostCheck): boolean {
+  return targetMode === "public" || isLocalOrPrivateHost(hostname);
+}
+
 export const RunModeSchema = z.enum(["fix", "report-only"]);
 export type RunMode = z.infer<typeof RunModeSchema>;
 
@@ -441,8 +525,8 @@ export type FixtureDeclaration = z.infer<typeof FixtureDeclarationSchema>;
 export const SourceFingerprintSchema = z
   .object({
     hash: HashSchema,
-    includesTracked: z.literal(true),
-    includesUntracked: z.literal(true),
+    includesTracked: z.boolean(),
+    includesUntracked: z.boolean(),
     /** Recorded, not inferred later. Must contain at least `.git` and `.sentra`. */
     exclusions: z.array(z.string().min(1)),
   })
@@ -457,6 +541,7 @@ export type SourceFingerprint = z.infer<typeof SourceFingerprintSchema>;
  * PORT-env support was proven by a startup check (Vite ignores PORT).
  */
 export const PortBindingSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("external") }),
   z.object({ kind: z.literal("placeholder") }),
   z.object({ kind: z.literal("env"), variable: z.literal("PORT"), startupCheckPassed: z.literal(true) }),
 ]);
@@ -495,7 +580,9 @@ export const RunConfigSchema = z
     name: IdSchema,
     appUrl: z.url(),
     repoPath: z.string().min(1),
-    startCommand: z.string().min(1),
+    targetMode: TargetModeSchema.default("local"),
+    allowWrites: z.boolean().default(false),
+    startCommand: z.string(),
     portBinding: PortBindingSchema,
     engines: z.array(EngineSchema).min(1),
     /** Resolved profile revisions frozen for the run. */
@@ -529,6 +616,14 @@ export const RunConfigSchema = z
     }
     if (new Set(config.profiles.map((profile) => profile.id)).size !== config.profiles.length) {
       ctx.addIssue({ code: "custom", message: "duplicate profile id", path: ["profiles"] });
+    }
+    if (config.targetMode === "public" && (config.mode !== "report-only" || config.portBinding.kind !== "external" ||
+        config.startCommand !== "" || config.requestedBrowserSlots > 2)) {
+      ctx.addIssue({ code: "custom", message: "public targets require report-only mode, external binding and at most two slots" });
+    }
+    if (config.targetMode === "local" && (!config.startCommand || config.portBinding.kind === "external" ||
+        !config.sourceFingerprint.includesTracked || !config.sourceFingerprint.includesUntracked)) {
+      ctx.addIssue({ code: "custom", message: "local targets require a start command, port binding and source fingerprint" });
     }
     if (config.portBinding.kind === "placeholder" && !config.startCommand.includes("{port}")) {
       ctx.addIssue({
@@ -832,6 +927,7 @@ export const StepLogEntrySchema = z
     escalation: StepEscalationSchema.optional(),
     /** Vision healing decision; absent when the step needed none. Optional so old logs parse. */
     healing: StepHealingSchema.optional(),
+    blockedReason: z.string().min(1).optional(),
     inRepro: z.boolean(),
     errorText: IdSchema.nullable(),
   })
@@ -1179,6 +1275,7 @@ export const CapacityResultSchema = z
     hardCeiling: z.literal(50),
     tiers: z.array(CapacityTierSchema),
     validatedSlots: PositiveIntSchema,
+    slotPolicy: z.literal("public").optional(),
     effectiveSlots: PositiveIntSchema,
     machine: MachineSchema,
     profileMix: z.array(ProfileRefSchema).min(1),
@@ -1237,10 +1334,11 @@ export const CapacityResultSchema = z
         path: ["validatedSlots"],
       });
     }
-    if (capacity.effectiveSlots > Math.min(capacity.requestedCeiling, capacity.validatedSlots, capacity.hardCeiling)) {
+    const slotCeiling = capacity.slotPolicy === "public" ? 2 : capacity.validatedSlots;
+    if (capacity.effectiveSlots > Math.min(capacity.requestedCeiling, slotCeiling, capacity.hardCeiling)) {
       ctx.addIssue({
         code: "custom",
-        message: "effective slots exceed min(requested, validated, 50)",
+        message: "effective slots exceed the requested or permitted ceiling",
         path: ["effectiveSlots"],
       });
     }
@@ -2201,7 +2299,9 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     name: IdSchema,
     appUrl: z.url(),
     repoPath: z.string().min(1),
-    startCommand: z.string().min(1),
+    targetMode: TargetModeSchema.optional(),
+    allowWrites: z.boolean().optional(),
+    startCommand: z.string(),
     scope: RunScopeSchema,
     mode: RunModeSchema,
     agents: z.array(AgentSchema).min(1),
@@ -2219,7 +2319,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     /** Why there is no vision URL; null or absent when vision is available. */
     visionUnavailableReason: VisionUnavailableReasonSchema.nullable().optional(),
     })
-    .refine((request) => request.startCommand.includes("{port}") || request.declaresPortEnv === true, {
+    .refine((request) => request.targetMode === "public" ? request.mode === "report-only" :
+      request.startCommand.length > 0 && (request.startCommand.includes("{port}") || request.declaresPortEnv === true), {
       message: "start command needs a {port} placeholder unless PORT-env support is declared",
       path: ["startCommand"],
     }),
