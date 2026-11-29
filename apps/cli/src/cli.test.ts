@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { LocalRunArgs } from "./commands/local-run";
-import { USAGE, parseInvocation } from "./cli";
+import { USAGE, parseInvocation } from "./cli-args";
 
 /**
  * The parser is pure, so it is tested without a run: which flags a local run accepts, how `model`

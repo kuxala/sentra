@@ -3,7 +3,7 @@
     "runId": "2026-11-28-zero",
     "name": "zero",
     "appUrl": "http://localhost:5173",
-    "repoPath": "/Users/dev/militaryspend",
+    "repoPath": "/Users/dev/example-shop",
     "startCommand": "npm run dev -- --port {port}",
     "portBinding": {
       "kind": "placeholder"

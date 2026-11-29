@@ -24,7 +24,7 @@ Input (read-only): `docs/features/sentra-run-prd.md`, `docs/features/sentra-find
 | P8: [A](teams/team-a/p8.md), [B](teams/team-b/p8.md) | Baseline eligibility, worktree instances and verify | `apps/runner` | P5, P6, P7 | 6 |
 | [P9](teams/team-c/p9.md) | Counting: chat tables, metrics, report build | `apps/runner` | P8: [A](teams/team-a/p8.md), [B](teams/team-b/p8.md) | 7 |
 | [P10](teams/team-c/p10.md) | `/sentra` skill and agent prompts | `.ai/skills/sentra` | P9; P4–P9 commands frozen | 8 |
-| [P11](teams/team-c/p11.md) | Controlled integration and MilitarySpend fallback | integration | [P10](teams/team-c/p10.md) | 9 |
+| [P11](teams/team-c/p11.md) | Controlled integration and the target app fallback | integration | [P10](teams/team-c/p10.md) | 9 |
 | [P12](teams/team-c/p12.md) | Docs: implemented facts and commands | docs | [P11](teams/team-c/p11.md) | 10 |
 | P13: [A](teams/team-a/p13.md), [C](teams/team-c/p13.md) | Additional local WebKit/Firefox engines | `apps/runner` | P11 Chromium loop green; capability/capacity proof per engine | 10 (optional) |
 
@@ -76,7 +76,7 @@ Allocated by C: `docs/sentra-run/teams/team-b/p1-samples.md` (B), `docs/sentra-r
 - **Model selection — always explicit** (project `CLAUDE.md` wins): `haiku` read-only exploration only; `sonnet` code generation (default); `opus` cross-layer reasoning, P0 spike analysis, P8 verify logic, P10 prompts, P11 debugging, reviews, test writing.
 - **Read the pattern before editing** any governed file.
 - **Escalation:** a rejected `sonnet` slice is re-run on `opus` with the feedback quoted verbatim.
-- **Never** commit, push, or run destructive git; never touch MilitarySpend's working tree except through worktrees and `.sentra/`.
+- **Never** commit, push, or run destructive git; never touch the target app's working tree except through worktrees and `.sentra/`.
 - C verifies the integrated tree with `npm run typecheck` and states exactly what ran. Unit tests are written per phase but run only when the user asks.
 
 ## Decisions (locked — do not re-derive)
@@ -90,7 +90,7 @@ Allocated by C: `docs/sentra-run/teams/team-b/p1-samples.md` (B), `docs/sentra-r
 - All chat tables, `metrics.json`, and `report.config.json` are produced by runner counting commands from files on disk — never written by a model.
 - Visual check is pure DOM geometry in the browser (overflow, clipped text, overlap) — no model.
 - Cost per step is recorded only when the caller passes it; never estimated.
-- No dashboard or API changes. MilitarySpend demo uses real bugs only. A separate controlled fixture proves the full fix loop and regression rejection; its results never enter real-demo counts.
+- No dashboard or API changes. The target app demo uses real bugs only. A separate controlled fixture proves the full fix loop and regression rejection; its results never enter real-demo counts.
 - P13 replaces the Windows-runner stretch with local WebKit/Firefox support after core proof. Unsupported combinations are Blocked/untested, never substituted with Chromium.
 - `/sentra` is installed as a personal skill (copied to `~/.claude/skills/sentra`) and locates the runner through `SENTRA_HOME` (default `~/dev/personal/sentra`).
 

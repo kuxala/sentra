@@ -1,6 +1,6 @@
 {
   "bugId": "SN-1",
-  "worktreePath": "/Users/dev/militaryspend/.sentra/worktrees/2026-11-28-full/fix-SN-1",
+  "worktreePath": "/Users/dev/example-shop/.sentra/worktrees/2026-11-28-full/fix-SN-1",
   "patchFingerprint": "d2f6a0c85b19e743",
   "changedFiles": [
     "src/routes/Cart.tsx"

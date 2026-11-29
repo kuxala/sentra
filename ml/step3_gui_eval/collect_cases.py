@@ -1,5 +1,5 @@
 """
-STEP 3a — Capture MilitarySpend screens and turn them into GUI-grounding cases.
+STEP 3a — Capture the target app screens and turn them into GUI-grounding cases.
 
 Two splits from DISJOINT routes (the model must never be tested on a screen it trained on):
   eval   18 routes, balanced case caps, ~100 hard cases  -> data/gui_eval/
@@ -40,27 +40,27 @@ INSTRUCTION_WRITER_MODEL = "sonnet"
 VIEWPORTS = {"desktop": (1440, 900), "mobile": (390, 844)}
 
 EVAL_ROUTES = [
-    "/", "/visualization", "/map", "/military-spending-by-country",
-    "/military-spending-per-capita", "/country-profiles", "/top-defense-contractors",
-    "/defense-spending-by-state", "/world-military-clock",
+    "/", "/visualization", "/map", "/example-routes-by-country",
+    "/example-routes-per-capita", "/country-profiles", "/top-defense-contractors",
+    "/defense-spending-by-state", "/world-example-clock",
     "/research", "/reports", "/scenarios", "/methodology", "/faq", "/glossary", "/data",
 ]
 TRAIN_ROUTES = [
     "/about", "/conflict-costs", "/contact", "/contractors", "/defense-contracts", "/defense-dollar-flow",
     "/disclaimer", "/embed", "/for-journalists", "/how-it-works", "/iran-ceasefire-status",
     "/iran-war-casualties", "/iran-war-timeline",     "/operation-epic-fury", "/procurement", "/site-status", "/sitrep",
-    "/sponsors", "/strait-of-hormuz", "/us-iran-war", "/us-iran-war-news", "/us-military-spending-2026",
-    "/us-military-spending-per-state", "/war-prediction", "/widget/us-military-spending",
-    "/widget/world-military-spending", "/country-profiles/japan", "/country-profiles/germany",
+    "/sponsors", "/strait-of-hormuz", "/us-iran-war", "/us-iran-war-news", "/us-example-routes-2026",
+    "/us-example-routes-per-state", "/war-prediction", "/widget/us-example-routes",
+    "/widget/world-example-routes", "/country-profiles/japan", "/country-profiles/germany",
     "/country-profiles/brazil", "/country-profiles/india", "/country-profiles/poland",
     "/country-profiles/south-korea", "/research/germany-defense-spending-2026",
-    "/research/military-vs-healthcare-spending", "/research/nato-2-percent-military-spending",
-    "/research/fastest-growing-military-budgets-2025", "/data/iran-war-casualties",
-    "/data/military-spending-by-country-2026", "/data/us-states-defense",
+    "/research/example-vs-other-routes", "/research/nato-2-percent-example-routes",
+    "/research/fastest-growing-example-budgets-2025", "/data/iran-war-casualties",
+    "/data/example-routes-by-country-2026", "/data/us-states-defense",
 ]
 
-# Excluded: WebGL globes / animated canvas (/global-conflict-map, /global-arms-trade, /military-aircraft-radar,
-# /military-satellite-tracker, /iran-war-lives). Headless Chrome renders them on the CPU at ~600% load.
+# Excluded: WebGL globes / animated canvas (/global-conflict-map, /global-arms-trade, /example-radar,
+# /example-tracker, /iran-war-lives). Headless Chrome renders them on the CPU at ~600% load.
 
 
 @dataclass

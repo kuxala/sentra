@@ -542,6 +542,8 @@ export async function runCiTests({
     const replay = await buildReplay({ runFolder: run.runFolder, outputDir: replayDir });
     if (replay.kind === "video") {
       await pruneReplayIntermediates({ outputDir: replayDir });
+    } else if (replay.kind === "slideshow") {
+      console.log(`Replay uses a slideshow: ${replay.reason ?? "ffmpeg is not installed"}`);
     }
     const reportFile = copyReport({ reportPath: run.reportPath, artifactsDir });
     const replayFile =
@@ -850,6 +852,9 @@ async function uploadRun({
   failedKeys,
 }: UploadRunParams): Promise<UploadRunResult> {
   const collection = collectUploadFiles({ runFolder, artifactsDir, limits, failedKeys });
+  if (collection.oversizedCount > 0 || collection.skippedCount > 0) {
+    console.log(`Upload omitted ${collection.oversizedCount} oversized file(s) and ${collection.skippedCount} file(s) due to ${collection.skipReason ?? "no total limit"}; per-file limit ${limits.maxFileBytes} bytes`);
+  }
   if (collection.files.length === 0) {
     return { kind: "failed", message: "upload failed: no files to upload" };
   }

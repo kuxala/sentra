@@ -1,6 +1,6 @@
 # Step 6: click-race spike (one browser, local model)
 
-Step one of the click-race demo: one real Chromium on the live MilitarySpend app, clicking with a real mouse where a
+Step one of the click-race demo: one real Chromium on the live the target app app, clicking with a real mouse where a
 local vision model says. No race, no grid yet.
 
 | File | What |
@@ -24,7 +24,7 @@ Prompt: `build_venus_data.USER_PROMPT`. Parsing: `grade_pod_results.POINT` (`[-1
 ## Run
 
 ```
-cd ~/dev/personal/militaryspend && npm run dev          # port 5173, separate shell
+cd ~/dev/personal/example-shop && npm run dev          # port 5173, separate shell
 cd ~/dev/personal/sentra/ml
 ./.venv-vlm/bin/python step6_click_race/drive_one.py --cases 30      # writes runs/click_race_v1/
 # GPU later: CLICK_MODEL_URL=http://<host>:8000/v1 [CLICK_MODEL_NAME=<served id>] ./.venv-vlm/bin/python step6_click_race/drive_one.py
@@ -130,7 +130,7 @@ seed-sampled non-negative eval cases) on the same running app, and each side doe
 ### Run
 
 ```
-cd ~/dev/personal/militaryspend && npm run dev                      # port 5173, separate shell
+cd ~/dev/personal/example-shop && npm run dev                      # port 5173, separate shell
 cd ~/dev/personal/sentra/ml
 ./.venv-vlm/bin/python step6_click_race/race.py --cases 6 --local-browsers 2     # wait for "READY"
 curl -X POST http://localhost:5185/start                            # the race begins

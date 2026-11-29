@@ -1,6 +1,6 @@
 # P6 requests and handoff
 
-All P6 slices implemented in owned paths. No registry, contracts, browser/run infrastructure, manifests or MilitarySpend files changed. Only typechecking performed; no unit tests or live crawl run.
+All P6 slices implemented in owned paths. No registry, contracts, browser/run infrastructure, manifests or the target app files changed. Only typechecking performed; no unit tests or live crawl run.
 
 ## Team A: serial registry integration
 
@@ -32,7 +32,7 @@ These use the existing contract requests/responses. `map` requires an active adm
 ## Open integration / proof boundary
 
 1. Registration resolved: `commands/registry.ts` uses both handlers with the shared daemon dependencies above (read-only inspection).
-2. C/P11: live integration must verify XML sitemap DOM extraction, cancellation/cleanup, dynamic URL matching and coverage against the target/fixture. Typechecking does not establish browser behavior or MilitarySpend route coverage. Unit fixtures already written for Slice A remain unexecuted.
+2. C/P11: live integration must verify XML sitemap DOM extraction, cancellation/cleanup, dynamic URL matching and coverage against the target/fixture. Typechecking does not establish browser behavior or the target app route coverage. Unit fixtures already written for Slice A remain unexecuted.
 3. P4's log flag `navigationSucceeded` also appears on passive steps. P6 excludes those explicitly. A click/press that reloads the same URL cannot be distinguished from a non-navigation by the current log contract and is conservatively omitted; explicit open/back/reload are recognized. No new contract field was invented.
 
 ## Continuation review
