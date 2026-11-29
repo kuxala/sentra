@@ -22,6 +22,8 @@ import {
 } from "@sentra/local-vision";
 import { StepLogEntrySchema } from "@sentra/contracts";
 import type { CliConfig, HandTestFile, VisionUnavailableReason } from "@sentra/contracts";
+import { createModelProgress } from "../commands/model";
+import type { CreateModelProgressParams, ModelProgress } from "../commands/model";
 
 /**
  * Decision 7: when a run needs the local vision model.
@@ -39,8 +41,6 @@ import type { CliConfig, HandTestFile, VisionUnavailableReason } from "@sentra/c
 
 const STEPS_FILE = "steps.jsonl";
 const MODEL_INSTALL_COMMAND = "npx sentra-qa model install";
-const NON_TTY_STEP_PERCENT = 10;
-const PERCENT_FULL = 100;
 const BYTES_PER_KILOBYTE = 1024;
 const BYTES_PER_MEGABYTE = 1024 * 1024;
 const BYTES_PER_GIGABYTE = 1024 * 1024 * 1024;
@@ -73,6 +73,8 @@ export interface VisionDeps {
   stdout?: (text: string) => void;
   /** True only when stdout is a terminal. */
   isTerminal?: boolean;
+  /** The shared install progress from `commands/model.ts`; injected so a test sees the forwarded bytes. */
+  progress?: (params: CreateModelProgressParams) => ModelProgress;
 }
 
 export interface EnsureVisionParams {
@@ -109,6 +111,7 @@ interface ResolvedVisionDeps {
   log: (line: string) => void;
   stdout: (text: string) => void;
   isTerminal: boolean;
+  progress: (params: CreateModelProgressParams) => ModelProgress;
 }
 
 interface UnavailableParams {
@@ -140,18 +143,6 @@ interface InstallParams {
 type InstallResult =
   | { kind: "installed"; paths: InstalledPaths }
   | { kind: "failed"; reason: VisionUnavailableReason; message: string };
-
-interface ProgressParams {
-  totalBytes: number;
-  isTerminal: boolean;
-  stdout: (text: string) => void;
-}
-
-export interface VisionProgress {
-  report: (receivedBytes: number) => void;
-  finish: () => void;
-  stop: () => void;
-}
 
 interface FormatBytesParams {
   bytes: number;
@@ -186,10 +177,19 @@ export interface HealingGap {
   target: string;
 }
 
-interface ReadHealingGapsParams {
+interface ReadHealingParams {
   /** Absolute run folder returned by `runHandTests`. */
   runFolder: string;
   /** One parsed `steps.jsonl` line per entry; injected so the reader is testable without a file. */
+  readSteps?: (path: string) => readonly unknown[];
+}
+
+/** The healing outcomes the CLI reads: `unavailable` becomes the install hint, `healed` the PR comment. */
+type HealingOutcome = "healed" | "unavailable";
+
+interface ReadHealingEntriesParams {
+  runFolder: string;
+  outcome: HealingOutcome;
   readSteps?: (path: string) => readonly unknown[];
 }
 
@@ -294,6 +294,7 @@ function resolveDeps({ deps }: { deps: VisionDeps }): ResolvedVisionDeps {
     log: deps.log ?? ((line) => console.log(line)),
     stdout: deps.stdout ?? ((text) => process.stdout.write(text)),
     isTerminal: deps.isTerminal ?? process.stdout.isTTY === true,
+    progress: deps.progress ?? createModelProgress,
   };
 }
 
@@ -336,74 +337,13 @@ function formatBytes({ bytes }: FormatBytesParams): string {
   return `${bytes} B`;
 }
 
-function percentOf({ received, total }: { received: number; total: number }): number {
-  if (total <= 0) {
-    return PERCENT_FULL;
-  }
-  const percent = Math.floor((received / total) * PERCENT_FULL);
-  return percent < 0 ? 0 : percent > PERCENT_FULL ? PERCENT_FULL : percent;
-}
-
 /**
- * Terminal: one line redrawn in place. Anything else: a percentage line at most every 10%, so a
- * CI log stays readable.
+ * Every artifact this machine needs, one download at a time; the first failure keeps its bytes.
+ * Progress is the shared `model install` bar, so both paths print the same line and 10% steps.
  */
-function createProgress({ totalBytes, isTerminal, stdout }: ProgressParams): VisionProgress {
-  let lastPercent = -1;
-  let lastStep = 0;
-  let done = false;
-
-  const line = (received: number): string =>
-    `Vision model: ${percentOf({ received, total: totalBytes })}% (${formatBytes({ bytes: received })} of ${formatBytes({ bytes: totalBytes })})`;
-
-  const report = (receivedBytes: number): void => {
-    if (done) {
-      return;
-    }
-    const percent = percentOf({ received: receivedBytes, total: totalBytes });
-    if (isTerminal) {
-      if (percent === lastPercent) {
-        return;
-      }
-      lastPercent = percent;
-      stdout(`\r${line(receivedBytes)}`);
-      return;
-    }
-    const step = Math.floor(percent / NON_TTY_STEP_PERCENT) * NON_TTY_STEP_PERCENT;
-    if (step <= lastStep) {
-      return;
-    }
-    lastStep = step;
-    stdout(`Vision model: ${step}%\n`);
-  };
-
-  const finish = (): void => {
-    if (done) {
-      return;
-    }
-    done = true;
-    if (isTerminal) {
-      stdout(`\r${line(totalBytes)}\n`);
-    }
-  };
-
-  const stop = (): void => {
-    if (done) {
-      return;
-    }
-    done = true;
-    if (isTerminal) {
-      stdout("\n");
-    }
-  };
-
-  return { report, finish, stop };
-}
-
-/** Every artifact this machine needs, one download at a time; the first failure keeps its bytes. */
 async function install({ artifacts, rootDir, totalBytes, deps }: InstallParams): Promise<InstallResult> {
   deps.log(`Downloading the vision model (${formatBytes({ bytes: totalBytes })}) into ${rootDir}`);
-  const progress = createProgress({ totalBytes, isTerminal: deps.isTerminal, stdout: deps.stdout });
+  const progress = deps.progress({ totalBytes, isTerminal: deps.isTerminal, stdout: deps.stdout });
   const entries: InstalledPath[] = [];
   let completedBytes = 0;
 
@@ -412,7 +352,7 @@ async function install({ artifacts, rootDir, totalBytes, deps }: InstallParams):
     const result = await deps.download({
       artifact,
       rootDir,
-      onProgress: (event) => progress.report(offset + event.receivedBytes),
+      onProgress: (event) => progress.update(offset + event.receivedBytes),
       log: deps.log,
     });
     if (result.kind === "failed") {
@@ -424,7 +364,7 @@ async function install({ artifacts, rootDir, totalBytes, deps }: InstallParams):
       };
     }
     completedBytes += artifact.sizeBytes;
-    progress.report(completedBytes);
+    progress.update(completedBytes);
     if (result.quarantineNotice !== null) {
       deps.log(result.quarantineNotice);
     }
@@ -483,31 +423,41 @@ function readStepLogLines(path: string): readonly unknown[] {
 }
 
 /**
- * Steps whose healing outcome is `unavailable`, one entry per execution key and target. Best effort:
- * a missing or unreadable log means no hint, never a failed run.
+ * Every step with the given healing outcome, one entry per execution key and target. Best effort:
+ * a missing or unreadable log means an empty list, never a failed run.
  */
-export function readHealingGaps({ runFolder, readSteps = readStepLogLines }: ReadHealingGapsParams): HealingGap[] {
+function readHealingEntries({ runFolder, outcome, readSteps = readStepLogLines }: ReadHealingEntriesParams): HealingGap[] {
   let entries: readonly unknown[];
   try {
     entries = readSteps(join(runFolder, STEPS_FILE));
   } catch {
     return [];
   }
-  const gaps = new Map<string, HealingGap>();
+  const found = new Map<string, HealingGap>();
   for (const entry of entries) {
     const parsed = StepLogEntrySchema.safeParse(entry);
     if (!parsed.success) {
       continue;
     }
     const healing = parsed.data.healing;
-    if (healing === undefined || healing.outcome !== "unavailable") {
+    if (healing === undefined || healing.outcome !== outcome) {
       continue;
     }
     const scenarioKey = parsed.data.scenarioKey ?? parsed.data.executionKey;
     if (scenarioKey === null) {
       continue;
     }
-    gaps.set(`${scenarioKey}\u0000${healing.originalTarget}`, { scenarioKey, target: healing.originalTarget });
+    found.set(`${scenarioKey}\u0000${healing.originalTarget}`, { scenarioKey, target: healing.originalTarget });
   }
-  return [...gaps.values()];
+  return [...found.values()];
+}
+
+/** Steps whose target the model could not locate because no model was available: the install hint. */
+export function readHealingGaps({ runFolder, readSteps }: ReadHealingParams): HealingGap[] {
+  return readHealingEntries({ runFolder, outcome: "unavailable", readSteps });
+}
+
+/** Steps the model healed: the checks that passed only after self-healing, for the PR comment. */
+export function readHealedSteps({ runFolder, readSteps }: ReadHealingParams): HealingGap[] {
+  return readHealingEntries({ runFolder, outcome: "healed", readSteps });
 }

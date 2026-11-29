@@ -18,6 +18,7 @@ import type {
   LocalRunId,
   OverQuotaError,
   PrCommentModel,
+  PrHealedCheck,
   PrProblem,
   RunGrant,
   ScenarioPlan,
@@ -44,7 +45,7 @@ import { buildReplay, pruneReplayIntermediates } from "../replay/build-replay";
 import { startLocalStack } from "../serve/local-stack";
 import type { LocalStack } from "../serve/local-stack";
 import { PACKAGE_VERSION } from "../version";
-import { ensureVision } from "../vision/ensure-vision";
+import { ensureVision, readHealedSteps } from "../vision/ensure-vision";
 import { buildBasicHomeTest, findRepoRoot, loadRepoTests, readCliConfig } from "./local-run";
 
 /**
@@ -203,6 +204,8 @@ interface TestedModelParams {
   resolvedSinceLastRun: readonly string[];
   aiNote: string | null;
   urls: ArtifactUrls;
+  /** The finished run's folder: healed steps are read from its `steps.jsonl`. */
+  runFolder: string;
 }
 
 interface UploadRunParams {
@@ -556,6 +559,7 @@ export async function runCiTests({
       resolvedSinceLastRun,
       aiNote,
       urls: { dashboardUrl: grant.dashboardUrl, replayUrl: null, reportUrl: null },
+      runFolder: run.runFolder,
     });
     writeFileSync(join(artifactsDir, PR_COMMENT_ARTIFACT), `${JSON.stringify(stagedModel, null, 2)}\n`, "utf8");
 
@@ -611,6 +615,7 @@ export async function runCiTests({
         replayUrl: completed.data.replayUrl,
         reportUrl: completed.data.reportUrl,
       },
+      runFolder: run.runFolder,
     });
     return { kind: "tested", model, problemCount: model.problemCount };
   } catch (error) {
@@ -873,7 +878,21 @@ async function uploadRun({
   return { kind: "ok", collection };
 }
 
-function testedCommentModel({ context, grant, analysis, problems, resolvedSinceLastRun, aiNote, urls }: TestedModelParams): TestedCommentModel {
+/**
+ * The tested comment. Healed steps are read from the run folder and listed only when there are any,
+ * so a run without healing renders exactly as before.
+ */
+export function testedCommentModel({
+  context,
+  grant,
+  analysis,
+  problems,
+  resolvedSinceLastRun,
+  aiNote,
+  urls,
+  runFolder,
+}: TestedModelParams): TestedCommentModel {
+  const healed = healedChecks({ runFolder });
   return {
     status: "tested",
     commitSha: context.headSha,
@@ -886,11 +905,17 @@ function testedCommentModel({ context, grant, analysis, problems, resolvedSinceL
     droppedProfiles: grant.droppedProfiles,
     problems: [...problems],
     resolvedSinceLastRun: [...resolvedSinceLastRun],
+    ...(healed.length === 0 ? {} : { healed }),
     aiNote,
     dashboardUrl: urls.dashboardUrl,
     replayUrl: urls.replayUrl,
     reportUrl: urls.reportUrl,
   };
+}
+
+/** The run's healed steps as comment entries; the renderer applies its own cap. */
+function healedChecks({ runFolder }: { runFolder: string }): PrHealedCheck[] {
+  return readHealedSteps({ runFolder }).map((step) => ({ scenarioKey: step.scenarioKey, target: step.target }));
 }
 
 function overQuotaCommentModel({ context, error }: { context: CiContext; error: OverQuotaError }): OverQuotaCommentModel {
