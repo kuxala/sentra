@@ -471,7 +471,7 @@ async function runDownload({ artifact, rootDir, onProgress, log = () => {}, deps
   });
 
   try {
-    await pipeline(Readable.fromWeb(body), counter, createWriteStream(partialPath, { flags: from > 0 ? "a" : "w" }));
+    await pipeline(Readable.fromWeb(body as unknown as import("node:stream/web").ReadableStream<Uint8Array>), counter, createWriteStream(partialPath, { flags: from > 0 ? "a" : "w" }));
   } catch (error) {
     return fail({
       code: "network",
