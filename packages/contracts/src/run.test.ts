@@ -23,6 +23,8 @@ import {
   FindingRowSchema,
   HandStepSchema,
   NetworkSettingsSchema,
+  NO_GIT_COMMIT,
+  NO_GIT_STATUS,
   ReproObservationSchema,
   ReproResultSchema,
   RouteMapSchema,
@@ -366,6 +368,26 @@ describe("run contracts: lifecycle", () => {
     const config = clone(partialRun.config);
     config.sourceFingerprint.exclusions = ["node_modules"];
     assert.equal(RunConfigSchema.safeParse(config).success, false);
+  });
+
+  it("parses a public config that records no git repository", () => {
+    const config: RunConfig = {
+      ...clone(partialRun.config),
+      targetMode: "public",
+      appUrl: "https://example.com",
+      repoPath: "/tmp/not-a-repo",
+      startCommand: "",
+      portBinding: { kind: "external" },
+      mode: "report-only",
+      requestedBrowserSlots: 2,
+      commitSha: NO_GIT_COMMIT,
+      gitStatus: NO_GIT_STATUS,
+      sourceFingerprint: { hash: NO_GIT_COMMIT, includesTracked: false, includesUntracked: false, exclusions: [".git", ".sentra"] },
+    };
+    assert.ok(RunConfigSchema.safeParse(config).success);
+    assert.ok(RunRecordSchema.safeParse({ ...partialRun, config }).success);
+    // The sentinel is a public-run record only: a local run still needs a real fingerprint.
+    assert.equal(RunConfigSchema.safeParse({ ...config, targetMode: "local", startCommand: "npm run dev -- --port {port}" }).success, false);
   });
 });
 

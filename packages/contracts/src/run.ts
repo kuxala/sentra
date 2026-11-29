@@ -573,6 +573,13 @@ export type VisionUrl = z.infer<typeof VisionUrlSchema>;
 export const VisionUnavailableReasonSchema = z.enum(["off", "not-installed", "unsupported-platform", "server-failed"]);
 export type VisionUnavailableReason = z.infer<typeof VisionUnavailableReasonSchema>;
 
+/**
+ * A public run starts from a folder that need not be a git repository. `commitSha`, `gitStatus` and the
+ * fingerprint hash record that no repository was read instead of inventing a commit.
+ */
+export const NO_GIT_COMMIT = "no-git-repo";
+export const NO_GIT_STATUS = "not a repo";
+
 /** Immutable configuration inside `run.json`. Field names for the run input match `RunInput`. */
 export const RunConfigSchema = z
   .object({
