@@ -21,9 +21,9 @@ import {
   startLocalVisionServer,
 } from "@sentra/local-vision";
 import { StepLogEntrySchema } from "@sentra/contracts";
-import type { CliConfig, HandTestFile, VisionUnavailableReason } from "@sentra/contracts";
-import { createModelProgress } from "../commands/model";
-import type { CreateModelProgressParams, ModelProgress } from "../commands/model";
+import type { HandTestFile, VisionUnavailableReason } from "@sentra/contracts";
+import { createModelProgress } from "./model-install";
+import type { CreateModelProgressParams, ModelProgress } from "./model-install";
 
 /**
  * Decision 7: when a run needs the local vision model.
@@ -47,7 +47,10 @@ const BYTES_PER_GIGABYTE = 1024 * 1024 * 1024;
 const OFF_MESSAGE = "off (--no-ai or ai.localModel)";
 const NOT_INSTALLED_MESSAGE = "not installed; plain-English click steps cannot run";
 
-/** A started server, narrowed to what the CLI needs: its address and how to stop it. */
+/** `ai.localModel`: the only config the vision setup needs. */
+export type LocalModelSetting = "auto" | "off";
+
+/** A started server, narrowed to what the runner needs: its address and how to stop it. */
 export interface VisionServerHandle {
   url: string;
   stop: () => Promise<void>;
@@ -73,7 +76,7 @@ export interface VisionDeps {
   stdout?: (text: string) => void;
   /** True only when stdout is a terminal. */
   isTerminal?: boolean;
-  /** The shared install progress from `commands/model.ts`; injected so a test sees the forwarded bytes. */
+  /** The shared install progress from `model-install.ts`; injected so a test sees the forwarded bytes. */
   progress?: (params: CreateModelProgressParams) => ModelProgress;
 }
 
@@ -81,7 +84,7 @@ export interface EnsureVisionParams {
   /** The tests the runner is about to execute, AI-authored ones included. */
   tests: readonly HandTestFile[];
   /** `config.ai.localModel`. */
-  localModel: CliConfig["ai"]["localModel"];
+  localModel: LocalModelSetting;
   /** `--no-ai`: wins over the config and equals `localModel: "off"`. */
   noAi?: boolean;
   deps?: VisionDeps;

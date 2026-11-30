@@ -7,8 +7,7 @@
     "sentra-runner": "src/cli.ts"
   },
   "exports": {
-    "./public": "./src/public.ts",
-    "./test-command": "./src/composite/test-command.ts"
+    "./public": "./src/public.ts"
   },
   "scripts": {
     "daemon": "tsx src/server.ts",
