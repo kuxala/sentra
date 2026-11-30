@@ -109,12 +109,12 @@ jobs:
       - name: Run demo tests (npm test)
         shell: bash
         run: npm test 2>&1 | tee ci-logs/test.log
-      - name: Assert 25 executions, FN-CPN-DB the only FAIL
+      - name: Assert 26 executions, FN-CPN-DB the only FAIL
         shell: node {0}
         run: |
           const fs = require('node:fs');
           const path = require('node:path');
-          const EXPECTED_TOTALS = 'Scenario executions: 25 planned, 25 run, 24 passed, 1 failed';
+          const EXPECTED_TOTALS = 'Scenario executions: 26 planned, 26 run, 25 passed, 1 failed';
           const EXPECTED_FAIL = 'FN-CPN-DB';
           const runsDir = path.join('.demo', 'app', '.sentra', 'runs');
           const output = fs.readFileSync('ci-logs/test.log', 'utf8');

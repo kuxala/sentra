@@ -73,7 +73,7 @@ Both apply with `git apply` to a fresh `git init` copy of this folder (tested).
 
 ## `demo-tests-proposal/`
 
-14 hand-written tests in the `demo/tests/*.json` format (25 executions). Exactly one fails on the unpatched app: `FN-CPN` (coupon, expects `$74.25`). `FN-GIFT` guards the regression patch.
+15 hand-written tests in the `demo/tests/*.json` format (26 executions; `FN-CTR` fails only with `--seed two-bugs`). Exactly one fails on the unpatched app: `FN-CPN` (coupon, expects `$74.25`). `FN-GIFT` guards the regression patch.
 
 | Test | Profiles | What |
 |---|---|---|

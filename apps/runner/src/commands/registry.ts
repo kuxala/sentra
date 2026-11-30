@@ -151,7 +151,7 @@ export function createCommandRegistry({ sessions, runs, daemon, executor }: Regi
   registry.register("repro run", createReproRunHandler({ sessions, runs, executor }));
   registry.register("repro check", createReproCheckHandler({ sessions, runs, executor }));
   registry.register("worktree create", createWorktreeCreateHandler(runs));
-  // One gate and one coordinator per daemon: per-run baseline lock, per-bug verify locks, concurrency limited to floor(slots/2) (at most 2).
+  // One VerificationGate and coordinator hold state per run and per bug: a per-run baseline lock, a verify lock per bug, and concurrent verifies limited to floor(effective slots / 2), at most 2 (verifyConcurrencyLimit). `verify replay` and `verify --replayMode runner` replay runner-side.
   const verificationDeps = { runs, sessions, executor, gate: new VerificationGate() };
   registry.register("baseline check", createBaselineCheckHandler(verificationDeps));
   const verificationCoordinator = new VerificationCoordinator(verificationDeps);

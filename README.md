@@ -18,7 +18,25 @@ npm install            # also installs the pinned Chromium
 npm start              # demo app on 5190, runner on 5182
 npm run demo:verify    # good patch -> Verified, regression patch -> Unverified
 ```
-In Claude Code, inside the repo under test with its app running, type `/sentra`. The skill lives in `.ai/skills/sentra` (copies in `.claude/skills/` and `~/.claude/skills/`). For the demo fixture use `.demo/app` at `http://127.0.0.1:5190`.
+
+## Measured (P8)
+TBD by coordinator
+
+## Run it
+Install the skill once with `npm run install:skill` (Claude Code and Codex; start a new session afterwards). The skill lives in `.ai/skills/sentra`. For the demo fixture use `.demo/app` at `http://127.0.0.1:5190`.
+
+**Claude Code:** inside the repo under test with its app running, type `/sentra`. The skill can start the daemon itself.
+
+**Codex:** the user starts the daemon outside the Codex sandbox (Chromium cannot launch inside it): `npm start` from the Sentra checkout. Then run `$sentra` with the flags from [`.ai/skills/sentra/adapters/codex.md`](.ai/skills/sentra/adapters/codex.md) (`-s workspace-write`, `sandbox_workspace_write.network_access=true`, `--add-dir <repo>/.git`).
+
+## Fidelity limits
+Compat profiles `windows-chrome` and `android-chrome` are opt-in (`run init` `extraProfiles`). Coverage is simulated Windows/mobile Chrome conditions, not OS/device equivalence. `android-chrome` is accepted on identity and touch only (no Android baseline).
+
+Not fixable by configuration on a macOS host (`windows-chrome`, [timings](docs/sentra-local/timings.md)):
+- Native form-control geometry (text input 177 vs 153 px, date, select).
+- `system-ui` resolves to the host font.
+- Segoe UI Emoji vs Apple Color Emoji.
+- Held-out probes also miss on cursive (Windows uses Comic Sans MS; no fonts-axis key) and monospace (Consolas absent, Courier New substitute).
 
 ## Parts
 | Path | What |
@@ -33,7 +51,7 @@ In Claude Code, inside the repo under test with its app running, type `/sentra`.
 Research code and models (click grounding, infra benchmark) moved to `~/dev/personal/sentra-ml/`.
 
 ## Upcoming
-Speed, a local untuned click model, a fidelity compat layer and Codex support. Plan: [docs/sentra-local/index.md](docs/sentra-local/index.md).
+P1-P7 are done (speed, a local untuned click model, a fidelity compat layer, Codex support); P8 is final measurement and cleanup. Plan: [docs/sentra-local/index.md](docs/sentra-local/index.md).
 
 ## Research findings
 Measured on an internal test app (Vite + React). Architecture: replay first, accessibility tree for normal steps, vision model as fallback. Reports live in `~/dev/personal/sentra-ml/`.

@@ -10,7 +10,7 @@ The commands are the same everywhere. Run them from the repo root.
    Also downloads Chromium for Playwright (root `postinstall`). If that was skipped, run `npm run install:browsers -w @sentra/runner`.
 2. `npm test`
    Starts everything it needs when nothing is running yet: copies the demo app (Lumen Supply, a styled multi-page home-office store with one planted SAVE10 coupon bug) into `.demo/app` (throwaway git repo, first run only) and starts the app, runner, API and dashboard in the background (log: `.demo/stack.log`). It opens the dashboard in your browser, runs the hand-written tests in `demo/tests/` while the dashboard shows them live, and ends with a report path: open it.
-   - 14 hand-written tests compile to 25 executions across the desktop, mobile and slow-connection profiles; the totals line reads `25 planned, 25 run, 24 passed, 1 failed` (the coupon test).
+   - 15 hand-written tests compile to 26 executions across the desktop, mobile and slow-connection profiles; the totals line reads `26 planned, 26 run, 25 passed, 1 failed` (the coupon test).
    - Browser capacity is measured once and cached for 24 hours per machine (`.demo/app/.sentra/capacity-cache.json`); the output says `cached from <time>` or `measured now`. `npm test -- --recalibrate` forces a new measurement.
    - `npm test -- --headed` shows the browser windows while the tests run.
    - The stack keeps running after the tests; the command prints how to stop it (`kill -INT <pid>`, or `taskkill /PID <pid> /T /F` on Windows).
