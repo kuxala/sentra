@@ -118,7 +118,7 @@ async function ensureDaemon() {
 }
 
 /** Commands slow enough to be worth a wall-time line of their own. */
-const TIMED_COMMANDS = new Set(["map", "scenario run", "visual check", "repro check", "baseline check", "worktree create", "verify", "verify record-scenarios"]);
+const TIMED_COMMANDS = new Set(["map", "triage retry", "scenario run", "visual check", "repro check", "baseline check", "worktree create", "verify", "verify record-scenarios"]);
 
 function seconds(ms) {
   return `${(ms / 1000).toFixed(1)}s`;
@@ -177,50 +177,18 @@ async function scenarioRunSettled({ runId, executionKeys }) {
   return outcomes;
 }
 
-/** Deterministic triage: one fresh retry `<key>-t1` through the runner, same profile and steps, then `triage record`. */
+/** Deterministic triage: `triage retry` re-runs the FAIL once through the runner, then `triage record` cites that attempt. */
 async function triageConfirm({ runId, execution, initialOutcome, bug }) {
   const key = execution.executionKey;
-  const attemptId = `${key}-t1`;
-  const session = await call("session open", { runId, attemptId, executionKey: key, targetInstance: "dev", profile: execution.profile });
-  const steps = [
-    ...execution.setup.map((action) => ({ phase: "setup", action })),
-    ...execution.actions.map((action) => ({ phase: "action", action })),
-    ...execution.checks.map((check) => ({ phase: "check", action: { kind: "check", instruction: check.description, expectation: check.expectation } })),
-  ];
-  const failures = [];
-  let screenshotPath = null;
-  try {
-    for (const step of steps) {
-      const result = await call("step", {
-        runId,
-        sessionId: session.sessionId,
-        attemptId,
-        purpose: "triage",
-        scenarioKey: key,
-        targetInstance: "dev",
-        action: step.action,
-        modelLabel: null,
-        inputTokens: null,
-        outputTokens: null,
-        costUsd: null,
-      });
-      const { entry } = result;
-      if (entry.screenshot?.status === "captured") screenshotPath = entry.screenshot.path;
-      const label = `step ${entry.stepIndex} (${entry.actionKind}: ${entry.instruction})`;
-      if (entry.errorText !== null) {
-        failures.push(`${label}: ${entry.errorText}`);
-        if (step.phase !== "check") break;
-      } else if (entry.expectationMet === false) {
-        failures.push(`${label}: expectation not met`);
-        if (step.phase !== "check") break;
-      }
-    }
-  } finally {
-    await call("session close", { runId, sessionId: session.sessionId }).catch(() => undefined);
+  const { retries } = await call("triage retry", { runId, executionKeys: [key] });
+  const retry = retries.find((candidate) => candidate.executionKey === key);
+  if (retry === undefined || retry.verdict !== "stable-fail" || retry.attemptId === null) {
+    throw new StepError("triage-not-confirmed", `${key} retry verdict was ${retry?.verdict ?? "missing"}; the demo defect should fail every time`);
   }
-  if (failures.length === 0) {
-    throw new StepError("triage-not-confirmed", `${key} passed on retry; the demo defect should fail every time`);
-  }
+  log(`triage retry ${key}: ${retry.verdict} (${retry.attemptId})`);
+  const attemptId = retry.attemptId;
+  const failures = [retry.retrySignature ?? "retry failed"];
+  const screenshotPath = null;
   const profile = { id: execution.profile.id, revision: execution.profile.revision, resolvedHash: execution.profile.resolvedHash };
   const recorded = await call("triage record", {
     runId,

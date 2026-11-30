@@ -11,6 +11,10 @@ import { SessionManager } from "./browser/session-manager";
 import type { SessionHooks } from "./browser/session-manager";
 import type { CommandRegistry } from "./commands/registry";
 import { createCommandRegistry } from "./commands/registry";
+import type { RequestFor } from "./commands/registry";
+import { createRunInitHandler } from "./commands/run-init";
+import { createTriageRetryHandler } from "./commands/triage-retry";
+import { acquireVision, stopVision } from "./vision/vision-service";
 import type { DaemonControl } from "./commands/daemon";
 import { StepExecutor } from "./browser/execute-step";
 import { shutdownSignals } from "./run/platform";
@@ -149,6 +153,7 @@ export async function startRunnerServer({ port }: { port: number }): Promise<Run
     shutdownPromise ??= (async () => {
       await runs.abandonActiveRun({ reason: "runner daemon stopped while the run was active" }).catch(() => undefined);
       await sessions.shutdown();
+      await stopVision().catch(() => undefined);
       const listening = server;
       if (listening !== null) {
         await new Promise<void>((resolve) => {
@@ -172,6 +177,23 @@ export async function startRunnerServer({ port }: { port: number }): Promise<Run
     },
   };
   const registry = createCommandRegistry({ sessions, runs, daemon, executor });
+  // P5 handlers that need daemon state are bound here, so registry.ts and run-manager.ts stay untouched (see docs/sentra-local/p5-handoff.md).
+  const initRun = createRunInitHandler(runs);
+  registry.register("run init", async (request: RequestFor<"run init">) => {
+    if (request.localModel === "off") {
+      return initRun({ ...request, visionUrl: null, visionUnavailableReason: "off" });
+    }
+    if (request.visionUrl !== undefined && request.visionUrl !== null) {
+      return initRun(request);
+    }
+    const vision = await acquireVision();
+    return initRun(
+      vision.kind === "ready"
+        ? { ...request, visionUrl: vision.url, visionUnavailableReason: null }
+        : { ...request, visionUrl: null, visionUnavailableReason: vision.reason },
+    );
+  });
+  registry.register("triage retry", createTriageRetryHandler({ runs, scenarioRun: (request) => registry.dispatch(request) }));
   const app = createRunnerApp({ registry, daemon });
 
   await new Promise<void>((resolve, reject) => {
