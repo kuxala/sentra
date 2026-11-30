@@ -7,6 +7,7 @@ import { PUBLIC_WRITE_BLOCKED, targetPolicyOf } from "../browser/network-policy"
 import { assessProfile } from "../browser/profiles";
 import type { SessionManager } from "../browser/session-manager";
 import type { ScenarioRunState } from "../commands/scenario-run";
+import { actionTimeoutForProfile } from "../run/limits";
 import type { ActiveRunView } from "../run/run-manager";
 import { SchedulerError } from "../run/scheduler";
 import type { SlotLease, SlotWorkClass } from "../run/scheduler";
@@ -150,7 +151,7 @@ async function checkOneExecutionBody({ execution, run, sessions, executor, attem
   }
 
   const { limits } = run;
-  const actionTimeoutMs = Math.min(execution.timings.actionTimeoutMs, limits.limits.actionTimeoutMs);
+  const actionTimeoutMs = actionTimeoutForProfile({ profile: execution.profile, baseMs: Math.min(execution.timings.actionTimeoutMs, limits.limits.actionTimeoutMs) });
   let lease: SlotLease;
   try {
     // Same admission rule as scenario executions: queue time is bounded by the run signal, not the startup timeout

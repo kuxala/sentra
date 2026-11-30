@@ -17,6 +17,7 @@ Run folder, repo path, `<run>/agents/triage-retry.json` (the `triage retry` repl
 
 ## Classify each key
 - `verdict` `stable-fail` and the expectation states what the app should do (source, copy or data agree with the test): `confirmed`. Give `defectSignature`: a short stable description of the defect, same wording for the same defect across profiles and keys.
+- A FAIL whose error starts with `ambiguous-target` is a test error, never an app bug: record `retired`, `reason` `ambiguous-target: <count> matches for <target>` (the author must use a unique role target).
 - `verdict` `stable-fail` but the test expectation is wrong (the app does what its source and copy intend; the author guessed text, or expected typed input as page text): `retired`, an authoring error. `reason` names the wrong expectation and the source that shows the intended behavior. Always record it: an unrecorded FAIL makes every fix Unverified, a retired key is never replayed by verify.
 - `verdict` `flaky` (retry passed): `flaky`.
 - `verdict` `inconclusive` with `retryStatus` BLOCKED or ERROR: `inconclusive`. With `retryStatus` FAIL and a different signature: `confirmed` only if both observations show the same defect, otherwise do not record and report why.

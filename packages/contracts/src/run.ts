@@ -484,11 +484,64 @@ export const RunLimitsSchema = z.object({
 });
 export type RunLimits = z.infer<typeof RunLimitsSchema>;
 
+/** Diff scope as frozen in the run: the base ref, the merge-base commit the diff is taken from, and the PR it came from. */
+export const DiffScopeSchema = z.object({
+  kind: z.literal("diff"),
+  base: z.string().min(1),
+  mergeBase: IdSchema,
+  pr: PositiveIntSchema.nullable(),
+});
+export type DiffScope = z.infer<typeof DiffScopeSchema>;
+
 export const RunScopeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("all") }),
   z.object({ kind: z.literal("named"), flowNames: z.array(z.string().min(1)).min(1) }),
+  DiffScopeSchema,
 ]);
 export type RunScope = z.infer<typeof RunScopeSchema>;
+
+/** `run init --scope diff`: exactly one of `base` (a git ref) or `pr` (resolved with `gh pr view --json baseRefName`). */
+export const DiffScopeRequestSchema = z
+  .object({
+    kind: z.literal("diff"),
+    base: z.string().min(1).optional(),
+    pr: PositiveIntSchema.optional(),
+  })
+  .refine((scope) => (scope.base === undefined) !== (scope.pr === undefined), { message: "diff scope needs exactly one of base or pr" });
+export type DiffScopeRequest = z.infer<typeof DiffScopeRequestSchema>;
+
+export const RunInitScopeSchema = z.union([
+  z.object({ kind: z.literal("all") }),
+  z.object({ kind: z.literal("named"), flowNames: z.array(z.string().min(1)).min(1) }),
+  DiffScopeRequestSchema,
+]);
+export type RunInitScope = z.infer<typeof RunInitScopeSchema>;
+
+/** `map` crawls the app, or skips the crawl when the scope is diff or the persisted walkthrough brief declares routes. */
+export const MapCrawlSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("ran") }),
+  z.object({ status: z.literal("skipped"), reason: z.enum(["diff-scope", "brief-routes"]) }),
+]);
+export type MapCrawl = z.infer<typeof MapCrawlSchema>;
+
+export const DiffTouchedAreaSchema = z.enum(["forms", "payments", "auth"]);
+export type DiffTouchedArea = z.infer<typeof DiffTouchedAreaSchema>;
+
+/** `diff.json`, written by `run init` in diff scope: the only input the walkthrough author gets besides `diff.patch`. */
+export const DiffSummarySchema = z.strictObject({
+  runId: IdSchema,
+  base: z.string().min(1),
+  mergeBase: IdSchema,
+  pr: PositiveIntSchema.nullable(),
+  changedFiles: z.array(RepoRelativePathSchema),
+  /** Run-folder-relative unified diff (`git diff <mergeBase>`, tracked changes incl. uncommitted). */
+  patchPath: z.literal("diff.patch"),
+  patchTruncated: z.boolean(),
+  touchedAreas: z.array(DiffTouchedAreaSchema),
+  /** Chaos is off in diff scope unless the diff touches forms, payments or auth; then at most two tests. */
+  maxChaosTests: z.union([z.literal(0), z.literal(2)]),
+});
+export type DiffSummary = z.infer<typeof DiffSummarySchema>;
 
 export const TargetModeSchema = z.enum(["local", "public"]);
 export type TargetMode = z.infer<typeof TargetModeSchema>;
@@ -2957,7 +3010,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     /** Allow writes to the target and extra origins in a local run without a fixture. */
     allowLocalWrites: z.boolean().optional(),
     startCommand: z.string(),
-    scope: RunScopeSchema,
+    scope: RunInitScopeSchema,
     mode: RunModeSchema,
     agents: z.array(AgentSchema).min(1),
     engines: z.array(EngineSchema).min(1).optional(),
@@ -3221,7 +3274,7 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   ),
   responseFor("session open", SessionOpenResultSchema),
   responseFor("session close", z.object({ closed: z.boolean() })),
-  responseFor("run init", z.object({ runFolder: IdSchema, record: RunRecordSchema })),
+  responseFor("run init", z.object({ runFolder: IdSchema, record: RunRecordSchema, diff: DiffSummarySchema.nullable().optional() })),
   responseFor("run phase", z.object({ record: RunRecordSchema })),
   responseFor("run end", z.object({ record: RunRecordSchema })),
   responseFor("run stop", z.object({ record: RunRecordSchema })),
@@ -3247,7 +3300,7 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
       ),
     }),
   ),
-  responseFor("map", z.object({ routeMap: RouteMapSchema })),
+  responseFor("map", z.object({ routeMap: RouteMapSchema, crawl: MapCrawlSchema.optional() })),
   responseFor("plan validate", PlanValidationResultSchema),
   responseFor("plan render", z.object({ path: IdSchema })),
   responseFor("plan compile", z.object({

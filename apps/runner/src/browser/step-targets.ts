@@ -26,6 +26,98 @@ export function locatorForTarget({ page, target }: { page: Page; target: Exclude
     .first();
 }
 
+export type ElementTarget = Exclude<ActionTarget, { by: "point" | "described" }>;
+
+export interface ResolveUniqueTargetParams {
+  page: Page;
+  target: ElementTarget;
+  timeoutMs: number;
+}
+
+export interface AmbiguousTargetErrorParams {
+  target: ElementTarget;
+  count: number;
+  descriptions: string[];
+}
+
+interface ElementTargetLocatorParams {
+  page: Page;
+  target: ElementTarget;
+}
+
+export interface LocatorCenterParams {
+  locator: Locator;
+  label: string;
+  timeoutMs: number;
+}
+
+const AMBIGUOUS_DESCRIPTION_COUNT = 2;
+const AMBIGUOUS_TEXT_CHARS = 60;
+
+/** A click or type target matched more than one visible element: the runner never picks one. */
+export class AmbiguousTargetError extends Error {
+  readonly count: number;
+  readonly descriptions: string[];
+
+  constructor({ target, count, descriptions }: AmbiguousTargetErrorParams) {
+    const name = target.by === "role" ? `role ${target.role} "${target.value}"` : `${target.by} "${target.value}"`;
+    super(`ambiguous-target: ${count} visible elements match ${name}; first ${descriptions.length}: ${descriptions.join("; ")}. Use a {"role":...,"name":...} target that matches exactly one element`);
+    this.name = "AmbiguousTargetError";
+    this.count = count;
+    this.descriptions = descriptions;
+  }
+}
+
+function unscopedLocatorForTarget({ page, target }: ElementTargetLocatorParams): Locator {
+  if (target.by === "selector") {
+    return page.locator(target.value);
+  }
+  if (target.by === "label") {
+    return page.getByLabel(target.value);
+  }
+  if (target.by === "placeholder") {
+    return page.getByPlaceholder(target.value);
+  }
+  if (target.by === "role") {
+    return page.getByRole(target.role, { name: target.value });
+  }
+  return page
+    .getByRole("button", { name: target.value })
+    .or(page.getByRole("link", { name: target.value }))
+    .or(page.getByLabel(target.value))
+    .or(page.getByText(target.value));
+}
+
+/**
+ * Waits for the target, then requires exactly one visible match. Matches nested inside another match
+ * (a button and its own label text) count once. More than one throws `AmbiguousTargetError`.
+ */
+export async function resolveUniqueTarget({ page, target, timeoutMs }: ResolveUniqueTargetParams): Promise<Locator> {
+  const visible = unscopedLocatorForTarget({ page, target }).filter({ visible: true });
+  await visible.first().waitFor({ state: "visible", timeout: timeoutMs });
+  const outermost = await visible.evaluateAll((elements, textChars) => elements
+    .filter((element) => !elements.some((other) => other !== element && other.contains(element)))
+    .map((element) => {
+      const role = element.getAttribute("role");
+      const text = (element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, textChars);
+      return `<${element.tagName.toLowerCase()}${role === null ? "" : ` role="${role}"`}> "${text}"`;
+    }), AMBIGUOUS_TEXT_CHARS);
+  if (outermost.length > 1) {
+    throw new AmbiguousTargetError({ target, count: outermost.length, descriptions: outermost.slice(0, AMBIGUOUS_DESCRIPTION_COUNT) });
+  }
+  return visible.first();
+}
+
+/** Center of the element's box in viewport pixels, after scrolling it into view. */
+export async function locatorCenter({ locator, label, timeoutMs }: LocatorCenterParams): Promise<Point> {
+  await locator.scrollIntoViewIfNeeded({ timeout: timeoutMs });
+  const box = await locator.boundingBox({ timeout: timeoutMs });
+  if (box === null) {
+    throw new Error(`target ${label} has no layout box`);
+  }
+  return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+}
+
 /** Decision 6: a `clickOn` target gets a short accessible-name budget before the vision model. */
 export const DESCRIBED_TARGET_BUDGET_MS = 1_000;
 
@@ -88,13 +180,8 @@ export async function resolveClickPoint({ page, target, viewport, timeoutMs }: R
     }
     return point;
   }
-  const locator = locatorForTarget({ page, target });
-  await locator.scrollIntoViewIfNeeded({ timeout: timeoutMs });
-  const box = await locator.boundingBox({ timeout: timeoutMs });
-  if (box === null) {
-    throw new Error(`target ${target.value} has no layout box`);
-  }
-  return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+  const locator = target.by === "described" ? locatorForTarget({ page, target }) : await resolveUniqueTarget({ page, target, timeoutMs });
+  return locatorCenter({ locator, label: target.value, timeoutMs });
 }
 
 export type ExpectationVerdict = { met: true } | { met: false; reason: string };

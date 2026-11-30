@@ -30,7 +30,7 @@ Preflight: `sr daemon status`. Not running → stop and print that command for t
 ## Starting role agents
 - Spawn one agent per role agent of the step, all in the same turn, then wait for all. Use `agent_type` = `sentra_<role>` (`sentra_repro_writer` for repro-writer) and a `task_name` of `[a-z0-9_]` only, e.g. `fixer_sn_1`.
 - Message to each agent: as `SKILL.md` "Every agent prompt" says, with the role file as an absolute path (`<skill dir>/agents/<role>.md`) and the `sr() {...}` definition line.
-- Tiers: the TOML sets the model. Default tier = no `model` key, so the agent inherits the session model (`model` in `~/.codex/config.toml`). Strong tier (walkthrough, fixer) = `gpt-6.2-astra` (listed in this account's `~/.codex/models_cache.json` as the most capable model). Change it in `~/.codex/agents/sentra_walkthrough.toml` and `sentra_fixer.toml` if the account lacks it. Observed in the first full run: the fixer child still ran the session model, so check the `model` column of the token helper and report the model actually used.
+- Tiers: the TOML sets the model. Default tier = no `model` key, so the agent inherits the session model (`model` in `~/.codex/config.toml`). Walkthrough authors run the default tier. Strong tier (fixer only) = `gpt-6.2-astra` (listed in this account's `~/.codex/models_cache.json` as the most capable model). Change it in `~/.codex/agents/sentra_fixer.toml` if the account lacks it. Observed in the first full run: the fixer child still ran the session model, so check the `model` column of the token helper and report the model actually used.
 - Waiting: wait for the spawned agents; do the step's runner work in your own thread meanwhile.
 
 ## Tokens and spans
@@ -54,7 +54,7 @@ Start all children of a step together (`&`), `wait`, then read each `-o` file (`
 
 Walkthrough stage authors may instead return the doc itself: tell the author its final answer is the doc JSON, and run
 ```bash
-codex exec <same flags> [-m <strong model>] --json \
+codex exec <same flags> [-m <default-tier model>] --json \
   --output-schema "<skill dir>/adapters/walkthrough-doc.schema.json" \
   -o "<repo>/.sentra/walkthroughs/<file>" "<agent prompt>" > "<run>/agents/walkthrough-<code>.jsonl" &
 ```

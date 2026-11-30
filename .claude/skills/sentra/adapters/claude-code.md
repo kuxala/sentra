@@ -13,7 +13,7 @@ You may start it: `cd "$SENTRA_HOME" && sr daemon start` (port 5182, `PORT` over
 ## Starting role agents
 - One Agent (Task) call per role agent. Agents of the same step go in ONE message, so they run in parallel. Never one per message when the step starts several.
 - `subagent_type`: `general-purpose`.
-- `model` always explicit: default tier → `sonnet`; strong tier → `opus` (walkthrough authors and fixers).
+- `model` always explicit: default tier → `sonnet` (walkthrough and chaos authors, triage, repro-writers, exploratory); strong tier → `opus` (fixers only).
 - `description`: `sentra <role> <bugId|doc code|run>` (for example `sentra fixer SN-1`, `sentra walkthrough CART`). At run end you read each span's role and bug id from it.
 - Prompt: as `SKILL.md` "Every agent prompt" says, plus the `sr() {...}` definition line, so the agent can call the runner.
 - Waiting: agents run in the background and notify on completion. Do the step's runner work meanwhile (for example `scenario run` while the exploratory agent runs). Do not poll with sleeps.

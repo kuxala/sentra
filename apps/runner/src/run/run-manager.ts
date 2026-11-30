@@ -36,6 +36,8 @@ import {
   validatedTierSlots,
   writeCapacityFile,
 } from "./capacity";
+import { resolveDiffScope, writeDiffArtifacts } from "./diff-scope";
+import type { ResolvedDiffScope } from "./diff-scope";
 import { locateRunOnDisk } from "./locate-on-disk";
 import { RunLimitsController } from "./limits";
 import { breakStaleLock, currentOwner, heartbeatLock, judgeLock, LOCK_HEARTBEAT_INTERVAL_MS, releaseLock, tryAcquireLock } from "./lock";
@@ -227,6 +229,8 @@ interface InitLockedParams {
   repoPath: string;
   /** This machine's cached capacity (local runs only), or null. */
   machineCapacity: MachineCapacity | null;
+  /** Resolved diff scope (`--scope diff`), or null. */
+  diff: ResolvedDiffScope | null;
 }
 
 interface WithVisionParams {
@@ -489,9 +493,20 @@ export class RunManager implements SessionRunAccess {
         message: `extraOrigins not reachable (start them yourself, then retry run init): ${downOrigins.map((down) => `${down.origin} (${down.reason})`).join("; ")}`,
       });
     }
+    let diff: ResolvedDiffScope | null = null;
+    if (request.scope.kind === "diff") {
+      if (withCache.value.targetMode !== "local") {
+        return failure({ code: "diff-scope-local-only", message: "diff scope needs a local repository target" });
+      }
+      const resolvedDiff = await resolveDiffScope({ repoPath: resolved.repoPath, request: request.scope });
+      if (!resolvedDiff.ok) {
+        return failure({ code: resolvedDiff.code, message: resolvedDiff.message });
+      }
+      diff = resolvedDiff.value;
+    }
     this.starting = true;
     try {
-      return await this.initLocked({ request, validated: withCache.value, repoPath: resolved.repoPath, machineCapacity });
+      return await this.initLocked({ request, validated: withCache.value, repoPath: resolved.repoPath, machineCapacity, diff });
     } finally {
       this.starting = false;
     }
@@ -511,7 +526,7 @@ export class RunManager implements SessionRunAccess {
     return candidate;
   }
 
-  private async initLocked({ request, validated, repoPath, machineCapacity }: InitLockedParams): Promise<Outcome<ResultFor<"run init">>> {
+  private async initLocked({ request, validated, repoPath, machineCapacity, diff }: InitLockedParams): Promise<Outcome<ResultFor<"run init">>> {
     const owner = this.ownerIdentity();
     const startedAt = this.now();
     const runId = this.pickRunId({ repoPath, name: validated.name });
@@ -555,6 +570,7 @@ export class RunManager implements SessionRunAccess {
       }
       const paths = runPathsFor({ repoPath, runId });
       createRunFolderTree({ paths });
+      const diffSummary = diff === null ? null : writeDiffArtifacts({ runId, runFolder: paths.runFolder, resolved: diff });
 
       const resolvedProfiles = resolveRunProfiles({ fixture: validated.fixture, targetMode: validated.targetMode, extraProfiles: request.extraProfiles });
       const profilesDocument: ProfilesDocument = {
@@ -612,7 +628,7 @@ export class RunManager implements SessionRunAccess {
           capacityArtifact: { path: paths.capacityJson },
           fixture: validated.fixture,
           browserLocalState: { supported: true },
-          scope: request.scope,
+          scope: diff === null ? request.scope : diff.scope,
           mode: request.mode,
           agents: request.agents,
           commitSha,
@@ -697,7 +713,7 @@ export class RunManager implements SessionRunAccess {
       const preparingAt = this.now().toISOString();
       const record = this.updateRecord({ paths, mutate: (current) => ({ ...current, state: { phase: "preparing", enteredAt: preparingAt } }) });
       recordPhaseTransition({ paths, enter: "preparing", at: preparingAt });
-      return success({ runFolder: paths.runFolder, record });
+      return success({ runFolder: paths.runFolder, record, diff: diffSummary });
     } catch (error) {
       const reason = `run init failed: ${error instanceof Error ? error.message : String(error)}`;
       if (this.active !== null && this.active.runId === runId) {

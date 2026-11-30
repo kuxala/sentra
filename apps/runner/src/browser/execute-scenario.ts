@@ -1,4 +1,5 @@
 import type { ConditionEvent, FixtureDeclaration, PlanExecution, ReproTarget, ScenarioAction, ScenarioOutcome } from "@sentra/contracts";
+import { actionTimeoutForProfile, executionTimeoutForProfile } from "../run/limits";
 import { releaseFixtureInstance, startFixtureInstance } from "../run/fixture-instances";
 import type { FixtureInstanceHandle } from "../run/fixture-instances";
 import type { ActiveRunView } from "../run/run-manager";
@@ -115,7 +116,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
   }
 
   const { limits } = run;
-  const actionTimeoutMs = Math.min(execution.timings.actionTimeoutMs, limits.limits.actionTimeoutMs);
+  const actionTimeoutMs = actionTimeoutForProfile({ profile: execution.profile, baseMs: Math.min(execution.timings.actionTimeoutMs, limits.limits.actionTimeoutMs) });
   let lease: SlotLease;
   try {
     lease = await run.scheduler.acquire({ workClass: workClassFor({ execution }), signal: limits.signal });
@@ -182,7 +183,12 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
     let publicWriteBlocked = false;
     let mutationDenied = false;
     let executedSteps = 0;
-    const deadlineAt = Date.now() + execution.timings.executionTimeoutMs;
+    const executionTimeoutMs = executionTimeoutForProfile({
+      profile: execution.profile,
+      baseMs: execution.timings.executionTimeoutMs,
+      actionBaseMs: Math.min(execution.timings.actionTimeoutMs, limits.limits.actionTimeoutMs),
+    });
+    const deadlineAt = Date.now() + executionTimeoutMs;
     let stoppedBy: string | null = null;
 
     for (const [index, step] of steps.entries()) {
@@ -191,7 +197,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
         break;
       }
       if (Date.now() >= deadlineAt) {
-        stoppedBy = `execution timeout of ${execution.timings.executionTimeoutMs} ms`;
+        stoppedBy = `execution timeout of ${executionTimeoutMs} ms`;
         break;
       }
       const result = await executor.execute({

@@ -26,10 +26,12 @@ import type { PolicyDenial } from "./network-policy";
 import { redactText, redactUrl } from "./redact";
 import {
   DESCRIBED_TARGET_BUDGET_MS,
+  locatorCenter,
   locatorForTarget,
   readAccessibilitySnapshot,
   readTitle,
   resolveClickPoint,
+  resolveUniqueTarget,
   waitForAccessibleTarget,
   waitForExpectation,
 } from "./step-targets";
@@ -531,8 +533,8 @@ export class StepExecutor {
             }
             break;
           }
-          result.clickPoint = await resolveClickPoint({ page, target: action.target, viewport, timeoutMs: remaining() });
-          const locator = locatorForTarget({ page, target: action.target });
+          const locator = await resolveUniqueTarget({ page, target: action.target, timeoutMs: remaining() });
+          result.clickPoint = await locatorCenter({ locator, label: action.target.value, timeoutMs: remaining() });
           if (touch) {
             await locator.tap({ timeout: remaining(), noWaitAfter: true });
           } else {
@@ -572,7 +574,9 @@ export class StepExecutor {
           break;
         }
         case "type": {
-          const locator = action.target.by === "point" ? null : locatorForTarget({ page, target: action.target });
+          const locator = action.target.by === "point" ? null
+            : action.target.by === "described" ? locatorForTarget({ page, target: action.target })
+            : await resolveUniqueTarget({ page, target: action.target, timeoutMs: remaining() });
           if (locator === null) {
             result.errorText = "type needs a selector or text target, not a point";
             break;

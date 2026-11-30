@@ -1,5 +1,5 @@
 import { RunLimitsSchema } from "@sentra/contracts";
-import type { RunLimits } from "@sentra/contracts";
+import type { BrowserProfile, RunLimits } from "@sentra/contracts";
 
 /** The locked maxima. Fixture-only configuration may lower them, never expand them. */
 export const LOCKED_RUN_LIMITS: RunLimits = {
@@ -119,4 +119,33 @@ export class RunLimitsController {
   msUntilExecutionDeadline(): number {
     return Math.max(0, this.executionDeadlineMs() - this.params.now());
   }
+}
+
+const SLOW_NETWORK_MIN_ACTION_MS = 10 * 1000;
+const SLOW_NETWORK_MAX_ACTION_MS = 30 * 1000;
+const SLOW_NETWORK_MS_PER_LATENCY_MS = 200;
+
+export interface ProfileTimingParams {
+  profile: BrowserProfile;
+  /** The deadline a normal-network profile would get. */
+  baseMs: number;
+}
+
+/** Throttled profiles get a page-load/action deadline scaled from their added latency (150 ms → 30 s), never below the base. */
+export function actionTimeoutForProfile({ profile, baseMs }: ProfileTimingParams): number {
+  if (profile.network.mode !== "throttled") {
+    return baseMs;
+  }
+  const scaled = profile.network.addedLatencyMs * SLOW_NETWORK_MS_PER_LATENCY_MS;
+  return Math.max(baseMs, Math.min(SLOW_NETWORK_MAX_ACTION_MS, Math.max(SLOW_NETWORK_MIN_ACTION_MS, scaled)));
+}
+
+/** The whole-execution deadline grows by the same factor as the action deadline. */
+export interface ExecutionTimingParams extends ProfileTimingParams {
+  actionBaseMs: number;
+}
+
+export function executionTimeoutForProfile({ profile, baseMs, actionBaseMs }: ExecutionTimingParams): number {
+  const actionMs = actionTimeoutForProfile({ profile, baseMs: actionBaseMs });
+  return Math.round(baseMs * Math.max(1, actionMs / actionBaseMs));
 }

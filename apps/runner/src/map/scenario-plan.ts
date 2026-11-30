@@ -15,7 +15,7 @@ export function selectFlowNames({ names, scope }: SelectFlowNamesParams): FlowSe
   const groups = new Map<string, string[]>();
   for (const name of names) groups.set(name.toLowerCase(), [...(groups.get(name.toLowerCase()) ?? []), name]);
   const issues = [...groups.values()].filter((group) => group.length > 1).map((group) => `Ambiguous flow names: ${group.join(", ")}`);
-  const selected = scope.kind === "all" ? names : scope.flowNames.flatMap((name) => {
+  const selected = scope.kind !== "named" ? names : scope.flowNames.flatMap((name) => {
     const matches = groups.get(name.toLowerCase()) ?? [];
     if (matches.length === 0) issues.push(`Unknown flow: ${name}`);
     return matches.length === 1 ? matches : [];

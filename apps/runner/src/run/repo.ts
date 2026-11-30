@@ -15,7 +15,7 @@ export class GitCommandError extends Error {
 }
 
 /** Read-only git. This module never runs a command that changes history, the index or the working tree. */
-async function git({ repoPath, args }: { repoPath: string; args: string[] }): Promise<string> {
+export async function git({ repoPath, args }: { repoPath: string; args: string[] }): Promise<string> {
   try {
     const { stdout } = await execFileAsync("git", ["-C", repoPath, ...args], { encoding: "utf8", maxBuffer: GIT_MAX_BUFFER });
     return stdout;

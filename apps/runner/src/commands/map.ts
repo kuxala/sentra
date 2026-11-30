@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { ProfilesDocumentSchema, RouteMapSchema, RunRecordSchema, ScenarioPlanSchema } from "@sentra/contracts";
-import type { Route, RouteMap } from "@sentra/contracts";
+import { join } from "node:path";
+import { ProfilesDocumentSchema, RouteMapSchema, RunRecordSchema, ScenarioPlanSchema, WalkthroughBriefSchema } from "@sentra/contracts";
+import type { MapCrawl, Route, RouteMap, RunScope } from "@sentra/contracts";
 import type { StepExecutor } from "../browser/execute-step";
 import type { SessionManager } from "../browser/session-manager";
 import { canonicalCrawlUrl, crawlApp, crawlLimitsFor, crawlWorkersFor } from "../map/crawl";
 import type { CrawlLimits, CrawlResult } from "../map/crawl";
 import { discoverRepoRoutes } from "../map/repo-routes";
+import { walkthroughDirOf } from "../map/walkthroughs";
 import { validateScenarioPlan } from "../map/scenario-plan";
 import { writeJsonAtomic } from "../run/run-folder";
 import type { RunManager } from "../run/run-manager";
@@ -16,6 +18,8 @@ import type { CommandHandler } from "./registry";
 export interface MapHandlerDeps { runs: RunManager; sessions: SessionManager; executor: StepExecutor }
 interface RouteMatchParams { pattern: string; pathname: string }
 interface MatchingRoutesParams { routes: Route[]; url: string }
+type CrawlSkipReason = Extract<MapCrawl, { status: "skipped" }>["reason"];
+interface CrawlSkipParams { scope: RunScope; repoPath: string }
 interface MergeMapParams { repository: RouteMap; crawl: CrawlResult; limits: CrawlLimits }
 
 /** Rank only consumed optional segments; an absent optional segment adds no specificity. */
@@ -89,6 +93,19 @@ export function mergeRouteMaps({ repository, crawl, limits }: MergeMapParams): R
   });
 }
 
+/** Diff scope, or a persisted walkthrough brief that declares routes: no crawl, routes come from the repo and declarations. */
+async function crawlSkipReason({ scope, repoPath }: CrawlSkipParams): Promise<CrawlSkipReason | null> {
+  if (scope.kind === "diff") {
+    return "diff-scope";
+  }
+  try {
+    const brief = WalkthroughBriefSchema.safeParse(JSON.parse(await readFile(join(walkthroughDirOf({ repoPath }), "brief.json"), "utf8")));
+    return brief.success && (brief.data.routes ?? []).length > 0 ? "brief-routes" : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Active-run mapping only; P4 owns all page loads, screenshots and step log writes. */
 export function createMapHandler({ runs, sessions, executor }: MapHandlerDeps): CommandHandler<"map"> {
   let mapping = false;
@@ -109,11 +126,17 @@ export function createMapHandler({ runs, sessions, executor }: MapHandlerDeps): 
       if (!run.config.profiles.some((reference) => reference.id === profile.id && reference.revision === profile.revision && reference.resolvedHash === profile.resolvedHash) || !run.config.engines.includes(profile.engine)) throw new Error("Map profile is outside the frozen run configuration");
       const repository = await discoverRepoRoutes({ repoPath: run.config.repoPath, runId: request.runId, appUrl: run.config.appUrl });
       const limits = crawlLimitsFor(run.config.targetMode);
+      const skip = await crawlSkipReason({ scope: run.config.scope, repoPath: run.config.repoPath });
+      if (skip !== null) {
+        const routeMap = mergeRouteMaps({ repository, crawl: { pages: [], pagesVisited: 0, truncated: false, gaps: [`Crawl skipped (${skip}): routes come from the repository and walkthrough declarations`] }, limits });
+        writeJsonAtomic({ path: run.paths.routesJson, value: routeMap });
+        return { ok: true, result: { routeMap, crawl: { status: "skipped", reason: skip } } };
+      }
       const workers = crawlWorkersFor({ targetMode: run.config.targetMode, effectiveSlots: run.scheduler.stats().effectiveSlots });
       const crawl = await runs.withReadOnlyCrawlSlots({ runId: request.runId, slots: workers, task: () => crawlApp({ run, sessions, executor, profile, workers }) });
       const routeMap = mergeRouteMaps({ repository, crawl, limits });
       writeJsonAtomic({ path: run.paths.routesJson, value: routeMap });
-      return { ok: true, result: { routeMap } };
+      return { ok: true, result: { routeMap, crawl: { status: "ran" } } };
     } catch (error) {
       return { ok: false, error: { code: "map-failed", message: error instanceof Error ? error.message : String(error) } };
     } finally { mapping = false; }
@@ -136,7 +159,7 @@ export function createScenarioVisitedHandler(runs: RunManager): CommandHandler<"
       if ([routeMap.runId, plan.runId, record.config.runId].some((runId) => runId !== request.runId)) throw new Error("Coverage artifacts do not identify the requested run");
       const validation = validateScenarioPlan({ input: plan, routeMap, config: record.config });
       if (!validation.valid) throw new Error(`Coverage plan is invalid: ${validation.issues.join("; ")}`);
-      const selectedFlows = new Set(plan.scope.kind === "all" ? plan.flows.map((flow) => flow.name.toLowerCase()) : plan.scope.flowNames.map((name) => name.toLowerCase()));
+      const selectedFlows = new Set(plan.scope.kind !== "named" ? plan.flows.map((flow) => flow.name.toLowerCase()) : plan.scope.flowNames.map((name) => name.toLowerCase()));
       const executions = new Map(plan.executions.filter((execution) => selectedFlows.has(execution.flow.toLowerCase())).map((execution) => [execution.executionKey, execution]));
       const discoveredIds = new Set(routeMap.routes.map((route) => route.id));
       const plannedRouteIds = [...new Set([...executions.values()].flatMap((execution) => execution.routeIds))];

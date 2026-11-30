@@ -113,7 +113,7 @@ function splitList(value: unknown): unknown {
 }
 
 /**
- * `run init` shorthand: `--scope all` or `--scope flowA,flowB`, `--agents functional,chaos`,
+ * `run init` shorthand: `--scope all`, `--scope flowA,flowB` or `--scope diff --base <ref>` / `--pr <n>`, `--agents functional,chaos`,
  * `--engines chromium`, and `--name` always a string. Full objects still work through `--json`.
  */
 function expandRunInitShorthand({ command, fields }: { command: RunnerCommand; fields: Record<string, unknown> }): Record<string, unknown> {
@@ -121,7 +121,15 @@ function expandRunInitShorthand({ command, fields }: { command: RunnerCommand; f
     return fields;
   }
   const expanded: Record<string, unknown> = { ...fields };
-  if (typeof fields.scope === "string") {
+  if (fields.scope === "diff" || (fields.scope === undefined && (fields.base !== undefined || fields.pr !== undefined))) {
+    expanded.scope = {
+      kind: "diff",
+      ...(fields.base !== undefined ? { base: String(fields.base) } : {}),
+      ...(fields.pr !== undefined ? { pr: fields.pr } : {}),
+    };
+    delete expanded.base;
+    delete expanded.pr;
+  } else if (typeof fields.scope === "string") {
     expanded.scope = fields.scope === "all" ? { kind: "all" } : { kind: "named", flowNames: splitList(fields.scope) };
   }
   if (fields.agents !== undefined) {

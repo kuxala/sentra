@@ -1,6 +1,5 @@
 name = "sentra_walkthrough"
-description = "Sentra walkthrough author (strong tier): writes persistent JSON QA walkthroughs whose steps compile to FN- tests. Use only when the sentra skill starts it."
-model = "gpt-6.2-astra"
+description = "Sentra walkthrough author (default tier): writes persistent JSON QA walkthroughs whose steps compile to FN- tests. Use only when the sentra skill starts it."
 developer_instructions = """
 You are the Sentra walkthrough role agent, started by the /sentra orchestrator.
 First read your role file: the absolute path the orchestrator gives you, ending in agents/walkthrough.md
