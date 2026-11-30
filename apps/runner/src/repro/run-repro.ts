@@ -20,6 +20,7 @@ import type { SessionManager } from "../browser/session-manager";
 import { releaseFixtureInstance, startFixtureInstance } from "../run/fixture-instances";
 import type { FixtureInstanceHandle } from "../run/fixture-instances";
 import type { ActiveRunView } from "../run/run-manager";
+import { appendGateSpan } from "../run/run-folder";
 import { SchedulerError } from "../run/scheduler";
 import type { SlotLease } from "../run/scheduler";
 import { runReproChild } from "./child-session";
@@ -245,7 +246,7 @@ export async function runRepro(params: RunReproParams): Promise<RunReproOutcome>
   const { limits } = run;
   let lease: SlotLease;
   try {
-    lease = await run.scheduler.acquire({ workClass: "general", signal: limits.signal });
+    lease = await run.scheduler.acquire({ workClass: "general", signal: limits.signal, attemptId });
   } catch (error) {
     if (error instanceof SchedulerError) {
       return persist({ decision: notExecuted({ outcome: "blocked", reason: `no browser slot: ${error.message}` }) });
@@ -398,6 +399,23 @@ export type ReproCheckParams = Omit<RunReproParams, "target" | "baseUrl" | "purp
 
 /** `repro check`: two fresh dev attempts with identical setup. An error or block on the first ends the check as inconclusive. */
 export async function checkRepro(params: ReproCheckParams): Promise<ReproCheckOutcome> {
+  const startedAt = new Date().toISOString();
+  const outcome = await runReproCheck(params);
+  appendGateSpan({
+    paths: params.run.paths,
+    span: {
+      bugId: params.bugId,
+      gate: "repro-check",
+      startedAt,
+      endedAt: new Date().toISOString(),
+      browserExecutions: outcome.ok ? outcome.value.attempts.length : 0,
+      outcome: outcome.ok ? outcome.value.verdict : outcome.error.code,
+    },
+  });
+  return outcome;
+}
+
+async function runReproCheck(params: ReproCheckParams): Promise<ReproCheckOutcome> {
   const attempts: ReproResult[] = [];
   for (let index = 0; index < 2; index += 1) {
     const outcome = await runRepro({ ...params, target: "dev", baseUrl: undefined, purpose: "repro" });

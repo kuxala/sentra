@@ -50,7 +50,7 @@ import { ensureSentraExcluded, readGitStatus, readHeadSha, resolveRepo } from ".
 import { cleanupOwnedResources, engineProcessId, ResourceJournal, stopJournaledProcess, systemProcessControl } from "./resources";
 import type { CleanupReport, ProcessControl, WorktreeRemover } from "./resources";
 import { sentraTreeWorktreeRemover } from "./resources";
-import { createRunFolderTree, readJsonFile, runIdFor, runPathsFor, writeJsonAtomic } from "./run-folder";
+import { appendSlotWait, createRunFolderTree, readJsonFile, recordPhaseTransition, runIdFor, runPathsFor, writeJsonAtomic } from "./run-folder";
 import type { RunPaths } from "./run-folder";
 import { SchedulerError, SlotScheduler } from "./scheduler";
 import type { AdmissionEvent, SlotLease, SlotWorkClass } from "./scheduler";
@@ -531,7 +531,12 @@ export class RunManager implements SessionRunAccess {
           visionUnavailableReason: request.visionUnavailableReason ?? null,
         });
 
-      const scheduler = new SlotScheduler({ effectiveSlots: 1, now: this.now, onEvent: (event) => this.appendAdmissionEvent({ paths, event }) });
+      const scheduler = new SlotScheduler({
+        effectiveSlots: 1,
+        now: this.now,
+        onEvent: (event) => this.appendAdmissionEvent({ paths, event }),
+        onWait: (wait) => appendSlotWait({ paths, wait }),
+      });
       const active: ActiveRun = {
         runId,
         config: null,
@@ -585,7 +590,9 @@ export class RunManager implements SessionRunAccess {
       }
 
       // Preparing state is updated after the health check.
-      const record = this.updateRecord({ paths, mutate: (current) => ({ ...current, state: { phase: "preparing", enteredAt: this.now().toISOString() } }) });
+      const preparingAt = this.now().toISOString();
+      const record = this.updateRecord({ paths, mutate: (current) => ({ ...current, state: { phase: "preparing", enteredAt: preparingAt } }) });
+      recordPhaseTransition({ paths, enter: "preparing", at: preparingAt });
       return success({ runFolder: paths.runFolder, record });
     } catch (error) {
       const reason = `run init failed: ${error instanceof Error ? error.message : String(error)}`;
@@ -743,10 +750,12 @@ export class RunManager implements SessionRunAccess {
       return failure({ code: "invalid-phase-transition", message: `cannot move from ${current} to ${phase}; phases only move forward` });
     }
     const completedPhases = record.completedPhases.includes(current) ? record.completedPhases : [...record.completedPhases, current];
+    const enteredAt = this.now().toISOString();
     const next = this.updateRecord({
       paths: active.paths,
-      mutate: (stored) => ({ ...stored, state: { phase, enteredAt: this.now().toISOString() }, completedPhases }),
+      mutate: (stored) => ({ ...stored, state: { phase, enteredAt }, completedPhases }),
     });
+    recordPhaseTransition({ paths: active.paths, enter: phase, at: enteredAt });
     if (phase === "testing") {
       active.scheduler.armBaselineBarrier();
     } else if (current === "testing") {
@@ -795,6 +804,7 @@ export class RunManager implements SessionRunAccess {
         mutate: (stored) => ({ ...stored, state: { phase: state, endedAt: stamp, reason: reason ?? `ended as ${state}` } }),
       });
     }
+    recordPhaseTransition({ paths: active.paths, enter: null, at: this.now().toISOString() });
     const report = await this.finishRun({ active });
     const final = this.readRecord({ paths: active.paths });
     if (report.retained.length > 0) {

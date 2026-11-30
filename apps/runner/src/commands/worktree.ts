@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { BaselineFileSchema } from "@sentra/contracts";
 import type { BaselineResult, RunnerError, WorktreeDependencyStatus } from "@sentra/contracts";
 import { findWorktreeEntry, createWorktree } from "../instances/worktree";
+import { appendGateSpan } from "../run/run-folder";
 import type { RunManager } from "../run/run-manager";
 import type { CommandHandler } from "./registry";
 
@@ -62,6 +63,7 @@ export function createWorktreeCreateHandler(runs: RunAccess): CommandHandler<"wo
     if (existing !== undefined) {
       return { ok: true, result: { worktreePath: existing.path, bugId } };
     }
+    const startedAt = new Date().toISOString();
     const created = await createWorktree({
       journal: view.journal,
       repoPath: view.paths.repoPath,
@@ -71,6 +73,10 @@ export function createWorktreeCreateHandler(runs: RunAccess): CommandHandler<"wo
       bugId,
       commitSha: view.config.commitSha,
       now: () => new Date(),
+    });
+    appendGateSpan({
+      paths: view.paths,
+      span: { bugId, gate: "worktree-create", startedAt, endedAt: new Date().toISOString(), browserExecutions: 0, outcome: created.ok ? "created" : created.code },
     });
     if (!created.ok) {
       return failure({ code: created.code, message: created.reason });

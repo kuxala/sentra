@@ -59,8 +59,24 @@ async function ensureDaemon() {
   }
 }
 
-/** One daemon request; throws StepError on ok:false. */
+/** Commands slow enough to be worth a wall-time line of their own. */
+const TIMED_COMMANDS = new Set(["map", "scenario run", "visual check", "repro check", "baseline check", "worktree create", "verify", "verify record-scenarios"]);
+
+function seconds(ms) {
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
+/** One daemon request; throws StepError on ok:false. Prints a wall-time line for the slow commands. */
 async function call(command, fields = {}) {
+  const startedAt = Date.now();
+  try {
+    return await send(command, fields);
+  } finally {
+    if (TIMED_COMMANDS.has(command)) log(`[${seconds(Date.now() - startedAt)}] ${command}`);
+  }
+}
+
+async function send(command, fields) {
   const response = await fetch(`http://127.0.0.1:${DAEMON_PORT}/command`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -226,8 +242,23 @@ async function replayImpacted({ runId, bugId, state, impactedKeys, signatureByKe
   return { verify: recorded.verify, unstarted };
 }
 
+/** Prints the `timings` section of metrics.json: phases, gates, slot wait, agents and replays. */
+function printTimings({ timings }) {
+  if (timings === undefined) {
+    log("timings: none recorded");
+    return;
+  }
+  log(`phases: ${timings.phases.map((p) => `${p.phase} ${p.durationMs === null ? "open" : seconds(p.durationMs)}`).join(", ")}`);
+  for (const gate of timings.gates) {
+    log(`gate ${gate.gate}: ${gate.count}x total ${seconds(gate.totalMs)}, p50/bug ${gate.p50PerBugMs === null ? "n/a" : seconds(gate.p50PerBugMs)}, ${gate.browserExecutions} browser executions`);
+  }
+  log(`slot wait: ${timings.slotWait.count} admissions, total ${seconds(timings.slotWait.totalMs)}, max ${seconds(timings.slotWait.maxMs)}`);
+  log(`replays: ${timings.replays.total} attempts (${timings.replays.perBug.map((entry) => `${entry.bugId}=${entry.attempts}`).join(", ") || "none"})`);
+}
+
 async function runPipeline({ label, diffFile }) {
   console.log(`\n== ${label} ==`);
+  const pipelineStartedAt = Date.now();
   const name = `demo-verify-${label}-${stamp()}`;
   const init = await call("run init", {
     name,
@@ -308,10 +339,12 @@ async function runPipeline({ label, diffFile }) {
     log(`verdict ${verdict}`);
 
     await call("run phase", { runId, phase: "reporting" });
-    await call("metrics", { runId });
+    const { metrics } = await call("metrics", { runId });
+    printTimings({ timings: metrics.timings });
     const report = await call("report", { runId, open: false });
     await call("table", { runId, phase: "final" });
     await call("run end", { runId, state: "finished" });
+    log(`total wall time ${seconds(Date.now() - pipelineStartedAt)}`);
     return { patch: diffFile, verdict: `${verdict}${note}`, reportPath: report.reportPath === null ? "(no report)" : resolve(report.reportPath) };
   } catch (error) {
     await call("run end", { runId, state: "failed", reason: `demo:verify ${label}: ${error.message}`.slice(0, 500) }).catch(() => undefined);
