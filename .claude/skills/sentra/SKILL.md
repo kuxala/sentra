@@ -15,7 +15,7 @@ One run: map → author → test → triage → reproduce → fix → verify →
   `sr() { "$SENTRA_HOME/node_modules/.bin/tsx" "$SENTRA_HOME/apps/runner/src/cli.ts" "$@"; }` (a function, so it works in bash and zsh; never a string variable) then `sr <command words> [--key value ...] [--json '<object>'|@file|-]`. Never `npx tsx` (it resolves from the target repo and can hit the registry).
 - Flag values parse as JSON when possible (arrays, numbers, booleans), else as strings. Nested objects go through `--json` (merged with the flags). Field names are those of `RunnerRequestSchema` in `packages/contracts/src/run.ts`. Shorthands: `run init --scope all|a,b --agents functional,chaos,visual --engines chromium`.
 - Reply is a JSON envelope. Exit 0 ok, 1 `ok:false`, 2 usage. On `ok:false` report the error code; do not work around it.
-- Keep every runner reply whole. Never pipe a runner reply through `tail`, `head`, `grep` or a filter that can drop fields; redirect to a file under the run folder's scratch (`<run>/agents/`) and read the file when it is long. A piped reply is cut at 64 KiB (observed with `plan validate`), which breaks JSON parsing.
+- Keep every runner reply whole. Never pipe a runner reply through `tail`, `head`, `grep` or a filter that can drop fields.
 - Command names come only from the contracts union. Nobody drives Playwright MCP or any browser tool; every browser step goes through the runner.
 - Helpers (Node built-ins, no model): `node "$SENTRA_HOME/.ai/skills/sentra/scripts/plan-helpers.mjs" tests <dir> <out.json>` and `... add-visual <run folder>`.
 
@@ -94,6 +94,6 @@ On `/sentra stop`, 30-minute budget expiry or any runner stop signal (`run-stopp
 | One triage agent per FAIL, or a triage agent that opens a browser | `triage retry` first, then one triage agent that only classifies and records |
 | `verify` then replaying keys by hand and `verify record-scenarios` | `verify --replayMode runner`, one call per bug, all bugs in parallel |
 | `baseline check` once per bug | One call with every bug id |
-| `runner reply | tail -5` | Keep the whole reply; redirect to a file |
+| `runner reply | tail -5` | Keep the whole reply |
 | Pasting `run.ts` or role files into prompts | Give paths; the role file carries the formats |
 | Agents viewing screenshots to find targets | Described targets (`clickOn`); the runner heals with the local model |

@@ -204,10 +204,13 @@ async function run(argv: string[]): Promise<number> {
   return response.ok ? 0 : 1;
 }
 
-run(process.argv.slice(2)).then(
-  (code) => process.exit(code),
-  (error: unknown) => {
-    console.error(error instanceof Error ? error.message : error);
-    process.exit(2);
-  },
-);
+// On macOS a piped stdout is asynchronous: process.exit right after console.log drops whatever is still queued past the
+// 64 KiB pipe buffer. Exit only once both streams have flushed everything written before this point.
+function exitAfterFlush(code: number): void {
+  process.stdout.write("", () => process.stderr.write("", () => process.exit(code)));
+}
+
+run(process.argv.slice(2)).then(exitAfterFlush, (error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  exitAfterFlush(2);
+});

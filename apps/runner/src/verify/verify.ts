@@ -215,7 +215,10 @@ async function validateReplay({ pending, record, execution, steps, events }: Rep
   } else {
     const expected = plannedActions(execution);
     issues.push(...planSequenceIssues({ executionKey: record.executionKey, entries, expected, status: record.status }));
-    const failedAction = entries.findIndex((entry) => entry.expectationMet === false && entry.actionKind !== "check");
+    // Mirror execute-scenario: a failure in the setup/action phase is terminal (a hand-test `expect` compiles to an action of kind
+    // `check`), while the trailing plan checks all run. Classify by plan phase, not by action kind.
+    const stoppingSteps = execution.setup.length + execution.actions.length;
+    const failedAction = entries.findIndex((entry, index) => index < stoppingSteps && (entry.expectationMet === false || entry.errorText !== null));
     const expectedCount = failedAction >= 0 ? failedAction + 1 : expected.length;
     if (entries.length !== expectedCount) issues.push(`${record.executionKey}: incomplete scenario step inventory`);
     if ((record.status === "PASS") !== (failures.length === 0)) issues.push(`${record.executionKey}: assertion evidence disagrees with replay claim`);
