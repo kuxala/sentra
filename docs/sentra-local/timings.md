@@ -361,3 +361,36 @@ Chrome for Testing 158.0.8127.89 (`CHROME_PATH`), `npx tsx src/run.ts --via-runn
 
 ### Not done in P8 (vs `p8.md`)
 - `/sentra` 1x in Claude Code only (user instruction); no second Claude Code run and no Codex run. Fidelity `windows-chrome` once (not 3x), no `macos` control re-run, no held-out re-run.
+
+## P9 (walkthroughs, retired tests, orchestrator tokens)
+
+2026-11-30, same Mac, branch `p9-walkthroughs`. Runner daemon on 5182 started by the orchestrator, app on 5190 started by `run init`, default slot ceiling 4. The orchestrator was a long-lived Claude Code subagent (`opus`) that had also built P9, so its context was ~200k tokens per turn (see the cache-read row). Token columns: Agent-tool total per result (comparable with P8's 363,666) and the four-way split from `scripts/claude-tokens.mjs` (deduped `message.usage` from the session transcripts).
+
+### /sentra on the demo fixture
+
+| Metric | P8 (`p8-cc`) | P9 run 1, first run (`p9-r1-2`) | P9 run 2, repeat (`p9-r2`) |
+|---|---|---|---|
+| Walkthroughs | n/a (functional author) | written: lead + 5 stage docs (74 steps, 10 destructive) | all 7 files `fresh`, reused, **no author started** |
+| Executions planned / run | 42 / 42 | 133 / 122 (11 blocked: destructive steps, write denied) | 122 / 122 (10 destructive steps skipped at compile) |
+| Passed / failed | 37 / 5 | 107 / 15 | 108 / 14 |
+| Confirmed bugs | SN-1 | SN-1 (15 keys) | SN-1 (12 keys) |
+| Retired tests | (not recordable; CH-CPNI-DB left unrecorded) | 0 | 2: CH-BADT-DB (deliberate bad test), CH-CPNX-DB (chaos author error) |
+| Verdict | SN-1 Unverified | SN-1 **Unverified** (see notes) | SN-1 **Verified** |
+| Wall, run init to run end | 11 min 17 s | 19 min 09 s (12:30:51-12:50:00) | 11 min 21 s (12:50:12-13:01:33) |
+| Phases (s) | prep 5.1, map 81.0, test 38.5, triage 207.5, repro 134.7, fix 55.4, verify 74.0, report 80.7 | prep 127.5, map 257.6, test 121.6, triage 78.7, repro 46.5, fix 36.5, verify 213.3, report 263.9 | prep 0.3, map 47.9, test 86.5, triage 77.8, repro 36.8, fix 31.2, verify 166.9, report 231.4 |
+| Subagents | 5 | 12 (6 walkthrough opus, 2 chaos, triage, repro, fixer) | 4 (chaos, triage, repro, fixer) |
+| Subagent tokens (Agent-tool totals) | 363,666 | 1,007,220 | **300,775** (-17% vs P8) |
+| Subagent split: input / cache write / cache read / output | 76 / 284,857 / 2,115,342 / 16,093 | 218 / 828,630 / 7,371,754 / 82,825 | 62 / 241,396 / 1,771,126 / 12,218 |
+| Orchestrator split: input / cache write / cache read / output | 62 / 39,856 / 8,203,853 / 20,345 (backfilled from the P8 transcript, window 10:45-10:57) | 68 / 41,410 / 13,338,264 / 18,147 | 28 / 13,841 / 5,936,539 / 7,051 |
+| Total split | 138 / 324,713 / 10,319,195 / 36,438 | 286 / 870,040 / 20,710,018 / 100,972 | 90 / 255,237 / 7,707,665 / 19,269 |
+
+Run 1 subagents by role (split input / cache write / cache read / output): walkthrough x6 138 / 507,344 / 5,109,362 / 68,430; chaos x2 28 / 136,322 / 779,130 / 5,333; triage 18 / 87,997 / 525,503 / 3,869; repro-writer 20 / 53,867 / 591,593 / 3,573; fixer 14 / 43,100 / 366,166 / 1,620.
+Run 2: chaos 16 / 77,151 / 452,475 / 3,278; triage 20 / 70,774 / 636,807 / 4,999; repro-writer 14 / 50,130 / 378,573 / 2,312; fixer 12 / 43,341 / 303,271 / 1,629.
+
+Notes:
+- **Run 1 Unverified, root cause fixed before run 2.** Destructive walkthrough steps (place order) compiled and ran; the runner denies the POST without a fixture. Two of them (`FN-ORDR-CPN`, `FN-ORDR-BOTH`) first fail on the SAVE10 total, so triage confirmed them as SN-1 own scenarios. On the patched side they reach Place order, the write is denied, and the replay is BLOCKED, so "own scenario needs FAIL/PASS" fails. Fix (`plan compile`): destructive steps compile only with a declared fixture or writes allowed; otherwise they are `destructive-skipped` and listed. Run 2 used that rule.
+- **Run 1 wall is inflated by orchestrator mistakes, not the design:** `run init` returned run id `p9-r1-2` (`p9-r1` existed from an aborted attempt) and the orchestrator first started the lead and chaos authors against the old folder; a second chaos author ran. That cost ~2 min of "preparing" and one extra chaos author (~77k Agent-tool tokens).
+- **Report build is now the largest single phase** (231-264 s, reports 99-107 MB): every step screenshot is embedded, and walkthrough runs have ~3x P8's executions. The runner's report timeout was raised to 10 min; the size is not addressed.
+- **Retired path:** run 2 added `CH-BADT` (expects typed input `BOGUS` as page text, the P8 `CH-CPNI-DB` mistake) to the chaos tests by hand. Triage recorded it and the chaos author's own `CH-CPNX-DB` as `retired`; verify left both out of the impacted set (120 replayed keys, neither retired key among them) and returned Verified. The final table and report list both with their reasons.
+- Aborted attempts before the measured runs (not counted above): `p9-run1` (markdown design, cancelled on the switch to JSON), `p9-first` (runner marked write-denied steps FAIL and held the baseline barrier), `p9-dry` (pipeline shakedown; found the visual replay 60 s slot-wait timeout and the report timeout).
+- demo:verify after the P9 runner changes (13:03-13:08): good.diff Verified, regression.diff Unverified (FN-GIFT regression).

@@ -3,8 +3,8 @@
 Mechanics for running `SKILL.md` in OpenAI Codex CLI. Everything not here is in `SKILL.md`. Facts below were observed on `codex-cli 0.172.0` (`docs/sentra-local/p7-handoff.md`, slice A) or are stated in the Codex docs; nothing else is claimed.
 
 ## Install
-- Skill: `<repo>/.agents/skills/sentra` or `~/.agents/skills/sentra` (copy or symlink of `$SENTRA_HOME/.ai/skills/sentra`). `~/.codex/skills` is also read. `npm run install:skill` from `$SENTRA_HOME` installs `~/.agents/skills/sentra`.
-- Role agents: six custom agents in `~/.codex/agents/` (`npm run install:skill` copies `adapters/codex-agents/*.toml` there): `sentra_mapper`, `sentra_functional`, `sentra_chaos`, `sentra_triage`, `sentra_repro_writer`, `sentra_fixer`. Underscores only: the spawn tool rejects hyphens. Project-local `.codex/agents/` is not loaded in an untrusted project, so use the global folder.
+- Skill: `<repo>/.agents/skills/sentra` or `~/.agents/skills/sentra` (copy or symlink of `$SENTRA_HOME/.ai/skills/sentra`). `~/.codex/skills` is also read. `npm run install:skill` from `$SENTRA_HOME` installs `~/.agents/skills/sentra` and `~/.agents/skills/writing-qa-walkthroughs` (the walkthrough author reads it).
+- Role agents: six custom agents in `~/.codex/agents/` (`npm run install:skill` copies `adapters/codex-agents/*.toml` there): `sentra_walkthrough`, `sentra_chaos`, `sentra_triage`, `sentra_repro_writer`, `sentra_fixer`, `sentra_exploratory`. Underscores only: the spawn tool rejects hyphens. Project-local `.codex/agents/` is not loaded in an untrusted project, so use the global folder.
 - Invoke explicitly: `$sentra` (or `/skills` → sentra). `agents/openai.yaml` turns implicit invocation off because a run writes `.sentra/` and worktrees in the target repo.
 
 ## Required flags (the user's `config.toml` is never edited; pass these per run)
@@ -30,14 +30,14 @@ Preflight: `sr daemon status`. Not running → stop and print that command for t
 ## Starting role agents
 - Spawn one agent per role agent of the step, all in the same turn, then wait for all. Use `agent_type` = `sentra_<role>` (`sentra_repro_writer` for repro-writer) and a `task_name` of `[a-z0-9_]` only, e.g. `fixer_sn_1`.
 - Message to each agent: as `SKILL.md` "Every agent prompt" says, with the role file as an absolute path (`<skill dir>/agents/<role>.md`) and the `sr() {...}` definition line.
-- Tiers: the TOML sets the model. Default tier = no `model` key, so the agent inherits the session model (`model` in `~/.codex/config.toml`). Strong tier (fixer) = `gpt-6.2-astra` (listed in this account's `~/.codex/models_cache.json` as the most capable model). Change it in `~/.codex/agents/sentra_fixer.toml` if the account lacks it. Observed in the first full run: the fixer child still ran the session model, so check the `model` column of the token helper and report the model actually used.
+- Tiers: the TOML sets the model. Default tier = no `model` key, so the agent inherits the session model (`model` in `~/.codex/config.toml`). Strong tier (walkthrough, fixer) = `gpt-6.2-astra` (listed in this account's `~/.codex/models_cache.json` as the most capable model). Change it in `~/.codex/agents/sentra_walkthrough.toml` and `sentra_fixer.toml` if the account lacks it. Observed in the first full run: the fixer child still ran the session model, so check the `model` column of the token helper and report the model actually used.
 - Waiting: wait for the spawned agents; do the step's runner work in your own thread meanwhile.
 
 ## Tokens and spans
 - `agent record` `harness`: `codex`. `model`: the model the child ran (from the helper below).
-- Codex does not report child tokens to the parent (`--json` `turn.completed` holds only the parent's own usage). Each child writes its own rollout. After each wave of agents returns:
-  `node "$SENTRA_HOME/.ai/skills/sentra/scripts/codex-tokens.mjs" --since <ISO before the wave> --cwd <repo>`
-  It prints one entry per child: `role` (`sentra_<role>`), `model`, `startedAt`, `endedAt`, `inputTokens` (includes `cachedInputTokens`), `outputTokens`. Use those values in `agent record`. Under the sandbox, reading `~/.codex/sessions` may be denied: then tokens stay null and you use your own clock for the span.
+- Codex does not report child tokens to the parent (`--json` `turn.completed` holds only the parent's own usage). Each thread writes its own rollout. Note the run start (`date -u +%Y-%m-%dT%H:%M:%SZ`) just before `run init`. At run end, before `metrics`:
+  `node "$SENTRA_HOME/.ai/skills/sentra/scripts/codex-tokens.mjs" --since <run start ISO> --cwd <repo>`
+  Reply: `{orchestrator, children}`. Record one span per child (role from `role` `sentra_<role>`, `sentra_repro_writer` → `repro-writer`; `bugId` of the bug you started it for, matched by role and `startedAt`, else null) and one span with role `orchestrator` from the orchestrator entry, each with `startedAt`, `endedAt`, `model` and the four token fields: `inputTokens` (uncached), `cacheCreationInputTokens` (null on Codex), `cacheReadInputTokens`, `outputTokens`. Under the sandbox, reading `~/.codex/sessions` may be denied: then tokens stay null and you use your own clock for the spans.
 - Cost is not reported by Codex: `costUsd` null.
 
 ## No subagents
@@ -50,6 +50,14 @@ codex exec -s workspace-write -c sandbox_workspace_write.network_access=true --a
   --output-schema "<skill dir>/adapters/codex-report.schema.json" \
   -o "<run>/agents/<role>-<n>.json" "<agent prompt>" > "<run>/agents/<role>-<n>.jsonl" &
 ```
-Start all children of a step together (`&`), `wait`, then read each `-o` file (`status`, `summary`). Tokens per child: the `turn.completed` `usage` line in its `.jsonl` (`input_tokens`, `output_tokens`). Not probed: whether a sandboxed orchestrator may start `codex exec` (it writes `$CODEX_HOME/sessions`); if that fails, start the children from an unsandboxed shell or use the sequential path.
+Start all children of a step together (`&`), `wait`, then read each `-o` file (`status`, `summary`).
+
+Walkthrough stage authors may instead return the doc itself: tell the author its final answer is the doc JSON, and run
+```bash
+codex exec <same flags> [-m <strong model>] --json \
+  --output-schema "<skill dir>/adapters/walkthrough-doc.schema.json" \
+  -o "<repo>/.sentra/walkthroughs/<file>" "<agent prompt>" > "<run>/agents/walkthrough-<code>.jsonl" &
+```
+After `wait`, run `sr walkthrough validate --runId <id> --file <file>` for each doc. On `walkthrough-invalid`, start that author again with the file path and the exact errors, until ok. Lead and single authors (brief and index) write and validate their files themselves. In the subagent path every author validates its own files. Tokens per child: the `turn.completed` `usage` line in its `.jsonl` (`input_tokens`, `output_tokens`). Not probed: whether a sandboxed orchestrator may start `codex exec` (it writes `$CODEX_HOME/sessions`); if that fails, start the children from an unsandboxed shell or use the sequential path.
 
 **Sequential.** Run the same Steps; play each role yourself, one at a time. Before each role write "--- role <role>, fresh context: only the inputs below ---", read only its `agents/<role>.md` and the inputs `SKILL.md` lists for it, and follow its write limits exactly. Tokens are not separable: record each span with null tokens. Slowest path; the runner work is unchanged.
