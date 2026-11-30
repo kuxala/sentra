@@ -1,4 +1,5 @@
-export type Os = 'linux' | 'windows' | 'macos';
+/** `android` only names a runner profile's target; no Android baseline exists (index question 3). */
+export type Os = 'linux' | 'windows' | 'macos' | 'android';
 export type Category = 'layout' | 'text' | 'identity' | 'input';
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export interface Viewport { width: number; height: number }

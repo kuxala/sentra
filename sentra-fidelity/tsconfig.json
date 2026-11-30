@@ -1,1 +1,10 @@
-{"compilerOptions":{"target":"ES2023","module":"NodeNext","moduleResolution":"NodeNext","strict":true,"noUncheckedIndexedAccess":true,"verbatimModuleSyntax":true,"lib":["ES2023","DOM","DOM.Iterable"],"skipLibCheck":true},"include":["src/**/*.ts"]}
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

@@ -12,6 +12,8 @@ import type {
   UserBehavior,
 } from "@sentra/contracts";
 import { ApiFaultController } from "./api-faults";
+import { applyCompatToPage, hasCompatAxes, verifyCompat } from "./compat/session";
+import type { CompatSummary } from "./compat/session";
 import type { ApiFaultRuleStatus } from "./api-faults";
 import { ConditionEventRecorder } from "./condition-events";
 import { applyCpuCondition } from "./cpu-conditions";
@@ -69,6 +71,11 @@ export interface ExecutionSession extends TargetPolicy {
   readonly conditions: ConditionSettingRecord[];
   readonly context: BrowserContext;
   readonly page: Page;
+  /**
+   * P6 compat axes applied at open (identity, fonts, input, scrollbar), null for profiles without them. Kept
+   * runner-side until the contract's condition axes cover them (docs/sentra-local/p6-handoff.md).
+   */
+  readonly compat: CompatSummary | null;
   /** Arms `after-step` triggers (API faults, scheduled offline). Call after each completed step. */
   stepCompleted(stepIndex: number): void;
   conditionEvents(): ConditionEvent[];
@@ -155,6 +162,8 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
   let lastCompletedStep = 0;
   let primaryPage: Page | null = null;
   const shapedOrSlowed = profile.network.mode === "throttled" || profile.cpuSlowdownRate !== null;
+  const compatActive = hasCompatAxes(profile);
+  let compat: CompatSummary | null = null;
 
   context.on("page", (page) => {
     pool.pageOpened();
@@ -162,6 +171,10 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
     if (primaryPage === null) {
       primaryPage = page;
       return;
+    }
+    if (compatActive) {
+      // Best effort: a popup may already have started loading before this override lands.
+      void context.newCDPSession(page).then((popupCdp) => applyCompatToPage({ cdp: popupCdp, profile })).catch(ignoreClosedTarget);
     }
     if (shapedOrSlowed) {
       recorder.recordInstant({
@@ -222,6 +235,8 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
 
     const page = await context.newPage();
     const cdp: CDPSession = await context.newCDPSession(page);
+    // P6 compat axes: identity, generic fonts and aliases go on the page target before its first navigation.
+    compat = compatActive ? await applyCompatToPage({ cdp, profile }) : null;
     await installRedirectGuard({
       context,
       cdp,
@@ -239,6 +254,13 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
     const cpu = await applyCpuCondition({ cdp, profile, recorder });
     restorers.push(() => cpu.reset());
 
+    if (compatActive) {
+      const verification = await verifyCompat({ page, cdp, profile, browserVersion: pooled.engineVersion });
+      if (verification.status === "blocked") {
+        throw new ConditionNotAppliedError(`compat ${verification.reason}`);
+      }
+      compat?.applied.push(`read back: ${verification.readBack.join(", ")}`);
+    }
     const appliedScreen = await readBackScreen(page);
     const mismatch = describeScreenMismatch({ profile, appliedScreen });
     if (mismatch !== null) {
@@ -311,6 +333,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       conditions,
       context,
       page,
+      compat,
       recorder,
       userActionEventId,
       whenTriggered: ({ trigger, callback }) => triggers.onTrigger({ trigger, callback }),

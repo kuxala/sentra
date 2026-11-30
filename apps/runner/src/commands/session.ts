@@ -2,7 +2,7 @@ import type { FixtureDeclaration, RunnerError, TargetMode } from "@sentra/contra
 import { allowsTargetHost } from "@sentra/contracts";
 import { ConditionNotAppliedError } from "../browser/execution-session";
 import { FixtureRequiredError } from "../browser/api-faults";
-import { EngineUnavailableError, NoBrowserSlotError } from "../browser/pool";
+import { ChannelUnavailableError, EngineUnavailableError, NoBrowserSlotError } from "../browser/pool";
 import { assessProfile } from "../browser/profiles";
 import type { SessionManager } from "../browser/session-manager";
 import type { SlotLease } from "../run/scheduler";
@@ -19,6 +19,9 @@ function mapOpenError(error: unknown): { ok: false; error: RunnerError } {
   }
   if (error instanceof EngineUnavailableError) {
     return failure("engine-unsupported", error.message);
+  }
+  if (error instanceof ChannelUnavailableError) {
+    return failure("channel-unavailable", error.message);
   }
   if (error instanceof ConditionNotAppliedError) {
     return failure("condition-not-applied", error.message);
