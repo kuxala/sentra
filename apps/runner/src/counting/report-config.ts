@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { NO_GIT_COMMIT } from "@sentra/contracts";
-import type { Agent, BugNoteFrontmatter, RunMetrics, WalkthroughRunFile } from "@sentra/contracts";
+import type { Agent, BugNoteFrontmatter, FindingStatus, RunMetrics, WalkthroughCompiled, WalkthroughRunDoc, WalkthroughRunFile } from "@sentra/contracts";
 import { readTimings } from "../run/run-folder";
 import { AGENT_FOLDER, absoluteEvidencePath } from "./read-run";
 import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-notes";
@@ -22,6 +22,43 @@ export interface ReportDocConfig {
   name: string;
 }
 
+export interface ReportWalkthroughExecution {
+  executionKey: string;
+  status: FindingStatus;
+  /** Absolute paths. */
+  screenshots: string[];
+}
+
+export interface ReportWalkthroughStep {
+  key: string;
+  title: string;
+  intent: string;
+  do: string;
+  expect: string;
+  evidence: string;
+  compiled: WalkthroughCompiled;
+  skipReason: string | null;
+  destructive: boolean;
+  precondition: string | null;
+  manual: boolean;
+  manualReason: string | null;
+  retiredReason: string | null;
+  executions: ReportWalkthroughExecution[];
+}
+
+export interface ReportWalkthroughDoc {
+  code: string;
+  title: string;
+  state: WalkthroughRunDoc["state"];
+  unverified: string[];
+  openQuestions: string[];
+  steps: ReportWalkthroughStep[];
+}
+
+export interface ReportWalkthroughs {
+  docs: ReportWalkthroughDoc[];
+}
+
 export interface ReportConfig {
   title: string;
   meta: string;
@@ -35,6 +72,8 @@ export interface ReportConfig {
   docs: ReportDocConfig[];
   bugsDir: string;
   bugIdPrefix: string;
+  /** Present when the run compiled walkthroughs; `build_report.py` renders "What was tested" from it. */
+  walkthroughs?: ReportWalkthroughs;
 }
 
 const DOC_NAMES: Record<Agent, string> = { functional: "Functional", chaos: "Chaos", visual: "Visual" };
@@ -48,10 +87,15 @@ function docNameOf({ summary, agent }: { summary: RunSummary; agent: Agent }): s
   return agent === "functional" && walkthroughsOf({ summary }) !== null ? "Walkthroughs" : DOC_NAMES[agent];
 }
 
-/** `<doc code> step <n>: <title>` for the walkthrough step a scenario was compiled from; null otherwise. */
+/** `<doc code> <title>:` for the walkthrough step a scenario was compiled from; null otherwise. */
 function walkthroughPrefix({ summary, scenarioId }: { summary: RunSummary; scenarioId: string }): string | null {
-  const step = walkthroughsOf({ summary })?.steps.find((candidate) => candidate.scenarioId === scenarioId);
-  return step === undefined ? null : `${step.docCode} step ${step.step}: ${step.title}`;
+  for (const doc of walkthroughsOf({ summary })?.docs ?? []) {
+    const step = doc.steps.find((candidate) => candidate.key === scenarioId);
+    if (step !== undefined) {
+      return `${doc.code}: ${step.title}.`;
+    }
+  }
+  return null;
 }
 
 /** Verdict points for walkthrough docs and steps that never execute; null-safe when the run has no walkthroughs. */
@@ -66,9 +110,9 @@ function walkthroughPoints({ summary }: { summary: RunSummary }): string[] {
   points.push(
     `Walkthrough docs (${walkthroughs.docs.length}): ${written.length} written${written.length === 0 ? "" : ` (${written.join(", ")})`}, ${reused.length} reused${reused.length === 0 ? "" : ` (${reused.join(", ")})`}.`,
   );
-  const listSteps = (kind: "manual" | "destructive-skipped"): string =>
-    walkthroughs.steps
-      .flatMap((step) => (step.kind === kind ? [`${step.docCode} step ${step.step} ${step.scenarioId}: ${step.reason}`] : []))
+  const listSteps = (compiled: "manual" | "destructive-skipped"): string =>
+    walkthroughs.docs
+      .flatMap((doc) => doc.steps.flatMap((step) => (step.compiled === compiled ? [`${step.key}: ${step.skipReason ?? ""}`] : [])))
       .join("; ");
   const manual = listSteps("manual");
   if (manual !== "") {
@@ -79,6 +123,56 @@ function walkthroughPoints({ summary }: { summary: RunSummary }): string[] {
     points.push(`Destructive steps skipped on a public target (not executed, not counted): ${skipped}.`);
   }
   return points;
+}
+
+function screenshotsOf({ evidence, runFolder }: { evidence: string; runFolder: string }): string[] {
+  return evidence
+    .split(/\s+/)
+    .filter((token) => IMAGE_EXTENSIONS.some((extension) => token.toLowerCase().endsWith(extension)))
+    .map((token) => absoluteEvidencePath({ runFolder, path: token }));
+}
+
+/**
+ * The report's "What was tested" input: each walkthrough doc and step with its executions (verdict and absolute
+ * screenshots, linked by execution key) and its retirement reason. Manual and skipped steps have no executions.
+ */
+function walkthroughsConfig({ summary }: { summary: RunSummary }): ReportWalkthroughs | null {
+  const walkthroughs = walkthroughsOf({ summary });
+  if (walkthroughs === null) {
+    return null;
+  }
+  const runFolder = summary.model.paths.runFolder;
+  const scenarioByExecution = new Map(summary.executions.map((execution) => [execution.executionKey, execution.scenarioId]));
+  return {
+    docs: walkthroughs.docs.map((doc) => ({
+      code: doc.code,
+      title: doc.title,
+      state: doc.state,
+      unverified: doc.unverified,
+      openQuestions: doc.openQuestions,
+      steps: doc.steps.map((step) => {
+        const retired = summary.retired.filter((result) => scenarioByExecution.get(result.executionKey) === step.key);
+        return {
+          key: step.key,
+          title: step.title,
+          intent: step.intent,
+          do: step.do,
+          expect: step.expect,
+          evidence: step.evidence,
+          compiled: step.compiled,
+          skipReason: step.skipReason,
+          destructive: step.destructive,
+          precondition: step.precondition,
+          manual: step.manual,
+          manualReason: step.manualReason,
+          retiredReason: retired.length === 0 ? null : retired.map((result) => `${result.executionKey}: ${result.reason}`).join("; "),
+          executions: summary.executions
+            .filter((execution) => execution.scenarioId === step.key)
+            .map((execution) => ({ executionKey: execution.executionKey, status: execution.status, screenshots: screenshotsOf({ evidence: execution.evidence, runFolder }) })),
+        };
+      }),
+    })),
+  };
 }
 const PROJECTION_DIR = "run-projection";
 const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
@@ -231,6 +325,7 @@ export function buildReportConfig({ summary, metrics, locations }: BuildReportCo
   if (cost !== null) {
     extraKpis.push({ value: `$${(metrics.cost.recordedCostUsd ?? 0).toFixed(2)}`, label: `recorded cost, ${metrics.cost.stepsWithRecordedCost}/${metrics.cost.totalSteps} steps` });
   }
+  const walkthroughs = walkthroughsConfig({ summary });
   return {
     title: `Sentra run ${config.runId}`,
     meta: `Target \`${config.appUrl}\` (repo \`${config.repoPath}\`), ${commitLabel}; local headless engines ${config.engines.join(", ")}, driven by the Sentra runner (${metrics.terminalState}).`,
@@ -244,6 +339,7 @@ export function buildReportConfig({ summary, metrics, locations }: BuildReportCo
     docs: config.agents.map((agent) => ({ id: AGENT_FOLDER[agent], name: docNameOf({ summary, agent }) })),
     bugsDir: locations.projectedBugsDir,
     bugIdPrefix: "SN-",
+    ...(walkthroughs === null ? {} : { walkthroughs }),
   };
 }
 

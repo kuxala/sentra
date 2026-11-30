@@ -1605,45 +1605,6 @@ export const TriageFileSchema = z.object({
 export type TriageFile = z.infer<typeof TriageFileSchema>;
 
 // ---------------------------------------------------------------------------
-// Walkthroughs
-// ---------------------------------------------------------------------------
-
-export const WalkthroughDocSchema = z.object({
-  file: IdSchema,
-  code: IdSchema,
-  title: IdSchema,
-  order: z.number().int(),
-  state: z.enum(["reused", "written"]),
-});
-export type WalkthroughDoc = z.infer<typeof WalkthroughDocSchema>;
-
-const walkthroughStepShape = {
-  scenarioId: IdSchema,
-  docFile: IdSchema,
-  docCode: IdSchema,
-  step: PositiveIntSchema,
-  title: IdSchema,
-  do: IdSchema,
-  expect: IdSchema,
-};
-
-/** A `runner` step compiled into `tests/`; the others are listed in the report and never executed. */
-export const WalkthroughStepSchema = z.discriminatedUnion("kind", [
-  z.object({ ...walkthroughStepShape, kind: z.literal("runner"), reason: z.null() }),
-  z.object({ ...walkthroughStepShape, kind: z.enum(["manual", "destructive-skipped"]), reason: IdSchema }),
-]);
-export type WalkthroughStep = z.infer<typeof WalkthroughStepSchema>;
-
-/** `<run>/walkthroughs.json`, written by the walkthroughs compile helper. */
-export const WalkthroughRunFileSchema = z.object({
-  walkthroughDir: z.string().refine((path) => path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path), "must be an absolute path"),
-  targetMode: TargetModeSchema,
-  docs: z.array(WalkthroughDocSchema),
-  steps: z.array(WalkthroughStepSchema),
-});
-export type WalkthroughRunFile = z.infer<typeof WalkthroughRunFileSchema>;
-
-// ---------------------------------------------------------------------------
 // Repro
 // ---------------------------------------------------------------------------
 
@@ -2482,6 +2443,232 @@ export const HandTestFileSchema = z.strictObject({
 export type HandTestFile = z.infer<typeof HandTestFileSchema>;
 
 // ---------------------------------------------------------------------------
+// Walkthroughs (`<repo>/.sentra/walkthroughs/`, JSON only)
+// ---------------------------------------------------------------------------
+
+/** A doc code fixed in `index.json`: 1 to 4 characters, uppercase, letter first, never the reserved `PAGE`. */
+export const WalkthroughDocCodeSchema = z
+  .string()
+  .regex(/^[A-Z][A-Z0-9]{0,3}$/, "doc code is 1 to 4 uppercase letters or digits, letter first")
+  .refine((code) => code !== RESERVED_AUTO_CHECK_SEGMENT, { message: "PAGE is reserved for route auto-checks" });
+export type WalkthroughDocCode = z.infer<typeof WalkthroughDocCodeSchema>;
+
+/** `FN-<DOC CODE>-<STEP>`: a functional scenario id; the runner checks the code against the doc. */
+export const WalkthroughStepKeySchema = z
+  .string()
+  .regex(/^FN-[A-Z][A-Z0-9]{0,3}-(?:[A-Z][A-Z0-9]{0,3}-)*[A-Z][A-Za-z0-9]*$/, "step key is FN-<DOC CODE>-<STEP>, every segment letter first")
+  .refine((key) => !key.split("-").includes(RESERVED_AUTO_CHECK_SEGMENT), { message: "a PAGE segment is reserved for route auto-checks" });
+
+/** `NN-<slug>.json` doc file name, relative to the walkthrough folder. */
+export const WalkthroughDocFileSchema = z.string().regex(/^\d{2}-[A-Za-z0-9][A-Za-z0-9-]*\.json$/, "doc file is NN-<slug>.json");
+
+/** A repo-relative path and its git blob sha. An author writes `blob: null`; `walkthrough validate` fills it. */
+export const WalkthroughSourceSchema = z.strictObject({
+  path: RepoRelativePathSchema,
+  blob: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/, "blob is a git object id").nullable(),
+});
+export type WalkthroughSource = z.infer<typeof WalkthroughSourceSchema>;
+
+const walkthroughStepShape = {
+  key: WalkthroughStepKeySchema,
+  title: IdSchema,
+  /** What the step proves and why. */
+  intent: IdSchema,
+  /** One sentence for humans. */
+  do: IdSchema,
+  /** One observable result, one sentence. */
+  expect: IdSchema,
+  /** What the screenshot must show. */
+  evidence: IdSchema,
+  sources: z.array(WalkthroughSourceSchema).min(1),
+  profiles: z.array(BuiltInProfileIdSchema).min(1),
+  /** The hand-test steps `plan compile` runs; empty only for a manual step. */
+  actions: z.array(HandStepSchema),
+  /** Per-action timeout in ms; absent means the hand-test default. */
+  timeoutMs: z.number().int().positive().optional(),
+  destructive: z.boolean(),
+  precondition: z.string().nullable(),
+  manual: z.boolean(),
+  manualReason: z.string().nullable(),
+};
+
+interface WalkthroughStepFlags {
+  actions: HandStep[];
+  destructive: boolean;
+  precondition: string | null;
+  manual: boolean;
+  manualReason: string | null;
+}
+
+function addWalkthroughStepIssues(step: WalkthroughStepFlags, ctx: z.core.$RefinementCtx): void {
+  if (!step.manual) {
+    const first = step.actions[0];
+    if (first === undefined) {
+      ctx.addIssue({ code: "custom", message: "a runnable step needs actions", path: ["actions"] });
+    } else if (!("open" in first)) {
+      ctx.addIssue({ code: "custom", message: "the first action must be an open", path: ["actions", 0] });
+    }
+  }
+  if (step.manual && (step.manualReason ?? "").trim() === "") {
+    ctx.addIssue({ code: "custom", message: "a manual step needs a manualReason", path: ["manualReason"] });
+  }
+  if (step.destructive && (step.precondition ?? "").trim() === "") {
+    ctx.addIssue({ code: "custom", message: "a destructive step needs a precondition", path: ["precondition"] });
+  }
+}
+
+/** One walkthrough step: human text, the sources it covers and the hand test the runner compiles. */
+export const WalkthroughStepSchema = z.strictObject(walkthroughStepShape).superRefine(addWalkthroughStepIssues);
+export type WalkthroughStep = z.infer<typeof WalkthroughStepSchema>;
+
+const walkthroughDocBaseShape = {
+  version: z.literal(1),
+  code: WalkthroughDocCodeSchema,
+  title: IdSchema,
+  order: NonNegativeIntSchema,
+  coveredFiles: z.array(WalkthroughSourceSchema),
+  unverified: z.array(z.string()),
+  openQuestions: z.array(z.string()),
+  /** Set by `walkthrough validate`; null until then. */
+  validatedAt: TimestampSchema.nullable(),
+};
+
+/** `NN-<slug>.json`: one walkthrough doc. Every key carries the doc code and is unique in the doc. */
+export const WalkthroughDocSchema = z
+  .strictObject({ ...walkthroughDocBaseShape, steps: z.array(WalkthroughStepSchema).min(1) })
+  .superRefine((doc, ctx) => {
+    const seen = new Set<string>();
+    doc.steps.forEach((step, index) => {
+      if (!step.key.startsWith(`FN-${doc.code}-`)) {
+        ctx.addIssue({ code: "custom", message: `key must start with FN-${doc.code}-`, path: ["steps", index, "key"] });
+      }
+      if (seen.has(step.key)) {
+        ctx.addIssue({ code: "custom", message: `duplicate key ${step.key}`, path: ["steps", index, "key"] });
+      }
+      seen.add(step.key);
+    });
+  });
+export type WalkthroughDoc = z.infer<typeof WalkthroughDocSchema>;
+
+export const WalkthroughIndexEntrySchema = z.strictObject({
+  order: NonNegativeIntSchema,
+  code: WalkthroughDocCodeSchema,
+  file: WalkthroughDocFileSchema,
+  title: IdSchema,
+  /** Codes of the docs this one depends on (dependency-ordered stages). */
+  dependsOn: z.array(WalkthroughDocCodeSchema),
+});
+export type WalkthroughIndexEntry = z.infer<typeof WalkthroughIndexEntrySchema>;
+
+/** `index.json`: the doc list. Codes and files are unique; `dependsOn` names listed codes only. */
+export const WalkthroughIndexSchema = z
+  .strictObject({
+    version: z.literal(1),
+    coveredFiles: z.array(WalkthroughSourceSchema),
+    docs: z.array(WalkthroughIndexEntrySchema).min(1),
+    safetyRules: z.array(z.string()),
+    sharedSetup: z.array(z.string()),
+    validatedAt: TimestampSchema.nullable(),
+  })
+  .superRefine((index, ctx) => {
+    const codes = index.docs.map((doc) => doc.code);
+    const files = index.docs.map((doc) => doc.file);
+    index.docs.forEach((doc, position) => {
+      if (codes.indexOf(doc.code) !== position) {
+        ctx.addIssue({ code: "custom", message: `duplicate doc code ${doc.code}`, path: ["docs", position, "code"] });
+      }
+      if (files.indexOf(doc.file) !== position) {
+        ctx.addIssue({ code: "custom", message: `duplicate doc file ${doc.file}`, path: ["docs", position, "file"] });
+      }
+      doc.dependsOn.forEach((dependency, dependencyIndex) => {
+        if (dependency === doc.code || !codes.includes(dependency)) {
+          ctx.addIssue({ code: "custom", message: `dependsOn ${dependency} is not another doc in this index`, path: ["docs", position, "dependsOn", dependencyIndex] });
+        }
+      });
+    });
+  });
+export type WalkthroughIndex = z.infer<typeof WalkthroughIndexSchema>;
+
+export const WalkthroughFactSchema = z.strictObject({
+  topic: IdSchema,
+  fact: IdSchema,
+  sources: z.array(RepoRelativePathSchema),
+});
+export type WalkthroughFact = z.infer<typeof WalkthroughFactSchema>;
+
+/** `brief.json`: facts about the app every author shares. */
+export const WalkthroughBriefSchema = z.strictObject({
+  version: z.literal(1),
+  coveredFiles: z.array(WalkthroughSourceSchema),
+  facts: z.array(WalkthroughFactSchema),
+  validatedAt: TimestampSchema.nullable(),
+});
+export type WalkthroughBrief = z.infer<typeof WalkthroughBriefSchema>;
+
+export const WalkthroughFileKindSchema = z.enum(["brief", "index", "doc"]);
+export type WalkthroughFileKind = z.infer<typeof WalkthroughFileKindSchema>;
+
+export const WalkthroughFreshnessSchema = z.enum(["fresh", "stale", "missing"]);
+export type WalkthroughFreshness = z.infer<typeof WalkthroughFreshnessSchema>;
+
+export const WalkthroughStatusEntrySchema = z.object({
+  file: IdSchema,
+  kind: WalkthroughFileKindSchema,
+  status: WalkthroughFreshnessSchema,
+  /** Covered or step-source paths whose current blob differs from the stored one, or that are gone. */
+  changed: z.array(IdSchema),
+});
+export type WalkthroughStatusEntry = z.infer<typeof WalkthroughStatusEntrySchema>;
+
+export const WalkthroughModeSchema = z.enum(["single", "staged"]);
+export type WalkthroughMode = z.infer<typeof WalkthroughModeSchema>;
+
+/** `walkthrough status` result. `mode` is `staged` above 10 routes in `routes.json`. */
+export const WalkthroughStatusResultSchema = z.object({
+  dir: IdSchema,
+  routeCount: NonNegativeIntSchema,
+  mode: WalkthroughModeSchema,
+  entries: z.array(WalkthroughStatusEntrySchema),
+});
+export type WalkthroughStatusResult = z.infer<typeof WalkthroughStatusResultSchema>;
+
+export const WalkthroughValidateResultSchema = z.object({
+  file: IdSchema,
+  kind: WalkthroughFileKindSchema,
+  validatedAt: TimestampSchema,
+});
+export type WalkthroughValidateResult = z.infer<typeof WalkthroughValidateResultSchema>;
+
+/** How `plan compile` treated a step: compiled to a hand test, or listed and never executed. */
+export const WalkthroughCompiledSchema = z.enum(["runner", "manual", "destructive-skipped"]);
+export type WalkthroughCompiled = z.infer<typeof WalkthroughCompiledSchema>;
+
+export const WalkthroughRunStepSchema = z
+  .object({ ...walkthroughStepShape, compiled: WalkthroughCompiledSchema, skipReason: IdSchema.nullable() })
+  .refine((step) => (step.compiled === "runner") === (step.skipReason === null), {
+    message: "skipReason is null exactly when the step compiled to a runner test",
+    path: ["skipReason"],
+  });
+export type WalkthroughRunStep = z.infer<typeof WalkthroughRunStepSchema>;
+
+export const WalkthroughRunDocSchema = z.object({
+  ...walkthroughDocBaseShape,
+  file: WalkthroughDocFileSchema,
+  /** `written` when `validatedAt` is at or after the run start, `reused` otherwise. */
+  state: z.enum(["reused", "written"]),
+  steps: z.array(WalkthroughRunStepSchema),
+});
+export type WalkthroughRunDoc = z.infer<typeof WalkthroughRunDocSchema>;
+
+/** `<run>/walkthroughs.json`: the snapshot `plan compile` writes when it compiles walkthroughs. */
+export const WalkthroughRunFileSchema = z.object({
+  walkthroughDir: z.string().refine((path) => path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path), "must be an absolute path"),
+  targetMode: TargetModeSchema,
+  docs: z.array(WalkthroughRunDocSchema),
+});
+export type WalkthroughRunFile = z.infer<typeof WalkthroughRunFileSchema>;
+
+// ---------------------------------------------------------------------------
 // Fix record (`fix record`)
 // ---------------------------------------------------------------------------
 
@@ -2584,6 +2771,8 @@ export const RunnerCommandSchema = z.enum([
   "plan validate",
   "plan render",
   "plan compile",
+  "walkthrough status",
+  "walkthrough validate",
   "fix record",
   "scenario visited",
   "repro run",
@@ -2785,7 +2974,16 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     /** Required for a confirmed defect that is not a duplicate. */
     bugNote: BugNoteBodySchema.extend({ severity: SeveritySchema, area: IdSchema }).optional(),
   }),
-  z.object({ command: z.literal("plan compile"), ...runScoped, tests: z.array(HandTestFileSchema) }),
+  z.object({
+    command: z.literal("plan compile"),
+    ...runScoped,
+    tests: z.array(HandTestFileSchema),
+    /** Append every runnable step of the fresh, validated walkthrough docs as hand tests and write `walkthroughs.json`. */
+    walkthroughs: z.literal(true).optional(),
+  }),
+  z.object({ command: z.literal("walkthrough status"), ...runScoped }),
+  /** `file` is relative to `<repo>/.sentra/walkthroughs/`: `brief.json`, `index.json` or `NN-<slug>.json`. */
+  z.object({ command: z.literal("walkthrough validate"), ...runScoped, file: IdSchema }),
   z
     .object({
       command: z.literal("fix record"),
@@ -2942,6 +3140,8 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   responseFor("plan validate", PlanValidationResultSchema),
   responseFor("plan render", z.object({ path: IdSchema })),
   responseFor("plan compile", z.object({ planPath: IdSchema, executionKeys: z.array(IdSchema) })),
+  responseFor("walkthrough status", WalkthroughStatusResultSchema),
+  responseFor("walkthrough validate", WalkthroughValidateResultSchema),
   responseFor("fix record", z.object({ bugId: IdSchema, outcome: FixOutcomeSchema })),
   responseFor("scenario visited", ScenarioVisitedResultSchema),
   responseFor("repro run", z.object({ result: ReproResultSchema })),

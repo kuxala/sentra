@@ -23,7 +23,7 @@ export interface RunPaths {
   metricsJson: string;
   /** Phase, gate, slot-wait and subagent spans (additive; absent in runs recorded before timing existed). */
   timingsJson: string;
-  /** Written by the walkthroughs compile helper; absent on runs without walkthroughs. */
+  /** Written by `plan compile` with `walkthroughs: true`; absent on runs without walkthroughs. */
   walkthroughsJson: string;
   mapDir: string;
   functionalDir: string;

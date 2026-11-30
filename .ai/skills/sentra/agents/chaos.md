@@ -11,7 +11,7 @@ Run folder, repo path, `routes.json`, scope, whether the run declares a fixture,
 `<run>/tests/CH-*.json` only.
 
 ## Do
-1. If `<repo>/.sentra/walkthroughs/` has docs (`brief.md`, `index.md`, `NN-*.md`), read them for exact copy, testids and environment facts; they may be mid-rewrite, so confirm in source before relying on them. Never write there.
+1. If `<repo>/.sentra/walkthroughs/` has JSON files (`brief.json`, `index.json`, `NN-*.json` docs), read them for exact copy, testids (in each step's `actions`) and environment facts; they may be mid-rewrite, so confirm in source before relying on them. Never write there.
 2. Read `routes.json` and only the source you need: loading, error, empty and retry states, validation, and any query parameters or fixture switches the app itself documents for errors and delays. Skip `node_modules`, build output, tests and `.sentra/`.
 3. Write 3 to 8 `CH-` tests. Injected faults, delays and error states are expected input, not bugs: each test asserts the expected loading/error/recovery text the app should show. `slow-connection` tests need `"timeoutMs":10000`. Server mutation or API faults only through the run's declared fixture; without one, leave the test out and report it Blocked.
 4. Stop when the files are written. The orchestrator compiles them and sends back any error by test name; then fix only that test.

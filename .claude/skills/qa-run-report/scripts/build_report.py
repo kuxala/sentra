@@ -10,7 +10,7 @@ Reads each doc's findings.md "## Results" table, every screenshot under the run 
 extra runs), and optional bug notes, then writes one self-contained HTML file with all
 screenshots embedded as compressed WebP. See ../SKILL.md for the input contract.
 """
-import base64, glob, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile
+import base64, glob, hashlib, html, io, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "assets", "report_template.html")
@@ -227,6 +227,182 @@ def read_bugs(cfg, scenarios, images):
     return bugs
 
 
+# ---------- walkthroughs ("What was tested", optional) ----------
+WT_CSS = """
+.wt-doc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 14px; overflow: hidden; }
+.wt-doc > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.wt-doc > summary::-webkit-details-marker { display: none; }
+.wt-doc > summary .n { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: auto; }
+.wt-step { border-top: 1px solid var(--border); padding: 12px 16px; }
+.wt-step.retired { background: var(--surface-2); }
+.wt-step.retired .wt-title { text-decoration: line-through; color: var(--muted); }
+.wt-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.wt-key { font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 600; }
+.wt-title { font-weight: 600; }
+.wt-marks { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
+.wt-mark { font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); }
+.wt-mark b { text-transform: uppercase; letter-spacing: .03em; font-size: 11px; }
+.wt-mark.manual { background: var(--blocked-bg); color: var(--blocked); border-color: #ecd9a0; }
+.wt-mark.destructive { background: var(--warn-bg); color: var(--warn); border-color: #f5d3a4; }
+.wt-mark.skipped { background: var(--skip-bg); color: var(--skip); }
+.wt-mark.retired { background: var(--deferred-bg); color: var(--deferred); border-color: var(--deferred-border); }
+.wt-body { display: grid; grid-template-columns: 90px 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 13px; }
+.wt-body dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.wt-body dd { margin: 0; }
+.wt-body ul, .wt-body ol { margin: 0; padding-left: 18px; }
+.wt-exec { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
+.wt-exec .k { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-left: 6px; }
+.wt-missing { color: var(--muted); font-size: 12px; }
+.wt-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface-2); font-size: 13px; }
+.wt-lists h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.wt-lists ul { margin: 0; padding-left: 18px; }
+@media (max-width: 720px) { .wt-body, .wt-lists { grid-template-columns: 1fr; } }
+"""
+
+WT_SCRIPT = """
+document.querySelectorAll("img[data-wid]").forEach((el) => { el.src = WT_IMAGES[el.dataset.wid].src; });
+showLb = function () {
+	const id = lbSet[lbIdx], im = DATA.images[id] || WT_IMAGES[id];
+	$("#lbimg").src = im.src;
+	$("#lbcap").innerHTML = `<b>${esc(im.tag || "")}</b> ${esc(im.name)} <span style="opacity:.7">· ${esc(im.run)}</span>`;
+	$("#lbpos").textContent = `${lbIdx + 1} / ${lbSet.length}`;
+};
+"""
+
+
+def _esc(text):
+    return html.escape(str(text), quote=True)
+
+
+def _inline(text):
+    t = _esc(text)
+    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", t)
+
+
+def _rich(value):
+    """String (may be multi-line) or list of strings -> html; several lines become a list."""
+    if value is None or value == "" or value == []:
+        return ""
+    lines = value if isinstance(value, list) else [l for l in str(value).split("\n")]
+    lines = [str(l).strip() for l in lines if str(l).strip()]
+    if len(lines) <= 1:
+        return _inline(lines[0]) if lines else ""
+    ordered = all(re.match(r"\d+\.", l) for l in lines)
+    items = "".join("<li>%s</li>" % _inline(re.sub(r"^(\d+\.|-)\s*", "", l)) for l in lines)
+    return ("<ol>%s</ol>" if ordered else "<ul>%s</ul>") % items
+
+
+def _status_class(status):
+    s = str(status).upper().lstrip("*_ ").strip()
+    for known in STATUSES:
+        if s.startswith(known):
+            return known
+    return "SKIPPED"
+
+
+def load_embedded_walkthrough_images(report_path):
+    if not os.path.exists(report_path):
+        return {}
+    m = re.search(r"const WT_IMAGES = (\{.*?\});\n", open(report_path).read(), re.S)
+    if not m:
+        return {}
+    return {v["path"]: v for v in json.loads(m.group(1).replace("<\\/", "</")).values()}
+
+
+def render_walkthroughs(cfg, reuse):
+    """Return (css, nav_link, section_html, images_script) for cfg['walkthroughs'], or None when absent."""
+    wt = cfg.get("walkthroughs")
+    if not wt:
+        return None
+    docs = wt["docs"] if isinstance(wt, dict) else wt
+    cache = os.path.join(tempfile.gettempdir(), "qa-run-report-cache")
+    os.makedirs(cache, exist_ok=True)
+    width = cfg.get("imageWidth", 1440)
+    previous = load_embedded_walkthrough_images(cfg["out"]) if reuse else {}
+    images, by_path, missing = {}, {}, []
+
+    def image_id(raw, tag):
+        path = os.path.abspath(os.path.join(cfg["_base"], os.path.expanduser(raw)))
+        if path in by_path:
+            return by_path[path]
+        if os.path.exists(path):
+            wp, mime = to_webp(path, cache, width)
+            src = "data:" + mime + ";base64," + base64.b64encode(open(wp, "rb").read()).decode()
+        elif path in previous:
+            src = previous[path]["src"]
+        else:
+            missing.append(path)
+            return None
+        wid = "w%d" % len(images)
+        images[wid] = dict(src=src, name=os.path.basename(path), path=path, tag=tag, run="walkthroughs")
+        by_path[path] = wid
+        return wid
+
+    def mark(kind, label, text=""):
+        return '<span class="wt-mark %s"><b>%s</b>%s</span>' % (kind, _esc(label), (" " + _inline(text)) if text else "")
+
+    out = []
+    for doc in docs:
+        steps_html = []
+        for st in doc.get("steps", []):
+            marks = []
+            if st.get("manual"):
+                marks.append(mark("manual", "Manual", st.get("manualReason") or ""))
+            if st.get("destructive"):
+                marks.append(mark("destructive", "Destructive", ("Precondition: " + st["precondition"]) if st.get("precondition") else ""))
+                if st.get("skipReason"):
+                    marks.append(mark("skipped", "Destructive, skipped", st["skipReason"]))
+            elif st.get("skipReason"):
+                marks.append(mark("skipped", "Skipped", st["skipReason"]))
+            if st.get("retiredReason"):
+                marks.append(mark("retired", "Retired", st["retiredReason"]))
+            rows = "".join('<dt>%s</dt><dd>%s</dd>' % (label, _rich(st.get(field)))
+                           for label, field in (("Intent", "intent"), ("Do", "do"), ("Expect", "expect"), ("Evidence", "evidence"))
+                           if _rich(st.get(field)))
+            execs = []
+            for ex in st.get("executions", []):
+                ids, gone = [], []
+                for raw in ex.get("screenshots", []):
+                    wid = image_id(raw, st.get("key", ""))
+                    (ids if wid else gone).append(wid or os.path.basename(raw))
+                data_set = _esc(json.dumps(ids))
+                thumbs = '<div class="thumbs">%s</div>' % "".join(
+                    '<img loading="lazy" data-wid="%s" data-set="%s" data-i="%d" alt="%s">' % (w, data_set, i, _esc(images[w]["name"]))
+                    for i, w in enumerate(ids)) if ids else ""
+                gone_html = '<div class="wt-missing">screenshot missing: %s</div>' % _esc(", ".join(gone)) if gone else ""
+                status = ex.get("status", "")
+                execs.append('<div class="wt-exec"><span class="pill %s">%s</span><span class="k">%s</span>%s%s</div>' % (
+                    _status_class(status), _esc(str(status).upper()), _esc(ex.get("executionKey", "")), thumbs, gone_html))
+            steps_html.append(
+                '<div class="wt-step%s" id="wt-%s-%s"><div class="wt-head"><span class="wt-key">%s</span><span class="wt-title">%s</span></div>%s%s%s</div>' % (
+                    " retired" if st.get("retiredReason") else "", _esc(doc.get("code", "")), _esc(st.get("key", "")),
+                    _esc(st.get("key", "")), _inline(st.get("title", "")),
+                    '<div class="wt-marks">%s</div>' % "".join(marks) if marks else "",
+                    '<dl class="wt-body">%s</dl>' % rows if rows else "", "".join(execs)))
+
+        def lst(title, items):
+            body = "".join("<li>%s</li>" % _inline(i) for i in items) if items else '<li class="wt-missing">None</li>'
+            return "<div><h4>%s</h4><ul>%s</ul></div>" % (title, body)
+
+        state = doc.get("state", "")
+        out.append(
+            '<details class="wt-doc" open><summary><code>%s</code> %s%s<span class="n">%d steps</span></summary>%s<div class="wt-lists">%s%s</div></details>' % (
+                _esc(doc.get("code", "")), _inline(doc.get("title", "")),
+                ' <span class="chip %s">%s</span>' % ("fixed" if state == "reused" else "", _esc(state)) if state else "",
+                len(doc.get("steps", [])), "".join(steps_html),
+                lst("Unverified", doc.get("unverified") or []), lst("Open questions", doc.get("openQuestions") or [])))
+    for path in missing:
+        print("warning: walkthrough screenshot not found:", path, file=sys.stderr)
+    section_html = ('\n\t<section id="walkthroughs">\n\t\t<h2>What was tested: walkthroughs</h2>\n'
+                    '\t\t<p class="sub">Walkthrough docs and their steps, with the verdict and screenshots of each execution. These steps add nothing to the counts above.</p>\n\t\t%s\n\t</section>\n\n'
+                    % "\n\t\t".join(out))
+    images_script = "<script>\nconst WT_IMAGES = %s;\n%s</script>\n" % (
+        json.dumps(images, ensure_ascii=False).replace("</", "<\\/"), WT_SCRIPT)
+    print(f"walkthroughs: {len(docs)} docs, {sum(len(d.get('steps', [])) for d in docs)} steps, {len(images)} screenshots")
+    return WT_CSS, '\t\t\t<a href="#walkthroughs">Walkthroughs</a>\n', section_html, images_script
+
+
 def load_embedded(report_path):
     """Scenarios, images and runs from a report built earlier (screenshots already embedded)."""
     html = open(report_path).read()
@@ -252,8 +428,15 @@ def main():
                 bugsNote=cfg.get("bugsNote"), extraKpis=cfg.get("extraKpis", []), prompt=cfg.get("prompt"))
     data = dict(config=page, docs=[[d["id"], d["name"]] for d in cfg["docs"]],
                 scenarios=scenarios, bugs=bugs, images=images, runs=runs)
-    html = open(TEMPLATE).read().replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
-    open(cfg["out"], "w").write(html)
+    page_html = open(TEMPLATE).read().replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    walkthroughs = render_walkthroughs(cfg, "--reuse" in sys.argv)
+    if walkthroughs:  # optional section; without the field the page is the unchanged template output
+        css, nav, section_html, images_script = walkthroughs
+        page_html = (page_html.replace("</style>", css + "</style>", 1)
+                     .replace('\t\t\t<a href="#bugs">', nav + '\t\t\t<a href="#bugs">', 1)
+                     .replace('\t<section id="bugs">', section_html + '\t<section id="bugs">', 1)
+                     .replace("</body>", images_script + "</body>", 1))
+    open(cfg["out"], "w").write(page_html)
 
     print(f'wrote {cfg["out"]} ({os.path.getsize(cfg["out"]) / 1e6:.1f} MB)')
     by = {s: sum(1 for x in scenarios if x["status"] == s) for s in STATUSES}

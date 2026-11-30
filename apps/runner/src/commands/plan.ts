@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { readFile, rename, writeFile, unlink } from "node:fs/promises";
+import { readFile, rename, rm, writeFile, unlink } from "node:fs/promises";
 import { ProfilesDocumentSchema, RouteMapSchema, RunRecordSchema } from "@sentra/contracts";
 import type { PlanValidationResult, ProfilesDocument, RouteMap, RunRecord } from "@sentra/contracts";
 import type { RunManager } from "../run/run-manager";
@@ -7,11 +7,12 @@ import { writeJsonAtomic } from "../run/run-folder";
 import type { RunPaths } from "../run/run-folder";
 import { compilePlan } from "../map/compile-plan";
 import { renderScenarioPlan, validateScenarioPlan } from "../map/scenario-plan";
+import { compileWalkthroughs } from "../map/walkthroughs";
 import type { CommandHandler } from "./registry";
 
-interface ReadPlanParams { paths: RunPaths }
-interface PlanContext { routeMap: RouteMap; run: RunRecord; profiles: ProfilesDocument }
-async function readPlanContext({ paths }: ReadPlanParams): Promise<PlanContext> {
+export interface ReadPlanParams { paths: RunPaths }
+export interface PlanContext { routeMap: RouteMap; run: RunRecord; profiles: ProfilesDocument }
+export async function readPlanContext({ paths }: ReadPlanParams): Promise<PlanContext> {
   const [routes, record, profiles] = await Promise.all([
     readFile(paths.routesJson, "utf8"), readFile(paths.runJson, "utf8"), readFile(paths.profilesJson, "utf8"),
   ]);
@@ -64,6 +65,8 @@ export function createPlanRenderHandler(runs: RunManager): CommandHandler<"plan 
 /**
  * `plan compile`: hand-written tests -> `plan.json`, validated with the `plan validate` logic before anything is written.
  * Only in the mapping phase (routes.json exists, testing has not started), so a running plan is never replaced.
+ * With `walkthroughs: true` the runnable steps of the fresh, validated walkthrough docs are appended as hand tests and
+ * `walkthroughs.json` is written.
  */
 export function createPlanCompileHandler(runs: RunManager): CommandHandler<"plan compile"> {
   return async (request) => {
@@ -78,11 +81,19 @@ export function createPlanCompileHandler(runs: RunManager): CommandHandler<"plan
     if (context.run.state.phase !== "mapping") {
       return { ok: false, error: { code: "wrong-phase", message: `plan compile runs in the mapping phase; the run is in ${context.run.state.phase}` } };
     }
-    const compiled = compilePlan({ tests: request.tests, routeMap: context.routeMap, config: context.run.config, profiles: context.profiles });
+    const walkthroughs = request.walkthroughs === true
+      ? await compileWalkthroughs({ repoPath: location.paths.repoPath, routeCount: context.routeMap.routes.length, config: context.run.config })
+      : null;
+    if (walkthroughs !== null && !walkthroughs.ok) return { ok: false, error: { code: walkthroughs.code, message: walkthroughs.message } };
+    const tests = walkthroughs === null ? request.tests : [...request.tests, ...walkthroughs.tests];
+    const compiled = compilePlan({ tests, routeMap: context.routeMap, config: context.run.config, profiles: context.profiles });
     if (!compiled.ok) return { ok: false, error: { code: compiled.code, message: compiled.message } };
     const { validation } = validateAgainstContext({ input: compiled.plan, context });
     if (!validation.valid) return { ok: false, error: { code: "invalid-plan", message: validation.issues.join("; ") } };
     writeJsonAtomic({ path: location.paths.planJson, value: validation.plan });
+    // A recompile without walkthroughs must not leave an earlier snapshot behind for the report.
+    if (walkthroughs === null) await rm(location.paths.walkthroughsJson, { force: true });
+    else writeJsonAtomic({ path: location.paths.walkthroughsJson, value: walkthroughs.runFile });
     return { ok: true, result: { planPath: location.paths.planJson, executionKeys: validation.plan.executions.map((execution) => execution.executionKey) } };
   };
 }

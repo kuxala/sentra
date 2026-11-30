@@ -32,6 +32,7 @@ import { createSessionCloseHandler, createSessionOpenHandler } from "./session";
 import { createStepHandler } from "./step";
 import { createVerifyHandler, createVerifyRecordScenariosHandler } from "./verify";
 import { createVerifyReplayHandler } from "./verify-replay";
+import { createWalkthroughStatusHandler, createWalkthroughValidateHandler } from "./walkthrough";
 import { createWorktreeCreateHandler } from "./worktree";
 
 export type RequestFor<Command extends RunnerCommand> = Extract<RunnerRequest, { command: Command }>;
@@ -164,6 +165,8 @@ export function createCommandRegistry({ sessions, runs, daemon, executor }: Regi
   registry.register("plan validate", createPlanValidateHandler(runs));
   registry.register("plan render", createPlanRenderHandler(runs));
   registry.register("plan compile", createPlanCompileHandler(runs));
+  registry.register("walkthrough status", createWalkthroughStatusHandler(runs));
+  registry.register("walkthrough validate", createWalkthroughValidateHandler(runs));
   registry.register("fix record", createFixRecordHandler(runs));
   registry.register("triage record", createTriageRecordHandler(runs));
   registry.register("agent record", createAgentRecordHandler(runs));

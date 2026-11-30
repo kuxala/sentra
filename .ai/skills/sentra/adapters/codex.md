@@ -50,6 +50,14 @@ codex exec -s workspace-write -c sandbox_workspace_write.network_access=true --a
   --output-schema "<skill dir>/adapters/codex-report.schema.json" \
   -o "<run>/agents/<role>-<n>.json" "<agent prompt>" > "<run>/agents/<role>-<n>.jsonl" &
 ```
-Start all children of a step together (`&`), `wait`, then read each `-o` file (`status`, `summary`). Tokens per child: the `turn.completed` `usage` line in its `.jsonl` (`input_tokens`, `output_tokens`). Not probed: whether a sandboxed orchestrator may start `codex exec` (it writes `$CODEX_HOME/sessions`); if that fails, start the children from an unsandboxed shell or use the sequential path.
+Start all children of a step together (`&`), `wait`, then read each `-o` file (`status`, `summary`).
+
+Walkthrough stage authors may instead return the doc itself: tell the author its final answer is the doc JSON, and run
+```bash
+codex exec <same flags> [-m <strong model>] --json \
+  --output-schema "<skill dir>/adapters/walkthrough-doc.schema.json" \
+  -o "<repo>/.sentra/walkthroughs/<file>" "<agent prompt>" > "<run>/agents/walkthrough-<code>.jsonl" &
+```
+After `wait`, run `sr walkthrough validate --runId <id> --file <file>` for each doc. On `walkthrough-invalid`, start that author again with the file path and the exact errors, until ok. Lead and single authors (brief and index) write and validate their files themselves. In the subagent path every author validates its own files. Tokens per child: the `turn.completed` `usage` line in its `.jsonl` (`input_tokens`, `output_tokens`). Not probed: whether a sandboxed orchestrator may start `codex exec` (it writes `$CODEX_HOME/sessions`); if that fails, start the children from an unsandboxed shell or use the sequential path.
 
 **Sequential.** Run the same Steps; play each role yourself, one at a time. Before each role write "--- role <role>, fresh context: only the inputs below ---", read only its `agents/<role>.md` and the inputs `SKILL.md` lists for it, and follow its write limits exactly. Tokens are not separable: record each span with null tokens. Slowest path; the runner work is unchanged.

@@ -38,8 +38,9 @@ function equalValue(left: unknown, right: unknown): boolean {
   return leftValues.length === rightValues.length && leftValues.every(([key, value], index) => key === rightValues[index]?.[0] && equalValue(value, rightValues[index]?.[1]));
 }
 
-interface ExecutionValidationParams { execution: PlanExecution; config?: RunConfig }
-function executionIssues({ execution, config }: ExecutionValidationParams): string[] {
+export interface ExecutionValidationParams { execution: PlanExecution; config?: RunConfig }
+/** Per-execution plan rules; `validateScenarioPlan` and the walkthrough validator share them. */
+export function planExecutionIssues({ execution, config }: ExecutionValidationParams): string[] {
   const issues: string[] = [];
   const prefix = execution.executionKey;
   const profile = execution.profile;
@@ -99,7 +100,7 @@ export function validateScenarioPlan({ input, routeMap, config, profiles }: Vali
       if (frozen === undefined) issues.push(`${execution.executionKey}: profile differs from profiles.json`);
       else if (frozen.assessment.status === "rejected" && execution.support.status === "supported") issues.push(`${execution.executionKey}: rejected profile must remain Blocked/untested`);
     }
-    issues.push(...executionIssues({ execution, config }));
+    issues.push(...planExecutionIssues({ execution, config }));
   }
   return issues.length > 0 ? { valid: false, issues, availableFlowNames } : { valid: true, plan };
 }

@@ -18,6 +18,7 @@ import type {
   ScenarioPlan,
 } from "@sentra/contracts";
 import { stableStringify } from "../browser/profiles";
+import { planExecutionIssues } from "./scenario-plan";
 
 /** Hand-written tests -> `plan.json`. Pure: no I/O, no model; the caller validates the result with `validateScenarioPlan`. */
 
@@ -44,6 +45,13 @@ const AUTO_CHECK_EXECUTION_TIMEOUT_MS = 60_000;
 
 export interface CompilePlanParams {
   tests: HandTestFile[];
+  routeMap: RouteMap;
+  config: RunConfig;
+  profiles: ProfilesDocument;
+}
+
+export interface CompileHandTestParams {
+  test: HandTestFile;
   routeMap: RouteMap;
   config: RunConfig;
   profiles: ProfilesDocument;
@@ -194,6 +202,62 @@ function compileExecution({ test, profileId, flow, routeIds, agent, config, prof
   };
 }
 
+interface HandTestShape {
+  agent: "functional" | "chaos";
+  firstPath: string;
+  routeIds: string[];
+}
+
+/** The per-test rules: key family, first step an open, every open a discovered route. */
+function handTestShape({ test, routeMap }: { test: HandTestFile; routeMap: RouteMap }): CompileOutcome<HandTestShape> {
+  const agent = agentFor({ name: test.name });
+  if (agent === null) {
+    return failed({ code: "invalid-request", message: `${test.name}: hand tests are functional (FN-) or chaos (CH-); visual checks are not hand-written` });
+  }
+  const first = test.steps[0];
+  if (first === undefined || !("open" in first)) {
+    return failed({ code: "invalid-request", message: `${test.name}: the first step must be an open step` });
+  }
+  const routeIds: string[] = [];
+  for (const step of test.steps) {
+    if (!("open" in step)) {
+      continue;
+    }
+    const routeId = routeIdFor({ path: step.open, routeMap });
+    if (routeId === null) {
+      return failed({ code: "invalid-request", message: `${test.name}: open path ${step.open} is not a route in routes.json` });
+    }
+    if (!routeIds.includes(routeId)) {
+      routeIds.push(routeId);
+    }
+  }
+  return { ok: true, value: { agent, firstPath: pathnameOf({ path: first.open }), routeIds } };
+}
+
+export interface HandTestIssue {
+  code: string;
+  message: string;
+}
+
+/**
+ * Every reason one hand test would not compile on this run, with the exact `plan compile` rules: the test shape, each
+ * profile's execution, and the plan validator's per-execution checks. Empty means it compiles.
+ */
+export function handTestIssues({ test, routeMap, config, profiles }: CompileHandTestParams): HandTestIssue[] {
+  const shape = handTestShape({ test, routeMap });
+  if (!shape.ok) {
+    return [{ code: shape.code, message: shape.message }];
+  }
+  const flow = flowNameFor({ path: shape.value.firstPath });
+  return test.profiles.flatMap((profileId) => {
+    const compiled = compileExecution({ test, profileId, flow, routeIds: shape.value.routeIds, agent: shape.value.agent, config, profiles });
+    if (!compiled.ok) {
+      return [{ code: compiled.code, message: compiled.message }];
+    }
+    return planExecutionIssues({ execution: compiled.value, config }).map((message) => ({ code: "invalid-plan", message }));
+  });
+}
+
 /**
  * Expands hand tests into a plan: one logical scenario per test, one execution per listed profile (key = test name + profile
  * suffix), one flow per distinct first-open path. Whatever cannot be compiled honestly is rejected by name, never invented.
@@ -209,28 +273,11 @@ function compileHandTests({ tests, routeMap, config, profiles }: CompilePlanPara
       return failed({ code: "invalid-request", message: `duplicate test name ${test.name}` });
     }
     seenNames.add(test.name);
-    const agent = agentFor({ name: test.name });
-    if (agent === null) {
-      return failed({ code: "invalid-request", message: `${test.name}: hand tests are functional (FN-) or chaos (CH-); visual checks are not hand-written` });
+    const shape = handTestShape({ test, routeMap });
+    if (!shape.ok) {
+      return shape;
     }
-    const first = test.steps[0];
-    if (first === undefined || !("open" in first)) {
-      return failed({ code: "invalid-request", message: `${test.name}: the first step must be an open step` });
-    }
-    const routeIds: string[] = [];
-    for (const step of test.steps) {
-      if (!("open" in step)) {
-        continue;
-      }
-      const routeId = routeIdFor({ path: step.open, routeMap });
-      if (routeId === null) {
-        return failed({ code: "invalid-request", message: `${test.name}: open path ${step.open} is not a route in routes.json` });
-      }
-      if (!routeIds.includes(routeId)) {
-        routeIds.push(routeId);
-      }
-    }
-    const firstPath = pathnameOf({ path: first.open });
+    const { agent, firstPath, routeIds } = shape.value;
     let flowName = flowByPath.get(firstPath);
     if (flowName === undefined) {
       const base = flowNameFor({ path: firstPath });
