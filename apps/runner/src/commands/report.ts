@@ -14,6 +14,8 @@ import type { CommandHandler } from "./registry";
 
 const execFileAsync = promisify(execFile);
 const BUILD_OUTPUT_LIMIT_BYTES = 1024 * 1024;
+/** Embedding every step screenshot scales with executions: a 140-execution walkthrough run took over 2 min. */
+const REPORT_BUILD_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** The qa-run-report build script. Unchanged by P9; `SENTRA_HOME` (default: this checkout) locates it. */
 function buildScriptPath(): string | null {
@@ -77,7 +79,7 @@ export function createReportHandler(locator: RunLocator): CommandHandler<"report
     }
     try {
       const { stdout } = await execFileAsync(python.command, [...python.args, script, locations.configPath], {
-        timeout: summary.model.record.config.limits.cleanupGraceMs,
+        timeout: Math.max(summary.model.record.config.limits.cleanupGraceMs, REPORT_BUILD_TIMEOUT_MS),
         maxBuffer: BUILD_OUTPUT_LIMIT_BYTES,
       });
       writeFileSync(join(locations.reportDir, "build-output.txt"), stdout, "utf8");
