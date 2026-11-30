@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Installs the sentra skill from .ai/skills/sentra (the source) for Claude Code and Codex. Node built-ins only.
-//   copies: <repo>/.claude/skills/sentra, ~/.claude/skills/sentra, ~/.agents/skills/sentra
+// Installs the sentra skill from .ai/skills/sentra (the source) for Claude Code and Codex, plus writing-qa-walkthroughs
+// (read by sentra's walkthrough author) from .ai/skills/writing-qa-walkthroughs. Node built-ins only.
+//   copies, per skill <name>: <repo>/.claude/skills/<name>, ~/.claude/skills/<name>, ~/.agents/skills/<name>
 //   copies: .ai/skills/sentra/adapters/codex-agents/*.toml -> ~/.codex/agents/
 // A target that differs from the source is left alone unless --force; with --force it is first backed up to
 // ~/.sentra-install-backups/<timestamp>/. Never touches ~/.codex/config.toml. Usage: node scripts/install-skill.mjs [--force]
@@ -10,17 +11,16 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE = join(ROOT, ".ai", "skills", "sentra");
-const AGENTS_SOURCE = join(SOURCE, "adapters", "codex-agents");
+const SKILL_NAMES = ["sentra", "writing-qa-walkthroughs"];
+const AGENTS_SOURCE = join(ROOT, ".ai", "skills", "sentra", "adapters", "codex-agents");
 const HOME = homedir();
 const FORCE = process.argv.includes("--force");
 const BACKUP_ROOT = join(HOME, ".sentra-install-backups", new Date().toISOString().replace(/[:.]/g, "-"));
 
-const SKILL_TARGETS = [
-  join(ROOT, ".claude", "skills", "sentra"),
-  join(HOME, ".claude", "skills", "sentra"),
-  join(HOME, ".agents", "skills", "sentra"),
-];
+const SKILL_ROOTS = [join(ROOT, ".claude", "skills"), join(HOME, ".claude", "skills"), join(HOME, ".agents", "skills")];
+const SKILL_INSTALLS = SKILL_NAMES.flatMap((name) =>
+  SKILL_ROOTS.map((skillRoot) => ({ source: join(ROOT, ".ai", "skills", name), target: join(skillRoot, name) })),
+);
 const AGENTS_TARGET = join(HOME, ".codex", "agents");
 
 /** Relative file paths under a directory, sorted. */
@@ -55,8 +55,8 @@ function report(status, target, note = "") {
   console.log(`${status.padEnd(9)} ${target}${note === "" ? "" : `  (${note})`}`);
 }
 
-for (const target of SKILL_TARGETS) {
-  if (sameTree(SOURCE, target)) {
+for (const { source, target } of SKILL_INSTALLS) {
+  if (sameTree(source, target)) {
     report("current", target);
     continue;
   }
@@ -68,12 +68,12 @@ for (const target of SKILL_TARGETS) {
     }
     const saved = backup(target);
     rmSync(target, { recursive: true, force: true });
-    cpSync(SOURCE, target, { recursive: true });
+    cpSync(source, target, { recursive: true });
     report("replaced", target, `backup ${saved}`);
     continue;
   }
   mkdirSync(dirname(target), { recursive: true });
-  cpSync(SOURCE, target, { recursive: true });
+  cpSync(source, target, { recursive: true });
   report("installed", target);
 }
 

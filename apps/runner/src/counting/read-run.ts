@@ -13,6 +13,7 @@ import {
   StepLogEntrySchema,
   TriageFileSchema,
   VerifyResultSchema,
+  WalkthroughRunFileSchema,
   plannedPhases,
 } from "@sentra/contracts";
 import type {
@@ -30,6 +31,7 @@ import type {
   StepLogEntry,
   TriageFile,
   VerifyResult,
+  WalkthroughRunFile,
 } from "@sentra/contracts";
 import type { RunPaths } from "../run/run-folder";
 import { parseBugNote } from "./bug-notes";
@@ -92,6 +94,8 @@ export interface RunModel {
   verify: ArtifactRead<VerifyEntry[]>;
   /** `fix/<bugId>.json` records written by `fix record`; an absent directory is an empty list, not a problem. */
   fix: ArtifactRead<FixRecord[]>;
+  /** `walkthroughs.json` (P9). Optional: absent is not applicable, never a problem; malformed is a problem. */
+  walkthroughs: ArtifactRead<WalkthroughRunFile>;
   /** Every malformed artifact, by path. Callers must surface these. */
   problems: ReadProblem[];
 }
@@ -365,6 +369,7 @@ function collectProblems({ model }: { model: Omit<RunModel, "problems"> }): Read
     model.reproResults,
     model.verify,
     model.fix,
+    model.walkthroughs,
     ...Object.values(model.findings),
   ];
   if (model.verify.status === "ok") {
@@ -421,6 +426,9 @@ export function readRun({ paths }: { paths: RunPaths }): RunReadResult {
     reproResults: readJsonlArtifact({ record, path: join(paths.reproDir, "results.jsonl"), phase: "reproducing", schema: ReproResultSchema }),
     verify: readVerify({ record, verifyDir: paths.verifyDir }),
     fix: readFixRecords({ fixDir: paths.fixDir }),
+    walkthroughs: existsSync(paths.walkthroughsJson)
+      ? readJsonArtifact({ record, path: paths.walkthroughsJson, phase: "testing", schema: WalkthroughRunFileSchema })
+      : { status: "unavailable", path: paths.walkthroughsJson, reason: { kind: "not-applicable", why: "no walkthroughs in this run" } },
   };
   return { status: "ok", model: { ...withoutProblems, problems: collectProblems({ model: withoutProblems }) } };
 }

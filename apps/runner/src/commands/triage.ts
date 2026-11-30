@@ -79,6 +79,7 @@ async function recordTriage({ locator, request }: { locator: RunLocator; request
     return fail({ code: "retry-attempt-unknown", message: `retry attempt ${result.retry.attemptId} has no steps for ${result.executionKey} in steps.jsonl` });
   }
 
+  // Retired (authoring error) is refused by the schema unless the retry also failed (`retry.status` "fail").
   if (result.outcome !== "confirmed") {
     if (bugNote !== undefined) {
       return fail({ code: "bug-note-not-allowed", message: `${result.outcome} observations get no bug note; they keep scenario ids only` });

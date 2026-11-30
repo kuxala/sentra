@@ -23,6 +23,7 @@ Input (read-only): `docs/superpowers/specs/2026-11-30-sentra-local-strip-design.
 | P6 | Fidelity compatibility layer | `apps/runner/src/browser`, `sentra-fidelity` | P3 | P4, P5, P7-A |
 | P7 | Agent-agnostic skill plus Codex adapter | `.ai/skills/sentra`, installs | P7-A: P3; P7-B/C: P4 and P5 merged | P7-A with P4–P6 |
 | P8 | Final measurement, docs, branch cleanup | repo-wide | P4–P7 | none |
+| P9 | Walkthroughs, retired tests, orchestrator tokens | contracts, then runner + `.ai/skills/sentra` | P8 | none |
 
 Waves:
 - Wave 1: P1 (strip). Merge. Tag already exists (`pre-strip-2026-11-30`).
@@ -31,6 +32,7 @@ Waves:
 - Wave 4, in parallel: P4, P5, P6, P7 slice A (Codex capability probe). Shared runner files are owned as in the table below.
 - Wave 5: P7 slices B and C (skill core plus adapters, including the orchestration changes from P4 and P5).
 - Wave 6: P8.
+- Wave 7: P9 (slices A, B1, B2 in parallel on fixed contract shapes; C verifies).
 
 Ownership of shared runner files during Wave 4:
 

@@ -1,13 +1,14 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { NO_GIT_COMMIT } from "@sentra/contracts";
-import type { Agent, BugNoteFrontmatter, RunMetrics } from "@sentra/contracts";
+import type { Agent, BugNoteFrontmatter, RunMetrics, WalkthroughRunFile } from "@sentra/contracts";
+import { readTimings } from "../run/run-folder";
 import { AGENT_FOLDER, absoluteEvidencePath } from "./read-run";
 import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-notes";
 import { createFsLinkSync } from "../instances/fs-paths";
 import { countExecutions } from "./summary";
 import type { ConfirmedBug, RunSummary } from "./summary";
-import { healedSteps, healedPassedKeys, zeroRunText } from "./tables";
+import { healedSteps, healedPassedKeys, retiredText, tokensText, zeroRunText } from "./tables";
 import type { HealedStepView } from "./tables";
 
 /** `report.config.json` as the qa-run-report script reads it (fields from its example config). */
@@ -37,6 +38,48 @@ export interface ReportConfig {
 }
 
 const DOC_NAMES: Record<Agent, string> = { functional: "Functional", chaos: "Chaos", visual: "Visual" };
+
+function walkthroughsOf({ summary }: { summary: RunSummary }): WalkthroughRunFile | null {
+  return summary.model.walkthroughs.status === "ok" ? summary.model.walkthroughs.value : null;
+}
+
+/** The functional doc is "Walkthroughs" when the run compiled its FN- tests from walkthrough docs. */
+function docNameOf({ summary, agent }: { summary: RunSummary; agent: Agent }): string {
+  return agent === "functional" && walkthroughsOf({ summary }) !== null ? "Walkthroughs" : DOC_NAMES[agent];
+}
+
+/** `<doc code> step <n>: <title>` for the walkthrough step a scenario was compiled from; null otherwise. */
+function walkthroughPrefix({ summary, scenarioId }: { summary: RunSummary; scenarioId: string }): string | null {
+  const step = walkthroughsOf({ summary })?.steps.find((candidate) => candidate.scenarioId === scenarioId);
+  return step === undefined ? null : `${step.docCode} step ${step.step}: ${step.title}`;
+}
+
+/** Verdict points for walkthrough docs and steps that never execute; null-safe when the run has no walkthroughs. */
+function walkthroughPoints({ summary }: { summary: RunSummary }): string[] {
+  const walkthroughs = walkthroughsOf({ summary });
+  if (walkthroughs === null) {
+    return [];
+  }
+  const points: string[] = [];
+  const reused = walkthroughs.docs.filter((doc) => doc.state === "reused").map((doc) => doc.code);
+  const written = walkthroughs.docs.filter((doc) => doc.state === "written").map((doc) => doc.code);
+  points.push(
+    `Walkthrough docs (${walkthroughs.docs.length}): ${written.length} written${written.length === 0 ? "" : ` (${written.join(", ")})`}, ${reused.length} reused${reused.length === 0 ? "" : ` (${reused.join(", ")})`}.`,
+  );
+  const listSteps = (kind: "manual" | "destructive-skipped"): string =>
+    walkthroughs.steps
+      .flatMap((step) => (step.kind === kind ? [`${step.docCode} step ${step.step} ${step.scenarioId}: ${step.reason}`] : []))
+      .join("; ");
+  const manual = listSteps("manual");
+  if (manual !== "") {
+    points.push(`Manual steps (not executed, not counted): ${manual}.`);
+  }
+  const skipped = listSteps("destructive-skipped");
+  if (skipped !== "") {
+    points.push(`Destructive steps skipped on a public target (not executed, not counted): ${skipped}.`);
+  }
+  return points;
+}
 const PROJECTION_DIR = "run-projection";
 const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
 
@@ -131,11 +174,17 @@ function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
       : summary.confirmed.length === 0 && counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
         ? `**${counts.failed} failed check(s) (not triaged: report-only run).** Failed executions stay counted as failed; no model triage ran, so none is confirmed or ruled out.`
         : summary.confirmed.length === 0
-          ? `**No confirmed bugs.** ${counts.failed} failed execution(s) remain counted as failed; flaky ${metrics.flakyFailures}, inconclusive ${metrics.inconclusiveRetries}.`
-          : `**${summary.confirmed.length}** confirmed bug(s): ${bugIds.join(", ")}. Flaky failures ${metrics.flakyFailures} and inconclusive retries ${metrics.inconclusiveRetries} stay in the failed count, never in bug cards.`,
+          ? `**No confirmed bugs.** ${counts.failed} failed execution(s) remain counted as failed; flaky ${metrics.flakyFailures}, inconclusive ${metrics.inconclusiveRetries}, retired ${metrics.retiredTests ?? 0}.`
+          : `**${summary.confirmed.length}** confirmed bug(s): ${bugIds.join(", ")}. Flaky failures ${metrics.flakyFailures}, inconclusive retries ${metrics.inconclusiveRetries} and retired tests ${metrics.retiredTests ?? 0} stay in the failed count, never in bug cards.`,
     `Repros failing as expected: ${metrics.reprosFailedAsExpected}/${summary.confirmed.length}; fixes verified: ${metrics.fixesVerified}/${summary.confirmed.length} (each patch verified alone).`,
     `Concurrency: requested ${metrics.concurrency.requested}, validated ${metrics.concurrency.validated}, effective ${metrics.concurrency.effective}; peak ${metrics.concurrency.peakContexts} contexts, ${metrics.concurrency.peakPages} pages, ${metrics.concurrency.peakProcesses} browser process(es).`,
   ];
+  const retired = retiredText({ summary });
+  if (retired !== null) {
+    points.push(`**${summary.retired.length}** retired test(s) (authoring errors, not replayed by verify): ${retired}.`);
+  }
+  points.push(...walkthroughPoints({ summary }));
+  points.push(tokensText({ spans: readTimings({ paths: summary.model.paths }).agents }));
   // A healed step is a pass with a warning: the verdict says so instead of leaving the count unexplained.
   if (healed.length > 0) {
     const inPassing = healedExecutions === 0 ? "" : ` in ${healedExecutions} passing execution(s)`;
@@ -192,7 +241,7 @@ export function buildReportConfig({ summary, metrics, locations }: BuildReportCo
     runDir: locations.projectedRunDir,
     out: "report.html",
     imageWidth: 1440,
-    docs: config.agents.map((agent) => ({ id: AGENT_FOLDER[agent], name: DOC_NAMES[agent] })),
+    docs: config.agents.map((agent) => ({ id: AGENT_FOLDER[agent], name: docNameOf({ summary, agent }) })),
     bugsDir: locations.projectedBugsDir,
     bugIdPrefix: "SN-",
   };
@@ -275,7 +324,7 @@ export function writeReportInputs({ summary, locations }: { summary: RunSummary;
         const healed = healedStepsByExecution.get(execution.executionKey) ?? [];
         // Healed rows stay PASS (the status word is unchanged); the suffix only carries the count.
         const status = healed.length === 0 ? execution.status : `${execution.status} (${healed.length} healed)`;
-        const observed = [execution.observed, ...healed.map((step) => healedStepText({ step, runFolder: model.paths.runFolder }))]
+        const observed = [walkthroughPrefix({ summary, scenarioId: execution.scenarioId }) ?? "", execution.observed, ...healed.map((step) => healedStepText({ step, runFolder: model.paths.runFolder }))]
           .filter((part) => part !== "")
           .join(" ");
         const healedEvidence = healed
@@ -288,7 +337,7 @@ export function writeReportInputs({ summary, locations }: { summary: RunSummary;
       });
     writeFileSync(
       join(directory, "findings.md"),
-      [`# ${DOC_NAMES[agent]} findings`, "", "## Results", "", "| ID | Status | Observed | Evidence |", "|---|---|---|---|", ...rows, ""].join("\n"),
+      [`# ${docNameOf({ summary, agent })} findings`, "", "## Results", "", "| ID | Status | Observed | Evidence |", "|---|---|---|---|", ...rows, ""].join("\n"),
       "utf8",
     );
     symlinkImages({ source: join(model.paths.runFolder, folder), target: directory });

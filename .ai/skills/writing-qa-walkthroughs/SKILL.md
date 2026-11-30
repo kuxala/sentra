@@ -84,6 +84,8 @@ These two sections are deliverable content. Do not resolve them by guessing.
 
 Say in the doc what proof each step must produce — a screenshot of the readout, or the verbatim response code. The executing agent reports against the doc, so a doc that does not ask for proof gets assertions back. Give every step a stable scenario key and require screenshots named with it, so `qa-run-report` can link evidence to scenarios. Execution is `feature-tester`; evidence and findings during the run follow `qa-evidence-report`; the scripted multi-doc report is `qa-run-report`. This skill is the authoring half.
 
+`/sentra` uses this skill via `sentra/agents/walkthrough.md`: docs live in `<repo>/.sentra/walkthroughs/`, and each step carries one fenced `sentra` block (a typed hand test named by the step key, or `{"manual":"<key>","reason":"..."}`) that `sentra/scripts/walkthroughs.mjs compile` turns into runner tests.
+
 ### Destructive operations
 
 Any doc that sends, deletes, publishes or charges gets a bold stop rule at the top and repeated before each such step, with a **verifiable precondition** — not "be careful" but "the readout must show exactly 1 recipient and it must be this seeded row; screenshot it before clicking".

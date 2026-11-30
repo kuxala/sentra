@@ -23,6 +23,8 @@ export interface RunPaths {
   metricsJson: string;
   /** Phase, gate, slot-wait and subagent spans (additive; absent in runs recorded before timing existed). */
   timingsJson: string;
+  /** Written by the walkthroughs compile helper; absent on runs without walkthroughs. */
+  walkthroughsJson: string;
   mapDir: string;
   functionalDir: string;
   chaosDir: string;
@@ -80,6 +82,7 @@ export function runPathsFor({ repoPath, runId }: RunPathsParams): RunPaths {
     stepsJsonl: join(runFolder, "steps.jsonl"),
     metricsJson: join(runFolder, "metrics.json"),
     timingsJson: join(runFolder, "timings.json"),
+    walkthroughsJson: join(runFolder, "walkthroughs.json"),
     mapDir: join(runFolder, "map"),
     functionalDir: join(runFolder, "FN"),
     chaosDir: join(runFolder, "CH"),

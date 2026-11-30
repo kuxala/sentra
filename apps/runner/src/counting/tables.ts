@@ -1,4 +1,5 @@
-import type { Agent, Point, TablePhase, VerifyResult } from "@sentra/contracts";
+import type { Agent, AgentSpan, Point, TablePhase, VerifyResult } from "@sentra/contracts";
+import { readTimings } from "../run/run-folder";
 import { absoluteEvidencePath } from "./read-run";
 import type { ArtifactRead, ReadProblem } from "./read-run";
 import { countExecutions, runnerLabelFor } from "./summary";
@@ -182,6 +183,10 @@ function triageTable({ summary }: { summary: RunSummary }): string {
       status,
     ]);
   }
+  for (const result of summary.retired) {
+    const execution = summary.executions.find((candidate) => candidate.executionKey === result.executionKey);
+    rows.push([result.executionKey, "", `Retired: ${result.reason}`, execution?.flow ?? "unknown", execution?.agent ?? "unknown", "Retired"]);
+  }
   return markdownTable({ headers: ["ID", "Severity", "Title", "Location", "Agent", "Status"], rows });
 }
 
@@ -268,6 +273,55 @@ function verifyTable({ summary }: { summary: RunSummary }): string {
   });
 }
 
+/** `KEY (reason); KEY (reason)`: retired tests are listed with their reason, never counted as bugs. */
+export function retiredText({ summary }: { summary: RunSummary }): string | null {
+  if (summary.retired.length === 0) {
+    return null;
+  }
+  return summary.retired.map((result) => `${result.executionKey}: ${result.reason}`).join("; ");
+}
+
+interface TokenSplit {
+  inputTokens: number | null;
+  cacheCreationInputTokens: number | null;
+  cacheReadInputTokens: number | null;
+  outputTokens: number | null;
+}
+
+function sumKnownTokens({ values }: { values: readonly (number | null)[] }): number | null {
+  const known = values.filter((value): value is number => value !== null);
+  return known.length === 0 ? null : known.reduce((total, value) => total + value, 0);
+}
+
+function splitOf({ spans }: { spans: readonly AgentSpan[] }): TokenSplit {
+  return {
+    inputTokens: sumKnownTokens({ values: spans.map((span) => span.inputTokens) }),
+    cacheCreationInputTokens: sumKnownTokens({ values: spans.map((span) => span.cacheCreationInputTokens) }),
+    cacheReadInputTokens: sumKnownTokens({ values: spans.map((span) => span.cacheReadInputTokens) }),
+    outputTokens: sumKnownTokens({ values: spans.map((span) => span.outputTokens) }),
+  };
+}
+
+function splitText({ split }: { split: TokenSplit }): string {
+  const known = [split.inputTokens, split.cacheCreationInputTokens, split.cacheReadInputTokens, split.outputTokens];
+  const total = sumKnownTokens({ values: known });
+  const value = (tokens: number | null): string => (tokens === null ? "unknown" : tokens.toLocaleString("en-US"));
+  return `${value(total)} (input ${value(split.inputTokens)}, cache write ${value(split.cacheCreationInputTokens)}, cache read ${value(split.cacheReadInputTokens)}, output ${value(split.outputTokens)})`;
+}
+
+/**
+ * One line: orchestrator against subagents against total, each split four ways (uncached input, cache creation,
+ * cache read, output). Unknown values stay "unknown", never zero.
+ */
+export function tokensText({ spans }: { spans: readonly AgentSpan[] }): string {
+  if (spans.length === 0) {
+    return "Tokens: not recorded.";
+  }
+  const orchestrator = spans.filter((span) => span.role === "orchestrator");
+  const subagents = spans.filter((span) => span.role !== "orchestrator");
+  return `Tokens: orchestrator ${splitText({ split: splitOf({ spans: orchestrator }) })}; subagents ${splitText({ split: splitOf({ spans: subagents }) })}; total ${splitText({ split: splitOf({ spans }) })}.`;
+}
+
 /** Report-only runs skip model triage, so failed executions are neither confirmed nor ruled out. */
 function untriagedFailures({ summary, failed }: { summary: RunSummary; failed: number }): boolean {
   return failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok";
@@ -315,8 +369,8 @@ function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { sum
       zeroRun ??
         (untriagedFailures({ summary, failed: totals.failed }) ? `${totals.failed} failed check(s) (not triaged: report-only run). ${totalsLine}` : `No confirmed bugs. ${totalsLine}`),
     );
-    if (summary.flaky.length + summary.inconclusive.length > 0) {
-      parts.push(`Flaky: ${summary.flaky.length}, inconclusive: ${summary.inconclusive.length} (see triage).`);
+    if (summary.flaky.length + summary.inconclusive.length + summary.retired.length > 0) {
+      parts.push(`Flaky: ${summary.flaky.length}, inconclusive: ${summary.inconclusive.length}, retired: ${summary.retired.length} (see triage).`);
     }
   } else {
     parts.push(
@@ -327,6 +381,11 @@ function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { sum
     );
     parts.push(totalsLine);
   }
+  const retired = retiredText({ summary });
+  if (retired !== null) {
+    parts.push(`Retired tests (authoring errors, not replayed by verify): ${retired}.`);
+  }
+  parts.push(tokensText({ spans: readTimings({ paths: summary.model.paths }).agents }));
   // Healing is never hidden: a run is not "no problems" when the model had to click for the test.
   if (healedLine !== null) {
     parts.push(healedLine);

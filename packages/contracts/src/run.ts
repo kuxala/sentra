@@ -1569,6 +1569,14 @@ export const TriageResultSchema = z
       retry: z.object({ ...triageRetryShape, status: z.enum(["blocked", "error"]) }),
       defectSignature: IdSchema.nullable(),
     }),
+    /** The test itself was wrong (authoring error). `reason` is the retirement reason; verify never replays the key. */
+    z.object({
+      ...triageBaseShape,
+      ...noBugId,
+      outcome: z.literal("retired"),
+      retry: z.object({ ...triageRetryShape, status: z.literal("fail") }),
+      defectSignature: z.null(),
+    }),
   ])
   .superRefine((result, ctx) => {
     addProfileHashIssues({
@@ -1595,6 +1603,45 @@ export const TriageFileSchema = z.object({
   results: z.array(TriageResultSchema),
 });
 export type TriageFile = z.infer<typeof TriageFileSchema>;
+
+// ---------------------------------------------------------------------------
+// Walkthroughs
+// ---------------------------------------------------------------------------
+
+export const WalkthroughDocSchema = z.object({
+  file: IdSchema,
+  code: IdSchema,
+  title: IdSchema,
+  order: z.number().int(),
+  state: z.enum(["reused", "written"]),
+});
+export type WalkthroughDoc = z.infer<typeof WalkthroughDocSchema>;
+
+const walkthroughStepShape = {
+  scenarioId: IdSchema,
+  docFile: IdSchema,
+  docCode: IdSchema,
+  step: PositiveIntSchema,
+  title: IdSchema,
+  do: IdSchema,
+  expect: IdSchema,
+};
+
+/** A `runner` step compiled into `tests/`; the others are listed in the report and never executed. */
+export const WalkthroughStepSchema = z.discriminatedUnion("kind", [
+  z.object({ ...walkthroughStepShape, kind: z.literal("runner"), reason: z.null() }),
+  z.object({ ...walkthroughStepShape, kind: z.enum(["manual", "destructive-skipped"]), reason: IdSchema }),
+]);
+export type WalkthroughStep = z.infer<typeof WalkthroughStepSchema>;
+
+/** `<run>/walkthroughs.json`, written by the walkthroughs compile helper. */
+export const WalkthroughRunFileSchema = z.object({
+  walkthroughDir: z.string().refine((path) => path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path), "must be an absolute path"),
+  targetMode: TargetModeSchema,
+  docs: z.array(WalkthroughDocSchema),
+  steps: z.array(WalkthroughStepSchema),
+});
+export type WalkthroughRunFile = z.infer<typeof WalkthroughRunFileSchema>;
 
 // ---------------------------------------------------------------------------
 // Repro
@@ -2073,12 +2120,30 @@ export const SlotWaitSchema = z.object({
 });
 export type SlotWait = z.infer<typeof SlotWaitSchema>;
 
-export const AgentSpanRoleSchema = z.enum(["mapper", "functional", "chaos", "visual", "triage", "repro-writer", "fixer", "orchestrator"]);
+/** Prompt-cache token split. Additive: spans recorded before P9 parse with both null. */
+export const CacheTokenUsageSchema = z.object({
+  cacheCreationInputTokens: NonNegativeIntSchema.nullable().default(null),
+  cacheReadInputTokens: NonNegativeIntSchema.nullable().default(null),
+});
+export type CacheTokenUsage = z.infer<typeof CacheTokenUsageSchema>;
+
+export const AgentSpanRoleSchema = z.enum([
+  "mapper",
+  "functional",
+  "chaos",
+  "visual",
+  "triage",
+  "repro-writer",
+  "fixer",
+  "orchestrator",
+  "walkthrough",
+  "exploratory",
+]);
 export type AgentSpanRole = z.infer<typeof AgentSpanRoleSchema>;
 
 /**
  * One subagent's span. Times and tokens are caller-reported by the orchestrator, never measured by the daemon.
- * Tokens and cost the harness does not expose stay null.
+ * Tokens and cost the harness does not expose stay null. `inputTokens` is uncached input; the cache split is separate.
  */
 export const AgentSpanSchema = z
   .object({
@@ -2088,6 +2153,7 @@ export const AgentSpanSchema = z
     startedAt: TimestampSchema,
     endedAt: TimestampSchema,
     ...ModelUsageSchema.shape,
+    ...CacheTokenUsageSchema.shape,
     bugId: IdSchema.nullable(),
     callerReported: z.literal(true).default(true),
   })
@@ -2127,6 +2193,7 @@ export const TimingsSummarySchema = z.object({
       count: NonNegativeIntSchema,
       totalDurationMs: z.number().nonnegative(),
       inputTokens: NonNegativeIntSchema.nullable(),
+      ...CacheTokenUsageSchema.shape,
       outputTokens: NonNegativeIntSchema.nullable(),
       costUsd: z.number().nonnegative().nullable(),
     }),
@@ -2167,6 +2234,8 @@ export const RunMetricsSchema = z
     confirmedBugs: NonNegativeIntSchema,
     flakyFailures: NonNegativeIntSchema,
     inconclusiveRetries: NonNegativeIntSchema,
+    /** Failed tests triage retired as authoring errors. Absent in metrics written before P9. */
+    retiredTests: NonNegativeIntSchema.optional(),
     reprosFailedAsExpected: NonNegativeIntSchema,
     fixesVerified: NonNegativeIntSchema,
     cost: CostCoverageSchema,

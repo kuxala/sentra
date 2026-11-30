@@ -8,6 +8,8 @@ export interface SelectImpactParams {
   changedFiles: string[];
   ownExecutionKeys: string[];
   canonicalBaseUrl: string;
+  /** Keys triage retired as authoring errors: never replayed, never must-match. Own keys are never dropped. */
+  retiredExecutionKeys?: string[];
 }
 export interface ImpactSelection {
   requiredExecutionKeys: string[];
@@ -23,7 +25,7 @@ function canonicalPath(url: string, base: URL): string | null {
 }
 
 /** Conservative, pure selection. Persist impactedScenarios before replay: keys/reasons are the inventory. */
-export function selectImpactedScenarios({ plan: rawPlan, routeMap: rawMap, changedFiles, ownExecutionKeys, canonicalBaseUrl }: SelectImpactParams): ImpactSelection {
+export function selectImpactedScenarios({ plan: rawPlan, routeMap: rawMap, changedFiles, ownExecutionKeys, canonicalBaseUrl, retiredExecutionKeys = [] }: SelectImpactParams): ImpactSelection {
   const plan = ScenarioPlanSchema.parse(rawPlan);
   const routeMap = RouteMapSchema.parse(rawMap);
   if (plan.runId !== routeMap.runId) throw new Error("Impact inputs belong to different runs");
@@ -77,7 +79,9 @@ export function selectImpactedScenarios({ plan: rawPlan, routeMap: rawMap, chang
   const directlyImpacted = executions.filter((execution) => [...(routeIdsByExecution.get(execution.executionKey) ?? [])].some((id) => impactedRoutes.has(id)));
   if (directlyImpacted.length === 0) reasons.add("Empty mapped impact selection");
   const fallbackReason = reasons.size > 0 ? [...reasons].sort().join("; ") : null;
-  const selected = fallbackReason === null ? executions.filter((execution) => own.has(execution.executionKey) || directlyImpacted.includes(execution)) : executions;
+  const retired = new Set(retiredExecutionKeys.filter((key) => !own.has(key)));
+  const candidates = fallbackReason === null ? executions.filter((execution) => own.has(execution.executionKey) || directlyImpacted.includes(execution)) : executions;
+  const selected = candidates.filter((execution) => !retired.has(execution.executionKey));
   const impactedScenarios = selected.map((execution) => ImpactedScenarioSchema.parse({
     executionKey: execution.executionKey,
     ownScenario: own.has(execution.executionKey),

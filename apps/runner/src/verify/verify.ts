@@ -441,7 +441,8 @@ export class VerificationCoordinator {
       const own = frozen.notes.get(bugId)?.note.frontmatter.scenarioRefs;
       if (own === undefined) throw new Error("Bug note missing");
       const ownRefs = [...new Set([...own, ...frozen.triage.results.flatMap((entry) => entry.outcome === "confirmed" && entry.bugId === bugId ? [entry.executionKey] : [])])];
-      result.impactedScenarios = selectImpactedScenarios({ plan: frozen.plan, routeMap: frozen.routeMap, changedFiles: result.changedFiles, ownExecutionKeys: ownRefs, canonicalBaseUrl: run.config.appUrl }).impactedScenarios;
+      const retiredRefs = frozen.triage.results.flatMap((entry) => entry.outcome === "retired" ? [entry.executionKey] : []);
+      result.impactedScenarios = selectImpactedScenarios({ plan: frozen.plan, routeMap: frozen.routeMap, changedFiles: result.changedFiles, ownExecutionKeys: ownRefs, canonicalBaseUrl: run.config.appUrl, retiredExecutionKeys: retiredRefs }).impactedScenarios;
       this.persist(pending);
       const initialSteps = (await readStepLog({ path: run.paths.stepsJsonl })).filter((entry) => entry.purpose === "test" && entry.targetInstance === "dev" && !entry.inRepro && result.impactedScenarios.some((selected) => selected.executionKey === entry.executionKey));
       const initialEvidenceIssues = await captureStepEvidence(pending, initialSteps);

@@ -182,6 +182,8 @@ function buildTimingsSummary({ timings, steps }: TimingsSummaryParams): TimingsS
         count: spans.length,
         totalDurationMs: spans.reduce((total, span) => total + spanMs(span), 0),
         inputTokens: sumKnown({ values: spans.map((span) => span.inputTokens) }),
+        cacheCreationInputTokens: sumKnown({ values: spans.map((span) => span.cacheCreationInputTokens) }),
+        cacheReadInputTokens: sumKnown({ values: spans.map((span) => span.cacheReadInputTokens) }),
         outputTokens: sumKnown({ values: spans.map((span) => span.outputTokens) }),
         costUsd: sumKnown({ values: spans.map((span) => span.costUsd) }),
       };
@@ -254,6 +256,7 @@ export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetrics
     confirmedBugs: summary.confirmed.length,
     flakyFailures: summary.flaky.length,
     inconclusiveRetries: summary.inconclusive.length,
+    retiredTests: summary.retired.length,
     reprosFailedAsExpected: [...summary.reproByBug.values()].filter((repro) => repro.kind === "fails-as-expected").length,
     fixesVerified: summary.verifiedBugIds.length,
     cost: summary.cost,

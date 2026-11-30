@@ -72,6 +72,8 @@ export type TerminalView =
   | { status: "ended"; state: TerminalState; reason: string | null; endedAt: string; provisional: boolean }
   | { status: "in-progress"; phase: string };
 
+export type RetiredTriageResult = Extract<TriageResult, { outcome: "retired" }>;
+
 export interface RunSummary {
   model: RunModel;
   interruption: { state: TerminalState; reason: string } | null;
@@ -81,6 +83,8 @@ export interface RunSummary {
   confirmed: ConfirmedBug[];
   flaky: TriageResult[];
   inconclusive: TriageResult[];
+  /** Failed tests retired by triage as authoring errors: never bugs, never replayed by verify. */
+  retired: RetiredTriageResult[];
   reproByBug: Map<string, ReproClass>;
   fixByBug: Map<string, FixView>;
   verifyByBug: Map<string, VerifyView>;
@@ -337,6 +341,7 @@ export function summarizeRun({ model }: { model: RunModel }): RunSummary {
     confirmed,
     flaky: triageResults.filter((result) => result.outcome === "flaky"),
     inconclusive: triageResults.filter((result) => result.outcome === "inconclusive"),
+    retired: triageResults.filter((result): result is RetiredTriageResult => result.outcome === "retired"),
     reproByBug,
     fixByBug,
     verifyByBug,
