@@ -3,255 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>QA Run Report</title>
 <style>
 :root {
-	--bg: #f6f7f9;
-	--surface: #ffffff;
-	--surface-2: #f1f3f6;
-	--deferred: #6d28d9;
-	--deferred-bg: #f3f0ff;
-	--deferred-border: #ddd6fe;
-	--border: #e3e6eb;
-	--text: #1d2330;
-	--muted: #677085;
-	--accent: #3b5bdb;
-	--pass: #1f8a4c;
-	--pass-bg: #e7f6ed;
-	--fail: #d42c2c;
-	--fail-bg: #fdecec;
-	--fail-border: #f3b4b4;
-	--warn: #c46a00;
-	--warn-bg: #fff3e2;
-	--skip: #6b7280;
-	--skip-bg: #eef0f3;
-	--blocked: #8a5a00;
-	--blocked-bg: #fbf1d8;
-	--high: #d42c2c;
-	--medium: #e8590c;
-	--low: #8a93a5;
-	--radius: 10px;
-	--shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .04);
-	--mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--bg: #f6f7f9; --surface: #fff; --surface-2: #f1f3f6; --border: #e3e6eb; --text: #1d2330; --muted: #677085;
+	--accent: #3b5bdb; --pass: #1f8a4c; --pass-bg: #e7f6ed; --fail: #d42c2c; --fail-bg: #fdecec; --warn: #b26200; --warn-bg: #fff3e2;
+	--skip: #6b7280; --skip-bg: #eef0f3; --medium: #e8590c; --deferred: #6d28d9;
+	--radius: 10px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--bg: #111318; --surface: #1a1d24; --surface-2: #232731; --border: #2f3441; --text: #e6e8ee; --muted: #98a0b3;
+		--accent: #8ea6ff; --pass: #4cc27d; --pass-bg: #15291e; --fail: #ff6b6b; --fail-bg: #331a1c; --warn: #f0a540; --warn-bg: #2f2414;
+		--skip: #9aa1ae; --skip-bg: #262a33;
+	}
+}
+:root[data-theme="dark"] {
+	--bg: #111318; --surface: #1a1d24; --surface-2: #232731; --border: #2f3441; --text: #e6e8ee; --muted: #98a0b3;
+	--accent: #8ea6ff; --pass: #4cc27d; --pass-bg: #15291e; --fail: #ff6b6b; --fail-bg: #331a1c; --warn: #f0a540; --warn-bg: #2f2414;
+	--skip: #9aa1ae; --skip-bg: #262a33;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 64px; }
-body {
-	margin: 0; background: var(--bg); color: var(--text);
-	font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-}
-code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; word-break: break-word; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; overflow-x: hidden; }
+code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); border-radius: 4px; padding: 0 4px; word-break: break-word; }
 a { color: var(--accent); }
-header.top {
-	position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px);
-	border-bottom: 1px solid var(--border);
-}
-.top-inner { max-width: 1280px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-.top-inner h1 { font-size: 16px; margin: 0; white-space: nowrap; }
-.top-inner nav { display: flex; gap: 4px; flex-wrap: wrap; }
-.top-inner nav a { text-decoration: none; color: var(--muted); padding: 4px 10px; border-radius: 6px; font-weight: 500; }
-.top-inner nav a:hover { background: var(--surface-2); color: var(--text); }
-main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 80px; }
-section { margin-top: 32px; }
-h2 { font-size: 20px; margin: 0 0 4px; }
-.sub { color: var(--muted); margin: 0 0 14px; }
-.meta { color: var(--muted); font-size: 13px; margin: 2px 0 16px; }
+main { max-width: 960px; margin: 0 auto; padding: 20px 16px 64px; }
+section { margin-top: 28px; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+.muted { color: var(--muted); font-size: 12px; }
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸"; color: var(--muted); display: inline-block; width: 14px; transition: transform .15s; }
+details[open] > summary::before { transform: rotate(90deg); }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
-.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
-.kpi .v { font-size: 26px; font-weight: 700; line-height: 1.1; }
-.kpi .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-.kpi.fail { border-color: var(--fail-border); background: var(--fail-bg); }
-.kpi.fail .v { color: var(--fail); }
-.kpi.pass .v { color: var(--pass); }
-.kpi.skip .v { color: var(--skip); }
+.head h1 { font-size: 13px; font-weight: 500; color: var(--muted); margin: 0 0 6px; word-break: break-word; }
+.verdict-line { font-size: 22px; font-weight: 700; margin: 0; }
+.verdict-line.good { color: var(--pass); } .verdict-line.bad { color: var(--fail); } .verdict-line.warn { color: var(--warn); }
+.line { font-size: 15px; margin: 4px 0 0; }
+.devices { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 6px; font-size: 14px; }
+.devices .warn { color: var(--warn); }
+.note { color: var(--muted); font-size: 12px; margin-top: 8px; }
 
-.doc-bars { display: grid; gap: 8px; margin-top: 14px; }
-.doc-bar { display: grid; grid-template-columns: 220px 1fr 150px; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
-.bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface-2); }
-.bar span { display: block; height: 100%; }
-.bar .p { background: var(--pass); } .bar .f { background: var(--fail); } .bar .s { background: #b8bfcc; } .bar .b { background: #e0b04a; }
-.doc-bar .counts { font-size: 12px; color: var(--muted); text-align: right; }
-
-.verdict { margin-top: 14px; background: var(--pass-bg); border: 1px solid #bfe3cd; border-radius: var(--radius); padding: 12px 16px; }
-.verdict h3 { margin: 0 0 6px; font-size: 15px; color: var(--pass); }
-.verdict ul { margin: 0; padding-left: 18px; columns: 2; column-gap: 32px; }
-.verdict.bad { background: var(--fail-bg); border-color: var(--fail-border); }
-.verdict.bad h3 { color: var(--fail); }
-.notice { margin-top: 10px; background: var(--warn-bg); border: 1px solid #f5d3a4; border-radius: var(--radius); padding: 10px 16px; font-size: 13px; }
-
-.bug-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-.bugs { display: grid; gap: 12px; }
-.bug {
-	background: var(--surface); border: 1px solid var(--border); border-left: 6px solid var(--low);
-	border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
-}
-.bug.high { border-left-color: var(--high); background: linear-gradient(90deg, var(--fail-bg), var(--surface) 40%); border-color: var(--fail-border); border-left-color: var(--high); }
-.bug.medium { border-left-color: var(--medium); }
-.bug-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.copy-btn {
-	margin-left: auto; align-self: center; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-	font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap;
-}
-.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-.copy-btn.done { background: var(--pass-bg); border-color: #bfe3cd; color: var(--pass); }
-.bug-id { font-family: var(--mono); font-weight: 700; color: var(--fail); }
-.bug.low .bug-id { color: var(--muted); }
-.bug.medium .bug-id { color: var(--medium); }
-.bug-title { font-weight: 650; font-size: 15px; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px; }
-.chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); text-transform: uppercase; letter-spacing: .03em; }
-.chip.high { background: var(--high); color: #fff; border-color: var(--high); }
-.chip.medium { background: var(--medium); color: #fff; border-color: var(--medium); }
-.chip.low { background: #fff; color: var(--muted); }
-.chip.ref { cursor: pointer; text-transform: none; color: var(--accent); background: #eef2ff; border-color: #d5ddfb; font-family: var(--mono); }
-.chip.fixed { background: var(--pass-bg); color: var(--pass); border-color: #bfe3cd; }
-.bug.none { opacity: .7; border-left-color: var(--border); }
-.bug.none .bug-title { text-decoration: line-through; }
-.bug.done .bug-title, .bug.done .bug-id { text-decoration: line-through; }
-.bug.done, .bug.done.high, .bug.done.medium, .bug.done.low { opacity: .55; filter: grayscale(1); background: var(--surface-2); border-color: var(--border); border-left-color: var(--border); }
-.bug.done:hover { opacity: .85; }
-.bug.deferred, .bug.deferred.high, .bug.deferred.medium, .bug.deferred.low { background: var(--deferred-bg); border-color: var(--deferred-border); border-left-color: var(--deferred); }
-.bug.deferred .bug-id { color: var(--deferred); }
-.chip.deferred { background: var(--deferred-bg); color: var(--deferred); border-color: var(--deferred-border); }
-.bug .banner { margin: 0 0 6px; padding: 6px 10px; background: var(--surface-2); border-radius: 6px; font-size: 13px; }
-.chip.na { background: var(--warn-bg); color: var(--warn); border-color: #f5d3a4; }
-.bug .defect { margin: 0 0 6px; }
-.bug details { margin-top: 6px; }
-.bug summary { cursor: pointer; color: var(--accent); font-weight: 500; font-size: 13px; }
-.kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin-top: 8px; font-size: 13px; }
+.ok-line { color: var(--pass); font-weight: 600; background: var(--pass-bg); border-radius: 8px; padding: 8px 12px; }
+.bug { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--skip); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; }
+.bug.high { border-left-color: var(--fail); } .bug.medium { border-left-color: var(--medium); }
+.bug.done { opacity: .6; } .bug.done .bug-title { text-decoration: line-through; }
+.bug-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bug-id { font-family: var(--mono); font-weight: 700; font-size: 12px; color: var(--muted); }
+.bug-title { font-weight: 650; flex: 1 1 200px; }
+.badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; background: var(--skip-bg); color: var(--skip); white-space: nowrap; }
+.badge.fixed { background: var(--pass-bg); color: var(--pass); }
+.badge.open, .badge.high { background: var(--fail-bg); color: var(--fail); }
+.badge.medium, .badge.unverified { background: var(--warn-bg); color: var(--warn); }
+.bug .shot { display: block; width: 100%; max-height: 320px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--border); margin-top: 10px; cursor: zoom-in; }
+.bug details { margin-top: 8px; font-size: 13px; }
+.bug summary { color: var(--accent); font-weight: 500; }
+.kv { display: grid; grid-template-columns: 100px 1fr; gap: 6px 12px; margin-top: 8px; }
 .kv .k { color: var(--muted); font-weight: 600; }
 .kv ol, .kv ul { margin: 0; padding-left: 18px; }
+.copy-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+.copy-btn.done { color: var(--pass); }
 
-.thumbs { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 2px; }
-.thumbs img, .grid img {
-	height: 84px; width: auto; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in;
-	background: var(--surface-2); flex: none; transition: transform .1s, box-shadow .1s;
-}
-.thumbs img:hover, .grid img:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0, 0, 0, .12); }
-.thumbs .more { align-self: center; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+.card > summary { padding: 10px 14px; display: flex; gap: 4px 10px; align-items: baseline; flex-wrap: wrap; }
+.card > summary .name { font-weight: 600; flex: 1 1 160px; }
+.counts { font-size: 13px; color: var(--muted); }
+.counts .p { color: var(--pass); font-weight: 600; } .counts .f { color: var(--fail); font-weight: 600; } .counts .w { color: var(--warn); font-weight: 600; }
+.manual-list { margin: 0; padding: 0 14px 10px 28px; font-size: 12px; color: var(--muted); }
+.manual-list b { color: var(--warn); font-weight: 600; }
+.row { border-top: 1px solid var(--border); padding: 8px 14px; }
+.row-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.row-head .t { flex: 1 1 160px; }
+.row-head .k { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.row .why { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.row.FAIL { background: var(--fail-bg); }
+.pill { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.pill.PASS { background: var(--pass-bg); color: var(--pass); } .pill.FAIL { background: var(--fail); color: #fff; }
+.pill.SKIPPED, .pill.BLOCKED { background: var(--skip-bg); color: var(--skip); } .pill.MANUAL { background: var(--warn-bg); color: var(--warn); }
+.bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface-2); flex: 1 1 100%; order: 9; }
+.bar span { height: 100%; } .bar .p { background: var(--pass); } .bar .f { background: var(--fail); } .bar .s { background: var(--skip); }
+.thumbs { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; }
+.thumbs img { height: 72px; width: auto; max-width: 45%; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; background: var(--surface-2); }
+.steps { font-size: 12px; margin-top: 4px; }
+.steps summary { color: var(--accent); }
 
-.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; position: sticky; top: 49px; z-index: 10; background: var(--bg); padding: 8px 0; }
-.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; background: none; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--muted); }
-.seg button + button { border-left: 1px solid var(--border); }
-.seg button.on { background: var(--text); color: #fff; }
-.toolbar input { flex: 1; min-width: 180px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: var(--surface); }
+table.details { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+table.details th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 12px 4px 0; vertical-align: top; white-space: nowrap; }
+table.details td { padding: 4px 0; word-break: break-word; }
+.run-details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+.run-details > summary { font-weight: 600; }
+.run-details ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
 
-.scen-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-.scen { display: grid; grid-template-columns: 96px 150px 1fr; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--border); }
-.scen:first-child { border-top: 0; }
-.scen.FAIL { background: var(--fail-bg); box-shadow: inset 4px 0 0 var(--fail); }
-.scen.flag:not(.FAIL) { box-shadow: inset 4px 0 0 var(--warn); }
-.scen .doc { font-size: 11px; color: var(--muted); }
-.scen .key { font-family: var(--mono); font-weight: 700; }
-.scen .ttl { font-size: 12px; color: var(--muted); }
-.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: .03em; }
-.pill.PASS { background: var(--pass-bg); color: var(--pass); }
-.pill.FAIL { background: var(--fail); color: #fff; }
-.pill.SKIPPED { background: var(--skip-bg); color: var(--skip); }
-.pill.BLOCKED { background: var(--blocked-bg); color: var(--blocked); }
-.status-text { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.scen.FAIL .status-text { color: var(--fail); font-weight: 600; }
-.obs { margin: 0; }
-.ev { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.empty { padding: 24px; text-align: center; color: var(--muted); }
-
-.run { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; }
-.run > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 10px; }
-.run > summary span { color: var(--muted); font-weight: 400; font-size: 13px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; padding: 4px 14px 14px; }
-.grid figure { margin: 0; }
-.grid img { width: 100%; height: 110px; object-fit: cover; object-position: top; }
-.grid figcaption { font-size: 11px; color: var(--muted); word-break: break-all; margin-top: 3px; }
-.grid figcaption b { color: var(--accent); font-family: var(--mono); }
-
-.lb { position: fixed; inset: 0; z-index: 100; background: rgba(15, 18, 25, .97); display: none; flex-direction: column; }
+.lb { position: fixed; inset: 0; z-index: 100; background: rgba(10, 12, 16, .96); display: none; flex-direction: column; }
 .lb.open { display: flex; }
 .lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e8ebf2; padding: 10px 16px; font-size: 13px; }
 .lb-bar .cap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lb-bar .cap b { font-family: var(--mono); }
-.lb-bar a { color: #a9bcff; }
-.lb-bar button { background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.lb-bar button { background: rgba(255, 255, 255, .14); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
 .lb-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 56px 16px; min-height: 0; position: relative; }
-.lb-stage img { max-width: 100%; max-height: 100%; border-radius: 6px; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.lb-stage img { max-width: 100%; max-height: 100%; border-radius: 6px; background: #fff; }
 .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, .14); color: #fff; border: 0; width: 40px; height: 64px; border-radius: 8px; font-size: 24px; cursor: pointer; }
 .lb-nav.prev { left: 8px; } .lb-nav.next { right: 8px; }
 
-@media (max-width: 760px) {
-	.doc-bar { grid-template-columns: 1fr; }
-	.doc-bar .counts { text-align: left; }
-	.scen { grid-template-columns: 1fr; gap: 6px; }
-	.kv { grid-template-columns: 1fr; }
-	.verdict ul { columns: 1; }
-	.lb-stage { padding: 0 8px 8px; }
+.lab-short { display: none; }
+@media (max-width: 640px) {
+	.verdict-line { font-size: 19px; }
+	.lab-long, .row-head .k { display: none; }
+	.lab-short { display: inline; }
+	.kv { grid-template-columns: 1fr; gap: 2px; }
+	.kv .k { margin-top: 6px; }
+	table.details, table.details tbody, table.details tr, table.details th, table.details td { display: block; width: 100%; }
+	table.details th { padding: 6px 0 0; }
+	.lb-stage { padding: 0 6px 6px; }
 	.lb-nav { display: none; }
 }
 </style>
 </head>
 <body>
-<header class="top">
-	<div class="top-inner">
-		<h1 id="title"></h1>
-		<nav>
-			<a href="#overview">Overview</a>
-			<a href="#bugs">Bugs</a>
-			<a href="#scenarios">Scenarios</a>
-			<a href="#gallery">All screenshots</a>
-		</nav>
-	</div>
-</header>
 <main>
-	<section id="overview" style="margin-top:8px">
-		<h2>What was tested</h2>
-		<p class="meta" id="meta"></p>
-		<div class="kpis" id="kpis"></div>
-		<div class="doc-bars" id="docbars"></div>
-		<div class="verdict" id="verdict"></div>
-		<div class="notice" id="scope"></div>
-	</section>
+	<header class="head" id="overview">
+		<h1 id="title"></h1>
+		<p class="verdict-line" id="verdict"></p>
+		<p class="line" id="countline"></p>
+		<div class="devices" id="devices"></div>
+		<div class="note" id="note"></div>
+	</header>
 
 	<section id="bugs">
 		<h2>Bugs</h2>
-		<p class="sub" id="bugsub"></p>
-		<div class="bug-legend">
-			<span><i class="dot" style="background:var(--high)"></i>High: fix before prod</span>
-			<span><i class="dot" style="background:var(--medium)"></i>Medium</span>
-			<span><i class="dot" style="background:var(--low)"></i>Low</span>
-			<span><i class="dot" style="background:var(--border)"></i>Not a bug (struck through)</span>
-			<span><i class="dot" style="background:var(--border)"></i>Fixed (greyed and struck through, stays in its priority)</span>
-			<span><i class="dot" style="background:var(--deferred)"></i>Deferred (purple, stays in its priority)</span>
-		</div>
-		<div class="bugs" id="buglist"></div>
+		<div id="buglist"></div>
 	</section>
 
-	<section id="scenarios">
-		<h2>Scenarios</h2>
-		<p class="sub">Every row of the three findings files. Red rows failed; orange edge = passed but showed a bug or risk.</p>
-		<div class="toolbar">
-			<div class="seg" id="docseg"></div>
-			<div class="seg" id="statseg"></div>
-			<input id="q" type="search" placeholder="Search scenarios (id, text, error code)…">
-		</div>
-		<div class="scen-table" id="scenlist"></div>
+	<!--__WALKTHROUGHS__-->
+
+	<section id="lanes">
+		<h2>All tests</h2>
+		<div id="lanelist"></div>
 	</section>
 
-	<section id="gallery">
-		<h2>All screenshots</h2>
-		<p class="sub" id="gallerysub"></p>
-		<div id="runs"></div>
+	<section id="details">
+		<details class="run-details"><summary>Run details</summary><div id="detailsbody"></div></details>
 	</section>
 </main>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true">
 	<div class="lb-bar">
 		<div class="cap" id="lbcap"></div>
-		<div style="display:flex;gap:8px;align-items:center;flex:none">
-			<span id="lbpos"></span>
-			<button id="lbclose">Close (Esc)</button>
-		</div>
+		<div style="display:flex;gap:8px;align-items:center;flex:none"><span id="lbpos"></span><button id="lbclose">Close</button></div>
 	</div>
 	<div class="lb-stage">
 		<button class="lb-nav prev" id="lbprev" aria-label="Previous">‹</button>
@@ -264,25 +164,29 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 const DATA = /*__DATA__*/null;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const inline = (s) => esc(s)
+const inline = (s) => esc(s || "")
 	.replace(/`([^`]+)`/g, "<code>$1</code>")
 	.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
 	.replace(/\[\[([^\]]+)\]\]/g, "<i>$1</i>");
 const block = (s) => {
-	const lines = s.split("\n").map((l) => l.trim()).filter(Boolean);
+	const lines = (s || "").split("\n").map((l) => l.trim()).filter(Boolean);
 	if (lines.length <= 1) return inline(lines[0] || "");
-	const ordered = /^\d+\./.test(lines[0]);
 	const items = lines.map((l) => "<li>" + inline(l.replace(/^(\d+\.|-)\s*/, "")) + "</li>").join("");
-	return ordered ? "<ol>" + items + "</ol>" : "<ul>" + items + "</ul>";
+	return /^\d+\./.test(lines[0]) ? "<ol>" + items + "</ol>" : "<ul>" + items + "</ul>";
 };
+const C = DATA.config, H = C.headline || null, S = DATA.scenarios;
+const TESTS = (H && H.tests) || {};
+const ICON = { desktop: "🖥", mobile: "📱" };
+const count = (arr, st) => arr.filter((s) => s.status === st).length;
 
 // ---- lightbox ----
 let lbSet = [], lbIdx = 0;
+const imageOf = (id) => DATA.images[id];
 function openLb(set, idx) { lbSet = set; lbIdx = idx; showLb(); $("#lb").classList.add("open"); }
 function showLb() {
-	const im = DATA.images[lbSet[lbIdx]];
+	const im = imageOf(lbSet[lbIdx]);
 	$("#lbimg").src = im.src;
-	$("#lbcap").innerHTML = `<b>${esc(im.tag || "")}</b> ${esc(im.name)} <span style="opacity:.7">· ${esc(im.run)}</span>`;
+	$("#lbcap").innerHTML = `<b>${esc(im.tag || "")}</b> ${esc(im.name)}`;
 	$("#lbpos").textContent = `${lbIdx + 1} / ${lbSet.length}`;
 }
 const step = (d) => { lbIdx = (lbIdx + d + lbSet.length) % lbSet.length; showLb(); };
@@ -296,59 +200,44 @@ document.addEventListener("keydown", (e) => {
 	if (e.key === "ArrowRight") step(1);
 	if (e.key === "ArrowLeft") step(-1);
 });
-function thumbs(ids, limit) {
-	if (!ids.length) return "";
-	const shown = limit ? ids.slice(0, limit) : ids;
-	const set = esc(JSON.stringify(ids));
-	return `<div class="thumbs">${shown.map((id, i) => `<img loading="lazy" src="${DATA.images[id].src}" title="${esc(DATA.images[id].name)}" data-set="${set}" data-i="${i}">`).join("")}${ids.length > shown.length ? `<span class="more">+${ids.length - shown.length} more</span>` : ""}</div>`;
-}
 document.addEventListener("click", (e) => {
 	const t = e.target;
 	if (t.tagName === "IMG" && t.dataset.set) openLb(JSON.parse(t.dataset.set), +t.dataset.i);
-	if (t.classList.contains("more")) t.previousElementSibling && t.parentElement.querySelector("img").click();
-	if (t.dataset && t.dataset.ref) jumpTo(t.dataset.ref);
 });
+const imgTag = (ids, i, cls) => `<img loading="lazy" ${cls ? `class="${cls}"` : ""} src="${imageOf(ids[i]).src}" alt="${esc(imageOf(ids[i]).name)}" data-set="${esc(JSON.stringify(ids))}" data-i="${i}">`;
+const thumbs = (ids) => ids.length ? `<div class="thumbs">${ids.map((_, i) => imgTag(ids, i)).join("")}</div>` : "";
 
-// ---- header text from config ----
-const C = DATA.config;
+document.querySelectorAll("img[data-id]").forEach((el) => { el.src = imageOf(el.dataset.id).src; });
+
+// ---- labels ----
+const testOf = (key) => TESTS[key] || null;
+function label(key, fallback) {
+	const t = testOf(key);
+	const name = (t && t.label) || fallback || key;
+	const icon = t ? " · " + ICON[t.device] : "";
+	return `<span class="lab-long">${inline(name)}${icon}</span><span class="lab-short">${inline(name)}${icon}</span>`;
+}
+
+// ---- header ----
 document.title = C.title;
 $("#title").textContent = C.title;
-$("#meta").innerHTML = inline(C.meta || "");
-if (C.verdict) {
-	$("#verdict").innerHTML = `<h3>${inline(C.verdict.title)}</h3><ul>${C.verdict.points.map((p) => `<li>${inline(p)}</li>`).join("")}</ul>`;
-	if (C.verdict.tone === "bad") $("#verdict").classList.add("bad");
-} else $("#verdict").remove();
-if (C.scope) $("#scope").innerHTML = inline(C.scope); else $("#scope").remove();
-$("#bugsub").innerHTML = inline(C.bugsNote || "Click a scenario chip to jump to its evidence, a screenshot to enlarge.");
-
-// ---- overview ----
-const S = DATA.scenarios;
-const count = (arr, st) => arr.filter((s) => s.status === st).length;
-const bugsBy = (p) => DATA.bugs.filter((b) => b.priority === p).length;
 const realBugs = DATA.bugs.filter((b) => b.priority !== "none");
-const closed = (b) => b.status.startsWith("fixed") || b.status === "deferred";
-const fixedBugs = realBugs.filter((b) => b.status.startsWith("fixed")).length;
-const openBugs = realBugs.filter((b) => !closed(b)).length;
-const openHigh = realBugs.filter((b) => b.priority === "high" && !closed(b)).length;
-$("#kpis").innerHTML = [
-	["", S.length, "Scenarios"],
-	["pass", count(S, "PASS"), "Passed"],
-	["fail", count(S, "FAIL"), "Failed"],
-	["skip", count(S, "SKIPPED") + count(S, "BLOCKED"), "Skipped"],
-	["", realBugs.length, `Bugs found · ${bugsBy("high")} high`],
-	...(fixedBugs ? [["pass", fixedBugs, "Fixed since"]] : []),
-	[openBugs ? "fail" : "pass", openBugs, `Open bugs · ${openHigh} high`],
-	...(DATA.config.extraKpis || []).map((k) => ["", k.value, k.label]),
-	["", Object.keys(DATA.images).length, "Screenshots"],
-].map(([c, v, l]) => `<div class="kpi ${c}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
-$("#docbars").innerHTML = DATA.docs.map(([d, name]) => {
-	const a = S.filter((s) => s.doc === d), n = a.length;
-	const p = count(a, "PASS"), f = count(a, "FAIL"), s = count(a, "SKIPPED"), b = count(a, "BLOCKED");
-	const w = (x) => (100 * x / n).toFixed(1) + "%";
-	return `<div class="doc-bar"><div><b>${d}</b> · ${esc(name)}</div>
-		<div class="bar"><span class="p" style="width:${w(p)}"></span><span class="f" style="width:${w(f)}"></span><span class="b" style="width:${w(b)}"></span><span class="s" style="width:${w(s)}"></span></div>
-		<div class="counts"><span style="color:var(--pass)">${p} pass</span> · <b style="color:var(--fail)">${f} fail</b> · ${s + b} skip</div></div>`;
-}).join("");
+if (H) {
+	$("#verdict").textContent = H.verdict;
+	$("#verdict").className = "verdict-line " + H.tone;
+	$("#countline").innerHTML = [`<b>${H.passed}/${H.total}</b> passed`, H.elapsed, H.tokens ? `${H.tokens} tokens` : ""].filter(Boolean).join(" · ");
+	const parts = H.devices.map((d) => `<span>${d.device === "mobile" ? "Mobile" : "Desktop"} ${d.total} ${d.passed === d.total ? "✓" : `<b style="color:var(--fail)">${d.total - d.passed} ✗</b>`}</span>`);
+	if (H.manual) parts.push(`<span class="warn">Manual ${H.manual} ⚠ not tested</span>`);
+	$("#devices").innerHTML = parts.join("");
+	$("#note").textContent = H.note || "";
+} else {
+	const failed = count(S, "FAIL");
+	const v = C.verdict ? C.verdict.title : realBugs.length ? `${realBugs.length} bug(s)` : "No bugs";
+	$("#verdict").textContent = (realBugs.length || failed ? "🐞 " : "✅ ") + v;
+	$("#verdict").className = "verdict-line " + (realBugs.length || failed ? "bad" : "good");
+	$("#countline").innerHTML = `<b>${count(S, "PASS")}/${S.length}</b> passed` + (C.meta ? ` · <span class="muted">${inline(C.meta)}</span>` : "");
+	$("#devices").remove(); $("#note").remove();
+}
 
 // ---- copy fix prompt ----
 const plain = (s) => (s || "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b || a).split("\n").map((l) => l.trim()).join("\n").trim();
@@ -357,16 +246,10 @@ function fixPrompt(b) {
 	const part = (h, body) => (plain(body) ? `## ${h}\n${plain(body)}\n` : "");
 	return [
 		P.intro || "Fix the bug below. Confirm the root cause in the code before changing anything; line numbers may have moved since the QA run.",
-		"",
-		`# ${b.id}: ${plain(b.title)}`,
-		`Priority: ${b.priority}${b.qa ? ` (QA severity ${b.qa})` : ""} · Area: ${b.area}${b.statusNote ? ` · Status: ${b.statusNote}` : ""}`,
-		"",
-		part("Issue", [b.defect, b.note].filter(Boolean).join("\n\n")),
-		part("How to reproduce", b.scenario),
-		part("Where", b.where),
-		part("Fix direction", b.fix),
-		part("Related", b.related),
-		"## Task",
+		"", `# ${b.id}: ${plain(b.title)}`,
+		`Priority: ${b.priority}${b.qa ? ` (QA severity ${b.qa})` : ""} · Area: ${b.area}${b.statusNote ? ` · Status: ${b.statusNote}` : ""}`, "",
+		part("Issue", [b.defect, b.note].filter(Boolean).join("\n\n")), part("How to reproduce", b.scenario),
+		part("Where", b.where), part("Fix direction", b.fix), part("Related", b.related), "## Task",
 		...(P.rules || [
 			"- Reproduce or reason through the scenario against the current code first; say so if it no longer happens.",
 			"- Make the smallest change that fixes the root cause; follow the repo's AGENTS.md and pattern files.",
@@ -388,91 +271,55 @@ async function copyText(text) {
 document.addEventListener("click", async (e) => {
 	const btn = e.target.closest && e.target.closest(".copy-btn");
 	if (!btn) return;
-	const bug = DATA.bugs.find((x) => x.id === btn.dataset.copy);
-	const ok = await copyText(fixPrompt(bug));
+	const ok = await copyText(fixPrompt(DATA.bugs.find((x) => x.id === btn.dataset.copy)));
 	btn.textContent = ok ? "Copied ✓" : "Copy failed";
 	btn.classList.toggle("done", ok);
 	setTimeout(() => { btn.textContent = "Copy fix prompt"; btn.classList.remove("done"); }, 1800);
 });
 
 // ---- bugs ----
-$("#buglist").innerHTML = ["high", "medium", "low", "none"].flatMap((p) => DATA.bugs.filter((b) => b.priority === p)).map((b) => `
-	<article class="bug ${b.priority} ${b.status.startsWith("fixed") ? "done" : b.status === "deferred" ? "deferred" : ""}" id="${b.id}">
-		<div class="bug-head"><span class="bug-id">${b.id}</span><span class="bug-title">${inline(b.title)}</span><button class="copy-btn" data-copy="${b.id}" title="Copy a fix prompt for an AI agent (no images)">Copy fix prompt</button></div>
-		<div class="chips">
-			<span class="chip ${b.priority}">${b.priority === "none" ? "not a bug" : b.priority}</span>
-			<span class="chip">run severity ${esc(b.qa)}</span>
-			<span class="chip">${esc(b.area)}</span>
-			${b.status === "not-applicable" ? '<span class="chip na">not applicable to this target</span>' : ""}
-			${b.status.startsWith("fixed") ? `<span class="chip fixed">${esc(b.statusNote || "fixed")}</span>` : ""}
-			${b.status === "deferred" ? `<span class="chip deferred">${esc(b.statusNote || "deferred")}</span>` : ""}
-			${b.priority === "none" ? `<span class="chip">${esc(b.statusNote || "not a bug")}</span>` : ""}
-			${b.refs.map((r) => `<span class="chip ref" data-ref="${esc(r)}">${esc(r)}</span>`).join("")}
-		</div>
-		${b.banner ? `<p class="banner">${inline(b.banner)}</p>` : ""}
-		<p class="defect">${inline(b.defect)}</p>
-		${thumbs(b.images, 8)}
+const badgeOf = (b) => b.status.startsWith("fixed") ? ["fixed", "fixed ✓"] : b.status === "unverified" ? ["unverified", "fix unverified"]
+	: b.status === "deferred" ? ["", "deferred"] : b.status === "not-applicable" ? ["", "not applicable"] : [b.priority, b.priority + " · open"];
+const shown = ["high", "medium", "low"].flatMap((p) => realBugs.filter((b) => b.priority === p));
+$("#buglist").innerHTML = shown.length ? shown.map((b) => {
+	const [cls, text] = badgeOf(b);
+	return `<article class="bug ${b.priority} ${b.status.startsWith("fixed") ? "done" : ""}" id="${esc(b.id)}">
+		<div class="bug-head"><span class="bug-id">${esc(b.id)}</span><span class="bug-title">${inline(b.title)}</span><span class="badge ${cls}">${esc(text)}</span></div>
+		${b.defect ? `<div class="muted" style="margin-top:4px;font-size:13px">${inline(b.defect)}</div>` : ""}
+		${b.images.length ? imgTag(b.images, 0, "shot") : ""}
 		<details><summary>Repro, where, fix</summary>
 			<div class="kv">
-				<div class="k">Repro</div><div>${block(b.scenario)}</div>
-				<div class="k">Where</div><div>${block(b.where)}</div>
-				<div class="k">Note</div><div>${inline(b.note)}</div>
-				<div class="k">Fix direction</div><div>${inline(b.fix)}</div>
-				${b.related ? `<div class="k">Related</div><div>${inline(b.related)}</div>` : ""}
+				${b.scenario ? `<div class="k">Repro</div><div>${block(b.scenario)}</div>` : ""}
+				${b.where ? `<div class="k">Where</div><div>${block(b.where)}</div>` : ""}
+				${b.note ? `<div class="k">Note</div><div>${inline(b.note)}</div>` : ""}
+				${b.fix ? `<div class="k">Fix</div><div>${inline(b.fix)}</div>` : ""}
+				${b.refs.length ? `<div class="k">Tests</div><div>${b.refs.map((r) => `<code>${esc(r)}</code>`).join(" ")}</div>` : ""}
 			</div>
+			${b.images.length > 1 ? thumbs(b.images.slice(1)) : ""}
+			<p><button class="copy-btn" data-copy="${esc(b.id)}">Copy fix prompt</button></p>
 		</details>
-	</article>`).join("");
+	</article>`;
+}).join("") : `<div class="ok-line">✓ No bugs found</div>`;
 
-// ---- scenarios ----
-let fDoc = "all", fStat = "all", fQ = "";
-const docBtns = [["all", "All docs"], ...DATA.docs.map(([d, n]) => [d, d + " " + n.split(" ")[0]])];
-const statBtns = [["all", "All"], ["FAIL", "Failed"], ["flag", "Bug / risk"], ["PASS", "Passed"], ["SKIPPED", "Skipped"]];
-const seg = (el, btns, get, set) => {
-	el.innerHTML = btns.map(([v, l]) => `<button data-v="${v}" class="${get() === v ? "on" : ""}">${l}</button>`).join("");
-	el.onclick = (e) => { if (e.target.dataset.v) { set(e.target.dataset.v); seg(el, btns, get, set); renderScen(); } };
-};
-seg($("#docseg"), docBtns, () => fDoc, (v) => (fDoc = v));
-seg($("#statseg"), statBtns, () => fStat, (v) => (fStat = v));
-$("#q").oninput = (e) => { fQ = e.target.value.toLowerCase(); renderScen(); };
-// bugs linked to a scenario, with their fix status
-const bugChips = (s) => DATA.bugs.filter((b) => b.refs.includes(`${s.doc} ${s.key}`)).map((b) => {
-	const fixed = b.status.startsWith("fixed");
-	const na = b.status === "not-applicable";
-	const deferred = b.status === "deferred";
-	const cls = fixed ? "fixed" : na ? "na" : deferred ? "deferred" : b.priority === "none" ? "" : b.priority;
-	const note = fixed ? ` · ${b.statusNote || "fixed"}` : na ? " · not applicable" : deferred ? " · deferred" : b.priority === "none" ? " · not a bug" : " · open";
-	return `<a class="chip ${cls}" href="#${b.id}" style="text-decoration:none">${esc(b.id + note)}</a>`;
+// ---- lanes ----
+$("#lanelist").innerHTML = DATA.docs.map(([d, name]) => {
+	const a = S.filter((s) => s.doc === d), n = a.length || 1;
+	const p = count(a, "PASS"), f = count(a, "FAIL"), s = a.length - p - f;
+	const w = (x) => (100 * x / n).toFixed(1) + "%";
+	const rows = a.map((x) => `<div class="row ${x.status}">
+		<div class="row-head"><span class="t">${label(x.key, x.key)}</span><span class="k">${esc(x.key)}</span><span class="pill ${x.status}">${x.status}</span></div>
+		${x.status !== "PASS" ? `<div class="why">${inline(x.observed)}</div>` : ""}
+		${x.images.length ? (x.status === "FAIL" ? thumbs(x.images) : `<details class="steps"><summary>${x.images.length} screenshot(s)</summary>${thumbs(x.images)}</details>`) : ""}
+	</div>`).join("");
+	return `<details class="card" ${f ? "open" : ""}><summary><span class="name">${esc(name)}</span>
+		<span class="counts"><span class="p">✓ ${p}</span>${f ? ` · <span class="f">✗ ${f}</span>` : ""}${s ? ` · ${s} skipped` : ""}</span>
+		<span class="bar"><span class="p" style="width:${w(p)}"></span><span class="f" style="width:${w(f)}"></span><span class="s" style="width:${w(s)}"></span></span></summary>${rows}</details>`;
 }).join("");
-function renderScen() {
-	const rows = S.filter((s) => (fDoc === "all" || s.doc === fDoc)
-		&& (fStat === "all" || (fStat === "flag" ? s.bug : fStat === "SKIPPED" ? s.status === "SKIPPED" || s.status === "BLOCKED" : s.status === fStat))
-		&& (!fQ || (s.key + " " + s.title + " " + s.statusText + " " + s.observed).toLowerCase().includes(fQ)));
-	$("#scenlist").innerHTML = rows.length ? rows.map((s) => `
-		<div class="scen ${s.status} ${s.bug ? "flag" : ""}" id="s-${s.doc}-${s.key}">
-			<div><div class="key">${esc(s.key)}</div><div class="doc">doc ${s.doc}</div><div class="ttl">${esc(s.title.replace(s.key, "").trim())}</div></div>
-			<div><span class="pill ${s.status}">${s.status}</span><div class="status-text">${inline(s.statusText)}</div>${bugChips(s) ? `<div class="chips">${bugChips(s)}</div>` : ""}</div>
-			<div><p class="obs">${inline(s.observed)}</p><div class="ev">Evidence: ${inline(s.evidence)}</div>${thumbs(s.images, 10)}</div>
-		</div>`).join("") : '<div class="empty">No scenarios match.</div>';
-}
-renderScen();
-function jumpTo(ref) {
-	const [d, k] = ref.split(" ");
-	fDoc = "all"; fStat = "all"; fQ = ""; $("#q").value = "";
-	seg($("#docseg"), docBtns, () => fDoc, (v) => (fDoc = v));
-	seg($("#statseg"), statBtns, () => fStat, (v) => (fStat = v));
-	renderScen();
-	const el = document.getElementById(`s-${d}-${k}`);
-	if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.animate([{ outline: "3px solid #3b5bdb" }, { outline: "3px solid transparent" }], { duration: 1600 }); }
-}
 
-// ---- gallery ----
-const runs = Object.entries(DATA.runs);
-$("#gallerysub").textContent = `${Object.keys(DATA.images).length} screenshots in ${runs.length} runs, compressed and embedded in this file. Tagged with the scenario they belong to where the file name says so.`;
-$("#runs").innerHTML = runs.map(([label, ids], ri) => {
-	const set = esc(JSON.stringify(ids));
-	return `<details class="run" ${ri < 2 ? "open" : ""}><summary>${esc(label)} <span>${ids.length} images</span></summary>
-		<div class="grid">${ids.map((id, i) => { const im = DATA.images[id]; return `<figure><img loading="lazy" src="${im.src}" data-set="${set}" data-i="${i}" alt="${esc(im.name)}"><figcaption>${im.tag ? `<b>${esc(im.tag)}</b> ` : ""}${esc(im.name)}</figcaption></figure>`; }).join("")}</div></details>`;
-}).join("");
+// ---- run details ----
+const rows = H ? H.details : [["Meta", C.meta]].filter(([, v]) => v).map(([label, value]) => ({ label, value }));
+$("#detailsbody").innerHTML = `<table class="details"><tbody>${rows.map((r) => `<tr><th>${esc(r.label)}</th><td>${inline(r.value)}</td></tr>`).join("")}</tbody></table>`
+	+ (!H && C.verdict && C.verdict.points ? `<ul>${C.verdict.points.map((x) => `<li>${inline(x)}</li>`).join("")}</ul>` : "");
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@ description: Build the single local HTML report for a finished multi-doc QA run 
 
 # QA Run Report
 
-One self-contained, light-theme HTML file: KPIs, a pass/fail bar per doc, a verdict box, red/orange/grey bug cards with their screenshots, a filterable scenario table, and every screenshot in a lightbox. The output looks the same every time because the bundled script and template build it from fixed inputs. **Don't hand-write HTML.**
+One self-contained HTML file, readable in 5 s and on a phone (light/dark): a verdict line, a passed/total · elapsed · tokens line, a device line, bug cards (one screenshot, collapsible repro) or a single green "No bugs" line, "What was tested" per walkthrough, compact per-lane test lists, and a collapsed "Run details" table. Failure screenshots are embedded full-size, passing ones as small JPEG thumbnails; there is no separate screenshot gallery. The output looks the same every time because the bundled script and template build it from fixed inputs. **Don't hand-write HTML.**
 
 The docs come from `writing-qa-walkthroughs`; the run is executed with `feature-tester` or `exploratory-qa`. Give executing agents the input contract below before the run, not after.
 
@@ -20,7 +20,7 @@ The docs come from `writing-qa-walkthroughs`; the run is executed with `feature-
 ```
 
 - **`findings.md` has a `## Results` table:** `| ID | Status | Observed | Evidence |`. The first word of ID is the scenario key (`AS-01`, `PM-AS-2`, `TC-14 …`). Status starts with PASS / FAIL / SKIPPED / BLOCKED (bold allowed). If it mentions BUG or RISK, the row gets an orange edge.
-- **Screenshot names contain the scenario key** (`01-AS-07-resumed.png`, `A-19-PM11-lost.png`, `tc-12-1-A.png`) **or sit in a folder named after it** (`TC-14-063806/`). Untagged images still appear in the gallery. Put this naming rule in every QA agent prompt.
+- **Screenshot names contain the scenario key** (`01-AS-07-resumed.png`, `A-19-PM11-lost.png`, `tc-12-1-A.png`) **or sit in a folder named after it** (`TC-14-063806/`). Untagged images are not shown. Put this naming rule in every QA agent prompt.
 - **Bug notes (optional)** are markdown notes `<bugsDir>/**/<prefix>N <title>.md`.
   - Frontmatter: `id`, `priority` (high / medium / low / none = not a bug), `status` (`fixed`, `deferred`, `not-applicable`, or open), `area`, `qa-severity`.
   - Body has `# ID: title` and `- **Defect:**`, `- **Scenario:**`, `- **Where:**`, `- **Note:**`, `- **Fix direction:**`, `- **Related:**`, `- **Found:**`.
@@ -34,7 +34,7 @@ The docs come from `writing-qa-walkthroughs`; the run is executed with `feature-
    - `title`
    - `meta` (target, branch @ sha, how it was driven)
    - `verdict` (`title`, `tone` good or bad, `points`: 4–6 measured facts)
-   - `scope` (what was off or not tested)
+   - `headline` (optional; Sentra writes it): `verdict`, `tone` (good/warn/bad), `passed`, `total`, `elapsed`, `tokens`, `devices[]` ({device, passed, total}), `manual`, `note` (one muted line), `tests` ({executionKey: {device, label}}) and `details[]` ({label, value}) for Run details. Without it the header is derived from the scenarios and `verdict.points` go into Run details.
    - `bugsNote`, `extraKpis`
    - `docs` (`id`, `name`, optional `findings`, `aliases`, `tagRules`)
    - `bugsDir` / `bugIdPrefix` / `bugIndex`
@@ -51,7 +51,7 @@ The docs come from `writing-qa-walkthroughs`; the run is executed with `feature-
 3. Read the script's output:
    - **"scenarios without screenshots"**: for each one, either confirm it really has none or fix the tagging. Use `aliases` (`{"PR-5a": ["PR-5"]}`, used only when no real key matches) or `tagRules` (`[{"match": "^C-39-", "key": "PM-08"}]`, always wins).
    - **"bugs without scenario refs"**: add `refs:` to that note.
-4. Check it in a browser. Browser automation usually blocks `file://`, so serve the folder on localhost, then check: the KPI counts match the findings tables (the bug KPI leaves out `priority: none`), bugs have thumbnails, the Failed filter works, and clicking a screenshot opens the lightbox. Stop the server afterwards.
+4. Check it in a browser. Browser automation usually blocks `file://`, so serve the folder on localhost, then check: the header counts match the findings tables (bugs leave out `priority: none`), bugs have a screenshot, no horizontal scroll at 390px, and clicking a screenshot opens the lightbox. Stop the server afterwards.
 5. Copy each `findings.md` next to the report as `findings-<doc-id>.md` (and the run README if any). Once the user has the report and agrees, delete the scratch run folder: every screenshot is embedded, so nothing is lost and nothing large is left in the repo. After that, rebuild with `--reuse` (`build_report.py <config> --reuse`): it keeps the scenarios and screenshots already embedded in the report and refreshes only the config texts, template and bug notes.
 6. Give the user the file path. Don't publish or upload it unless asked: it embeds production-like data.
 

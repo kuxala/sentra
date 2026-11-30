@@ -1,14 +1,14 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { NO_GIT_COMMIT } from "@sentra/contracts";
-import type { Agent, BugNoteFrontmatter, FindingStatus, RunMetrics, WalkthroughCompiled, WalkthroughRunDoc, WalkthroughRunFile } from "@sentra/contracts";
+import type { Agent, BugNoteFrontmatter, PlanExecution, FindingStatus, RunMetrics, WalkthroughCompiled, WalkthroughRunDoc, WalkthroughRunFile } from "@sentra/contracts";
 import { readTimings } from "../run/run-folder";
 import { AGENT_FOLDER, absoluteEvidencePath } from "./read-run";
 import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-notes";
 import { createFsLinkSync } from "../instances/fs-paths";
 import { countExecutions } from "./summary";
 import type { ConfirmedBug, RunSummary } from "./summary";
-import { healedSteps, healedPassedKeys, retiredText, tokensText, zeroRunText } from "./tables";
+import { healedSteps, healedPassedKeys, retiredText, tokensText, totalTokensOf, zeroRunText } from "./tables";
 import type { HealedStepView } from "./tables";
 
 /** `report.config.json` as the qa-run-report script reads it (fields from its example config). */
@@ -59,11 +59,44 @@ export interface ReportWalkthroughs {
   docs: ReportWalkthroughDoc[];
 }
 
+export type ReportDevice = "desktop" | "mobile";
+
+export interface ReportDeviceCount {
+  device: ReportDevice;
+  passed: number;
+  total: number;
+}
+
+export interface ReportTest {
+  device: ReportDevice;
+  label: string;
+}
+
+export interface ReportDetailRow {
+  label: string;
+  value: string;
+}
+
+/** Five-second header and the collapsed "Run details" table; the template prefers it over `verdict`. */
+export interface ReportHeadline {
+  verdict: string;
+  tone: "good" | "warn" | "bad";
+  passed: number;
+  total: number;
+  elapsed: string;
+  tokens: string | null;
+  devices: ReportDeviceCount[];
+  manual: number;
+  note: string;
+  tests: Record<string, ReportTest>;
+  details: ReportDetailRow[];
+}
+
 export interface ReportConfig {
   title: string;
   meta: string;
   verdict: { title: string; tone: "good" | "bad"; points: string[] };
-  scope: string;
+  headline: ReportHeadline;
   bugsNote: string;
   extraKpis: ReportKpi[];
   runDir: string;
@@ -208,48 +241,104 @@ function formatCost({ metrics }: { metrics: RunMetrics }): string | null {
   return `$${cost.recordedCostUsd.toFixed(2)} recorded (${cost.stepsWithRecordedCost}/${cost.totalSteps} steps; not total run cost)`;
 }
 
-function scopeLine({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): string {
-  const { model } = summary;
-  const config = model.record.config;
-  const parts: string[] = [];
-  parts.push("**Scope:** desktop/mobile web under simulated conditions (headless local engines; screen and touch settings are emulated, host OS is diagnostic only). Not real Windows, Linux, Android or iOS coverage; WebKit is not iPhone Safari.");
-  const offAgents = (["functional", "chaos", "visual"] as const).filter((agent) => !config.agents.includes(agent));
-  parts.push(`Roles off: ${offAgents.length === 0 ? "none" : offAgents.join(", ")}.`);
-  const engines = [...new Set(summary.executions.map((execution) => `${execution.engine}/${execution.profile.id}`))];
-  parts.push(`Engine/profile combinations run: ${engines.length === 0 ? "none recorded" : engines.join(", ")}; a selected set of bundles, not a full engine x screen x network matrix.`);
-  const unvisited = summary.executions.filter((execution) => execution.status === "BLOCKED" || execution.status === "SKIPPED");
-  if (unvisited.length > 0) {
-    parts.push(`Not tested (${unvisited.length}): ${unvisited.map((execution) => `${execution.executionKey} (${execution.observed})`).join("; ")}.`);
-  }
-  if (model.routes.status === "ok") {
-    const routes = model.routes.value;
-    const unknown = routes.routes.filter((route) => route.mapping.status === "unknown").length;
-    parts.push(
-      `Route discovery visited ${routes.discoveryLimits.pagesVisited}/${routes.discoveryLimits.maxPages} pages${routes.discoveryLimits.truncated ? " (truncated at the cap)" : ""}; ${unknown} route(s) with unknown source impact fall back to all scoped scenarios.${routes.unsupportedRouterDetails.length > 0 ? ` Unsupported router details: ${routes.unsupportedRouterDetails.join("; ")}.` : ""}`,
-    );
-  } else {
-    parts.push("Route map unavailable.");
-  }
-  const gaps = new Set<string>();
-  for (const execution of summary.planExecutions) {
-    for (const gap of execution.profile.capabilityGaps) {
-      gaps.add(`${execution.engine}/${execution.profile.id}: ${gap.capability} ${gap.status} (${gap.reason})`);
+function deviceOf({ profile }: { profile: PlanExecution["profile"] }): ReportDevice {
+  return profile.screen.touch || profile.screen.viewport.width < 768 ? "mobile" : "desktop";
+}
+
+function stepTitleOf({ summary, scenarioId }: { summary: RunSummary; scenarioId: string }): string | null {
+  for (const doc of walkthroughsOf({ summary })?.docs ?? []) {
+    const step = doc.steps.find((candidate) => candidate.key === scenarioId);
+    if (step !== undefined) {
+      return step.title;
     }
   }
-  if (gaps.size > 0) {
-    parts.push(`Capability gaps: ${[...gaps].join("; ")}.`);
+  return null;
+}
+
+function compactNumber({ value }: { value: number }): string {
+  return value >= 1e6 ? `${(value / 1e6).toFixed(1)}M` : value >= 1e3 ? `${Math.round(value / 1e3)}k` : String(value);
+}
+
+function capitalize({ text }: { text: string }): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function headlineVerdict({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): Pick<ReportHeadline, "verdict" | "tone"> {
+  const counts = countExecutions({ executions: summary.executions });
+  const bugs = summary.confirmed.length;
+  if (zeroRunText({ counts }) !== null) {
+    return { verdict: "⚠️ No checks ran", tone: "warn" };
   }
-  if (model.capacity.status === "ok") {
-    const capacity = model.capacity.value;
-    const tiers = capacity.tiers.map((tier) => `${tier.slots} ${tier.status}`).join(", ");
-    parts.push(
-      `Capacity (workload ${capacity.workload.id}, ${capacity.machine.cpuModel} ${capacity.machine.os} ${capacity.machine.osVersion}, ${capacity.machine.engine} ${capacity.machine.engineVersion}, mix ${capacity.profileMix.map((profile) => profile.id).join("/")}): requested ${metrics.concurrency.requested}, tested tiers ${tiers}, validated ${capacity.validatedSlots}, effective ${metrics.concurrency.effective}. 10-50 is a target unless that tier was measured; peaks ${metrics.concurrency.peakProcesses} process(es), ${metrics.concurrency.peakContexts} context(s), ${metrics.concurrency.peakPages} page(s).`,
-    );
-  } else {
-    parts.push("Capacity unavailable: limit stays at one slot.");
+  if (metrics.terminalState !== "finished") {
+    return { verdict: `⚠️ ${capitalize({ text: metrics.terminalState })} · ${bugs} bug(s) so far`, tone: "warn" };
   }
-  parts.push("Each fix is verified alone; combinations of patches were not checked. Controlled-fixture and capacity evidence is separate from real-app bug counts.");
-  return parts.join(" ");
+  if (bugs > 0) {
+    return { verdict: `🐞 Finished · ${bugs} bug(s) · ${metrics.fixesVerified} fix(es) verified`, tone: "bad" };
+  }
+  if (counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok") {
+    return { verdict: `⚠️ Finished · ${counts.failed} failed, not triaged`, tone: "warn" };
+  }
+  return { verdict: "✅ Finished · no bugs", tone: "good" };
+}
+
+function headlineOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): ReportHeadline {
+  const config = summary.model.record.config;
+  const counts = countExecutions({ executions: summary.executions });
+  const spans = readTimings({ paths: summary.model.paths }).agents;
+  const totalTokens = totalTokensOf({ spans });
+  const profileByKey = new Map(summary.planExecutions.map((execution) => [execution.executionKey, execution.profile]));
+  const tests: Record<string, ReportTest> = {};
+  const deviceCounts = new Map<ReportDevice, ReportDeviceCount>();
+  for (const execution of summary.executions) {
+    const profile = profileByKey.get(execution.executionKey);
+    const device = profile === undefined ? "desktop" : deviceOf({ profile });
+    const label = stepTitleOf({ summary, scenarioId: execution.scenarioId }) ?? execution.scenarioId.replace(/^(FN|CH|VS)-/, "");
+    tests[execution.executionKey] = { device, label };
+    const entry = deviceCounts.get(device) ?? { device, passed: 0, total: 0 };
+    entry.total += 1;
+    entry.passed += execution.status === "PASS" ? 1 : 0;
+    deviceCounts.set(device, entry);
+  }
+  const manual = (walkthroughsOf({ summary })?.docs ?? []).flatMap((doc) => doc.steps).filter((step) => step.compiled === "manual").length;
+  const orchestrator = totalTokensOf({ spans: spans.filter((span) => span.role === "orchestrator") });
+  const subagents = totalTokensOf({ spans: spans.filter((span) => span.role !== "orchestrator") });
+  const tokenValue = (value: number | null): string => (value === null ? "unknown" : value.toLocaleString("en-US"));
+  const cost = formatCost({ metrics });
+  const details: ReportDetailRow[] = [
+    { label: "Target", value: `\`${config.appUrl}\`` },
+    { label: "Commit", value: config.commitSha === NO_GIT_COMMIT ? "no git repository" : `\`${config.commitSha.slice(0, 7)}\`` },
+    { label: "Elapsed", value: formatElapsed({ startedAt: metrics.startedAt, endedAt: metrics.endedAt }) },
+    { label: "Tokens", value: spans.length === 0 ? "not recorded" : `${tokenValue(totalTokens)} (orchestrator ${tokenValue(orchestrator)}, subagents ${tokenValue(subagents)})` },
+    { label: "Concurrency", value: `requested ${metrics.concurrency.requested} · validated ${metrics.concurrency.validated} · effective ${metrics.concurrency.effective}` },
+    { label: "Executions", value: `${counts.planned} planned · ${counts.passed} passed · ${counts.failed} failed · ${counts.blocked} blocked · ${counts.skipped} skipped` },
+    { label: "Triage", value: `flaky ${metrics.flakyFailures} · inconclusive ${metrics.inconclusiveRetries} · retired ${metrics.retiredTests ?? 0}` },
+    { label: "Repro / fix", value: `repros ${metrics.reprosFailedAsExpected}/${summary.confirmed.length} · fixes verified ${metrics.fixesVerified}/${summary.confirmed.length}` },
+  ];
+  const healed = healedSteps({ summary }).length;
+  if (healed > 0) {
+    details.push({ label: "Healed steps", value: `${healed} (passed with a warning; update the tests)` });
+  }
+  if (cost !== null) {
+    details.push({ label: "Cost", value: cost });
+  }
+  if (summary.problems.length > 0) {
+    details.push({ label: "Artifact problems", value: summary.problems.map((problem) => `${problem.message} (${relative(summary.model.paths.runFolder, problem.path) || "run folder"})`).join("; ") });
+  }
+  return {
+    ...headlineVerdict({ summary, metrics }),
+    passed: counts.passed,
+    total: counts.planned,
+    elapsed: formatElapsed({ startedAt: metrics.startedAt, endedAt: metrics.endedAt }),
+    tokens: totalTokens === null ? null : compactNumber({ value: totalTokens }),
+    devices: (["desktop", "mobile"] as const).flatMap((device) => {
+      const entry = deviceCounts.get(device);
+      return entry === undefined ? [] : [entry];
+    }),
+    manual,
+    note: `Simulated in headless ${config.engines.map((engine) => capitalize({ text: engine })).join(", ")}; not real devices.`,
+    tests,
+    details,
+  };
 }
 
 function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): ReportConfig["verdict"] {
@@ -336,7 +425,7 @@ export function buildReportConfig({ summary, metrics, locations }: BuildReportCo
     title: `Sentra run ${config.runId}`,
     meta: `Target \`${config.appUrl}\` (repo \`${config.repoPath}\`), ${commitLabel}; local headless engines ${config.engines.join(", ")}, driven by the Sentra runner (${metrics.terminalState}).`,
     verdict: verdictOf({ summary, metrics }),
-    scope: scopeLine({ summary, metrics }),
+    headline: headlineOf({ summary, metrics }),
     bugsNote: "Bug cards are deduplicated confirmed defects (SN-n). Flaky and inconclusive observations stay in triage.json and never become bug cards; a failed scenario without a card is flaky, inconclusive or not yet triaged.",
     extraKpis,
     runDir: locations.projectedRunDir,

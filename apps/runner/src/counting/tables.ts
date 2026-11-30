@@ -309,6 +309,11 @@ function splitText({ split }: { split: TokenSplit }): string {
   return `${value(total)} (input ${value(split.inputTokens)}, cache write ${value(split.cacheCreationInputTokens)}, cache read ${value(split.cacheReadInputTokens)}, output ${value(split.outputTokens)})`;
 }
 
+export function totalTokensOf({ spans }: { spans: readonly AgentSpan[] }): number | null {
+  const split = splitOf({ spans });
+  return sumKnownTokens({ values: [split.inputTokens, split.cacheCreationInputTokens, split.cacheReadInputTokens, split.outputTokens] });
+}
+
 /**
  * One line: orchestrator against subagents against total, each split four ways (uncached input, cache creation,
  * cache read, output). Unknown values stay "unknown", never zero.
