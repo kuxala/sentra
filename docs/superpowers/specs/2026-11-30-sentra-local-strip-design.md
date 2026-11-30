@@ -23,7 +23,7 @@ Sentra was shaped for hackathon judges (cloud, dashboard, pricing, npm CLI with 
 
 ## Delete
 - `apps/api`, `apps/main-fe` (dashboard), `apps/cloud` (hosted service).
-- `apps/cli` entirely: the skill calls the runner directly; the CLI's own AI (`qa/`, DeepSeek via model-provider), `ci-run`, `comment-run`, `github/`, `cloud/`, npm packaging are product-only. Builder must first confirm public-URL mode lives in the runner (commits d3e10ff, 67f5e2a) and move any runner-needed piece the CLI owns.
+- `apps/cli` entirely: the skill calls the runner directly; the CLI's own AI (`qa/`, DeepSeek via model-provider), `ci-run`, `comment-run`, `github/`, `cloud/`, npm packaging are product-only. Decided: delete it entirely. Builder first moves any public-URL-mode piece the runner needs out of the CLI (commits d3e10ff, 67f5e2a).
 - `packages/model-provider`; `packages/contracts/src/{cloud,dashboard}.ts` and their exports.
 - `docs/sentra-cloud/`, cloud/pricing PRDs in `docs/features/`, `.github/workflows/cli-package.yml`, Vercel/deploy config, dashboard parts of `scripts/start.mjs`.
 - Committed run artifacts (`.demo/**/.sentra/reports`), `sentra-fidelity/analysis/local-operations/raw/tmp/daemon-repo`.
