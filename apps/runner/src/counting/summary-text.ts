@@ -39,7 +39,10 @@ export function buildRunSummaryText({ summary, metrics, reportPath }: RunSummary
   const headline = headlineOf({ summary, metrics });
   const lines: string[] = [headline.verdict];
   lines.push([`${headline.passed}/${headline.total} passed`, headline.elapsed, headline.tokens === null ? null : `${headline.tokens} tokens`].filter((part) => part !== null).join(" · "));
-  const devices = headline.devices.map((entry) => `${DEVICE_LABEL[entry.device]} ${entry.passed === entry.total ? entry.passed : `${entry.passed}/${entry.total}`} ✓`);
+  const devices = headline.devices.map((entry) => `${DEVICE_LABEL[entry.device]} ${entry.passed}/${entry.total}`);
+  if (headline.testErrors > 0) {
+    devices.push(`${headline.testErrors} test error${headline.testErrors === 1 ? "" : "s"}`);
+  }
   if (headline.manual > 0) {
     devices.push(`Manual ${headline.manual} ⚠ not tested`);
   }

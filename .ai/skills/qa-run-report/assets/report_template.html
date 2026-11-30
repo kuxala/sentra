@@ -71,7 +71,7 @@ details[open] > summary::before { transform: rotate(90deg); }
 .card > summary { padding: 10px 14px; display: flex; gap: 4px 10px; align-items: baseline; flex-wrap: wrap; }
 .card > summary .name { font-weight: 600; flex: 1 1 160px; }
 .counts { font-size: 13px; color: var(--muted); }
-.counts .p { color: var(--pass); font-weight: 600; } .counts .f { color: var(--fail); font-weight: 600; } .counts .w { color: var(--warn); font-weight: 600; }
+.counts .p { color: var(--pass); font-weight: 600; } .counts .f { color: var(--fail); font-weight: 600; } .counts .w { color: var(--warn); font-weight: 600; } .counts .e { color: var(--skip); font-weight: 600; }
 .manual-list { margin: 0; padding: 0 14px 10px 28px; font-size: 12px; color: var(--muted); }
 .manual-list b { color: var(--warn); font-weight: 600; }
 .row { border-top: 1px solid var(--border); padding: 8px 14px; }
@@ -82,9 +82,10 @@ details[open] > summary::before { transform: rotate(90deg); }
 .row.FAIL { background: var(--fail-bg); }
 .pill { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
 .pill.PASS { background: var(--pass-bg); color: var(--pass); } .pill.FAIL { background: var(--fail); color: #fff; }
+.pill.TESTERR { background: var(--skip-bg); color: var(--skip); }
 .pill.SKIPPED, .pill.BLOCKED { background: var(--skip-bg); color: var(--skip); } .pill.MANUAL { background: var(--warn-bg); color: var(--warn); }
 .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface-2); flex: 1 1 100%; order: 9; }
-.bar span { height: 100%; } .bar .p { background: var(--pass); } .bar .f { background: var(--fail); } .bar .s { background: var(--skip); }
+.bar span { height: 100%; } .bar .p { background: var(--pass); } .bar .f { background: var(--fail); } .bar .s { background: var(--skip); } .bar .e { background: var(--skip); opacity: .55; }
 .thumbs { display: flex; gap: 6px; overflow-x: auto; padding-top: 6px; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .thumbs img { height: 72px; width: auto; flex: none; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; background: var(--surface-2); }
 .steps { font-size: 12px; margin-top: 4px; }
@@ -211,6 +212,9 @@ document.querySelectorAll("img[data-id]").forEach((el) => { el.src = imageOf(el.
 
 // ---- labels ----
 const testOf = (key) => TESTS[key] || null;
+const isTestError = (x) => !!(testOf(x.key) && testOf(x.key).testError);
+const statusOf = (x) => (isTestError(x) ? "TESTERR" : x.status);
+const statusText = (x) => (isTestError(x) ? "Test error" : x.status === "SKIPPED" ? "Not run" : x.status);
 function label(key, fallback) {
 	const t = testOf(key);
 	const name = (t && t.label) || fallback || key;
@@ -226,7 +230,8 @@ if (H) {
 	$("#verdict").textContent = H.verdict;
 	$("#verdict").className = "verdict-line " + H.tone;
 	$("#countline").innerHTML = [`<b>${H.passed}/${H.total}</b> passed`, H.elapsed, H.tokens ? `${H.tokens} tokens` : ""].filter(Boolean).join(" · ");
-	const parts = H.devices.map((d) => `<span>${d.device === "mobile" ? "Mobile" : "Desktop"} ${d.total} ${d.passed === d.total ? "✓" : `<b style="color:var(--fail)">${d.total - d.passed} ✗</b>`}</span>`);
+	const parts = H.devices.map((d) => `<span>${d.device === "mobile" ? "Mobile" : "Desktop"} ${d.passed}/${d.total}</span>`);
+	if (H.testErrors) parts.push(`<span class="muted">${H.testErrors} test error${H.testErrors === 1 ? "" : "s"}</span>`);
 	if (H.manual) parts.push(`<span class="warn">Manual ${H.manual} ⚠ not tested</span>`);
 	$("#devices").innerHTML = parts.join("");
 	$("#note").textContent = H.note || "";
@@ -304,16 +309,17 @@ $("#buglist").innerHTML = shown.length ? shown.map((b) => {
 // ---- lanes ----
 $("#lanelist").innerHTML = DATA.docs.map(([d, name]) => {
 	const a = S.filter((s) => s.doc === d), n = a.length || 1;
-	const p = count(a, "PASS"), f = count(a, "FAIL"), s = a.length - p - f;
+	const e = a.filter(isTestError).length;
+	const p = count(a, "PASS"), f = count(a, "FAIL") - e, s = a.length - p - f - e;
 	const w = (x) => (100 * x / n).toFixed(1) + "%";
-	const rows = a.map((x) => `<div class="row ${x.status}">
-		<div class="row-head"><span class="t">${label(x.key, x.key)}</span><span class="k">${esc(x.key)}</span><span class="pill ${x.status}">${x.status}</span></div>
-		${x.status !== "PASS" ? `<div class="why">${inline(x.observed)}</div>` : ""}
+	const rows = a.map((x) => `<div class="row ${isTestError(x) ? "" : x.status}">
+		<div class="row-head"><span class="t">${label(x.key, x.key)}</span><span class="k">${esc(x.key)}</span><span class="pill ${statusOf(x)}">${statusText(x)}</span></div>
+		${isTestError(x) ? `<div class="why">${inline(testOf(x.key).reason || x.observed)}</div>` : x.status !== "PASS" ? `<div class="why">${inline(x.observed)}</div>` : ""}
 		${thumbs(x.images)}
 	</div>`).join("");
 	return `<details class="card" ${f ? "open" : ""}><summary><span class="name">${esc(name)}</span>
-		<span class="counts"><span class="p">✓ ${p}</span>${f ? ` · <span class="f">✗ ${f}</span>` : ""}${s ? ` · ${s} skipped` : ""}</span>
-		<span class="bar"><span class="p" style="width:${w(p)}"></span><span class="f" style="width:${w(f)}"></span><span class="s" style="width:${w(s)}"></span></span></summary>${rows}</details>`;
+		<span class="counts"><span class="p">✓ ${p}</span>${f ? ` · <span class="f">✗ ${f} failed</span>` : ""}${e ? ` · <span class="e">⚙ ${e} test error${e === 1 ? "" : "s"}</span>` : ""}${s ? ` · ${s} not run` : ""}</span>
+		<span class="bar"><span class="p" style="width:${w(p)}"></span><span class="f" style="width:${w(f)}"></span><span class="e" style="width:${w(e)}"></span><span class="s" style="width:${w(s)}"></span></span></summary>${rows}</details>`;
 }).join("");
 
 // ---- run details ----

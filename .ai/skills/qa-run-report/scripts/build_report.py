@@ -301,30 +301,44 @@ def render_walkthroughs(cfg, images, tests):
     for doc in docs:
         steps = doc.get("steps", [])
         rows, manual_lines = [], []
-        passed = failed = manual = skipped = 0
+        passed = failed = manual = skipped = test_errors = 0
         for st in steps:
             reason = None
             if st.get("manual"):
                 manual += 1
                 reason = "manual"
                 manual_lines.append("<li><b>%s</b>: %s</li>" % (_inline(st.get("title", "")), _inline(_first_line(st.get("manualReason") or st.get("skipReason") or ""))))
-            elif st.get("skipReason") or st.get("retiredReason"):
+            elif st.get("skipReason") or (st.get("retiredReason") and not st.get("executions")):
                 skipped += 1
                 reason = st.get("skipReason") or st.get("retiredReason")
+            elif st.get("retiredReason"):
+                reason = st.get("retiredReason")
             execs = []
             for ex in st.get("executions", []):
                 status = _status_class(ex.get("status", ""))
-                passed += status == "PASS"
-                failed += status == "FAIL"
                 key = ex.get("executionKey", "")
-                device = (tests.get(key) or {}).get("device")
+                meta = tests.get(key) or {}
+                test_error = status == "FAIL" and (meta.get("testError") or bool(st.get("retiredReason")))
+                passed += status == "PASS"
+                failed += status == "FAIL" and not test_error
+                test_errors += bool(test_error)
+                device = meta.get("device")
                 ids = [i for i in (image_id(r, st.get("key", ""), status == "FAIL") for r in ex.get("screenshots", [])) if i]
                 imgs = "".join('<img loading="lazy" data-id="%s" alt="%s" data-set="%s" data-i="%d">' % (
                     i, _esc(images[i]["name"]), _esc(json.dumps(ids)), n) for n, i in enumerate(ids))
-                execs.append('<span class="pill %s">%s%s</span>' % (status, (icon[device] + " ") if device else "", status))
+                pill_class, pill_text = ("TESTERR", "Test error") if test_error else (status, "Not run" if status == "SKIPPED" else status)
+                execs.append('<span class="pill %s">%s%s</span>' % (pill_class, (icon[device] + " ") if device else "", pill_text))
                 if imgs:
                     execs.append('<div class="thumbs">%s</div>' % imgs)
-            pill = '<span class="pill MANUAL">MANUAL</span>' if reason == "manual" else ('<span class="pill SKIPPED">SKIPPED</span>' if reason else "")
+            has_execs = bool(st.get("executions"))
+            if reason == "manual":
+                pill = '<span class="pill MANUAL">MANUAL</span>'
+            elif reason and not has_execs:
+                pill = '<span class="pill SKIPPED">Not run</span>'
+            else:
+                pill = ""
+            if reason and reason != "manual" and st.get("retiredReason") and not st.get("skipReason"):
+                reason = re.sub(r"^[A-Z0-9-]+:\s*", "", reason)
             pills = "".join(e for e in execs if e.startswith("<span"))
             shots = "".join(e for e in execs if e.startswith("<div"))
             rows.append('<div class="row"><div class="row-head"><span class="t">%s</span><span class="k">%s</span>%s%s</div>%s%s</div>' % (
@@ -333,10 +347,12 @@ def render_walkthroughs(cfg, images, tests):
         counts = ['<span class="p">✓ %d passed</span>' % passed]
         if failed:
             counts.append('<span class="f">✗ %d failed</span>' % failed)
+        if test_errors:
+            counts.append('<span class="e">⚙ %d test error%s</span>' % (test_errors, "" if test_errors == 1 else "s"))
         if manual:
             counts.append('<span class="w">⚠ %d manual</span>' % manual)
         if skipped:
-            counts.append("%d skipped" % skipped)
+            counts.append("%d not run" % skipped)
         out.append('<div class="card"><div style="padding:10px 14px 6px"><b>%s</b> <span class="counts">· %s</span></div>%s'
                    '<details %s><summary style="padding:0 14px 10px;font-size:13px;color:var(--accent)">%d steps</summary>%s</details></div>' % (
                        _inline(doc.get("title") or doc.get("code", "")), " · ".join(counts),

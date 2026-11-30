@@ -6,7 +6,7 @@ import { readTimings } from "../run/run-folder";
 import { AGENT_FOLDER, absoluteEvidencePath } from "./read-run";
 import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-notes";
 import { createFsLinkSync } from "../instances/fs-paths";
-import { countExecutions } from "./summary";
+import { countExecutions, coverageOf } from "./summary";
 import type { ConfirmedBug, RunSummary } from "./summary";
 import { healedSteps, healedPassedKeys, retiredText, tokensText, totalTokensOf, zeroRunText } from "./tables";
 import type { HealedStepView } from "./tables";
@@ -70,6 +70,8 @@ export interface ReportDeviceCount {
 export interface ReportTest {
   device: ReportDevice;
   label: string;
+  testError: boolean;
+  reason: string | null;
 }
 
 export interface ReportDetailRow {
@@ -87,6 +89,7 @@ export interface ReportHeadline {
   tokens: string | null;
   devices: ReportDeviceCount[];
   manual: number;
+  testErrors: number;
   note: string;
   tests: Record<string, ReportTest>;
   details: ReportDetailRow[];
@@ -263,6 +266,35 @@ function capitalize({ text }: { text: string }): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+function manualCountOf({ summary }: { summary: RunSummary }): number {
+  return (walkthroughsOf({ summary })?.docs ?? []).flatMap((doc) => doc.steps).filter((step) => step.compiled === "manual").length;
+}
+
+function oneLine({ text }: { text: string }): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  const sentence = flat.split(/(?<=[.;])\s/, 1)[0] ?? flat;
+  return sentence.length > 140 ? `${sentence.slice(0, 137)}...` : sentence;
+}
+
+export function incompleteTextOf({ summary }: { summary: RunSummary }): string | null {
+  const coverage = coverageOf({ summary });
+  const manual = manualCountOf({ summary });
+  if (coverage.notReached === 0 && manual === 0) {
+    return null;
+  }
+  if (coverage.notReached === 0) {
+    return `⚠ Incomplete: ${manual} manual step(s) not tested`;
+  }
+  const causes = [
+    coverage.testErrors > 0 ? `${coverage.testErrors} test error(s)` : null,
+    coverage.failedUnresolved > 0 ? `${coverage.failedUnresolved} failed` : null,
+    coverage.blocked > 0 ? `${coverage.blocked} blocked` : null,
+    coverage.skipped > 0 ? `${coverage.skipped} skipped` : null,
+  ].filter((part) => part !== null);
+  const reason = causes.length === 1 && coverage.testErrors > 0 ? "test errors" : causes.join(", ");
+  return `⚠ Incomplete: ${coverage.notReached} of ${coverage.planned} tests didn't reach the feature (${reason})`;
+}
+
 function headlineVerdict({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): Pick<ReportHeadline, "verdict" | "tone"> {
   const counts = countExecutions({ executions: summary.executions });
   const bugs = summary.confirmed.length;
@@ -272,11 +304,16 @@ function headlineVerdict({ summary, metrics }: { summary: RunSummary; metrics: R
   if (metrics.terminalState !== "finished") {
     return { verdict: `⚠️ ${capitalize({ text: metrics.terminalState })} · ${bugs} bug(s) so far`, tone: "warn" };
   }
+  const incomplete = incompleteTextOf({ summary });
   if (bugs > 0) {
-    return { verdict: `🐞 Finished · ${bugs} bug(s) · ${metrics.fixesVerified} fix(es) verified`, tone: "bad" };
+    const found = `🐞 Finished · ${bugs} bug(s) · ${metrics.fixesVerified} fix(es) verified`;
+    return { verdict: incomplete === null ? found : `${found} · ${incomplete}`, tone: "bad" };
   }
   if (counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok") {
     return { verdict: `⚠️ Finished · ${counts.failed} failed, not triaged`, tone: "warn" };
+  }
+  if (incomplete !== null) {
+    return { verdict: `${incomplete} · no bugs found in what ran`, tone: "warn" };
   }
   return { verdict: "✅ Finished · no bugs", tone: "good" };
 }
@@ -293,13 +330,19 @@ export function headlineOf({ summary, metrics }: { summary: RunSummary; metrics:
     const profile = profileByKey.get(execution.executionKey);
     const device = profile === undefined ? "desktop" : deviceOf({ profile });
     const label = stepTitleOf({ summary, scenarioId: execution.scenarioId }) ?? execution.scenarioId.replace(/^(FN|CH|VS)-/, "");
-    tests[execution.executionKey] = { device, label };
+    const retiredResult = summary.retired.find((result) => result.executionKey === execution.executionKey);
+    tests[execution.executionKey] = {
+      device,
+      label,
+      testError: retiredResult !== undefined && execution.status === "FAIL",
+      reason: retiredResult === undefined ? null : oneLine({ text: retiredResult.reason }),
+    };
     const entry = deviceCounts.get(device) ?? { device, passed: 0, total: 0 };
     entry.total += 1;
     entry.passed += execution.status === "PASS" ? 1 : 0;
     deviceCounts.set(device, entry);
   }
-  const manual = (walkthroughsOf({ summary })?.docs ?? []).flatMap((doc) => doc.steps).filter((step) => step.compiled === "manual").length;
+  const manual = manualCountOf({ summary });
   const orchestrator = totalTokensOf({ spans: spans.filter((span) => span.role === "orchestrator") });
   const subagents = totalTokensOf({ spans: spans.filter((span) => span.role !== "orchestrator") });
   const tokenValue = (value: number | null): string => (value === null ? "unknown" : value.toLocaleString("en-US"));
@@ -335,6 +378,7 @@ export function headlineOf({ summary, metrics }: { summary: RunSummary; metrics:
       return entry === undefined ? [] : [entry];
     }),
     manual,
+    testErrors: coverageOf({ summary }).testErrors,
     note: `Simulated in headless ${config.engines.map((engine) => capitalize({ text: engine })).join(", ")}; not real devices.`,
     tests,
     details,

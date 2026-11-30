@@ -374,6 +374,36 @@ export function countExecutions({ executions }: { executions: readonly Execution
   return { planned: executions.length, run: passed + failed, passed, failed, blocked: count("BLOCKED"), skipped: count("SKIPPED") };
 }
 
+export interface ExecutionCoverage {
+  planned: number;
+  passed: number;
+  testErrors: number;
+  failedUnresolved: number;
+  blocked: number;
+  skipped: number;
+  notReached: number;
+  retiredKeys: Set<string>;
+}
+
+export function coverageOf({ summary }: { summary: RunSummary }): ExecutionCoverage {
+  const retiredKeys = new Set(summary.retired.map((result) => result.executionKey));
+  const explainedKeys = new Set([...summary.confirmed.flatMap((bug) => bug.executionKeys), ...summary.flaky.map((result) => result.executionKey)]);
+  const failed = summary.executions.filter((execution) => execution.status === "FAIL");
+  const testErrors = failed.filter((execution) => retiredKeys.has(execution.executionKey)).length;
+  const failedUnresolved = failed.filter((execution) => !retiredKeys.has(execution.executionKey) && !explainedKeys.has(execution.executionKey)).length;
+  const counts = countExecutions({ executions: summary.executions });
+  return {
+    planned: counts.planned,
+    passed: counts.passed,
+    testErrors,
+    failedUnresolved,
+    blocked: counts.blocked,
+    skipped: counts.skipped,
+    notReached: testErrors + failedUnresolved + counts.blocked + counts.skipped,
+    retiredKeys,
+  };
+}
+
 export function priorityOf({ severity }: { severity: Severity }): "high" | "medium" | "low" {
   return PRIORITY_BY_SEVERITY[severity];
 }
