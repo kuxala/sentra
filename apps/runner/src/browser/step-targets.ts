@@ -2,12 +2,21 @@ import type { Locator, Page } from "playwright";
 import type { ActionTarget, Expectation, Point, Viewport } from "@sentra/contracts";
 
 /**
- * Selector, accessible name/text, or a point. Text and `described` (plain-English `clickOn`) targets
- * match a button or link name, a label, or visible text.
+ * Selector, label, placeholder, role + name, accessible name/text, or a point. Text and `described` (plain-English
+ * `clickOn`) targets match a button or link name, a label, or visible text.
  */
 export function locatorForTarget({ page, target }: { page: Page; target: Exclude<ActionTarget, { by: "point" }> }): Locator {
   if (target.by === "selector") {
     return page.locator(target.value).first();
+  }
+  if (target.by === "label") {
+    return page.getByLabel(target.value).first();
+  }
+  if (target.by === "placeholder") {
+    return page.getByPlaceholder(target.value).first();
+  }
+  if (target.by === "role") {
+    return page.getByRole(target.role, { name: target.value }).first();
   }
   return page
     .getByRole("button", { name: target.value })

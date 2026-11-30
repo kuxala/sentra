@@ -429,6 +429,9 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
   }
   await run.call({ command: "plan render", fields: { runId } });
   console.log(`      ${compiled.executionKeys.length} execution(s): ${compiled.executionKeys.join(", ")}`);
+  for (const dropped of compiled.droppedTests) {
+    console.error(`      ERROR dropped ${dropped.name}: ${dropped.reason}`);
+  }
 
   run.announce("test: baseline executions first");
   await run.call({ command: "run phase", fields: { runId, phase: "testing" } });

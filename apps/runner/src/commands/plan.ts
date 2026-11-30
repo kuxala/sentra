@@ -5,7 +5,7 @@ import type { PlanValidationResult, ProfilesDocument, RouteMap, RunRecord } from
 import type { RunManager } from "../run/run-manager";
 import { writeJsonAtomic } from "../run/run-folder";
 import type { RunPaths } from "../run/run-folder";
-import { compilePlan } from "../map/compile-plan";
+import { compilePlan, withDeclaredRoutes } from "../map/compile-plan";
 import { renderScenarioPlan, validateScenarioPlan } from "../map/scenario-plan";
 import { compileWalkthroughs } from "../map/walkthroughs";
 import type { CommandHandler } from "./registry";
@@ -86,14 +86,25 @@ export function createPlanCompileHandler(runs: RunManager): CommandHandler<"plan
       : null;
     if (walkthroughs !== null && !walkthroughs.ok) return { ok: false, error: { code: walkthroughs.code, message: walkthroughs.message } };
     const tests = walkthroughs === null ? request.tests : [...request.tests, ...walkthroughs.tests];
-    const compiled = compilePlan({ tests, routeMap: context.routeMap, config: context.run.config, profiles: context.profiles });
+    const declared = withDeclaredRoutes({ routeMap: context.routeMap, paths: walkthroughs === null ? [] : walkthroughs.declaredPaths, appUrl: context.run.config.appUrl });
+    const routedContext: PlanContext = { ...context, routeMap: declared.routeMap };
+    const compiled = compilePlan({ tests, routeMap: routedContext.routeMap, config: context.run.config, profiles: context.profiles });
     if (!compiled.ok) return { ok: false, error: { code: compiled.code, message: compiled.message } };
-    const { validation } = validateAgainstContext({ input: compiled.plan, context });
+    const { validation } = validateAgainstContext({ input: compiled.plan, context: routedContext });
     if (!validation.valid) return { ok: false, error: { code: "invalid-plan", message: validation.issues.join("; ") } };
+    if (declared.declared.length > 0) writeJsonAtomic({ path: location.paths.routesJson, value: RouteMapSchema.parse(declared.routeMap) });
     writeJsonAtomic({ path: location.paths.planJson, value: validation.plan });
     // A recompile without walkthroughs must not leave an earlier snapshot behind for the report.
     if (walkthroughs === null) await rm(location.paths.walkthroughsJson, { force: true });
     else writeJsonAtomic({ path: location.paths.walkthroughsJson, value: walkthroughs.runFile });
-    return { ok: true, result: { planPath: location.paths.planJson, executionKeys: validation.plan.executions.map((execution) => execution.executionKey) } };
+    return {
+      ok: true,
+      result: {
+        planPath: location.paths.planJson,
+        executionKeys: validation.plan.executions.map((execution) => execution.executionKey),
+        declaredRoutes: declared.declared,
+        droppedTests: compiled.droppedTests,
+      },
+    };
   };
 }

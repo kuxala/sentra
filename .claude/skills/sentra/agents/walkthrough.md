@@ -26,6 +26,7 @@ Every `{"path","blob"}` entry is a repo-relative file (no globs, no folders) wit
 
 **`brief.json`** (single, lead): the environment facts every doc depends on.
 `{"version":1,"coveredFiles":[{"path":"package.json","blob":null}],"facts":[{"topic":"start","fact":"npm start serves the app on port 5190.","sources":["package.json"]}],"validatedAt":null}`
+Optional `"routes":["/s/xp-history","/t/students/:id/xp-history"]`: app paths or `:param` patterns the runner accepts as routes even when `routes.json` misses them. Required for apps whose routes are config-driven (a JSON route table, a CMS, a server-built menu): the mapper then finds only `/` or a catch-all, so list every path your docs open, each read from that config.
 Facts to cover, each with its source paths: how the app starts and on which port, which processes and jobs actually run, data sources and seed contents (accounts, catalog, prices), outbound delivery (email, payment, external APIs: real, sandboxed or absent), what the run's fixture allows, which flows mutate server state. `coveredFiles` = every file a fact comes from.
 
 **`index.json`** (single, lead):
@@ -118,11 +119,17 @@ Facts to cover, each with its source paths: how the app starts and on which port
 - `profiles`: from `desktop-baseline`, `mobile-layout`, `slow-connection`, plus `service-failure` only when the orchestrator says the run declares a fixture, plus `windows-chrome`/`android-chrome` only when the orchestrator lists them. Never `impatient-user` (hand steps cannot express its repeat action; compile rejects it). Add `mobile-layout` to steps a phone user runs. Pick per step; no full matrix. The runner appends the profile suffix (`-DB`, `-ML`, `-SC`, `-SF`) to the key.
 - `timeoutMs` (optional, a step-level field next to `profiles`, never inside an action; it sets the per-action timeout, default 3000).
 - `actions`, in order, each exactly one of:
-  - `{"open":"/path?query"}`: the first action must be an `open`. The path (without query) must be a route in `routes.json`.
-  - `{"click":"<data-testid>","expect":"<text>"}`: only for a `data-testid` you saw in the source.
+  - `{"open":"/path?query"}`: the first action must be an `open`. The path (without query) is a route in `routes.json`, sits under a mapped catch-all (`/*`), or is declared: every step `open` path and every brief `routes` entry is recorded as a declared route. Read it from the app's route source; never guess one.
+  - `{"click":"<data-testid>","expect":"<text>"}`: only for a `data-testid` you saw in the source. Preferred whenever one exists.
+  - `{"click":<target>,"expect":"<text>"}` and `{"type":<target>,"text":"<value>"}` when the element has no testid, where `<target>` is one of:
+    - `{"label":"Email"}`: a form control by its `<label>`, `aria-label` or `aria-labelledby` text.
+    - `{"placeholder":"Search students"}`: an input by its placeholder.
+    - `{"role":"button","name":"Sign in"}`: ARIA role plus accessible name (roles: button, link, textbox, checkbox, radio, combobox, option, tab, menuitem, switch, searchbox, heading, dialog, row, cell and the other common ARIA roles).
+    - `{"text":"Forgot password?"}`: an element by its visible text.
+    Every label, placeholder, role and name was read in the source this session. A field with only a `<label>` is `{"type":{"label":"Email"},"text":"..."}`, never a manual step: missing testids are not a reason for `"manual": true`.
   - `{"clickText":"<exact visible text>","expect":"<text>"}`: visible label, at most 120 characters.
   - `{"clickOn":"<plain-English description>","expect":"<text>"}`: a described target ("Apply button next to the coupon field"); the runner resolves it by accessible name, then with the local vision model. Use it when there is no stable testid or label.
-  - `{"type":"<data-testid>","text":"<value>","expect":"<text>"}`
+  - `{"type":"<data-testid>","text":"<value>","expect":"<text>"}`: testid form of `type`.
   - `{"press":"Enter","expect":"<text>"}`
   - `{"expect":"<text>"}`: a check that the text is visible.
   `expect` is optional on actions and means "this exact text is visible after the action".

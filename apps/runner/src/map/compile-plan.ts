@@ -1,10 +1,14 @@
+import { createHash } from "node:crypto";
 import type {
+  ActionTarget,
   BuiltInProfileId,
   ConditionTrigger,
+  DroppedHandTest,
   ExecutionSupport,
   ExpectedResult,
   FixtureRequirement,
   HandStep,
+  HandTarget,
   HandTestFile,
   LogicalScenario,
   PlanExecution,
@@ -57,7 +61,9 @@ export interface CompileHandTestParams {
   profiles: ProfilesDocument;
 }
 
-export type CompilePlanResult = { ok: true; plan: ScenarioPlan } | { ok: false; code: string; message: string };
+export type CompilePlanResult = { ok: true; plan: ScenarioPlan; droppedTests: DroppedHandTest[] } | { ok: false; code: string; message: string };
+
+type PlanOutcome = { ok: true; plan: ScenarioPlan } | { ok: false; code: string; message: string };
 
 type CompileOutcome<Value> = { ok: true; value: Value } | { ok: false; code: string; message: string };
 
@@ -69,13 +75,98 @@ function pathnameOf({ path }: { path: string }): string {
   return path.split(/[?#]/)[0] ?? path;
 }
 
-/** Route ids whose pattern or concrete URL matches the path. Dynamic patterns are matched only by their concrete URLs. */
+interface PathMatchParams {
+  pattern: string;
+  pathname: string;
+}
+
+function segmentsOf({ path }: { path: string }): string[] {
+  return path.split("/").filter((segment) => segment !== "");
+}
+
+/** `:param` segments match any one segment; used only for declared routes. */
+function matchesParamPattern({ pattern, pathname }: PathMatchParams): boolean {
+  const patternSegments = segmentsOf({ path: pattern });
+  const pathSegments = segmentsOf({ path: pathname });
+  return patternSegments.length === pathSegments.length &&
+    patternSegments.every((segment, index) => segment.startsWith(":") || segment === pathSegments[index]);
+}
+
+/** Length of the catch-all prefix (`/*`, `/app/*`) the path sits under; null when the pattern is not a catch-all or misses. */
+function catchAllPrefixLength({ pattern, pathname }: PathMatchParams): number | null {
+  if (!pattern.endsWith("*")) {
+    return null;
+  }
+  const prefix = segmentsOf({ path: pattern.slice(0, -1) });
+  const pathSegments = segmentsOf({ path: pathname });
+  return prefix.every((segment, index) => segment.startsWith(":") ? pathSegments[index] !== undefined : segment === pathSegments[index])
+    ? prefix.length
+    : null;
+}
+
+/**
+ * The route a path opens: an exact pattern or concrete URL first, then a declared `:param` pattern, then the most specific
+ * catch-all (`/*`) the path sits under. Mapped dynamic patterns are otherwise matched only by their concrete URLs.
+ */
 function routeIdFor({ path, routeMap }: { path: string; routeMap: RouteMap }): string | null {
   const wanted = pathnameOf({ path });
-  const route = routeMap.routes.find(
+  const exact = routeMap.routes.find(
     (candidate) => candidate.pathPattern === wanted || candidate.concreteUrls.some((url) => new URL(url).pathname === wanted),
   );
-  return route?.id ?? null;
+  if (exact !== undefined) {
+    return exact.id;
+  }
+  const declared = routeMap.routes.find(
+    (candidate) => candidate.sources.includes("declared") && matchesParamPattern({ pattern: candidate.pathPattern, pathname: wanted }),
+  );
+  if (declared !== undefined) {
+    return declared.id;
+  }
+  let best: { id: string; length: number } | null = null;
+  for (const candidate of routeMap.routes) {
+    const length = catchAllPrefixLength({ pattern: candidate.pathPattern, pathname: wanted });
+    if (length !== null && (best === null || length > best.length)) {
+      best = { id: candidate.id, length };
+    }
+  }
+  return best?.id ?? null;
+}
+
+export interface WithDeclaredRoutesParams {
+  routeMap: RouteMap;
+  /** Paths or `:param` patterns from the walkthrough brief and steps. */
+  paths: string[];
+  appUrl: string;
+}
+
+export interface DeclaredRoutesResult {
+  routeMap: RouteMap;
+  /** Path patterns added as `declared` routes, in input order. */
+  declared: string[];
+}
+
+/** Adds every declared path no mapped route already matches as a `declared` route; mapped routes are left untouched. */
+export function withDeclaredRoutes({ routeMap, paths, appUrl }: WithDeclaredRoutesParams): DeclaredRoutesResult {
+  const routes: Route[] = [...routeMap.routes];
+  const declared: string[] = [];
+  for (const path of paths) {
+    const pathPattern = pathnameOf({ path });
+    if (routeIdFor({ path: pathPattern, routeMap: { ...routeMap, routes } }) !== null) {
+      continue;
+    }
+    const dynamic = /[:*?]/.test(pathPattern);
+    routes.push({
+      id: `declared-${createHash("sha256").update(pathPattern).digest("hex").slice(0, 16)}`,
+      pathPattern,
+      concreteUrls: dynamic ? [] : [new URL(pathPattern, appUrl).href],
+      sources: ["declared"],
+      sourceFiles: [],
+      dependencyFiles: [],
+      mapping: { status: "unknown", reason: "Declared by a walkthrough brief or step; not found by the route mapper" },
+    });
+    declared.push(pathPattern);
+  }
+  return { routeMap: { ...routeMap, routes }, declared };
 }
 
 function flowNameFor({ path }: { path: string }): string {
@@ -90,6 +181,38 @@ function selectorFor({ testId }: { testId: string }): string {
   return `[data-testid="${testId.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"]`;
 }
 
+function targetFor({ target }: { target: string | HandTarget }): ActionTarget {
+  if (typeof target === "string") {
+    return { by: "selector", value: selectorFor({ testId: target }) };
+  }
+  if ("label" in target) {
+    return { by: "label", value: target.label };
+  }
+  if ("placeholder" in target) {
+    return { by: "placeholder", value: target.placeholder };
+  }
+  if ("role" in target) {
+    return { by: "role", role: target.role, value: target.name };
+  }
+  return { by: "text", value: target.text };
+}
+
+function describeTarget({ target }: { target: string | HandTarget }): string {
+  if (typeof target === "string") {
+    return target;
+  }
+  if ("label" in target) {
+    return `label "${target.label}"`;
+  }
+  if ("placeholder" in target) {
+    return `placeholder "${target.placeholder}"`;
+  }
+  if ("role" in target) {
+    return `${target.role} "${target.name}"`;
+  }
+  return `text "${target.text}"`;
+}
+
 function expectationFor({ text }: { text: string | undefined }): Pick<Extract<ScenarioAction, { kind: "open" }>, "expectation"> {
   return text === undefined ? {} : { expectation: { kind: "text-visible", text } };
 }
@@ -100,13 +223,13 @@ function actionFor({ step }: { step: HandStep }): ScenarioAction {
     return { kind: "open", path: step.open, instruction: `Open ${step.open}` };
   }
   if ("click" in step) {
-    return { kind: "click", target: { by: "selector", value: selectorFor({ testId: step.click }) }, instruction: `Click ${step.click}`, ...expectationFor({ text: step.expect }) };
+    return { kind: "click", target: targetFor({ target: step.click }), instruction: `Click ${describeTarget({ target: step.click })}`, ...expectationFor({ text: step.expect }) };
   }
   if ("clickText" in step) {
     return { kind: "click", target: { by: "text", value: step.clickText }, instruction: `Click text "${step.clickText}"`, ...expectationFor({ text: step.expect }) };
   }
   if ("type" in step) {
-    return { kind: "type", target: { by: "selector", value: selectorFor({ testId: step.type }) }, text: step.text, instruction: `Type into ${step.type}`, ...expectationFor({ text: step.expect }) };
+    return { kind: "type", target: targetFor({ target: step.type }), text: step.text, instruction: `Type into ${describeTarget({ target: step.type })}`, ...expectationFor({ text: step.expect }) };
   }
   if ("press" in step) {
     return { kind: "press", key: step.press, instruction: `Press ${step.press}`, ...expectationFor({ text: step.expect }) };
@@ -262,7 +385,7 @@ export function handTestIssues({ test, routeMap, config, profiles }: CompileHand
  * Expands hand tests into a plan: one logical scenario per test, one execution per listed profile (key = test name + profile
  * suffix), one flow per distinct first-open path. Whatever cannot be compiled honestly is rejected by name, never invented.
  */
-function compileHandTests({ tests, routeMap, config, profiles }: CompilePlanParams): CompilePlanResult {
+function compileHandTests({ tests, routeMap, config, profiles }: CompilePlanParams): PlanOutcome {
   const flows = new Map<string, PlanFlow>();
   const flowByPath = new Map<string, string>();
   const scenarios: ScenarioPlan["scenarios"] = [];
@@ -327,7 +450,7 @@ interface CompileAutoChecksParams {
  * The fallback plan when there is nothing hand-written to run: one read-only open of each discovered route, as the
  * desktop and mobile customer types. A rejected or missing profile simply adds no execution.
  */
-function compileAutoChecks({ routeMap, config, profiles }: CompileAutoChecksParams): CompilePlanResult {
+function compileAutoChecks({ routeMap, config, profiles }: CompileAutoChecksParams): PlanOutcome {
   const flows: PlanFlow[] = [];
   const scenarios: LogicalScenario[] = [];
   const executions: PlanExecution[] = [];
@@ -364,20 +487,42 @@ function compileAutoChecks({ routeMap, config, profiles }: CompileAutoChecksPara
   return { ok: true, plan: { runId: config.runId, flows, scope: config.scope, scenarios, executions } };
 }
 
-/** A hand test applies when its first step opens and every `open` step names a discovered route. */
-function isApplicable({ test, routeMap }: { test: HandTestFile; routeMap: RouteMap }): boolean {
-  const first = test.steps[0];
-  if (first === undefined || !("open" in first)) {
-    return false;
+/** The first `open` path of a test that maps to no route (mapped, declared or under a catch-all); null when all map. */
+function unmappedOpenPath({ test, routeMap }: { test: HandTestFile; routeMap: RouteMap }): string | null {
+  for (const step of test.steps) {
+    if ("open" in step && routeIdFor({ path: step.open, routeMap }) === null) {
+      return step.open;
+    }
   }
-  return test.steps.every((step) => !("open" in step) || routeIdFor({ path: step.open, routeMap }) !== null);
+  return null;
 }
 
 /**
- * Hand tests -> `plan.json`. With at least one applicable test the compiled plan is exactly the hand-written one,
- * including its errors for a partially applicable set. With none, discovered routes become read-only auto-checks.
+ * Hand tests -> `plan.json`. A test opening a path no route matches is dropped and reported in `droppedTests` with the
+ * path; the rest compile exactly as written, including their errors. Only with no tests at all do discovered routes
+ * become read-only auto-checks: a set whose every test was dropped fails, it is never replaced by auto-checks.
  */
 export function compilePlan(params: CompilePlanParams): CompilePlanResult {
-  const applicable = params.tests.some((test) => isApplicable({ test, routeMap: params.routeMap }));
-  return applicable ? compileHandTests(params) : compileAutoChecks(params);
+  if (params.tests.length === 0) {
+    const auto = compileAutoChecks(params);
+    return auto.ok ? { ...auto, droppedTests: [] } : auto;
+  }
+  const droppedTests: DroppedHandTest[] = [];
+  const kept: HandTestFile[] = [];
+  for (const test of params.tests) {
+    const path = unmappedOpenPath({ test, routeMap: params.routeMap });
+    if (path === null) {
+      kept.push(test);
+    } else {
+      droppedTests.push({ name: test.name, reason: `open path ${path} is not a route in routes.json, the walkthrough brief or under a catch-all`, path });
+    }
+  }
+  if (kept.length === 0) {
+    return failed({
+      code: "unmapped-route",
+      message: `every hand test was dropped: ${droppedTests.map((dropped) => `${dropped.name} (${dropped.reason})`).join("; ")}`,
+    });
+  }
+  const compiled = compileHandTests({ ...params, tests: kept });
+  return compiled.ok ? { ...compiled, droppedTests } : compiled;
 }

@@ -26,7 +26,7 @@ import type {
 } from "@sentra/contracts";
 import { runGit } from "../instances/git-exec";
 import { sentraDirOf, writeJsonAtomic } from "../run/run-folder";
-import { handTestIssues } from "./compile-plan";
+import { handTestIssues, withDeclaredRoutes } from "./compile-plan";
 
 /**
  * Persistent QA walkthroughs in `<repo>/.sentra/walkthroughs/` (JSON only): freshness by git blob, validation with the
@@ -159,6 +159,7 @@ function docFilesOnDisk({ dir }: { dir: string }): string[] {
 
 interface StatusRead {
   result: WalkthroughStatusResult;
+  brief: WalkthroughBrief | null;
   index: WalkthroughIndex | null;
   docs: Map<string, WalkthroughDoc>;
 }
@@ -187,6 +188,7 @@ async function readStatus({ repoPath, routeCount }: { repoPath: string; routeCou
       mode: routeCount > STAGED_ROUTE_THRESHOLD ? "staged" : "single",
       entries: [brief.entry, index.entry, ...docEntries],
     },
+    brief: brief.parsed?.kind === "brief" ? brief.parsed.value : null,
     index: indexValue,
     docs,
   };
@@ -243,12 +245,20 @@ interface DocCheckParams {
   profiles: ProfilesDocument;
 }
 
+/** `open` paths of a doc's runnable steps: declared routes, accepted even when the mapper missed them. */
+function stepOpenPaths({ steps }: { steps: WalkthroughStep[] }): string[] {
+  return steps.filter((step) => !step.manual).flatMap((step) => step.actions.flatMap((action) => ("open" in action ? [action.open] : [])));
+}
+
 /** Cross-file rules of a doc: listed in a valid index under its code, keys unique across docs, every runnable step compiles. */
-function docIssues({ dir, file, doc, routeMap, config, profiles }: DocCheckParams): string[] {
+function docIssues({ dir, file, doc, routeMap: mappedRoutes, config, profiles }: DocCheckParams): string[] {
   const index = readParsed({ dir, file: INDEX_FILE, kind: "index" });
   if (index?.kind !== "index") {
     return [`$: ${INDEX_FILE} is missing or invalid; write and validate it before its docs`];
   }
+  const brief = readParsed({ dir, file: BRIEF_FILE, kind: "brief" });
+  const briefRoutes = brief?.kind === "brief" ? (brief.value.routes ?? []) : [];
+  const { routeMap } = withDeclaredRoutes({ routeMap: mappedRoutes, paths: [...briefRoutes, ...stepOpenPaths({ steps: doc.steps })], appUrl: config.appUrl });
   const issues: string[] = [];
   const listed = index.value.docs.find((entry) => entry.file === file);
   if (listed === undefined) {
@@ -347,7 +357,7 @@ export interface CompileWalkthroughsParams {
 }
 
 export type CompileWalkthroughsOutcome =
-  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile }
+  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[] }
   | { ok: false; code: string; message: string };
 
 function compiledStep({ step, config }: { step: WalkthroughStep; config: RunConfig }): WalkthroughRunStep {
@@ -391,5 +401,6 @@ export async function compileWalkthroughs({ repoPath, routeCount, config }: Comp
     }
     docs.push({ ...doc, file: entry.file, state: Date.parse(doc.validatedAt) >= startedAt ? "written" : "reused", steps });
   }
-  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs } };
+  const declaredPaths = [...(status.brief?.routes ?? []), ...tests.flatMap((test) => test.steps.flatMap((step) => ("open" in step ? [step.open] : [])))];
+  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs }, declaredPaths };
 }

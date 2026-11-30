@@ -901,11 +901,26 @@ export const ActionKindSchema = z.enum([
 ]);
 export type ActionKind = z.infer<typeof ActionKindSchema>;
 
+/** ARIA roles a `role` target may name; every one is a Playwright `getByRole` role. */
+export const AriaRoleSchema = z.enum([
+  "alert", "button", "cell", "checkbox", "columnheader", "combobox", "dialog", "grid", "gridcell", "heading", "img",
+  "link", "list", "listbox", "listitem", "menu", "menuitem", "menuitemcheckbox", "menuitemradio", "navigation", "option",
+  "radio", "row", "rowheader", "searchbox", "slider", "spinbutton", "switch", "tab", "table", "tabpanel", "textbox",
+  "tree", "treeitem",
+]);
+export type AriaRole = z.infer<typeof AriaRoleSchema>;
+
 export const ActionTargetSchema = z.discriminatedUnion("by", [
   z.object({ by: z.literal("selector"), value: IdSchema }),
   z.object({ by: z.literal("text"), value: IdSchema }),
   /** Plain-English description (`clickOn`); resolved by accessible name, then by the local vision model. */
   z.object({ by: z.literal("described"), value: IdSchema }),
+  /** Form control by its accessible label (Playwright `getByLabel`). */
+  z.object({ by: z.literal("label"), value: IdSchema }),
+  /** Input by its placeholder text (Playwright `getByPlaceholder`). */
+  z.object({ by: z.literal("placeholder"), value: IdSchema }),
+  /** Element by ARIA role and accessible name (Playwright `getByRole`); `value` is the name. */
+  z.object({ by: z.literal("role"), role: AriaRoleSchema, value: IdSchema }),
   z.object({ by: z.literal("point"), x: z.number().nonnegative(), y: z.number().nonnegative() }),
 ]);
 export type ActionTarget = z.infer<typeof ActionTargetSchema>;
@@ -2293,7 +2308,8 @@ export const RouteSchema = z.object({
   pathPattern: IdSchema,
   /** Empty for a dynamic pattern with no concrete URL (recorded as untested). */
   concreteUrls: z.array(z.url()),
-  sources: z.array(z.enum(["repo", "crawl"])).min(1),
+  /** `declared`: named by a walkthrough brief or step, not found by the mapper. */
+  sources: z.array(z.enum(["repo", "crawl", "declared"])).min(1),
   sourceFiles: z.array(RepoRelativePathSchema),
   dependencyFiles: z.array(RepoRelativePathSchema),
   mapping: RouteMappingSchema,
@@ -2464,20 +2480,42 @@ const HandTestIdSchema = z.string().min(1);
 const HandExpectSchema = z.string().min(1);
 
 /**
- * One step of a hand-written test. `click`/`type` name a `data-testid`; `clickText` clicks the
- * element whose visible text matches; `clickOn` clicks what a plain-English description names;
- * `expect` is text visible on the page.
+ * A `click`/`type` target other than a testid: accessible label, placeholder, ARIA role + accessible name, or visible
+ * text. A plain string target is a `data-testid` and stays preferred.
+ */
+export const HandTargetSchema = z.union([
+  z.strictObject({ label: HandTestIdSchema.max(200) }),
+  z.strictObject({ placeholder: HandTestIdSchema.max(200) }),
+  z.strictObject({ role: AriaRoleSchema, name: HandTestIdSchema.max(200) }),
+  z.strictObject({ text: HandTestIdSchema.max(200) }),
+]);
+export type HandTarget = z.infer<typeof HandTargetSchema>;
+
+const HandStepTargetSchema = z.union([HandTestIdSchema, HandTargetSchema]);
+
+/**
+ * One step of a hand-written test. `click`/`type` name a `data-testid` (string) or a `HandTarget`; `clickText` clicks
+ * the element whose visible text matches; `clickOn` clicks what a plain-English description names; `expect` is text
+ * visible on the page.
  */
 export const HandStepSchema = z.union([
   z.strictObject({ open: z.string().startsWith("/") }),
-  z.strictObject({ click: HandTestIdSchema, expect: HandExpectSchema.optional() }),
+  z.strictObject({ click: HandStepTargetSchema, expect: HandExpectSchema.optional() }),
   z.strictObject({ clickText: HandTestIdSchema.max(120), expect: HandExpectSchema.optional() }),
   z.strictObject({ clickOn: z.string().trim().min(1).max(200), expect: HandExpectSchema.optional() }),
-  z.strictObject({ type: HandTestIdSchema, text: z.string(), expect: HandExpectSchema.optional() }),
+  z.strictObject({ type: HandStepTargetSchema, text: z.string(), expect: HandExpectSchema.optional() }),
   z.strictObject({ press: z.string().min(1), expect: HandExpectSchema.optional() }),
   z.strictObject({ expect: HandExpectSchema }),
 ]);
 export type HandStep = z.infer<typeof HandStepSchema>;
+
+/** A hand test `plan compile` did not run, with why and the offending path. Always reported, never silent. */
+export const DroppedHandTestSchema = z.object({
+  name: IdSchema,
+  reason: IdSchema,
+  path: z.string().nullable(),
+});
+export type DroppedHandTest = z.infer<typeof DroppedHandTestSchema>;
 
 /** A hand-written test file (`demo/tests/*.json`). `name` is a scenario id such as `FN-CPN`; one execution per profile. */
 export const HandTestFileSchema = z.strictObject({
@@ -2648,6 +2686,8 @@ export const WalkthroughBriefSchema = z.strictObject({
   version: z.literal(1),
   coveredFiles: z.array(WalkthroughSourceSchema),
   facts: z.array(WalkthroughFactSchema),
+  /** App paths or patterns (`/s/xp-history`, `/t/students/:id`) accepted as routes when the mapper misses them. */
+  routes: z.array(z.string().startsWith("/")).optional(),
   validatedAt: TimestampSchema.nullable(),
 });
 export type WalkthroughBrief = z.infer<typeof WalkthroughBriefSchema>;
@@ -3190,7 +3230,12 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   responseFor("map", z.object({ routeMap: RouteMapSchema })),
   responseFor("plan validate", PlanValidationResultSchema),
   responseFor("plan render", z.object({ path: IdSchema })),
-  responseFor("plan compile", z.object({ planPath: IdSchema, executionKeys: z.array(IdSchema) })),
+  responseFor("plan compile", z.object({
+    planPath: IdSchema,
+    executionKeys: z.array(IdSchema),
+    declaredRoutes: z.array(IdSchema),
+    droppedTests: z.array(DroppedHandTestSchema),
+  })),
   responseFor("walkthrough status", WalkthroughStatusResultSchema),
   responseFor("walkthrough validate", WalkthroughValidateResultSchema),
   responseFor("fix record", z.object({ bugId: IdSchema, outcome: FixOutcomeSchema })),
