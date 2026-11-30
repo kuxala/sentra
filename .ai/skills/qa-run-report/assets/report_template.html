@@ -85,8 +85,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 .pill.SKIPPED, .pill.BLOCKED { background: var(--skip-bg); color: var(--skip); } .pill.MANUAL { background: var(--warn-bg); color: var(--warn); }
 .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--surface-2); flex: 1 1 100%; order: 9; }
 .bar span { height: 100%; } .bar .p { background: var(--pass); } .bar .f { background: var(--fail); } .bar .s { background: var(--skip); }
-.thumbs { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; }
-.thumbs img { height: 72px; width: auto; max-width: 45%; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; background: var(--surface-2); }
+.thumbs { display: flex; gap: 6px; overflow-x: auto; padding-top: 6px; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.thumbs img { height: 72px; width: auto; flex: none; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; background: var(--surface-2); }
 .steps { font-size: 12px; margin-top: 4px; }
 .steps summary { color: var(--accent); }
 
@@ -309,7 +309,7 @@ $("#lanelist").innerHTML = DATA.docs.map(([d, name]) => {
 	const rows = a.map((x) => `<div class="row ${x.status}">
 		<div class="row-head"><span class="t">${label(x.key, x.key)}</span><span class="k">${esc(x.key)}</span><span class="pill ${x.status}">${x.status}</span></div>
 		${x.status !== "PASS" ? `<div class="why">${inline(x.observed)}</div>` : ""}
-		${x.images.length ? (x.status === "FAIL" ? thumbs(x.images) : `<details class="steps"><summary>${x.images.length} screenshot(s)</summary>${thumbs(x.images)}</details>`) : ""}
+		${thumbs(x.images)}
 	</div>`).join("");
 	return `<details class="card" ${f ? "open" : ""}><summary><span class="name">${esc(name)}</span>
 		<span class="counts"><span class="p">✓ ${p}</span>${f ? ` · <span class="f">✗ ${f}</span>` : ""}${s ? ` · ${s} skipped` : ""}</span>
