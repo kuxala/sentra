@@ -40,26 +40,32 @@ function readPlan({ planPath }: { planPath: string }): PlanRead {
 }
 
 /**
+ * Attempt numbers per run and execution key, shared by every `ScenarioRunState` of the daemon (the command handlers'
+ * and the verification coordinator's), so concurrent replays never hand out the same attempt id.
+ */
+const sharedAttemptNumbers = new Map<string, number>();
+
+/**
  * Per-daemon bookkeeping of attempt numbers and finished baseline executions. Attempt ids are `<executionKey>-a<n>`,
  * continued from `steps.jsonl` so a restarted daemon never reuses one.
  */
 export class ScenarioRunState {
-  private readonly attempts = new Map<string, number>();
   private readonly completedBaseline = new Map<string, Set<string>>();
 
   async nextAttemptId({ runId, executionKey, stepsPath }: { runId: string; executionKey: string; stepsPath: string }): Promise<string> {
     const mapKey = `${runId}|${executionKey}`;
-    let last = this.attempts.get(mapKey);
-    if (last === undefined) {
+    let logged = 0;
+    if (!sharedAttemptNumbers.has(mapKey)) {
       const pattern = new RegExp(`^${executionKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-a(\\d+)$`);
-      const logged = await readStepLog({ path: stepsPath }).catch(() => []);
-      last = logged.reduce((highest, entry) => {
+      const entries = await readStepLog({ path: stepsPath }).catch(() => []);
+      logged = entries.reduce((highest, entry) => {
         const match = pattern.exec(entry.attemptId);
         return match === null ? highest : Math.max(highest, Number(match[1]));
       }, 0);
     }
-    const next = last + 1;
-    this.attempts.set(mapKey, next);
+    // Read and bumped with no await in between: two callers that both awaited the log still get different numbers.
+    const next = Math.max(sharedAttemptNumbers.get(mapKey) ?? 0, logged) + 1;
+    sharedAttemptNumbers.set(mapKey, next);
     return `${executionKey}-a${next}`;
   }
 

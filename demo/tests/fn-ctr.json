@@ -1,0 +1,17 @@
+{
+  "name": "FN-CTR",
+  "profiles": [
+    "desktop-baseline"
+  ],
+  "steps": [
+    {
+      "open": "/product/cable-tray"
+    },
+    {
+      "expect": "Under-desk Cable Tray"
+    },
+    {
+      "expect": "$24.50"
+    }
+  ]
+}

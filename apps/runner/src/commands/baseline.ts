@@ -4,7 +4,9 @@ import type { CommandHandler } from "./registry";
 
 export function createBaselineCheckHandler(deps: VerificationDeps): CommandHandler<"baseline check"> {
   return async (request) => {
-    try { return { ok: true, result: { results: await checkBaselines({ runId: request.runId, bugIds: request.bugIds }, deps) } }; }
-    catch (error) { return { ok: false, error: { code: "baseline-failed", message: error instanceof Error ? error.message : String(error) } }; }
+    try {
+      const { results, reused } = await checkBaselines({ runId: request.runId, bugIds: request.bugIds }, deps);
+      return { ok: true, result: { results, reused } };
+    } catch (error) { return { ok: false, error: { code: "baseline-failed", message: error instanceof Error ? error.message : String(error) } }; }
   };
 }

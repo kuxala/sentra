@@ -16,7 +16,7 @@ import type {
 import { writeJsonAtomic } from "./run-folder";
 
 /** Ramp from `demo-profiles.md`. 50 is only ever tested by measurement, never inferred. */
-export const STANDARD_TIERS: readonly number[] = [1, 2, 5, 10, 20, 50];
+export const STANDARD_TIERS: readonly number[] = [1, 2, 4, 6, 8, 10, 20, 50];
 export const HARD_SLOT_CEILING = 50;
 /** A tier needs at least this many telemetry samples to count as measured. */
 export const MIN_TELEMETRY_SAMPLES = 2;

@@ -1,0 +1,11 @@
+diff --git a/server.mjs b/server.mjs
+--- a/server.mjs
++++ b/server.mjs
+@@ -101,7 +101,6 @@ function readServerFault({ url }) {
+  * endpoint swaps two digits of the Cable Tray price (2540 instead of 2450). The list endpoint stays correct.
+  */
+ function productDetail({ product }) {
+-  if (seed === "two-bugs" && product.id === "cable-tray") return { ...product, priceCents: 2540 };
+   return product;
+ }
+

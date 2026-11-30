@@ -88,15 +88,27 @@ export interface InstanceIdentityReport {
   httpStatus: number;
 }
 
+/** Starts admitted past the live-instance check but not yet journaled; concurrent verifies count them too. */
+const startsInFlight = new WeakMap<ResourceJournal, number>();
+
 function liveInstanceCount({ journal }: { journal: ResourceJournal }): number {
-  return journal.snapshot().processes.filter((entry) => entry.id.startsWith("instance-")).length;
+  return journal.snapshot().processes.filter((entry) => entry.id.startsWith("instance-")).length + (startsInFlight.get(journal) ?? 0);
 }
 
+function adjustStartsInFlight({ journal, delta }: { journal: ResourceJournal; delta: number }): void {
+  startsInFlight.set(journal, Math.max(0, (startsInFlight.get(journal) ?? 0) + delta));
+}
+
+function reservedPorts({ journal }: { journal: ResourceJournal }): Set<number> {
+  return new Set(journal.snapshot().ports.filter((entry) => entry.releasedAt === null).map((entry) => entry.port));
+}
+
+/** Picks a free port and reserves it in the journal before the next await, so concurrent starts never share one. */
 async function chooseFreePort({ journal, excluded }: { journal: ResourceJournal; excluded: ReadonlySet<number> }): Promise<number | null> {
-  const reserved = new Set(journal.snapshot().ports.filter((entry) => entry.releasedAt === null).map((entry) => entry.port));
   for (let attempt = 0; attempt < MAX_PORT_ATTEMPTS; attempt += 1) {
     const port = await findFreePort();
-    if (!excluded.has(port) && !reserved.has(port)) {
+    if (!excluded.has(port) && !reservedPorts({ journal }).has(port)) {
+      journal.reservePort({ port, processId: null });
       return port;
     }
   }
@@ -190,27 +202,40 @@ export async function startAppInstance(params: StartAppInstanceParams): Promise<
     return { ok: false, code: "port-placeholder-missing", reason: "the start command needs a {port} placeholder (PORT-env binding was not proven for this run)" };
   }
   const excluded = new Set<number>([...PROTECTED_PORTS, ...params.excludedPorts]);
-  let port: number;
-  if (params.requestedPort !== undefined) {
-    if (excluded.has(params.requestedPort)) {
-      return { ok: false, code: "port-protected", reason: `port ${params.requestedPort} belongs to the developer or the runner and is never used` };
+  // Counted from here until the process is journaled (or the start fails), so concurrent starts respect the cap.
+  adjustStartsInFlight({ journal, delta: 1 });
+  let port = 0;
+  let portReady = false;
+  try {
+    if (params.requestedPort !== undefined) {
+      if (excluded.has(params.requestedPort)) {
+        return { ok: false, code: "port-protected", reason: `port ${params.requestedPort} belongs to the developer or the runner and is never used` };
+      }
+      if (reservedPorts({ journal }).has(params.requestedPort)) {
+        return { ok: false, code: "port-in-use", reason: `port ${params.requestedPort} is already reserved by this run; strict port binding, no fallback` };
+      }
+      port = params.requestedPort;
+      journal.reservePort({ port, processId: null });
+    } else {
+      const chosen = await chooseFreePort({ journal, excluded });
+      if (chosen === null) {
+        return { ok: false, code: "no-free-port", reason: "no free port found after several attempts" };
+      }
+      port = chosen;
     }
-    port = params.requestedPort;
-  } else {
-    const chosen = await chooseFreePort({ journal, excluded });
-    if (chosen === null) {
-      return { ok: false, code: "no-free-port", reason: "no free port found after several attempts" };
+    const busy = await listeningPids({ port });
+    if (busy.ok && busy.pids.length > 0) {
+      journal.releasePort({ port });
+      return { ok: false, code: "port-in-use", reason: `port ${port} is already in use by process(es) ${busy.pids.join(", ")}; strict port binding, no fallback` };
     }
-    port = chosen;
+    portReady = true;
+  } finally {
+    // A start that never reached the spawn leaves the in-flight count here; a spawned one leaves it once journaled.
+    if (!portReady) adjustStartsInFlight({ journal, delta: -1 });
   }
-  const busy = await listeningPids({ port });
-  if (busy.ok && busy.pids.length > 0) {
-    return { ok: false, code: "port-in-use", reason: `port ${port} is already in use by process(es) ${busy.pids.join(", ")}; strict port binding, no fallback` };
-  }
-
-  journal.reservePort({ port, processId: null });
   const started = startCommandProcess({ command: substitutePort({ command: startCommand, port }), cwd: worktreePath, port });
   if (!started.started) {
+    adjustStartsInFlight({ journal, delta: -1 });
     journal.releasePort({ port });
     return { ok: false, code: "start-failed", reason: started.reason };
   }
@@ -218,6 +243,7 @@ export async function startAppInstance(params: StartAppInstanceParams): Promise<
   journal.addProcess({
     process: { id: processId, pid: started.process.identity.pid, processGroupId: started.process.identity.processGroupId, startedAt, kind: "app", command: started.process.command.slice(0, 500) },
   });
+  adjustStartsInFlight({ journal, delta: -1 });
   journal.attachPortProcess({ port, processId });
   const fixtureInstanceId = fixture === null ? null : `fixture-instance-${fixture.attemptId}`;
   if (fixture !== null && fixtureInstanceId !== null) {

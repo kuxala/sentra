@@ -39,8 +39,14 @@ export interface ValidatedInit {
 
 export type ValidateInitResult = { ok: true; value: ValidatedInit } | Failure;
 
+export interface ValidateInitParams {
+  request: RunInitRequest;
+  /** Highest validated tier cached for this machine, or null. Used only when the request names no slot count. */
+  cachedTier?: number | null;
+}
+
 /** Everything checkable without touching the repository or the app. Order follows the PRD: host first. */
-export function validateInitRequest({ request }: { request: RunInitRequest }): ValidateInitResult {
+export function validateInitRequest({ request, cachedTier = null }: ValidateInitParams): ValidateInitResult {
   const appUrl = new URL(request.appUrl);
   const targetMode = request.targetMode ?? "local";
   if (!allowsTargetHost({ hostname: appUrl.hostname, targetMode })) {
@@ -96,7 +102,8 @@ export function validateInitRequest({ request }: { request: RunInitRequest }): V
       allowWrites: request.allowWrites === true,
       port: appUrl.port === "" ? 0 : Number(appUrl.port),
       engines,
-      requestedBrowserSlots: request.requestedBrowserSlots ?? 1,
+      // A local run without an explicit count asks for the machine's cached validated tier; a public target never does.
+      requestedBrowserSlots: request.requestedBrowserSlots ?? (targetMode === "local" && cachedTier !== null ? cachedTier : 1),
       fixture: request.fixture ?? { declared: false },
       limits,
       declaresPortEnv: request.declaresPortEnv === true,
