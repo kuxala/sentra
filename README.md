@@ -20,7 +20,18 @@ npm run demo:verify    # good patch -> Verified, regression patch -> Unverified
 ```
 
 ## Measured (P8)
-TBD by coordinator
+Demo fixture, Apple M3 / 16 GB, 2026-11-30, 4 browser slots (default ceiling). Before = P2 baseline (1 slot). Full table: [docs/sentra-local/timings.md](docs/sentra-local/timings.md#final-p8).
+
+| Metric | Before (P2) | After (P8) |
+|---|---|---|
+| `npm run demo:verify` wall, median of 3 | 384 s | 247 s (238-278) |
+| demo:verify pipeline, median of 6 | 189 s | 120 s |
+| `demo:verify --two-bugs` | n/a | 273 s, both Verified |
+| `/sentra` in Claude Code, subagent tokens | 513,909 (7 agents) | 363,666 (5 agents) |
+| `/sentra` wall | 11 min 15 s | 11 min 17 s raw, ~6.9 min without orchestrator polling |
+| Fidelity `windows-chrome` layout / text / input / identity | 262/276, 18/24, 28/36, 24/24 | 266/276, 21/24, 35/35, 24/24 |
+
+The P8 `/sentra` run ended Unverified: an authoring-error test (`CH-CPNI-DB`) failed on both sides and was not recorded by triage, which verify does not accept. See timings.
 
 ## Run it
 Install the skill once with `npm run install:skill` (Claude Code and Codex; start a new session afterwards). The skill lives in `.ai/skills/sentra`. For the demo fixture use `.demo/app` at `http://127.0.0.1:5190`.

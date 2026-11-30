@@ -295,3 +295,69 @@ Codex tokens (from `scripts/codex-tokens.mjs`, the children's own rollouts; chil
 | orchestrator (`turn.completed`) | gpt-6.1-sol | 4,934,088 | 4,841,856 | 9,194 |
 
 Not comparable to Claude Code totals (different tokenizer, cached-input accounting, forked context). Observed: `sentra_fixer.toml` sets `model = "gpt-6.2-astra"` but the fixer child ran `gpt-6.1-sol`; the strong-tier mapping was not applied in this run (cause not investigated). `--add-dir` for the vision cache was not needed: the daemon outside the sandbox owns browsers, app start, vision server and worktrees.
+
+## Final (P8)
+
+2026-11-30, same Mac (Apple M3, 16 GB, macOS 26.6.2, Node v24.21.0). Runner code at `e962e39` (P1-P7 + verify-inventory/CLI-pipe fix `9436654` + default slot ceiling 4). Browser slots: default path, no `--slots`/`requestedBrowserSlots`; cached validated tier 8 capped at `DEFAULT_SLOT_CEILING = 4` (`apps/runner/src/run/capacity.ts`), `metrics.json` concurrency `requested 4, validated 8, effective 4` in every run. Host loaded: swap 5.6 GB used before the runs, 8.2 GB after demo:verify r3 (other apps running). The demo:verify `capacity:` log line prints the cached record's `effectiveSlots` (8), not the run's; `metrics.json` is authoritative.
+
+### Before / after
+
+| Metric | P2 baseline | Integrated (8 slots) | P7 | **Final P8 (4 slots)** |
+|---|---|---|---|---|
+| demo:verify whole wall, 3 runs (s) | 372 / 384 / 394, median **384** | 244 / 294 / 354, median 294 | n/a | 247 / 238 / 278, median **247** (-36% vs P2) |
+| demo:verify pipeline wall, n=6 (s) | median 189.4 (180-204) | pooled median 138 (120-200) | n/a | median **119.8** (118.8-158.8; 5 of 6 within 118.8-126.4) |
+| demo:verify verifying phase (s) | 80.1 | 39.7-42.5 (run 1) | n/a | 41.8-45.3 |
+| demo:verify verdicts | Verified / Unverified x3 | Verified / Unverified x3 | n/a | Verified / Unverified x3 |
+| --two-bugs whole wall (s), n=1 | n/a | 233 (8 slots) | n/a | 273; SN-1 Verified, SN-2 Verified; verify overlap 51.1 s. Script exit 1: `report` timed out (see notes) |
+| /sentra (Claude Code) wall | 11 min 15 s (run B) | n/a | 6 min 46 s | 11 min 17 s raw; ~6.9 min without orchestrator polling (see notes) |
+| /sentra subagents / tokens | 7 / 513,909 | n/a | 5 / 343,370 | 5 / **363,666** (-29% vs P2) |
+| /sentra verdict | SN-1 Verified | n/a | SN-1 Unverified (inventory bug) | SN-1 **Unverified** (CH-CPNI-DB authoring error, see notes) |
+| Fidelity windows-chrome layout | 262/276 (stock windows) | 266/276 | n/a | **266/276** |
+| text | 18/24 | 21/24 | n/a | **21/24** |
+| input | 28/36 | 35/35 | n/a | **35/35** |
+| identity | 24/24 | 24/24 | n/a | **24/24** |
+| pixels (report only) | 25/26 | 25/26 | n/a | 25/26 (16 mismatches) |
+
+### demo:verify per pipeline (s)
+
+| Metric | r1 good | r1 reg | r2 good | r2 reg | r3 good | r3 reg |
+|---|---|---|---|---|---|---|
+| mapping | 3.2 | 2.5 | 2.5 | 2.8 | 2.5 | 2.4 |
+| testing | 16.5 | 16.0 | 15.6 | 16.3 | 16.6 | 16.2 |
+| triage | 4.2 | 4.2 | 4.2 | 4.2 | 4.2 | 4.1 |
+| reproducing | 2.5 | 2.4 | 2.4 | 2.4 | 2.4 | 2.4 |
+| fixing | 4.0 | 4.0 | 4.1 | 4.1 | 4.1 | 4.0 |
+| verifying | 45.3 | 43.0 | 42.6 | 41.8 | 41.9 | 42.1 |
+| gate verify | 10.0 | 9.5 | 9.9 | 9.7 | 9.4 | 9.5 |
+| gate verify-replay (52 execs) | 35.3 | 33.5 | 32.7 | 32.2 | 32.4 | 32.6 |
+| slot wait summed (101 admissions) | 898.9 | 829.9 | 819.7 | 814.3 | 805.0 | 805.5 |
+| pipeline wall | 126.4 | 119.9 | 118.9 | 118.8 | 119.6 | 158.8 |
+
+Replays per bug: 8 repro attempts (P2: 10), baseline-check 2 browser executions (dev attempts reused; P2: 4), verify-replay 52 executions per side pair. Compared with the 8-slot integrated runs, 4 slots removed the run-to-run drift (244 → 354 s there; 238-278 s here, pipelines 119-126 s except r3 regression 158.8 s with swap at 8.2 GB) and is faster at the median.
+
+### /sentra in Claude Code (`2026-11-30-p8-cc`, fix mode, n=1)
+
+Orchestrated from a subagent session reading `.ai/skills/sentra/SKILL.md` from disk; daemon started with `sr daemon start`, app started by `run init`. 13 routes → functional + chaos authors (no mapper). 42 executions (28 FN/CH + 14 VS), 37 passed, 5 failed. Phases (s): preparing 5.1, mapping 81.0, testing 38.5, triage 207.5, reproducing 134.7, fixing 55.4, verifying 74.0, reporting 80.7. Gates: triage-retry 9.0 s (5 execs), repro-check 3 calls (2 inconclusive from the writer's first regexes, then reproduced), baseline-check 4.0 s (dev attempts reused), verify 9.5 s, verify-replay 47.4 s (84 execs).
+
+| Role | Model | n | Span (s) | Tokens | P7 tokens |
+|---|---|---|---|---|---|
+| functional (author) | sonnet | 1 | 34 | 79,622 | 77,747 |
+| chaos (author) | sonnet | 1 | 22 | 71,832 | 68,583 |
+| triage | sonnet | 1 | 27 | 80,213 | 71,685 |
+| repro-writer | sonnet | 1 | 33 | 69,993 | 64,095 |
+| fixer | opus | 1 | 14 | 62,006 | 61,260 |
+| total | | 5 | | 363,666 | 343,370 |
+
+Notes:
+- **Wall is inflated by the orchestrator, not the runner.** Triage agent ended 10:48:09 but I resumed at 10:50:54 (a 175 s wait loop on `triage.json` that never matched because the agent recorded 4 of 5 keys); repro-writer ended 10:51:32, resumed ~10:53:10. About 4.4 min of the triage and reproducing phases is that polling. Spans are from Agent `duration_ms`.
+- **Verdict Unverified, not the inventory bug.** FN-CPN-DB failed mid-scenario at step 6 of 8 on the baseline side and verify accepted it (the P7 inventory bug is fixed in a real run). The reason is `CH-CPNI-DB`: the chaos author expected typed input text (`BOGUS`) as page text, so it FAILs on both sides. Triage classified it as an authoring error and, per `agents/triage.md`, did not record it. Verify requires every non-own FAIL in the impacted set to match a frozen confirmed defect signature, so an unrecorded authoring-error FAIL makes every fix Unverified. Skill/runner gap, not fixed in P8 (no new features): triage needs a way to retire such a key, or the author must fix the test before verify.
+- `report` called with `--open false` (headless session).
+
+### demo:verify --two-bugs (4 slots, n=1)
+SN-1 Verified (verify span 51.1 s), SN-2 Verified (98.4 s), overlap 51.1 s. Phases: mapping 4.5, testing 31.5, triage 7.8, reproducing 3.7, fixing 4.5, verifying 98.4. Gates: verify 2x 36.4 s total (16 execs), verify-replay 2x 113.0 s (104 execs). Slot wait 170 admissions, 3,518 s summed, max 75.9 s. Whole wall 273 s vs 233 s at 8 slots (integrated). The script then failed with `report-build-failed`: `build_report.py` was killed with no stderr (consistent with the 120 s `cleanupGraceMs` timeout under swap at 8.1 GB); the same command rebuilt the report by hand in 0.5 s. Not root-caused.
+
+### Fidelity windows-chrome via runner
+Chrome for Testing 158.0.8127.89 (`CHROME_PATH`), `npx tsx src/run.ts --via-runner windows-chrome --scrollbars hidden`, n=1: layout 266/276, text 21/24, input 35/35, identity 24/24, pixels 25/26, 16 mismatches. Identical to P6 and the integrated run. Remaining misses as classified in "P6 fidelity".
+
+### Not done in P8 (vs `p8.md`)
+- `/sentra` 1x in Claude Code only (user instruction); no second Claude Code run and no Codex run. Fidelity `windows-chrome` once (not 3x), no `macos` control re-run, no held-out re-run.

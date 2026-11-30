@@ -63,3 +63,15 @@ Hybrid subscription price: **~$197 / $296 / $591 per customer per month at 70 / 
 4. GPU concurrency (1–20 agents on one L40S).
 5. Complete 5–20-step workflows: planner + locator vs Sonnet only.
 6. Chart data gap: more chart screens with visual, position-based instructions. This is the biggest accuracy lever.
+
+## 5. Sentra local: final before/after (P8, 2026-11-30, commit e962e39, Apple M3 16 GB)
+
+Demo fixture, 4 browser slots (default ceiling). Source and per-phase numbers: `docs/sentra-local/timings.md` "Final (P8)".
+
+| Metric | Before (P2) | After (P8) |
+|---|---|---|
+| `demo:verify` wall, median of 3 | 384 s | 247 s |
+| demo:verify pipeline, median of 6 | 189 s | 120 s |
+| `/sentra` (Claude Code) subagent tokens | 513,909 | 363,666 |
+| `/sentra` wall | 11 min 15 s | 11 min 17 s raw (~6.9 min without orchestrator polling) |
+| Fidelity `windows-chrome` layout / text / input | 262/276, 18/24, 28/36 | 266/276, 21/24, 35/35 |
