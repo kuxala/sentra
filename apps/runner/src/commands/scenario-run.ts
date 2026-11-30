@@ -199,16 +199,21 @@ export function createScenarioRunHandler({ sessions, runs, executor }: ScenarioR
 
     const outcomesByKey = new Map<string, ScenarioOutcome>();
     const deferred: DeferredExecution[] = [];
+    const baselineByScenario = new Map<string, Promise<unknown>[]>();
     const baselineRuns = executions
       .filter((execution) => workClassFor({ execution }) === "baseline")
-      .map(async (execution) => outcomesByKey.set(execution.executionKey, await runOne(execution)));
+      .map((execution) => {
+        const done = (async () => outcomesByKey.set(execution.executionKey, await runOne(execution)))();
+        baselineByScenario.set(execution.scenarioId, [...(baselineByScenario.get(execution.scenarioId) ?? []), done]);
+        return done;
+      });
     const baselineSettled = Promise.all(baselineRuns);
     const adverseRuns = executions
       .filter((execution) => workClassFor({ execution }) !== "baseline")
       .map(async (execution) => {
         if (!isReplay) {
-          await baselineSettled;
-          const pending = pendingBaseline();
+          await Promise.all(baselineByScenario.get(execution.scenarioId) ?? []);
+          const pending = requiredBaseline.filter((key) => byKey.get(key)?.scenarioId === execution.scenarioId && !state.baselineDone({ runId: request.runId }).has(key));
           if (barrierHeld && pending.length > 0) {
             outcomesByKey.set(execution.executionKey, blockedByBarrier({ execution, pending }));
             deferred.push({ executionKey: execution.executionKey, code: "baseline-barrier-held", pending });

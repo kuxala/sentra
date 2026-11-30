@@ -145,7 +145,7 @@ export class SlotScheduler {
     return this.effectiveSlots;
   }
 
-  /** Until released, only baseline executions run (up to the effective slots); adverse work waits. */
+  /** Marks the baseline phase (reported in stats); scenario run orders each adverse execution after its own baseline. */
   armBaselineBarrier(): void {
     if (!this.barrierHeld) {
       this.barrierHeld = true;
@@ -255,7 +255,7 @@ export class SlotScheduler {
     if (this.exclusive || this.active.size >= this.admissionCap()) {
       return false;
     }
-    return !(this.barrierHeld && workClass === "adverse");
+    return true;
   }
 
   private grant({ workClass }: { workClass: SlotWorkClass }): SlotLease {
@@ -283,8 +283,16 @@ export class SlotScheduler {
     };
   }
 
-  /** Admits waiters in arrival order. Under the barrier an adverse waiter is skipped, never reordered past a grant. */
+  /** Admits adverse waiters first (slow profiles, longest jobs), then the rest in arrival order. */
   private pump(): void {
+    for (const waiter of this.waiters.filter((candidate) => candidate.workClass === "adverse")) {
+      if (this.exclusive || this.active.size >= this.admissionCap()) {
+        return;
+      }
+      this.waiters.splice(this.waiters.indexOf(waiter), 1);
+      waiter.cleanup();
+      waiter.grant(this.grant({ workClass: waiter.workClass }));
+    }
     for (let index = 0; index < this.waiters.length; ) {
       const waiter = this.waiters[index];
       if (waiter === undefined) {

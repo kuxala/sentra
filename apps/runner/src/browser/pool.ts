@@ -194,6 +194,14 @@ export class BrowserPool {
     };
   }
 
+  /** The browser stays warm across runs; a run that needs the other headed mode restarts it. */
+  async useHeaded(headed: boolean): Promise<void> {
+    if (headed !== this.headed && (this.browsers.size > 0 || this.starting.size > 0)) {
+      await this.shutdown();
+    }
+    this.headed = headed;
+  }
+
   /** Closes every engine this pool launched. Open contexts must be closed first by their sessions. */
   async shutdown(): Promise<void> {
     const pending = await Promise.all([...this.starting.entries()].map(async ([launchKey, start]): Promise<[string, LocalBrowser | null]> => [launchKey, await start.catch(() => null)]));

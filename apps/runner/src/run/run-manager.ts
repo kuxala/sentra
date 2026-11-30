@@ -681,7 +681,7 @@ export class RunManager implements SessionRunAccess {
         developerOwnedApp: false,
       };
       this.pool.setSlotLimit(initialSlots);
-      this.pool.setHeaded(validated.headed);
+      await this.pool.useHeaded(validated.headed);
       this.active = active;
       this.startTimers({ active });
       if (initialSlots > 1) {
@@ -1269,7 +1269,11 @@ export class RunManager implements SessionRunAccess {
       active.limits.requestStop({ kind: "stop", reason: "run ended" });
       active.scheduler.close({ reason: "run ended" });
       await this.closeSessions({ active });
-      await this.pool.shutdown().catch(() => undefined);
+      for (const id of active.engineProcessIds) {
+        active.journal.removeProcess({ id });
+      }
+      active.engineProcessIds = [];
+      active.engineLaunchKeys.clear();
       const report = await cleanupOwnedResources({ journal: active.journal, control: this.control, worktrees: this.worktrees, now: this.now });
       if (active.heartbeat !== null) {
         clearInterval(active.heartbeat);
@@ -1280,7 +1284,6 @@ export class RunManager implements SessionRunAccess {
         this.active = null;
       }
       this.pool.setSlotLimit(1);
-      this.pool.setHeaded(false);
       return report;
     })();
     return active.finishing;
