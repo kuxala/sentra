@@ -49,6 +49,44 @@ Thresholds are fixed before comparison in `experiment.json` and code. Never loos
 
 Score reports are generated locally under `reports/` (gitignored) by `npm run score`; none are committed. Last recorded numbers: `docs/sentra-local/p1-handoff.md`.
 
+## Prior experiments (2026-11-28)
+
+Recorded before P8 deletes `feat/sentra-fidelity-20261128`, `feat/windows-layout-20261128`, `feat/font-capture-experiments` and the uncommitted experiment worktree. Sources: `sentra-fidelity/analysis/font-and-capture-experiments/README-results.md` (E0-E9; uncommitted in the experiment worktree) and `sentra-fidelity/windows-layout/evidence/report.md` (Linux layer; on `feat/windows-layout-20261128`).
+
+Setup: v2 corpus of 74 probes, frozen split 57 tuning / 17 held-out (185/51 layout, 93/48 text, 40/0 input, 8/0 identity, 57/17 pixel observations). All profiles ran as Linux amd64 Chrome 158.0.8127.88 in one pinned Docker image (emulated on Apple Silicon). Genuine Windows/macOS references were native GitHub runners at 158.0.8127.89. Thresholds were frozen: 1 CSS px for layout/text, exact input, YIQ 0.1 for pixels. Held-out was sealed; held-out input/identity 0/0 means untested, not passed. Counts are dependent fixture observations, not bug recall or OS equivalence. Deltas are stock Linux to profiled, passed/total. "Win" is the Windows target, "mac" the macOS target.
+
+| Exp | What was tried | Delta | Verdict |
+|---|---|---|---|
+| E0 | Reproduce published results on the old 28-probe corpus | Win layout 81/98, text 6/12 vs published 79/98, 5/12; mac 81/98, 5/12 | Dropped: environment offset, not an improvement |
+| E1 | Win/mac capture settings: no `--hide-scrollbars`, no forced hover flags, headed | Win tuning layout 140 to 140/185, text 71 to 71/93; held-out layout 36 to 38/51, text 38 to 39/48. mac tuning layout 154 to 149/185 (8 introduced) | Headed kept (headed and headless differ on every OS); no tuning gain |
+| E2 | Win: install MS core fonts + Selawik + Segoe UI alias | Tuning layout 140 to 142, text 71 to 72; held-out layout 36 to 42, text 38 to 40 (vs E1: 3 tuning and 5 held-out fixed) | Kept. Bundled: per-font contribution not isolated |
+| E3 | Win: actual Windows default-family overrides | Tuning +0; held-out layout 42 to 40, text 40 to 39 (3 introduced) | No gain, lost held-out. Stays in the frozen chain (E4-none's parent); not retuned after viewing held-out |
+| E4 | Win: hinting none vs slight | Numeric counts identical (142/185, 72/93); only pixel share moved (0.17165% none vs 0.17346% slight) | None chosen on tuning pixel share only. Did not prove fractional widths |
+| E5 | mac: overlay scrollbar (drop `FluentOverlayScrollbar`) | No change (149/185). Overlay gutter 0 px vs the genuine Mac's 15 px | Dropped: zero gutter is configurable but wrong for this reference. A real gutter needs classic scrollbars |
+| E6 | mac: command-bearing Cmd key events | Tuning input 29/43 to 36/42 (8 fixed). Denominator changes with event structure, so not 8 distinct bugs | Kept. Ctrl behaviour still differs. Held-out input untested |
+| E7 | mac: Croscore clone aliases | Broad aliases changed `system-ui`: INVALID (layout 149 to 144, text 76 to 70). E7r (scoped, Noto Sans `system-ui` kept): 149/185, 76/93 | Dropped: no numeric gain over E6 |
+| E8 | Identity on all 8 surfaces (page, frames, popup, context, workers) | Pure CDP failed preflight at 5/8 surfaces (profiled identity 2/8 in every run). E8r (JS worker getters + early service-worker resume): 8/8 post-startup. Rendering and input unchanged | Kept as consistency only. Getters are page-detectable; service-worker code may run before the override |
+| E9 | Same-file font control: which vertical-metrics table each OS reads | Linux/mac read `hhea`; Windows reads OS/2 `usWin*` plus `hhea` lineGap. Patching `hhea` in one OFL Selawik copy: control 9/12 to 12/12, pixel share 1.5865% to 0.8119%; Win suite vs E4-none layout 142 to 149/185, text 72 to 76/93; held-out layout 40/51 (no change), text 39 to 40/48 | Largest single win. Mechanism INFERRED from a fitted model, not observed inside Chrome. No mac suite run on the derived image |
+| Linux layer (`windows-layout`) | Docker layer: `hhea` to `usWin` patch of web fonts through route interception (advances kept; `USE_TYPO_METRICS` fonts untouched), MS core fonts, renamed metric-patched Selawik for Segoe UI/system-ui, fontconfig aliases, no `--hide-scrollbars` | Tuning layout 140 to 156/185, text 71 to 79/93; held-out layout 36 to 44/51, text 38 to 42/48; 8 web fonts layout 28 to 32/32, text 23 to 24/24; typo-bit control 4/4. 56 misses remain (43 tuning, 13 held-out), each listed in its report | Kept as the reference design for P6. Pixels never moved (2/57 in every Linux experiment) |
+
+Frozen decisions (`final-decisions.json`, 2026-11-28): Windows = E4-none chain + E8r; macOS = E7r + E8r; no further tuning.
+
+Controls: removing the experimental font directory and re-running all 74 stock probes reproduced stock exactly (236/236 layout, 141/141 text, 40/40 input, 8/8 identity, 74/74 screenshots), so the stock column has no hidden font gains. Headed vs headless is not equal on any OS (mac layout 235/236, Linux input 36/40, full UA string differs).
+
+Not fixable by configuration (measured or classified in the miss lists):
+- Rasterisation and subpixel advances: screenshots 2/57 (Win) and 1/57 (mac) in every run. E4 hinting moved pixels only. Real-vs-real runs can themselves fail the pixel cutoff.
+- Native form-control geometry: `layout-date`, `layout-text-input`, and the `input-*` editor and copy boxes.
+- Segoe UI and system-ui widths: Selawik is a substitute (8 layout and 8 text misses on `text-v2-segoe-ui-*` and `text-v2-system-ui-*`).
+- Segoe UI Emoji against the fallback (`text-emoji`).
+- Consolas and Sylfaen are not in the MS core set, so glyph and script fallback differs (`text-v2-default-serif`, `text-v2-default-sans-serif`, `layout-v2-button`, `layout-v2-input`, held-out `layout-v2-select`, `text-v2-default-cursive`).
+- Quoted `monospace` in the frozen `text-monospace` probe resolves to Times New Roman on Windows.
+- Worker and service-worker identity before the override runs.
+- Clipboard and OS dialogs.
+
+Caveats for the macOS-host runner: every number above is Linux Chrome. Scrollbar (E5), Cmd/Ctrl (E6) and E9 were not re-measured on a macOS host. macOS already ships Arial, Verdana, Georgia, Courier New and Times New Roman. No proprietary font is committed.
+
+`sentra-fidelity/tools/patch-metrics.py` (`feat/windows-layout-20261128`, 64 lines, Python + fontTools): not brought to main in Slice A. Decision: Slice C copies it with `git show feat/windows-layout-20261128:sentra-fidelity/tools/patch-metrics.py` only if E9's same-file control reproduces on macOS and the measured gain is kept. Slice C must then choose between a fontTools dependency and a TypeScript port of the same `hhea` rewrite.
+
 ## What these scores do not cover
 
 26 static offline pages, one behavior each. No arbitrary apps, server behavior, native OS APIs/dialogs, browser extensions, real touch hardware, mobile GPU/CPU, Safari/WebKit, Firefox, Android or iOS. Missing proprietary fonts and OS-specific rasterization cannot be solved by a UA flag. Runs are headless with fixed 1280×900 viewport and DPR 1 by default; they do not measure headed desktop fidelity. Clipboard and keyboard behaviors are observed through real browser events, not patched JavaScript return values. Baseline fonts, runner OS updates and Chrome patch changes can affect repeatability; no identical real-world performance is implied. Profile tuning uses these known fixtures (development data); held-out validation is not included.
