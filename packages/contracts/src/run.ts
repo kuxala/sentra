@@ -1952,6 +1952,111 @@ export type CostCoverage = z.infer<typeof CostCoverageSchema>;
 export const MissingArtifactSchema = z.object({ artifact: IdSchema, reason: IdSchema });
 export type MissingArtifact = z.infer<typeof MissingArtifactSchema>;
 
+/** One phase of a run. `exitedAt` and `durationMs` stay null while the phase is open. Times come from the daemon clock. */
+export const PhaseSpanSchema = z.object({
+  phase: ActiveRunPhaseSchema,
+  enteredAt: TimestampSchema,
+  exitedAt: TimestampSchema.nullable(),
+  durationMs: z.number().nonnegative().nullable(),
+});
+export type PhaseSpan = z.infer<typeof PhaseSpanSchema>;
+
+export const GateNameSchema = z.enum([
+  "repro-check",
+  "baseline-check",
+  "worktree-create",
+  "fix",
+  "verify",
+  "verify-replay",
+  "triage-retry",
+]);
+export type GateName = z.infer<typeof GateNameSchema>;
+
+/** One per-bug gate: when it started and ended, how many browser executions it ran and how it ended. */
+export const GateSpanSchema = z.object({
+  bugId: IdSchema,
+  gate: GateNameSchema,
+  startedAt: TimestampSchema,
+  endedAt: TimestampSchema,
+  browserExecutions: NonNegativeIntSchema,
+  outcome: IdSchema,
+});
+export type GateSpan = z.infer<typeof GateSpanSchema>;
+
+/** Browser-slot queue wait. Key and attempt are null where the admission caller does not know them. */
+export const SlotWaitSchema = z.object({
+  executionKey: IdSchema.nullable(),
+  attemptId: IdSchema.nullable(),
+  queuedAt: TimestampSchema,
+  admittedAt: TimestampSchema,
+});
+export type SlotWait = z.infer<typeof SlotWaitSchema>;
+
+export const AgentSpanRoleSchema = z.enum(["mapper", "functional", "chaos", "visual", "triage", "repro-writer", "fixer", "orchestrator"]);
+export type AgentSpanRole = z.infer<typeof AgentSpanRoleSchema>;
+
+/**
+ * One subagent's span. Times and tokens are caller-reported by the orchestrator, never measured by the daemon.
+ * Tokens and cost the harness does not expose stay null.
+ */
+export const AgentSpanSchema = z
+  .object({
+    role: AgentSpanRoleSchema,
+    harness: z.enum(["claude-code", "codex", "other"]),
+    model: IdSchema,
+    startedAt: TimestampSchema,
+    endedAt: TimestampSchema,
+    ...ModelUsageSchema.shape,
+    bugId: IdSchema.nullable(),
+    callerReported: z.literal(true).default(true),
+  })
+  .superRefine((span, ctx) => {
+    if (Date.parse(span.endedAt) < Date.parse(span.startedAt)) {
+      ctx.addIssue({ code: "custom", message: "endedAt precedes startedAt", path: ["endedAt"] });
+    }
+  });
+export type AgentSpan = z.infer<typeof AgentSpanSchema>;
+
+/** `timings.json`: additive timing evidence. A run folder without it still reads. */
+export const RunTimingsSchema = z.object({
+  phases: z.array(PhaseSpanSchema),
+  gates: z.array(GateSpanSchema),
+  slotWaits: z.array(SlotWaitSchema),
+  agents: z.array(AgentSpanSchema),
+});
+export type RunTimings = z.infer<typeof RunTimingsSchema>;
+
+/** `metrics.timings`: roll-up of `timings.json` plus replay counts from `steps.jsonl`. */
+export const TimingsSummarySchema = z.object({
+  phases: z.array(z.object({ phase: ActiveRunPhaseSchema, durationMs: z.number().nonnegative().nullable() })),
+  gates: z.array(
+    z.object({
+      gate: GateNameSchema,
+      count: NonNegativeIntSchema,
+      totalMs: z.number().nonnegative(),
+      /** Median over bugs of that bug's summed gate time. */
+      p50PerBugMs: z.number().nonnegative().nullable(),
+      browserExecutions: NonNegativeIntSchema,
+    }),
+  ),
+  slotWait: z.object({ count: NonNegativeIntSchema, totalMs: z.number().nonnegative(), maxMs: z.number().nonnegative() }),
+  agentsByRole: z.array(
+    z.object({
+      role: AgentSpanRoleSchema,
+      count: NonNegativeIntSchema,
+      totalDurationMs: z.number().nonnegative(),
+      inputTokens: NonNegativeIntSchema.nullable(),
+      outputTokens: NonNegativeIntSchema.nullable(),
+      costUsd: z.number().nonnegative().nullable(),
+    }),
+  ),
+  replays: z.object({
+    total: NonNegativeIntSchema,
+    perBug: z.array(z.object({ bugId: IdSchema, attempts: NonNegativeIntSchema })),
+  }),
+});
+export type TimingsSummary = z.infer<typeof TimingsSummarySchema>;
+
 /** `metrics.json`. Initial-test counts only: retries, repros and verification never inflate them. */
 export const RunMetricsSchema = z
   .object({
@@ -1984,6 +2089,8 @@ export const RunMetricsSchema = z
     reprosFailedAsExpected: NonNegativeIntSchema,
     fixesVerified: NonNegativeIntSchema,
     cost: CostCoverageSchema,
+    /** Absent for runs recorded before timing existed. */
+    timings: TimingsSummarySchema.optional(),
   })
   .superRefine((metrics, ctx) => {
     if (metrics.terminalState !== "finished" && metrics.terminalReason === null) {
@@ -2272,6 +2379,7 @@ export const RunnerCommandSchema = z.enum([
   "verify",
   "verify record-scenarios",
   "triage record",
+  "agent record",
   "table",
   "metrics",
   "report",
@@ -2448,6 +2556,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
       message: "no-root-cause needs a reason",
       path: ["reason"],
     }),
+  z.object({ command: z.literal("agent record"), ...runScoped, span: AgentSpanSchema }),
   z.object({ command: z.literal("table"), ...runScoped, phase: TablePhaseSchema }),
   z.object({ command: z.literal("metrics"), ...runScoped }),
   z.object({ command: z.literal("report"), ...runScoped, open: z.boolean().optional() }),
@@ -2599,6 +2708,7 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   responseFor("verify", z.object({ verify: VerifyResultSchema })),
   responseFor("verify record-scenarios", z.object({ verify: VerifyResultSchema })),
   responseFor("triage record", z.object({ result: TriageResultSchema, bugNotePath: IdSchema.nullable() })),
+  responseFor("agent record", z.object({ span: AgentSpanSchema })),
   responseFor("table", z.object({ markdown: z.string() })),
   responseFor("metrics", z.object({ metrics: RunMetricsSchema, path: IdSchema })),
   responseFor(

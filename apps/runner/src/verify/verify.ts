@@ -11,7 +11,7 @@ import { computePatchFingerprint } from "../instances/patch-fingerprint";
 import { createWorktree, findWorktreeEntry, removeDisposableWorktree } from "../instances/worktree";
 import { readReproInputs } from "../repro/repro-inputs";
 import type { ActiveRunView } from "../run/run-manager";
-import { writeJsonAtomic } from "../run/run-folder";
+import { appendGateSpan, writeJsonAtomic } from "../run/run-folder";
 import { readConditionEvents, readStepLog } from "../run/step-log";
 import { attemptEvidenceIssues, conditionEvidenceIssues, contentHash, executeFreshRepro, fileHash, freezeInputs, inputDriftReasons, InstanceCleanupError, sameData } from "./baseline";
 import type { FrozenInputs, VerificationDeps } from "./baseline";
@@ -42,6 +42,13 @@ interface PendingVerification {
 interface VerifyParams { runId: string; bugId: string }
 interface InvalidationReason { reason: string }
 interface RecordScenariosParams extends VerifyParams { replays: ReplayRecord[] }
+interface RecordGateParams { params: VerifyParams; gate: "verify" | "verify-replay"; startedAt: string; browserExecutions: number; outcome: string }
+
+/** Repro attempts the verify gate ran: own before/after plus every other bug's. */
+function reproExecutionCount({ result }: { result: VerifyResult }): number {
+  const own = [result.reproBefore, result.reproAfter].reduce((total, side) => total + (side.status === "recorded" ? side.attempts.length : 0), 0);
+  return own + result.otherRepros.results.reduce((total, entry) => total + entry.before.length + entry.after.length, 0);
+}
 interface ReproPairParams { before: ReproResult[]; after: ReproResult[]; bugId: string; own: boolean }
 interface ReplayValidationParams { pending: PendingVerification; record: ReplayRecord; execution: PlanExecution; steps: StepLogEntry[]; events: ConditionEvent[] }
 interface CheckedReplay { issues: string[]; failureFingerprint: string | null }
@@ -336,7 +343,26 @@ export class VerificationCoordinator {
     return result;
   }
 
-  async start({ runId, bugId }: VerifyParams): Promise<VerifyResult> {
+  /** `verify`: fix-vs-baseline repro checks up to the awaiting-scenarios checkpoint. Timed as the `verify` gate. */
+  async start(params: VerifyParams): Promise<VerifyResult> {
+    const startedAt = new Date().toISOString();
+    try {
+      const result = await this.runStart(params);
+      this.recordGate({ params, gate: "verify", startedAt, browserExecutions: reproExecutionCount({ result }), outcome: result.state.status });
+      return result;
+    } catch (error) {
+      this.recordGate({ params, gate: "verify", startedAt, browserExecutions: 0, outcome: "error" });
+      throw error;
+    }
+  }
+
+  private recordGate({ params, gate, startedAt, browserExecutions, outcome }: RecordGateParams): void {
+    const location = this.deps.runs.locateRun({ runId: params.runId });
+    if (location === null) return;
+    appendGateSpan({ paths: location.paths, span: { bugId: params.bugId, gate, startedAt, endedAt: new Date().toISOString(), browserExecutions, outcome } });
+  }
+
+  private async runStart({ runId, bugId }: VerifyParams): Promise<VerifyResult> {
     if (!/^SN-[1-9]\d*$/.test(bugId)) throw new Error("Invalid bug id");
     if (this.pending?.run.config.runId === runId && this.pending.result.bugId === bugId && !this.pending.processing) return this.pending.result;
     const owner = `verify-${runId}-${bugId}`;
@@ -448,7 +474,20 @@ export class VerificationCoordinator {
     }
   }
 
-  async record({ runId, bugId, replays }: RecordScenariosParams): Promise<VerifyResult> {
+  /** `verify record-scenarios`: validates the orchestrator's replays and finalises the verdict. Timed as `verify-replay`. */
+  async record(params: RecordScenariosParams): Promise<VerifyResult> {
+    const startedAt = new Date().toISOString();
+    try {
+      const result = await this.runRecord(params);
+      this.recordGate({ params, gate: "verify-replay", startedAt, browserExecutions: params.replays.length, outcome: result.state.status });
+      return result;
+    } catch (error) {
+      this.recordGate({ params, gate: "verify-replay", startedAt, browserExecutions: params.replays.length, outcome: "error" });
+      throw error;
+    }
+  }
+
+  private async runRecord({ runId, bugId, replays }: RecordScenariosParams): Promise<VerifyResult> {
     const pending = this.pending;
     if (pending === null || pending.run.config.runId !== runId || pending.result.bugId !== bugId) {
       // A persisted awaiting state without its frozen in-daemon checkpoint cannot become Verified.

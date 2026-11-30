@@ -15,7 +15,7 @@ import { readReproInputs } from "../repro/repro-inputs";
 import { hashReproModule } from "../repro/module-review";
 import { readStepLog } from "../run/step-log";
 import type { ActiveRunView, RunManager } from "../run/run-manager";
-import { writeJsonAtomic } from "../run/run-folder";
+import { appendGateSpan, writeJsonAtomic } from "../run/run-folder";
 
 export interface VerificationDeps { runs: RunManager; sessions: SessionManager; executor: StepExecutor; gate: VerificationGate }
 /** Held through awaiting-scenarios as well as active checking; one patch is verified at a time. */
@@ -222,6 +222,7 @@ export async function checkBaselines(params: BaselineCheckParams, deps: Verifica
     const results = new Map(prior.results.map((result): [string, BaselineResult] => [result.bugId, inheritedStale ? { ...result, eligibility: { eligible: false, reason: "Previous eligibility batch lost its checkpoint or frozen inputs changed; rebaseline this bug" } } : result]));
     try {
       for (const bugId of [...new Set(wanted)].sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)))) {
+        const gateStartedAt = new Date().toISOString();
         const confirmedTriage = frozen.triage.results.find((entry) => entry.outcome === "confirmed" && entry.bugId === bugId);
         if (confirmedTriage === undefined) throw new Error(`${bugId} has no confirmed triage record`);
         const reproHash = frozen.reproHashes.get(bugId) ?? "missing";
@@ -288,6 +289,7 @@ export async function checkBaselines(params: BaselineCheckParams, deps: Verifica
         // A result that cannot satisfy the stricter schema keeps its place as an ineligible record without the attempts.
         results.set(bugId, parsed.success ? parsed.data : BaselineResultSchema.parse({ ...result, devAttempts: [], cleanHeadAttempts: [], eligibility: { eligible: false, reason: `${result.eligibility.eligible ? "Baseline result invalid" : result.eligibility.reason}${parsed.success ? "" : `; result does not fit the contract (${parsed.error.issues[0]?.message ?? "unknown"}); attempts remain in repro/results.jsonl`}` } }));
         writeJsonAtomic({ path: run.paths.baselineJson, value: BaselineFileSchema.parse({ runId: params.runId, results: [...results.values()] }) });
+        appendGateSpan({ paths: run.paths, span: { bugId, gate: "baseline-check", startedAt: gateStartedAt, endedAt: new Date().toISOString(), browserExecutions: result.devAttempts.length + result.cleanHeadAttempts.length, outcome: result.eligibility.eligible ? "eligible" : "ineligible" } });
       }
     } finally {
       // baseline.json and the gate's frozen hashes must never diverge, even when a bug or the loop failed part-way.

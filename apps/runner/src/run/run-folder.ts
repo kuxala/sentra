@@ -1,5 +1,7 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { RunTimingsSchema } from "@sentra/contracts";
+import type { ActiveRunPhase, AgentSpan, GateSpan, RunTimings, SlotWait } from "@sentra/contracts";
 
 /** Every path of a run, derived from the repository under test and the run id. Naming follows `index.md`. */
 export interface RunPaths {
@@ -19,6 +21,8 @@ export interface RunPaths {
   capacityJson: string;
   stepsJsonl: string;
   metricsJson: string;
+  /** Phase, gate, slot-wait and subagent spans (additive; absent in runs recorded before timing existed). */
+  timingsJson: string;
   mapDir: string;
   functionalDir: string;
   chaosDir: string;
@@ -75,6 +79,7 @@ export function runPathsFor({ repoPath, runId }: RunPathsParams): RunPaths {
     capacityJson: join(runFolder, "capacity.json"),
     stepsJsonl: join(runFolder, "steps.jsonl"),
     metricsJson: join(runFolder, "metrics.json"),
+    timingsJson: join(runFolder, "timings.json"),
     mapDir: join(runFolder, "map"),
     functionalDir: join(runFolder, "FN"),
     chaosDir: join(runFolder, "CH"),
@@ -147,4 +152,65 @@ export function runIdFor({ name, date }: { name: string; date: Date }): string {
 /** Run names become folder names: no separators, no dots-only, bounded length. */
 export function isSafeRunName(name: string): boolean {
   return /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(name) && !name.includes("..");
+}
+
+// ---------------------------------------------------------------------------
+// timings.json: read-modify-write in the one daemon process, so appends never interleave.
+// ---------------------------------------------------------------------------
+
+const EMPTY_TIMINGS: RunTimings = { phases: [], gates: [], slotWaits: [], agents: [] };
+
+/** An absent or unreadable `timings.json` reads as empty: timing is evidence, never a reason to fail a run. */
+export function readTimings({ paths }: { paths: RunPaths }): RunTimings {
+  if (!existsSync(paths.timingsJson)) {
+    return EMPTY_TIMINGS;
+  }
+  try {
+    const parsed = RunTimingsSchema.safeParse(readJsonFile({ path: paths.timingsJson }));
+    return parsed.success ? parsed.data : EMPTY_TIMINGS;
+  } catch {
+    return EMPTY_TIMINGS;
+  }
+}
+
+function updateTimings({ paths, mutate }: { paths: RunPaths; mutate: (timings: RunTimings) => RunTimings }): void {
+  try {
+    writeJsonAtomic({ path: paths.timingsJson, value: mutate(readTimings({ paths })) });
+  } catch {
+    // Best effort: a full disk must not fail the work being timed.
+  }
+}
+
+export interface PhaseTransitionParams {
+  paths: RunPaths;
+  /** The phase being entered; null when the run is only ending. */
+  enter: ActiveRunPhase | null;
+  at: string;
+}
+
+/** Closes the open phase span (if any) at `at` and, when `enter` is set, opens the next one. */
+export function recordPhaseTransition({ paths, enter, at }: PhaseTransitionParams): void {
+  updateTimings({
+    paths,
+    mutate: (timings) => {
+      const phases = timings.phases.map((span) =>
+        span.exitedAt === null ? { ...span, exitedAt: at, durationMs: Math.max(0, Date.parse(at) - Date.parse(span.enteredAt)) } : span,
+      );
+      return { ...timings, phases: enter === null ? phases : [...phases, { phase: enter, enteredAt: at, exitedAt: null, durationMs: null }] };
+    },
+  });
+}
+
+export function appendGateSpan({ paths, span }: { paths: RunPaths; span: GateSpan }): void {
+  updateTimings({ paths, mutate: (timings) => ({ ...timings, gates: [...timings.gates, span] }) });
+}
+
+export function appendSlotWait({ paths, wait }: { paths: RunPaths; wait: SlotWait }): void {
+  updateTimings({ paths, mutate: (timings) => ({ ...timings, slotWaits: [...timings.slotWaits, wait] }) });
+}
+
+/** Unlike the best-effort recorders above, a failed write here is reported to the caller. */
+export function appendAgentSpan({ paths, span }: { paths: RunPaths; span: AgentSpan }): void {
+  const timings = readTimings({ paths });
+  writeJsonAtomic({ path: paths.timingsJson, value: { ...timings, agents: [...timings.agents, span] } });
 }

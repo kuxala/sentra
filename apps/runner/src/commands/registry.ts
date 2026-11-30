@@ -5,6 +5,7 @@ import type { SessionManager } from "../browser/session-manager";
 import type { RunManager } from "../run/run-manager";
 import { VerificationGate } from "../verify/baseline";
 import { VerificationCoordinator } from "../verify/verify";
+import { createAgentRecordHandler } from "./agent-record";
 import { createBaselineCheckHandler } from "./baseline";
 import { createCapacityCalibrateHandler } from "./capacity";
 import {
@@ -158,6 +159,7 @@ export function createCommandRegistry({ sessions, runs, daemon, executor }: Regi
   registry.register("plan compile", createPlanCompileHandler(runs));
   registry.register("fix record", createFixRecordHandler(runs));
   registry.register("triage record", createTriageRecordHandler(runs));
+  registry.register("agent record", createAgentRecordHandler(runs));
   registry.register("table", createTableHandler(runs));
   registry.register("metrics", createMetricsHandler(runs));
   registry.register("report", createReportHandler(runs));

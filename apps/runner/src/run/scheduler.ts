@@ -34,6 +34,17 @@ export interface AcquireSlotParams {
   signal?: AbortSignal;
   /** Rejects with `wait-timeout` when no slot is granted in time. */
   waitTimeoutMs?: number;
+  /** Labels the recorded queue wait; callers that do not know them leave them out (recorded as null). */
+  executionKey?: string;
+  attemptId?: string;
+}
+
+/** Queue time of one granted admission. Cancelled or timed-out waits are not reported. */
+export interface SlotWaitEvent {
+  executionKey: string | null;
+  attemptId: string | null;
+  queuedAt: string;
+  admittedAt: string;
 }
 
 export interface SchedulerStats {
@@ -61,6 +72,7 @@ export interface SchedulerParams {
   maxQueue?: number;
   now?: () => Date;
   onEvent?: (event: AdmissionEvent) => void;
+  onWait?: (event: SlotWaitEvent) => void;
 }
 
 interface Waiter {
@@ -77,6 +89,7 @@ export class SlotScheduler {
   private readonly maxQueue: number;
   private readonly now: () => Date;
   private readonly onEvent: (event: AdmissionEvent) => void;
+  private readonly onWait: (event: SlotWaitEvent) => void;
   private readonly waiters: Waiter[] = [];
   private readonly active = new Map<number, SlotWorkClass>();
   private nextLeaseId = 1;
@@ -87,11 +100,12 @@ export class SlotScheduler {
   private peakQueued = 0;
   private exclusiveWaiters: Array<() => void> = [];
 
-  constructor({ effectiveSlots = 1, maxQueue = DEFAULT_MAX_QUEUE, now = () => new Date(), onEvent = () => undefined }: SchedulerParams = {}) {
+  constructor({ effectiveSlots = 1, maxQueue = DEFAULT_MAX_QUEUE, now = () => new Date(), onEvent = () => undefined, onWait = () => undefined }: SchedulerParams = {}) {
     this.effectiveSlots = clampSlots(effectiveSlots);
     this.maxQueue = Math.max(1, maxQueue);
     this.now = now;
     this.onEvent = onEvent;
+    this.onWait = onWait;
   }
 
   stats(): SchedulerStats {
@@ -147,15 +161,21 @@ export class SlotScheduler {
     }
   }
 
-  acquire({ workClass, signal, waitTimeoutMs }: AcquireSlotParams): Promise<SlotLease> {
+  acquire({ workClass, signal, waitTimeoutMs, executionKey, attemptId }: AcquireSlotParams): Promise<SlotLease> {
     if (this.closed) {
       return Promise.reject(new SchedulerError("closed", "the scheduler is closed; the run is stopping"));
     }
     if (signal?.aborted === true) {
       return Promise.reject(new SchedulerError("cancelled", "cancelled before a slot was requested"));
     }
+    const queuedAt = this.now().toISOString();
+    const reportWait = (): void => {
+      this.onWait({ executionKey: executionKey ?? null, attemptId: attemptId ?? null, queuedAt, admittedAt: this.now().toISOString() });
+    };
     if (this.waiters.length === 0 && this.canAdmit({ workClass })) {
-      return Promise.resolve(this.grant({ workClass }));
+      const lease = this.grant({ workClass });
+      reportWait();
+      return Promise.resolve(lease);
     }
     if (this.waiters.length >= this.maxQueue) {
       return Promise.reject(new SchedulerError("queue-full", `browser-slot queue is full (${this.maxQueue} waiting)`));
@@ -168,7 +188,10 @@ export class SlotScheduler {
       };
       const waiter: Waiter = {
         workClass,
-        grant: (lease) => resolve(lease),
+        grant: (lease) => {
+          reportWait();
+          resolve(lease);
+        },
         fail: (error) => reject(error),
         cleanup: () => {
           if (timer !== null) {

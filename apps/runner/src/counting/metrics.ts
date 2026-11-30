@@ -1,5 +1,8 @@
 import { RunMetricsSchema } from "@sentra/contracts";
-import type { Agent, ExecutionBreakdownRow, MissingArtifact, RunMetrics, RunResources } from "@sentra/contracts";
+import type { ActiveRunPhase, Agent, AgentSpanRole, ExecutionBreakdownRow, GateName, MissingArtifact, RunMetrics, RunResources, RunTimings, StepLogEntry, TimingsSummary } from "@sentra/contracts";
+import { existsSync } from "node:fs";
+import { readTimings } from "../run/run-folder";
+import type { RunPaths } from "../run/run-folder";
 import type { ArtifactRead } from "./read-run";
 import { countExecutions, runnerLabelFor } from "./summary";
 import type { ExecutionCountValues, ExecutionOutcome, RunSummary } from "./summary";
@@ -118,6 +121,78 @@ function peaksFrom({ resources, endedAtMs }: { resources: RunResources; endedAtM
   };
 }
 
+function median({ values }: { values: number[] }): number | null {
+  if (values.length === 0) {
+    return null;
+  }
+  const sorted = [...values].sort((left, right) => left - right);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? (sorted[middle] ?? 0) : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
+}
+
+/** Sums tokens or cost; null when no span in the group reported the value (unknown stays null, never zero). */
+function sumKnown({ values }: { values: (number | null)[] }): number | null {
+  const known = values.filter((value): value is number => value !== null);
+  return known.length === 0 ? null : known.reduce((total, value) => total + value, 0);
+}
+
+interface TimingsSummaryParams {
+  timings: RunTimings;
+  steps: readonly StepLogEntry[];
+}
+
+function spanMs({ startedAt, endedAt }: { startedAt: string; endedAt: string }): number {
+  return Math.max(0, Date.parse(endedAt) - Date.parse(startedAt));
+}
+
+function buildTimingsSummary({ timings, steps }: TimingsSummaryParams): TimingsSummary {
+  const gateNames = [...new Set(timings.gates.map((span) => span.gate))] as GateName[];
+  const gates = gateNames.map((gate) => {
+    const spans = timings.gates.filter((span) => span.gate === gate);
+    const perBug = new Map<string, number>();
+    for (const span of spans) {
+      perBug.set(span.bugId, (perBug.get(span.bugId) ?? 0) + spanMs(span));
+    }
+    return {
+      gate,
+      count: spans.length,
+      totalMs: spans.reduce((total, span) => total + spanMs(span), 0),
+      p50PerBugMs: median({ values: [...perBug.values()] }),
+      browserExecutions: spans.reduce((total, span) => total + span.browserExecutions, 0),
+    };
+  });
+  const waits = timings.slotWaits.map((wait) => spanMs({ startedAt: wait.queuedAt, endedAt: wait.admittedAt }));
+  const roles = [...new Set(timings.agents.map((span) => span.role))] as AgentSpanRole[];
+  const attemptsByBug = new Map<string, Set<string>>();
+  for (const step of steps) {
+    if (step.bugId !== undefined) {
+      attemptsByBug.set(step.bugId, (attemptsByBug.get(step.bugId) ?? new Set<string>()).add(step.attemptId));
+    }
+  }
+  const perBug = [...attemptsByBug.entries()].map(([bugId, attempts]) => ({ bugId, attempts: attempts.size }));
+  return {
+    phases: timings.phases.map((span): { phase: ActiveRunPhase; durationMs: number | null } => ({ phase: span.phase, durationMs: span.durationMs })),
+    gates,
+    slotWait: { count: waits.length, totalMs: waits.reduce((total, wait) => total + wait, 0), maxMs: Math.max(0, ...waits) },
+    agentsByRole: roles.map((role) => {
+      const spans = timings.agents.filter((span) => span.role === role);
+      return {
+        role,
+        count: spans.length,
+        totalDurationMs: spans.reduce((total, span) => total + spanMs(span), 0),
+        inputTokens: sumKnown({ values: spans.map((span) => span.inputTokens) }),
+        outputTokens: sumKnown({ values: spans.map((span) => span.outputTokens) }),
+        costUsd: sumKnown({ values: spans.map((span) => span.costUsd) }),
+      };
+    }),
+    replays: { total: perBug.reduce((total, entry) => total + entry.attempts, 0), perBug },
+  };
+}
+
+function timingsFor({ paths, steps }: { paths: RunPaths; steps: readonly StepLogEntry[] }): TimingsSummary | undefined {
+  return existsSync(paths.timingsJson) ? buildTimingsSummary({ timings: readTimings({ paths }), steps }) : undefined;
+}
+
 export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetricsResult {
   const { model, terminal } = summary;
   if (terminal.status === "in-progress") {
@@ -153,6 +228,7 @@ export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetrics
     model.resources.status === "ok" ? model.resources.value.worktrees.filter((entry) => entry.kind === "fix").map((entry) => entry.path) : [],
   );
 
+  const timings = timingsFor({ paths: model.paths, steps });
   const metrics: RunMetrics = {
     runId: model.record.config.runId,
     startedAt: model.record.config.startedAt,
@@ -180,6 +256,7 @@ export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetrics
     reprosFailedAsExpected: [...summary.reproByBug.values()].filter((repro) => repro.kind === "fails-as-expected").length,
     fixesVerified: summary.verifiedBugIds.length,
     cost: summary.cost,
+    ...(timings === undefined ? {} : { timings }),
   };
   const parsed = RunMetricsSchema.safeParse(metrics);
   if (!parsed.success) {
