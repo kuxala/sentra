@@ -28,6 +28,8 @@ export interface TargetPolicy {
   allowWrites?: boolean | undefined;
 }
 
+/** Prefix of the BLOCKED reason when a local run denied a same-origin write (no fixture declared). */
+export const LOCAL_WRITE_DENIED = "same-origin mutation denied without a declared fixture";
 export const PUBLIC_WRITE_BLOCKED = "blocked: write prevented on a live site (pass --allow-writes to permit)";
 
 export interface EvaluateRequestParams extends TargetPolicy {

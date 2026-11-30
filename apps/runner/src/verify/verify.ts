@@ -442,7 +442,10 @@ export class VerificationCoordinator {
       if (own === undefined) throw new Error("Bug note missing");
       const ownRefs = [...new Set([...own, ...frozen.triage.results.flatMap((entry) => entry.outcome === "confirmed" && entry.bugId === bugId ? [entry.executionKey] : [])])];
       const retiredRefs = frozen.triage.results.flatMap((entry) => entry.outcome === "retired" ? [entry.executionKey] : []);
-      result.impactedScenarios = selectImpactedScenarios({ plan: frozen.plan, routeMap: frozen.routeMap, changedFiles: result.changedFiles, ownExecutionKeys: ownRefs, canonicalBaseUrl: run.config.appUrl, retiredExecutionKeys: retiredRefs }).impactedScenarios;
+      // Executions whose initial run hit a policy-denied same-origin write (no fixture) were never testable here: like retired keys
+      // they carry no baseline evidence, so they are not replayed. The report lists them as Blocked.
+      const writeDeniedRefs = [...new Set((await readStepLog({ path: run.paths.stepsJsonl })).filter((entry) => entry.purpose === "test" && entry.targetInstance === "dev" && !entry.inRepro && entry.errors.some((error) => !error.injected && error.text.startsWith("blocked by origin policy (mutation-not-allowed)"))).flatMap((entry) => entry.executionKey === undefined || entry.executionKey === null ? [] : [entry.executionKey]))];
+      result.impactedScenarios = selectImpactedScenarios({ plan: frozen.plan, routeMap: frozen.routeMap, changedFiles: result.changedFiles, ownExecutionKeys: ownRefs, canonicalBaseUrl: run.config.appUrl, retiredExecutionKeys: [...retiredRefs, ...writeDeniedRefs] }).impactedScenarios;
       this.persist(pending);
       const initialSteps = (await readStepLog({ path: run.paths.stepsJsonl })).filter((entry) => entry.purpose === "test" && entry.targetInstance === "dev" && !entry.inRepro && result.impactedScenarios.some((selected) => selected.executionKey === entry.executionKey));
       const initialEvidenceIssues = await captureStepEvidence(pending, initialSteps);

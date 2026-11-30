@@ -6,7 +6,7 @@ import type { SlotLease, SlotWorkClass } from "../run/scheduler";
 import { SchedulerError } from "../run/scheduler";
 import { runAutoCheck } from "./auto-check";
 import type { StepExecutor, StepIdentity } from "./execute-step";
-import { PUBLIC_WRITE_BLOCKED } from "./network-policy";
+import { LOCAL_WRITE_DENIED, PUBLIC_WRITE_BLOCKED } from "./network-policy";
 import { assessProfile } from "./profiles";
 import type { SessionManager } from "./session-manager";
 
@@ -273,7 +273,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
     }
     // The runner denied a same-origin write (no fixture declared), so a later failure is untested, not a product defect.
     if (failures.length > 0 && mutationDenied) {
-      return blocked({ execution, reason: `same-origin mutation denied without a declared fixture: ${failures.join("; ")}`, firedConditionIds });
+      return blocked({ execution, reason: `${LOCAL_WRITE_DENIED}: ${failures.join("; ")}`, firedConditionIds });
     }
     if (failures.length > 0) {
       return outcome({ execution, status: "FAIL", observed: `FAIL: ${failures.join("; ")}`, firedConditionIds });

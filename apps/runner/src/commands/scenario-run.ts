@@ -4,7 +4,7 @@ import { allowsTargetHost, ScenarioPlanSchema } from "@sentra/contracts";
 import type { DeferredExecution, PlanExecution, ReproTarget, RunnerError, ScenarioOutcome, ScenarioPlan } from "@sentra/contracts";
 import { executeScenario, workClassFor } from "../browser/execute-scenario";
 import type { StepExecutor } from "../browser/execute-step";
-import { isLocalOrPrivateHost, PUBLIC_WRITE_BLOCKED } from "../browser/network-policy";
+import { isLocalOrPrivateHost, LOCAL_WRITE_DENIED, PUBLIC_WRITE_BLOCKED } from "../browser/network-policy";
 import type { SessionManager } from "../browser/session-manager";
 import { writeScenarioFindings } from "../findings/agent-findings";
 import type { ScenarioFindingRow, ScenarioFindingsAgent } from "../findings/agent-findings";
@@ -184,8 +184,8 @@ export function createScenarioRunHandler({ sessions, runs, executor }: ScenarioR
       const attemptId = await state.nextAttemptId({ runId: request.runId, executionKey: execution.executionKey, stepsPath: view.paths.stepsJsonl });
       const outcome = await executeScenario({ execution, run: view, sessions, executor, attemptId, targetInstance, targetBaseUrl, purpose: request.purpose });
       // A baseline stopped by the public write guard was still attempted (the live site simply forbids writes),
-      // so it must not hold adverse work forever; other BLOCKED baselines stay pending.
-      const baselineAttempted = outcome.status !== "BLOCKED" || outcome.blockedReason === PUBLIC_WRITE_BLOCKED;
+      // so it must not hold adverse work forever; same for a local write denied without a fixture. Other BLOCKED baselines stay pending.
+      const baselineAttempted = outcome.status !== "BLOCKED" || outcome.blockedReason === PUBLIC_WRITE_BLOCKED || outcome.blockedReason?.startsWith(LOCAL_WRITE_DENIED) === true;
       if (!isReplay && workClassFor({ execution }) === "baseline" && baselineAttempted) {
         state.markBaselineDone({ runId: request.runId, executionKey: execution.executionKey });
         if (pendingBaseline().length === 0) {
