@@ -5,10 +5,10 @@ Mechanics for running `SKILL.md` in Claude Code. Everything not here is in `SKIL
 ## Install
 - Source: `$SENTRA_HOME/.ai/skills/sentra`. Copies: `<repo>/.claude/skills/sentra` and `~/.claude/skills/sentra` (`npm run install:skill` from `$SENTRA_HOME`; they must stay identical, `diff -rq`). `writing-qa-walkthroughs` is installed beside it; the walkthrough author reads it.
 - After `npm run install:skill`, start a new session: a session that listed the skill earlier can serve the old text from the Skill tool. If the loaded text has no `adapters/` line, read `<skill dir>/SKILL.md` from disk.
-- Invoked with `/sentra` or the Skill tool. The skill's base directory is `<skill dir>`; role prompts are `<skill dir>/agents/<role>.md`.
+- Invoked with `/sentra` (optionally "test this branch" / a PR number) or the Skill tool. The skill's base directory is `<skill dir>`; role prompts are `<skill dir>/agents/<role>.md`.
 
 ## Runner daemon
-You may start it: `cd "$SENTRA_HOME" && sr daemon start` (port 5182, `PORT` overrides). Never stop a daemon you did not start.
+You may start it: `cd "$SENTRA_HOME" && sr daemon start` (port 5182, `PORT` overrides). If you started it, stop it (`sr daemon stop`) after the final `run summary`. Never stop a daemon you did not start.
 
 ## Starting role agents
 - One Agent (Task) call per role agent. Agents of the same step go in ONE message, so they run in parallel. Never one per message when the step starts several.

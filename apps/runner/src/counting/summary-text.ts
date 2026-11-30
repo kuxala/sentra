@@ -31,6 +31,22 @@ function shortReason({ text }: { text: string | null }): string {
   return flat.length > 90 ? `${flat.slice(0, 87)}...` : flat;
 }
 
+function formatDuration({ ms }: { ms: number }): string {
+  const seconds = Math.max(0, Math.round(ms / 1000));
+  return seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
+}
+
+/** One compact line of wall time per phase, in phase order; repeated spans of a phase are summed, open spans left out. */
+function phaseTimesLine({ metrics }: { metrics: RunMetrics }): string | null {
+  const totals = new Map<string, number>();
+  for (const span of metrics.timings?.phases ?? []) {
+    if (span.durationMs !== null) {
+      totals.set(span.phase, (totals.get(span.phase) ?? 0) + span.durationMs);
+    }
+  }
+  return totals.size === 0 ? null : `Phases: ${[...totals].map(([phase, ms]) => `${phase} ${formatDuration({ ms })}`).join(" · ")}`;
+}
+
 export function reportFileUrl({ reportPath }: { reportPath: string }): string {
   return pathToFileURL(reportPath).href;
 }
@@ -39,6 +55,10 @@ export function buildRunSummaryText({ summary, metrics, reportPath }: RunSummary
   const headline = headlineOf({ summary, metrics });
   const lines: string[] = [headline.verdict];
   lines.push([`${headline.passed}/${headline.total} passed`, headline.elapsed, headline.tokens === null ? null : `${headline.tokens} tokens`].filter((part) => part !== null).join(" · "));
+  const phases = phaseTimesLine({ metrics });
+  if (phases !== null) {
+    lines.push(phases);
+  }
   const devices = headline.devices.map((entry) => `${DEVICE_LABEL[entry.device]} ${entry.passed}/${entry.total}`);
   if (headline.testErrors > 0) {
     devices.push(`${headline.testErrors} test error${headline.testErrors === 1 ? "" : "s"}`);

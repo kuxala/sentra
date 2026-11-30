@@ -6,6 +6,7 @@ import type { RunnerCommand, RunnerRequest, RunnerResponse } from "@sentra/contr
 import { getBuiltInProfile, listBuiltInProfiles } from "./browser/profiles";
 import { fetchHealth, postCommand, resolveDaemonPort, startDaemon } from "./composite/daemon-client";
 import { runTestCommand } from "./composite/test-command";
+import { readRepoConfig, runInitDefaults } from "./run/repo-config";
 
 const USAGE = `sentra-runner <command> [--key value ...] [--json <object|@file|->]
   commands: ${RunnerCommandSchema.options.join(", ")}
@@ -16,6 +17,8 @@ const USAGE = `sentra-runner <command> [--key value ...] [--json <object|@file|-
   capacity calibrate ... [--recalibrate]   ignore the 24 h per-machine capacity cache
   run init ... [--extraOrigins http://localhost:3050-3054,http://localhost:4000] [--allowLocalWrites]
                          local only: reach other local origins / allow writes without a fixture (dev DB only)
+                         defaults come from <repoPath>/.sentra/config.json; flags override it
+                         [--readyPorts 3402,3050] fixed-port stack  [--preStartCheck '<cmd>'] must exit 0 before start
   run summary --runId <id>   plain-text result + file:// report link
   test <files...> --app <url> --repo <path> [--name <n>] [--startCommand '<cmd>'] [--recalibrate]
                          run hand-written test files end to end (composite of daemon commands, prints the report path)
@@ -141,10 +144,33 @@ function expandRunInitShorthand({ command, fields }: { command: RunnerCommand; f
   if (fields.engines !== undefined) {
     expanded.engines = splitList(fields.engines);
   }
+  if (typeof fields.readyPorts === "string") {
+    expanded.readyPorts = fields.readyPorts.split(",").map((port) => Number(port.trim()));
+  }
+  if (typeof fields.readyPorts === "number") {
+    expanded.readyPorts = [fields.readyPorts];
+  }
   if (typeof fields.name === "number") {
     expanded.name = String(fields.name);
   }
   return expanded;
+}
+
+type RepoConfigMerge = { kind: "ok"; fields: Record<string, unknown> } | { kind: "error"; message: string };
+
+/** `run init` reads `<repoPath>/.sentra/config.json` as defaults; flags and `--json` fields override it. */
+function withRepoConfig({ command, fields }: { command: RunnerCommand; fields: Record<string, unknown> }): RepoConfigMerge {
+  if (command !== "run init" || typeof fields.repoPath !== "string") {
+    return { kind: "ok", fields };
+  }
+  const read = readRepoConfig({ repoPath: fields.repoPath });
+  if (read.status === "missing") {
+    return { kind: "ok", fields };
+  }
+  if (read.status === "invalid") {
+    return { kind: "error", message: `invalid repo config ${read.message}` };
+  }
+  return { kind: "ok", fields: { ...runInitDefaults({ config: read.config }), ...fields } };
 }
 
 /** `run recover` without `--repoPath` cleans the repo the command is run from (git top level of the working directory). */
@@ -201,7 +227,12 @@ async function run(argv: string[]): Promise<number> {
     return 2;
   }
   const { command, fields, foreground } = result.parsed;
-  const request = RunnerRequestSchema.safeParse({ ...expandProfileShorthand(expandRunInitShorthand({ command, fields: defaultRecoverRepoPath({ command, fields }) })), command });
+  const merged = withRepoConfig({ command, fields: expandRunInitShorthand({ command, fields: defaultRecoverRepoPath({ command, fields }) }) });
+  if (merged.kind === "error") {
+    console.error(merged.message);
+    return 2;
+  }
+  const request = RunnerRequestSchema.safeParse({ ...expandProfileShorthand(merged.fields), command });
   if (!request.success) {
     const issue = request.error.issues[0];
     console.error(`invalid ${command} request: ${issue?.path.join(".") ?? ""} ${issue?.message ?? ""}`.trim());

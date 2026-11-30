@@ -18,6 +18,7 @@ import type {
   WalkthroughRunDoc,
   WalkthroughRunFile,
   WalkthroughRunStep,
+  SkippedWalkthrough,
   WalkthroughSource,
   WalkthroughStatusEntry,
   WalkthroughStatusResult,
@@ -144,7 +145,10 @@ async function readEntry({ repoPath, dir, file, kind }: { repoPath: string; dir:
   }
   const parsed = readParsed({ dir, file, kind });
   if (parsed === null) {
-    return { entry: { file, kind, status: "stale", changed: [] }, parsed: null };
+    const read = readJson({ path: join(dir, file) });
+    const schema = read.status === "ok" ? parseByKind({ kind, value: read.value }) : null;
+    const invalid = schema === null ? ["$: not valid JSON"] : schema.ok ? [] : schema.issues;
+    return { entry: { file, kind, status: "stale", changed: [], invalid }, parsed: null };
   }
   const sources = sourcesOf({ parsed });
   const blobs = await currentBlobs({ repoPath, paths: sources.map((source) => source.path) });
@@ -164,7 +168,21 @@ interface StatusRead {
   docs: Map<string, WalkthroughDoc>;
 }
 
-async function readStatus({ repoPath, routeCount }: { repoPath: string; routeCount: number }): Promise<StatusRead> {
+/** Run context the current authoring rules are checked against (`walkthrough validate` uses the same). */
+export interface WalkthroughRuleContext {
+  routeMap: RouteMap;
+  config: RunConfig;
+  profiles: ProfilesDocument;
+}
+
+export interface WalkthroughStatusParams {
+  repoPath: string;
+  routeCount: number;
+  /** When given, a fresh doc that breaks a current rule reads as stale with its `invalid` issues. */
+  rules?: WalkthroughRuleContext;
+}
+
+async function readStatus({ repoPath, routeCount, rules }: WalkthroughStatusParams): Promise<StatusRead> {
   const dir = walkthroughDirOf({ repoPath });
   const [brief, index] = await Promise.all([
     readEntry({ repoPath, dir, file: BRIEF_FILE, kind: "brief" }),
@@ -180,7 +198,14 @@ async function readStatus({ repoPath, routeCount }: { repoPath: string; routeCou
       docs.set(read.entry.file, read.parsed.value);
     }
   }
-  const docEntries = docReads.map(({ entry }) => (baseBroken && entry.status === "fresh" ? { ...entry, status: "stale" as const } : entry));
+  const checked = docReads.map(({ entry, parsed }): WalkthroughStatusEntry => {
+    if (rules === undefined || entry.status !== "fresh" || parsed?.kind !== "doc") {
+      return entry;
+    }
+    const invalid = docIssues({ dir, file: entry.file, doc: parsed.value, ...rules });
+    return invalid.length === 0 ? entry : { ...entry, status: "stale", invalid };
+  });
+  const docEntries = checked.map((entry) => (baseBroken && entry.status === "fresh" ? { ...entry, status: "stale" as const } : entry));
   return {
     result: {
       dir,
@@ -194,8 +219,8 @@ async function readStatus({ repoPath, routeCount }: { repoPath: string; routeCou
   };
 }
 
-export async function walkthroughStatus({ repoPath, routeCount }: { repoPath: string; routeCount: number }): Promise<WalkthroughStatusResult> {
-  return (await readStatus({ repoPath, routeCount })).result;
+export async function walkthroughStatus(params: WalkthroughStatusParams): Promise<WalkthroughStatusResult> {
+  return (await readStatus(params)).result;
 }
 
 export interface ValidateWalkthroughParams {
@@ -354,10 +379,12 @@ export interface CompileWalkthroughsParams {
   repoPath: string;
   routeCount: number;
   config: RunConfig;
+  /** Diff scope: the changed files. A doc none of whose sources is among them is skipped, fresh or not. */
+  diffFiles?: readonly string[];
 }
 
 export type CompileWalkthroughsOutcome =
-  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[] }
+  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[]; skipped: SkippedWalkthrough[] }
   | { ok: false; code: string; message: string };
 
 function compiledStep({ step, config }: { step: WalkthroughStep; config: RunConfig }): WalkthroughRunStep {
@@ -378,9 +405,21 @@ function compiledStep({ step, config }: { step: WalkthroughStep; config: RunConf
  * `plan compile --walkthroughs true`: every doc listed in `index.json` must be present, validated and fresh (the
  * `walkthrough status` rules); each runnable step becomes a hand test named by its key. Pure apart from reading files.
  */
-export async function compileWalkthroughs({ repoPath, routeCount, config }: CompileWalkthroughsParams): Promise<CompileWalkthroughsOutcome> {
+function unrelatedToDiff({ doc, diffFiles }: { doc: WalkthroughDoc | undefined; diffFiles: readonly string[] | undefined }): boolean {
+  if (diffFiles === undefined || doc === undefined) {
+    return false;
+  }
+  const changed = new Set(diffFiles);
+  return !sourcesOf({ parsed: { kind: "doc", value: doc } }).some((source) => changed.has(source.path));
+}
+
+export async function compileWalkthroughs({ repoPath, routeCount, config, diffFiles }: CompileWalkthroughsParams): Promise<CompileWalkthroughsOutcome> {
   const status = await readStatus({ repoPath, routeCount });
-  const notFresh = status.result.entries.filter((entry) => entry.status !== "fresh");
+  const skippedFiles = new Set(
+    status.result.entries.filter((entry) => entry.kind === "doc" && unrelatedToDiff({ doc: status.docs.get(entry.file), diffFiles })).map((entry) => entry.file),
+  );
+  const skipped: SkippedWalkthrough[] = [...skippedFiles].map((file) => ({ file, reason: "no source of this doc is in the diff" }));
+  const notFresh = status.result.entries.filter((entry) => entry.status !== "fresh" && !skippedFiles.has(entry.file));
   if (status.index === null || notFresh.length > 0) {
     const named = notFresh.map((entry) => `${entry.file} is ${entry.status}${entry.changed.length === 0 ? "" : ` (changed: ${entry.changed.join(", ")})`}`);
     return { ok: false, code: "walkthroughs-not-fresh", message: `walkthroughs are not all fresh and validated: ${named.join("; ")}` };
@@ -389,6 +428,9 @@ export async function compileWalkthroughs({ repoPath, routeCount, config }: Comp
   const tests: HandTestFile[] = [];
   const docs: WalkthroughRunDoc[] = [];
   for (const entry of [...status.index.docs].sort((left, right) => left.order - right.order)) {
+    if (skippedFiles.has(entry.file)) {
+      continue;
+    }
     const doc = status.docs.get(entry.file);
     if (doc === undefined || doc.validatedAt === null) {
       return { ok: false, code: "walkthroughs-not-fresh", message: `${entry.file} is not validated` };
@@ -402,5 +444,5 @@ export async function compileWalkthroughs({ repoPath, routeCount, config }: Comp
     docs.push({ ...doc, file: entry.file, state: Date.parse(doc.validatedAt) >= startedAt ? "written" : "reused", steps });
   }
   const declaredPaths = [...(status.brief?.routes ?? []), ...tests.flatMap((test) => test.steps.flatMap((step) => ("open" in step ? [step.open] : [])))];
-  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs }, declaredPaths };
+  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs }, declaredPaths, skipped };
 }

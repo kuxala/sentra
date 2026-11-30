@@ -23,7 +23,7 @@ import type { BrowserPool, PoolHooks } from "../browser/pool";
 import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
 import { canonicalPathSync, samePath } from "../instances/fs-paths";
-import { findFreePort, probeApp, probeExtraOrigins, startCommandProcess, substitutePort, waitForApp } from "./app-health";
+import { downPorts, findFreePort, probeApp, probeExtraOrigins, runPreStartCheck, startCommandProcess, substitutePort, waitForApp, waitForPorts } from "./app-health";
 import { calibrationWorkloadHash, runCalibration } from "./calibration";
 import { capacityCacheKey, findCachedCapacity, findMachineCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
 import type { MachineCapacity } from "./capacity-cache";
@@ -135,6 +135,13 @@ interface StartupInputs {
   journal: ResourceJournal;
   paths: RunPaths;
   signal: AbortSignal;
+}
+
+const READY_PORTS_TIMEOUT_MS = 180_000;
+const PRE_START_CHECK_TIMEOUT_MS = 60_000;
+
+interface FixedStackInputs extends StartupInputs {
+  readyPorts: number[];
 }
 
 type StartupResult = { ok: true; portBinding: PortBinding; developerOwnedApp: boolean } | { ok: false; code: string; reason: string };
@@ -745,6 +752,9 @@ export class RunManager implements SessionRunAccess {
    * started, stopped or reconfigured. A PORT-env start command is proven by actually starting it.
    */
   private async prepareApp({ validated, request, journal, paths, signal }: StartupInputs): Promise<StartupResult> {
+    if (request.readyPorts !== undefined) {
+      return this.prepareFixedStack({ validated, request, journal, paths, signal, readyPorts: request.readyPorts });
+    }
     const timeoutMs = validated.limits.startupTimeoutMs;
     const url = validated.appUrl.toString();
     const placeholder = usesPortPlaceholder({ command: request.startCommand });
@@ -782,6 +792,43 @@ export class RunManager implements SessionRunAccess {
       : { ok: false, code: "app-start-failed", reason: `the app did not answer at ${url}: ${started.reason}\nlast ${started.tailLines} lines of start output:\n${started.tail}` };
   }
 
+  /**
+   * Fixed-port stack: ready = the app URL answers and every ready port listens. Already up = developer-owned, never
+   * touched; partly up = refused (no second stack). Otherwise the pre-start check, then the start command (180 s).
+   */
+  private async prepareFixedStack({ validated, request, journal, paths, signal, readyPorts }: FixedStackInputs): Promise<StartupResult> {
+    const url = validated.appUrl.toString();
+    const binding: PortBinding = { kind: "fixed", readyPorts };
+    const probe = await probeApp({ url });
+    const down = await downPorts({ ports: readyPorts });
+    if (probe.answered && down.length === 0) {
+      return { ok: true, portBinding: binding, developerOwnedApp: true };
+    }
+    if (probe.answered || down.length < readyPorts.length) {
+      return { ok: false, code: "stack-partly-up", reason: `the stack is partly running (not listening: ${down.join(", ") || "none"}; app ${probe.answered ? "answers" : "does not answer"}); stop it or finish starting it, then retry` };
+    }
+    if (request.preStartCheck !== undefined) {
+      const check = await runPreStartCheck({ command: request.preStartCheck, cwd: paths.repoPath, timeoutMs: PRE_START_CHECK_TIMEOUT_MS });
+      if (!check.passed) {
+        return { ok: false, code: "pre-start-check-failed", reason: `pre-start check \`${request.preStartCheck}\` failed: ${check.detail}` };
+      }
+    }
+    const started = await this.startAndWait({
+      command: request.startCommand,
+      port: validated.port,
+      url,
+      journal,
+      paths,
+      timeoutMs: READY_PORTS_TIMEOUT_MS,
+      signal,
+      label: "app",
+      readyPorts,
+    });
+    return started.ok
+      ? { ok: true, portBinding: binding, developerOwnedApp: false }
+      : { ok: false, code: "app-start-failed", reason: `the stack did not become ready (${url}, ports ${readyPorts.join(", ")}): ${started.reason}\nlast ${started.tailLines} lines of start output:\n${started.tail}` };
+  }
+
   private async startAndWait({
     command,
     port,
@@ -791,6 +838,7 @@ export class RunManager implements SessionRunAccess {
     timeoutMs,
     signal,
     label,
+    readyPorts,
   }: {
     command: string;
     port: number;
@@ -800,10 +848,11 @@ export class RunManager implements SessionRunAccess {
     timeoutMs: number;
     signal: AbortSignal;
     label: string;
+    readyPorts?: readonly number[];
   }): Promise<{ ok: true; processId: string } | { ok: false; reason: string; tail: string; tailLines: number; processId: string }> {
     const processId = `${label}-${port}`;
     journal.reservePort({ port, processId: null });
-    const started = startCommandProcess({ command, cwd: paths.repoPath, port });
+    const started = startCommandProcess({ command, cwd: paths.repoPath, port, exportPort: readyPorts === undefined });
     if (!started.started) {
       journal.releasePort({ port });
       return { ok: false, reason: started.reason, tail: "", tailLines: 0, processId };
@@ -819,7 +868,11 @@ export class RunManager implements SessionRunAccess {
       },
     });
     journal.attachPortProcess({ port, processId });
-    const result = await waitForApp({ url, timeoutMs, signal, started: started.process });
+    const deadline = Date.now() + timeoutMs;
+    const answered = await waitForApp({ url, timeoutMs, signal, started: started.process });
+    const result = answered.answered && readyPorts !== undefined
+      ? await waitForPorts({ ports: readyPorts, timeoutMs: Math.max(1, deadline - Date.now()), signal, started: started.process })
+      : answered;
     if (result.answered) {
       return { ok: true, processId };
     }

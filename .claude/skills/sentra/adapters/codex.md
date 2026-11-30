@@ -5,7 +5,7 @@ Mechanics for running `SKILL.md` in OpenAI Codex CLI. Everything not here is in 
 ## Install
 - Skill: `<repo>/.agents/skills/sentra` or `~/.agents/skills/sentra` (copy or symlink of `$SENTRA_HOME/.ai/skills/sentra`). `~/.codex/skills` is also read. `npm run install:skill` from `$SENTRA_HOME` installs `~/.agents/skills/sentra` and `~/.agents/skills/writing-qa-walkthroughs` (the walkthrough author reads it).
 - Role agents: six custom agents in `~/.codex/agents/` (`npm run install:skill` copies `adapters/codex-agents/*.toml` there): `sentra_walkthrough`, `sentra_chaos`, `sentra_triage`, `sentra_repro_writer`, `sentra_fixer`, `sentra_exploratory`. Underscores only: the spawn tool rejects hyphens. Project-local `.codex/agents/` is not loaded in an untrusted project, so use the global folder.
-- Invoke explicitly: `$sentra` (or `/skills` → sentra). `agents/openai.yaml` turns implicit invocation off because a run writes `.sentra/` and worktrees in the target repo.
+- Invoke explicitly: `$sentra` (optionally "test this branch" / a PR number), or `/skills` → sentra. Run settings come from `<repo>/.sentra/config.json` (`SKILL.md` Inputs). `agents/openai.yaml` turns implicit invocation off because a run writes `.sentra/` and worktrees in the target repo.
 
 ## Required flags (the user's `config.toml` is never edited; pass these per run)
 ```bash
@@ -13,7 +13,7 @@ codex -s workspace-write \
   -c sandbox_workspace_write.network_access=true \
   --add-dir "<repo>/.git" \
   [--add-dir "<worktree parent>"]   # only if worktrees live outside the repo; default .sentra/worktrees is inside
-# non-interactive: codex exec <same flags> "\$sentra <app url> <start command> ..."
+# non-interactive: codex exec <same flags> "\$sentra"
 ```
 - `network_access=true` is required: without it the sandbox cannot reach the runner on `127.0.0.1:5182` (loopback is blocked by default).
 - `--add-dir <repo>/.git`: git writes under `.git` (worktree refs, index locks) are denied in `workspace-write` without it.
@@ -25,7 +25,7 @@ Chromium cannot launch inside the Codex `workspace-write` sandbox (macOS seatbel
 ```bash
 cd "$SENTRA_HOME" && node_modules/.bin/tsx apps/runner/src/cli.ts daemon start   # or: npm start (demo app + runner)
 ```
-Preflight: `sr daemon status`. Not running → stop and print that command for the user. Never `daemon start` from inside Codex: a daemon started in the sandbox cannot open a browser. App start, vision server, worktrees and browsers are all done by that daemon, so they need no sandbox access.
+Preflight: `sr daemon status`. Not running → stop and print that command for the user. The user's daemon is never stopped by the run. Never `daemon start` from inside Codex: a daemon started in the sandbox cannot open a browser. App start, vision server, worktrees and browsers are all done by that daemon, so they need no sandbox access.
 
 ## Starting role agents
 - Spawn one agent per role agent of the step, all in the same turn, then wait for all. Use `agent_type` = `sentra_<role>` (`sentra_repro_writer` for repro-writer) and a `task_name` of `[a-z0-9_]` only, e.g. `fixer_sn_1`.

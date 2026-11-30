@@ -66,6 +66,7 @@ export interface StartAppInstanceParams {
 
 export type StartAppInstanceCode =
   | "invalid-label"
+  | "fixed-ports-no-instances"
   | "instance-exists"
   | "instance-budget-exhausted"
   | "run-cancelled"
@@ -186,6 +187,9 @@ export async function startAppInstance(params: StartAppInstanceParams): Promise<
   const { journal, worktreePath, startCommand, portBinding, role, label, bugId, fixture, now } = params;
   if (!isSafeRunName(label)) {
     return { ok: false, code: "invalid-label", reason: `instance label ${JSON.stringify(label)} is not a safe name` };
+  }
+  if (portBinding.kind === "fixed") {
+    return { ok: false, code: "fixed-ports-no-instances", reason: `the start command binds fixed ports (${portBinding.readyPorts.join(", ")}); a second instance cannot run beside the developer's stack` };
   }
   const processId = `instance-${label}`;
   if (journal.snapshot().processes.some((entry) => entry.id === processId)) {

@@ -543,6 +543,27 @@ export const DiffSummarySchema = z.strictObject({
 });
 export type DiffSummary = z.infer<typeof DiffSummarySchema>;
 
+/** A login for one role of the app under test. Lives only in the git-excluded repo config; never in reports or logs. */
+export const SentraAccountSchema = z.strictObject({ email: z.string().min(1), password: z.string().min(1) });
+export type SentraAccount = z.infer<typeof SentraAccountSchema>;
+
+/**
+ * `<repo>/.sentra/config.json`: per-repo defaults for `run init` (CLI flags override them) plus authoring context.
+ * `accounts` and `notes` never enter a runner request; `accounts` are typed through `{{account:<role>:email|password}}`.
+ */
+export const SentraRepoConfigSchema = z.strictObject({
+  appUrl: z.url().optional(),
+  startCommand: z.string().min(1).optional(),
+  readyPorts: z.array(PortSchema).min(1).optional(),
+  preStartCheck: z.string().min(1).optional(),
+  extraOrigins: z.array(z.string().min(1)).optional(),
+  allowLocalWrites: z.boolean().optional(),
+  browserSlots: z.number().int().min(1).max(50).optional(),
+  accounts: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), SentraAccountSchema).optional(),
+  notes: z.string().optional(),
+});
+export type SentraRepoConfig = z.infer<typeof SentraRepoConfigSchema>;
+
 export const TargetModeSchema = z.enum(["local", "public"]);
 export type TargetMode = z.infer<typeof TargetModeSchema>;
 
@@ -720,6 +741,8 @@ export const PortBindingSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("external") }),
   z.object({ kind: z.literal("placeholder") }),
   z.object({ kind: z.literal("env"), variable: z.literal("PORT"), startupCheckPassed: z.literal(true) }),
+  /** Fixed-port stack (`readyPorts`): started once on its own ports; no worktree instances on spare ports. */
+  z.object({ kind: z.literal("fixed"), readyPorts: z.array(PortSchema).min(1) }),
 ]);
 export type PortBinding = z.infer<typeof PortBindingSchema>;
 
@@ -2775,8 +2798,14 @@ export const WalkthroughStatusEntrySchema = z.object({
   status: WalkthroughFreshnessSchema,
   /** Covered or step-source paths whose current blob differs from the stored one, or that are gone. */
   changed: z.array(IdSchema),
+  /** Current-rule violations (`<json path>: <message>`) that make an otherwise fresh file stale. */
+  invalid: z.array(z.string()).optional(),
 });
 export type WalkthroughStatusEntry = z.infer<typeof WalkthroughStatusEntrySchema>;
+
+/** A walkthrough doc left out of a diff-scope compile. */
+export const SkippedWalkthroughSchema = z.object({ file: IdSchema, reason: z.string().min(1) });
+export type SkippedWalkthrough = z.infer<typeof SkippedWalkthroughSchema>;
 
 export const WalkthroughModeSchema = z.enum(["single", "staged"]);
 export type WalkthroughMode = z.infer<typeof WalkthroughModeSchema>;
@@ -3018,6 +3047,10 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     fixture: FixtureDeclarationSchema.optional(),
     /** Declares PORT-env support; accepted only after a startup check proves it. Otherwise `{port}` is required. */
     declaresPortEnv: z.boolean().optional(),
+    /** Fixed-port stack: the app is ready once the app URL answers and every one of these ports listens. No `{port}` needed. */
+    readyPorts: z.array(PortSchema).min(1).optional(),
+    /** Shell command that must exit 0 before the runner starts the app (skipped when the app already answers). */
+    preStartCheck: z.string().min(1).optional(),
     /** Launch visible Chromium windows instead of headless. Absent means headless. */
     headed: z.boolean().optional(),
     /** Fixture-only reduced limits; values can only lower the locked defaults. */
@@ -3032,8 +3065,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     extraProfiles: z.array(BuiltInProfileIdSchema).optional(),
     })
     .refine((request) => request.targetMode === "public" ? request.mode === "report-only" :
-      request.startCommand.length > 0 && (request.startCommand.includes("{port}") || request.declaresPortEnv === true), {
-      message: "start command needs a {port} placeholder unless PORT-env support is declared",
+      request.startCommand.length > 0 && (request.startCommand.includes("{port}") || request.declaresPortEnv === true || request.readyPorts !== undefined), {
+      message: "start command needs a {port} placeholder unless PORT-env support or readyPorts are declared",
       path: ["startCommand"],
     }),
   z.object({ command: z.literal("run phase"), ...runScoped, phase: ActiveRunPhaseSchema }),
@@ -3308,6 +3341,8 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
     executionKeys: z.array(IdSchema),
     declaredRoutes: z.array(IdSchema),
     droppedTests: z.array(DroppedHandTestSchema),
+    /** Diff scope: walkthrough docs not compiled because none of their sources is in the diff. */
+    skippedWalkthroughs: z.array(SkippedWalkthroughSchema).optional(),
   })),
   responseFor("walkthrough status", WalkthroughStatusResultSchema),
   responseFor("walkthrough validate", WalkthroughValidateResultSchema),

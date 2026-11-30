@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
-import { createServer } from "node:net";
+import { connect, createServer } from "node:net";
 import { ownedGroupId } from "./platform";
 import { readProcessIdentity } from "./process-identity";
 import type { ProcessIdentity } from "./process-identity";
@@ -94,6 +94,12 @@ export async function findFreePort(): Promise<number> {
   });
 }
 
+function withoutPort({ env }: { env: NodeJS.ProcessEnv }): NodeJS.ProcessEnv {
+  const copy = { ...env };
+  delete copy.PORT;
+  return copy;
+}
+
 /** A start command the runner launched. The runner owns it and may stop it. */
 export interface StartedProcess {
   child: ChildProcess;
@@ -110,6 +116,8 @@ export interface StartProcessParams {
   command: string;
   cwd: string;
   port: number;
+  /** False for a fixed-port stack: PORT is not exported, so no service in it picks up the app port. */
+  exportPort?: boolean;
 }
 
 export type StartProcessResult = { started: true; process: StartedProcess } | { started: false; reason: string };
@@ -118,7 +126,7 @@ export type StartProcessResult = { started: true; process: StartedProcess } | { 
  * Runs a start command in its own process group (so it can be stopped as a unit) with PORT in the
  * environment. The caller journals the returned identity before relying on the process.
  */
-export function startCommandProcess({ command, cwd, port }: StartProcessParams): StartProcessResult {
+export function startCommandProcess({ command, cwd, port, exportPort = true }: StartProcessParams): StartProcessResult {
   const child = spawn(command, {
     cwd,
     shell: true,
@@ -127,7 +135,7 @@ export function startCommandProcess({ command, cwd, port }: StartProcessParams):
     detached: true,
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, PORT: String(port) },
+    env: exportPort ? { ...process.env, PORT: String(port) } : withoutPort({ env: process.env }),
   });
   const pid = child.pid;
   if (pid === undefined) {
@@ -194,4 +202,93 @@ export async function waitForApp({ url, timeoutMs, signal, started, intervalMs =
     }
     await new Promise((done) => setTimeout(done, intervalMs));
   }
+}
+
+export interface PortListenParams {
+  port: number;
+  timeoutMs?: number;
+}
+
+/** True when something accepts a TCP connection on the port (IPv4 loopback, then IPv6 loopback). */
+export async function portListens({ port, timeoutMs = PROBE_TIMEOUT_MS }: PortListenParams): Promise<boolean> {
+  for (const host of ["127.0.0.1", "::1"]) {
+    const open = await new Promise<boolean>((resolve) => {
+      const socket = connect({ host, port });
+      const done = (result: boolean): void => {
+        socket.destroy();
+        resolve(result);
+      };
+      socket.setTimeout(timeoutMs, () => done(false));
+      socket.once("connect", () => done(true));
+      socket.once("error", () => done(false));
+    });
+    if (open) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export interface DownPortsParams {
+  ports: readonly number[];
+}
+
+/** Ports from the list that nothing listens on, checked in parallel. */
+export async function downPorts({ ports }: DownPortsParams): Promise<number[]> {
+  const results = await Promise.all(ports.map(async (port) => ((await portListens({ port })) ? null : port)));
+  return results.filter((port): port is number => port !== null);
+}
+
+export interface WaitForPortsParams {
+  ports: readonly number[];
+  timeoutMs: number;
+  signal?: AbortSignal;
+  started?: StartedProcess;
+  intervalMs?: number;
+}
+
+/** Polls until every port listens, the budget ends, the run is cancelled or the start command fails. */
+export async function waitForPorts({ ports, timeoutMs, signal, started, intervalMs = POLL_INTERVAL_MS }: WaitForPortsParams): Promise<WaitForAppResult> {
+  const deadline = Date.now() + timeoutMs;
+  while (true) {
+    if (signal?.aborted === true) {
+      return { answered: false, reason: "cancelled", detail: "run cancelled while waiting for the ready ports" };
+    }
+    const down = await downPorts({ ports });
+    if (down.length === 0) {
+      return { answered: true, status: 0 };
+    }
+    const exit = started?.exitState() ?? null;
+    if (exit !== null && exit.code !== 0) {
+      return { answered: false, reason: "process-exited", detail: `start command exited with ${exit.signal !== null ? `signal ${exit.signal}` : `code ${exit.code ?? "unknown"}`}` };
+    }
+    if (Date.now() + intervalMs >= deadline) {
+      return { answered: false, reason: "timeout", detail: `ports not listening within ${Math.round(timeoutMs / 1000)} s: ${down.join(", ")}` };
+    }
+    await new Promise((done) => setTimeout(done, intervalMs));
+  }
+}
+
+export interface PreStartCheckParams {
+  command: string;
+  cwd: string;
+  timeoutMs: number;
+}
+
+export type PreStartCheckResult = { passed: true } | { passed: false; detail: string };
+
+/** Runs the repo's pre-start check through the shell; anything but exit 0 within the budget fails it. */
+export async function runPreStartCheck({ command, cwd, timeoutMs }: PreStartCheckParams): Promise<PreStartCheckResult> {
+  return new Promise<PreStartCheckResult>((resolve) => {
+    const child = spawn(command, { cwd, shell: true, stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs });
+    const tail = new OutputTail();
+    child.stdout?.setEncoding("utf8");
+    child.stderr?.setEncoding("utf8");
+    child.stdout?.on("data", (chunk: string) => tail.push({ chunk }));
+    child.stderr?.on("data", (chunk: string) => tail.push({ chunk }));
+    child.once("error", (error) => resolve({ passed: false, detail: error.message }));
+    child.once("close", (code, signal) => {
+      resolve(code === 0 ? { passed: true } : { passed: false, detail: `exited with ${signal !== null ? `signal ${signal}` : `code ${code ?? "unknown"}`}\n${tail.text()}` });
+    });
+  });
 }

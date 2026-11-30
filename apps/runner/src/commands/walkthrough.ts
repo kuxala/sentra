@@ -6,7 +6,7 @@ import { readPlanContext } from "./plan";
 import type { PlanContext } from "./plan";
 import type { CommandHandler } from "./registry";
 
-/** `walkthrough status`: freshness of brief, index and every listed doc in `<repo>/.sentra/walkthroughs/`. */
+/** `walkthrough status`: freshness of brief, index and every listed doc, plus a check of fresh docs against the current rules. */
 export function createWalkthroughStatusHandler(runs: RunManager): CommandHandler<"walkthrough status"> {
   return async (request) => {
     const location = runs.locateRun({ runId: request.runId });
@@ -17,7 +17,9 @@ export function createWalkthroughStatusHandler(runs: RunManager): CommandHandler
     } catch (error) {
       return { ok: false, error: { code: "routes-unavailable", message: `routes.json is missing or invalid; run map first (${error instanceof Error ? error.message : String(error)})` } };
     }
-    return { ok: true, result: await walkthroughStatus({ repoPath: location.paths.repoPath, routeCount }) };
+    const context = await readPlanContext({ paths: location.paths }).catch(() => null);
+    const rules = context === null ? undefined : { routeMap: context.routeMap, config: context.run.config, profiles: context.profiles };
+    return { ok: true, result: await walkthroughStatus({ repoPath: location.paths.repoPath, routeCount, rules }) };
   };
 }
 

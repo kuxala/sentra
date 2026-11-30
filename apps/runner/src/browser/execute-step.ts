@@ -36,6 +36,7 @@ import {
   waitForExpectation,
 } from "./step-targets";
 import { healClick, runnerHealingPage } from "./vision-heal";
+import { resolveAccountText } from "../run/repo-config";
 import type { VisionAvailability, VisionHealing } from "./vision-heal";
 
 /**
@@ -581,7 +582,12 @@ export class StepExecutor {
             result.errorText = "type needs a selector or text target, not a point";
             break;
           }
-          await locator.fill(action.text, { timeout: remaining() });
+          const typed = resolveAccountText({ repoPath: params.paths.repoPath, text: action.text });
+          if (!typed.ok) {
+            result.errorText = typed.reason;
+            break;
+          }
+          await locator.fill(typed.text, { timeout: remaining() });
           break;
         }
         case "press":
