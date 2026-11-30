@@ -2866,6 +2866,7 @@ export const RunnerCommandSchema = z.enum([
   "run init",
   "run phase",
   "run end",
+  "run summary",
   "run stop",
   "run recover",
   "capacity calibrate",
@@ -3109,6 +3110,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("agent record"), ...runScoped, span: AgentSpanSchema }),
   z.object({ command: z.literal("table"), ...runScoped, phase: TablePhaseSchema }),
   z.object({ command: z.literal("metrics"), ...runScoped }),
+  z.object({ command: z.literal("run summary"), ...runScoped }),
   z.object({ command: z.literal("report"), ...runScoped, open: z.boolean().optional() }),
 ]);
 export type RunnerRequest = z.infer<typeof RunnerRequestSchema>;
@@ -3272,6 +3274,7 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   responseFor("agent record", z.object({ span: AgentSpanSchema })),
   responseFor("table", z.object({ markdown: z.string() })),
   responseFor("metrics", z.object({ metrics: RunMetricsSchema, path: IdSchema })),
+  responseFor("run summary", z.object({ text: z.string(), reportPath: IdSchema.nullable() })),
   responseFor(
     "report",
     z.object({ reportPath: IdSchema.nullable(), configPath: IdSchema, opened: z.boolean(), partial: z.boolean() }),

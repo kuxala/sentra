@@ -111,7 +111,7 @@ export interface ReportConfig {
 
 const DOC_NAMES: Record<Agent, string> = { functional: "Functional", chaos: "Chaos", visual: "Visual" };
 
-function walkthroughsOf({ summary }: { summary: RunSummary }): WalkthroughRunFile | null {
+export function walkthroughsOf({ summary }: { summary: RunSummary }): WalkthroughRunFile | null {
   return summary.model.walkthroughs.status === "ok" ? summary.model.walkthroughs.value : null;
 }
 
@@ -281,7 +281,7 @@ function headlineVerdict({ summary, metrics }: { summary: RunSummary; metrics: R
   return { verdict: "✅ Finished · no bugs", tone: "good" };
 }
 
-function headlineOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): ReportHeadline {
+export function headlineOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetrics }): ReportHeadline {
   const config = summary.model.record.config;
   const counts = countExecutions({ executions: summary.executions });
   const spans = readTimings({ paths: summary.model.paths }).agents;

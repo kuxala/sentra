@@ -41,7 +41,7 @@ Preflight: `sr daemon status`. Not running → stop and print that command for t
 - Cost is not reported by Codex: `costUsd` null.
 
 ## No subagents
-Use this when spawning is unavailable or not parallel in the user's Codex (spawn fails, or agents return one after another). Say which path ran in the final message.
+Use this when spawning is unavailable or not parallel in the user's Codex (spawn fails, or agents return one after another). Say which path ran in one line before the run summary in the final message.
 
 **Process-parallel (recommended when `codex exec` works from your shell).** The runner gates (`plan compile`/`plan validate`, `triage record`, `repro check`) check every child's output, so children need no trust. Per role agent:
 ```bash

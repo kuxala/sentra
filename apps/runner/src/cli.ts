@@ -16,6 +16,7 @@ const USAGE = `sentra-runner <command> [--key value ...] [--json <object|@file|-
   capacity calibrate ... [--recalibrate]   ignore the 24 h per-machine capacity cache
   run init ... [--extraOrigins http://localhost:3050-3054,http://localhost:4000] [--allowLocalWrites]
                          local only: reach other local origins / allow writes without a fixture (dev DB only)
+  run summary --runId <id>   plain-text result + file:// report link
   test <files...> --app <url> --repo <path> [--name <n>] [--startCommand '<cmd>'] [--recalibrate]
                          run hand-written test files end to end (composite of daemon commands, prints the report path)
   daemon port: SENTRA_RUNNER_PORT, else PORT, else 5182
@@ -205,7 +206,7 @@ async function run(argv: string[]): Promise<number> {
       : (await fetchHealth(port)) === null
         ? daemonNotRunning(request.data, port)
         : await postCommand({ port, request: request.data });
-  console.log(envelope(response));
+  console.log(response.ok && response.command === "run summary" ? response.result.text : envelope(response));
   return response.ok ? 0 : 1;
 }
 

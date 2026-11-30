@@ -26,6 +26,7 @@ import { createFixRecordHandler } from "./fix";
 import { createPlanCompileHandler, createPlanRenderHandler, createPlanValidateHandler } from "./plan";
 import { createReproCheckHandler, createReproRunHandler } from "./repro";
 import { createRunInitHandler } from "./run-init";
+import { createRunSummaryHandler } from "./run-summary";
 import { createRunEndHandler, createRunPhaseHandler, createRunRecoverHandler, createRunStopHandler } from "./run-end";
 import { createScenarioRunHandler, ScenarioRunState } from "./scenario-run";
 import { createSessionCloseHandler, createSessionOpenHandler } from "./session";
@@ -173,5 +174,6 @@ export function createCommandRegistry({ sessions, runs, daemon, executor }: Regi
   registry.register("table", createTableHandler(runs));
   registry.register("metrics", createMetricsHandler(runs));
   registry.register("report", createReportHandler(runs));
+  registry.register("run summary", createRunSummaryHandler(runs));
   return registry;
 }
