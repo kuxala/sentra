@@ -196,7 +196,7 @@ function unavailableNote({ reason }: { reason: VisionUnavailableReason | null })
     case "off":
       return { outcome: "skipped", note: "AI is off for this run (--no-ai or ai.localModel: off)" };
     case "not-installed":
-      return { outcome: "unavailable", note: "the local vision model is not installed (npx sentra-qa model install)" };
+      return { outcome: "unavailable", note: "the local vision model is not installed; run `sentra-runner model import --path <dir>`" };
     case "unsupported-platform":
       return { outcome: "unavailable", note: "the local vision model is unsupported on this platform" };
     case "server-failed":

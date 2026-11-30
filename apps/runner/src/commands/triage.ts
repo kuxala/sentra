@@ -7,6 +7,7 @@ import { loadSummary } from "../counting/load-summary";
 import type { RunLocator } from "../counting/load-summary";
 import { bugNumber } from "../counting/summary";
 import { writeJsonAtomic } from "../run/run-folder";
+import { readStepLog } from "../run/step-log";
 import type { CommandHandler, HandlerOutcome, RequestFor, ResultFor } from "./registry";
 
 type TriageRecordOutcome = HandlerOutcome<ResultFor<"triage record">>;
@@ -31,7 +32,7 @@ function writeTextAtomic({ path, text }: { path: string; text: string }): void {
   renameSync(temporary, path);
 }
 
-function recordTriage({ locator, request }: { locator: RunLocator; request: RequestFor<"triage record"> }): TriageRecordOutcome {
+async function recordTriage({ locator, request }: { locator: RunLocator; request: RequestFor<"triage record"> }): Promise<TriageRecordOutcome> {
   const { result, bugNote } = request;
   if (result.runId !== request.runId) {
     return fail({ code: "invalid-request", message: `triage result is for run ${result.runId}, not ${request.runId}` });
@@ -69,6 +70,13 @@ function recordTriage({ locator, request }: { locator: RunLocator; request: Requ
   }
   if (existing.some((record) => record.executionKey === result.executionKey)) {
     return fail({ code: "already-triaged", message: `${result.executionKey} already has a triage record` });
+  }
+  // The retry is a reference to a recorded attempt (from `triage retry` or an agent-driven retry), never free text alone.
+  const retryLogged = (await readStepLog({ path: paths.stepsJsonl }).catch(() => [])).some(
+    (entry) => entry.attemptId === result.retry.attemptId && (entry.executionKey ?? entry.scenarioKey) === result.executionKey,
+  );
+  if (!retryLogged) {
+    return fail({ code: "retry-attempt-unknown", message: `retry attempt ${result.retry.attemptId} has no steps for ${result.executionKey} in steps.jsonl` });
   }
 
   if (result.outcome !== "confirmed") {
@@ -165,5 +173,5 @@ function persist({ paths, runId, results, stored, bugNotePath }: PersistParams):
  * assign the next bug id serially, persist `triage.json` and the compatible bug note.
  */
 export function createTriageRecordHandler(locator: RunLocator): CommandHandler<"triage record"> {
-  return (request) => serialized({ runId: request.runId, task: async () => recordTriage({ locator, request }) });
+  return (request) => serialized({ runId: request.runId, task: () => recordTriage({ locator, request }) });
 }
