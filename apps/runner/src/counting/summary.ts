@@ -74,6 +74,7 @@ export type TerminalView =
   | { status: "in-progress"; phase: string };
 
 export type RetiredTriageResult = Extract<TriageResult, { outcome: "retired" }>;
+export type KnownTriageResult = Extract<TriageResult, { outcome: "known" }>;
 
 export interface RunSummary {
   model: RunModel;
@@ -86,6 +87,8 @@ export interface RunSummary {
   inconclusive: TriageResult[];
   /** Failed tests retired by triage as authoring errors: never bugs, never replayed by verify. */
   retired: RetiredTriageResult[];
+  /** Failures matching an open bug of an earlier run whose patch is not applied: "known bug, still present". */
+  known: KnownTriageResult[];
   reproByBug: Map<string, ReproClass>;
   fixByBug: Map<string, FixView>;
   verifyByBug: Map<string, VerifyView>;
@@ -349,6 +352,7 @@ export function summarizeRun({ model }: { model: RunModel }): RunSummary {
     flaky: triageResults.filter((result) => result.outcome === "flaky"),
     inconclusive: triageResults.filter((result) => result.outcome === "inconclusive"),
     retired: triageResults.filter((result): result is RetiredTriageResult => result.outcome === "retired"),
+    known: triageResults.filter((result): result is KnownTriageResult => result.outcome === "known"),
     reproByBug,
     fixByBug,
     verifyByBug,
@@ -387,7 +391,7 @@ export interface ExecutionCoverage {
 
 export function coverageOf({ summary }: { summary: RunSummary }): ExecutionCoverage {
   const retiredKeys = new Set(summary.retired.map((result) => result.executionKey));
-  const explainedKeys = new Set([...summary.confirmed.flatMap((bug) => bug.executionKeys), ...summary.flaky.map((result) => result.executionKey)]);
+  const explainedKeys = new Set([...summary.confirmed.flatMap((bug) => bug.executionKeys), ...summary.flaky.map((result) => result.executionKey), ...summary.known.map((result) => result.executionKey)]);
   const failed = summary.executions.filter((execution) => execution.status === "FAIL");
   const testErrors = failed.filter((execution) => retiredKeys.has(execution.executionKey)).length;
   const failedUnresolved = failed.filter((execution) => !retiredKeys.has(execution.executionKey) && !explainedKeys.has(execution.executionKey)).length;

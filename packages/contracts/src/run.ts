@@ -1666,6 +1666,14 @@ export type BugNote = z.infer<typeof BugNoteSchema>;
 // Triage
 // ---------------------------------------------------------------------------
 
+/** The earlier run's bug a failure matched by signature (scenario + failed expectation + normalised error). */
+export const KnownBugRefSchema = z.object({
+  runId: IdSchema,
+  bugId: z.string().regex(/^SN-[1-9]\d*$/),
+  signature: IdSchema,
+});
+export type KnownBugRef = z.infer<typeof KnownBugRefSchema>;
+
 const triageBaseShape = {
   runId: IdSchema,
   /** Original scenario/execution key. */
@@ -1721,6 +1729,15 @@ export const TriageResultSchema = z
       outcome: z.literal("retired"),
       retry: z.object({ ...triageRetryShape, status: z.literal("fail") }),
       defectSignature: z.null(),
+    }),
+    /** Matches an open confirmed bug of an earlier run whose patch is not applied here: one run, no retry, no triage. */
+    z.object({
+      ...triageBaseShape,
+      ...noBugId,
+      outcome: z.literal("known"),
+      retry: z.object({ ...triageRetryShape, status: z.literal("fail") }),
+      defectSignature: IdSchema,
+      knownBug: KnownBugRefSchema,
     }),
   ])
   .superRefine((result, ctx) => {
@@ -1993,8 +2010,21 @@ export const ImpactedScenarioSchema = z.object({
   patchedStatus: FindingStatusSchema.nullable(),
   baselineDefectSignature: IdSchema.nullable(),
   patchedDefectSignature: IdSchema.nullable(),
+  /** Replays per side; absent = 1. The bug's own scenarios replay twice in a scoped verify. */
+  replaysPerSide: z.number().int().min(1).max(2).optional(),
 });
 export type ImpactedScenario = z.infer<typeof ImpactedScenarioSchema>;
+
+/** `scoped`: own ×2, same-route ×1, seeded samples of other routes ×1. `full`: the whole impact selection. */
+export const VerifyInventorySchema = z.enum(["scoped", "full"]);
+export type VerifyInventory = z.infer<typeof VerifyInventorySchema>;
+
+export const VerifyCoverageSchema = z.object({
+  inventory: VerifyInventorySchema,
+  replayedKeys: NonNegativeIntSchema,
+  totalKeys: NonNegativeIntSchema,
+});
+export type VerifyCoverage = z.infer<typeof VerifyCoverageSchema>;
 
 export const VerifyStateSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("awaiting-scenarios"), baselinePort: PortSchema, patchedPort: PortSchema }),
@@ -2022,6 +2052,8 @@ export const VerifyResultSchema = z
       results: z.array(OtherReproCheckSchema),
     }),
     impactedScenarios: z.array(ImpactedScenarioSchema),
+    /** Absent in results written before tiered verify (= full). */
+    coverage: VerifyCoverageSchema.optional(),
     incompleteReasons: z.array(IdSchema),
     state: VerifyStateSchema,
   })
@@ -3002,6 +3034,7 @@ export const RunnerCommandSchema = z.enum([
   "run summary",
   "run stop",
   "run recover",
+  "run ready",
   "capacity calibrate",
   "step",
   "scenario run",
@@ -3104,6 +3137,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     preStartCheck: z.string().min(1).optional(),
     /** Launch visible Chromium windows instead of headless. Absent means headless. */
     headed: z.boolean().optional(),
+    /** Start the app in the background and answer once run.json exists; `run ready` waits for the stack. Placeholder or readyPorts stacks only. */
+    backgroundStack: z.boolean().optional(),
     /** Fixture-only reduced limits; values can only lower the locked defaults. */
     limits: RunLimitsSchema.partial().optional(),
     /** Local vision server the runner may use for healing; null or absent means unavailable. */
@@ -3134,6 +3169,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     }),
   z.object({ command: z.literal("run stop"), ...runScoped, reason: IdSchema.optional() }),
   z.object({ command: z.literal("run recover"), repoPath: z.string().min(1), runId: IdSchema.optional() }),
+  z.object({ command: z.literal("run ready"), ...runScoped }),
   z.object({
     command: z.literal("capacity calibrate"),
     ...runScoped,
@@ -3201,10 +3237,18 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     /** P3: absent = `orchestrator` (today's behaviour). */
     replayMode: VerifyReplayModeSchema.optional(),
     config: VerifyConfigSchema.optional(),
+    /** Absent = `full`. `scoped` needs `replayMode: runner`. */
+    inventory: VerifyInventorySchema.optional(),
   }),
   // P3 optimisation commands (stubs until P4/P5)
   z.object({ command: z.literal("verify replay"), ...runScoped, bugId: IdSchema, config: VerifyConfigSchema.optional() }),
-  z.object({ command: z.literal("triage retry"), ...runScoped, executionKeys: z.array(IdSchema).min(1).optional() }),
+  z.object({
+    command: z.literal("triage retry"),
+    ...runScoped,
+    executionKeys: z.array(IdSchema).min(1).optional(),
+    /** Batch deadline; keys without an outcome by then come back inconclusive (no attempt). */
+    deadlineMs: z.number().int().positive().optional(),
+  }),
   z.object({ command: z.literal("model status") }),
   z.object({ command: z.literal("model import"), path: z.string().min(1) }),
   z.object({
@@ -3377,6 +3421,7 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
       retainedWorktrees: z.array(IdSchema),
     }),
   ),
+  responseFor("run ready", z.object({ ready: z.literal(true) })),
   responseFor("capacity calibrate", z.object({ capacity: CapacityResultSchema })),
   responseFor("step", StepResultSchema),
   responseFor(

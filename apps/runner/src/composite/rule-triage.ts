@@ -13,8 +13,10 @@ export interface RuleTriageInput {
   screenshotPath: string | null;
 }
 
+type RuleOutcome = Exclude<GoRuleTriage["outcome"], "known">;
+
 export type RuleTriageDecision =
-  | { kind: "record"; outcome: GoRuleTriage["outcome"]; rule: string; reason: string }
+  | { kind: "record"; outcome: RuleOutcome; rule: string; reason: string }
   | { kind: "unexplained" };
 
 type TriageRecordRequest = Extract<RunnerRequest, { command: "triage record" }>;
@@ -75,7 +77,7 @@ export function decideRuleTriage({ retry, execution, observed }: RuleTriageInput
 }
 
 interface RecordRequestParams extends RuleTriageInput {
-  outcome: GoRuleTriage["outcome"];
+  outcome: RuleOutcome;
   reason: string;
 }
 

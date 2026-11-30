@@ -17,8 +17,11 @@ import type {
   HandTestFile,
   RunnerCommand,
   RunnerRequest,
+  ReproResult,
   RunRecord,
+  StepLogEntry,
   TriageRetryOutcome,
+  VerifyInventory,
   WalkthroughStatusResult,
 } from "@sentra/contracts";
 import { readRun } from "../counting/read-run";
@@ -28,6 +31,7 @@ import { runPathsFor } from "../run/run-folder";
 import { fetchHealth, isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
 import type { OkResponse } from "./daemon-client";
 import { autoReproSource } from "./auto-repro";
+import { earlierOpenBugs, failureSignature, knownTriageRequest, readSteps } from "./known-bugs";
 import { decideRuleTriage, preRetryRule, ruleTriageRequest, skippedRetry } from "./rule-triage";
 import type { RuleTriageDecision } from "./rule-triage";
 
@@ -40,7 +44,7 @@ const MAX_CONTEXT_LINES = 200;
 const FAST_TIER_MAX_LINES = 150;
 const MAX_STEPS_PER_FLOW = 6;
 const UI_FILE = /\.(tsx|jsx|vue|svelte|html|css|scss)$/;
-const USAGE = "usage: sr go [--repo <path>] [--pr <n> | --base <ref> | --scope all] [--mode fix|report-only] [--name <name>] | sr go --resume --runId <id> [--repo <path>]";
+const USAGE = "usage: sr go [--repo <path>] [--pr <n> | --base <ref> | --scope all] [--mode fix|report-only] [--name <name>] [--verify scoped|full] | sr go --resume --runId <id> [--repo <path>] [--verify scoped|full]";
 
 interface GoOptions {
   repoPath: string;
@@ -50,6 +54,7 @@ interface GoOptions {
   scopeAll: boolean;
   mode: "fix" | "report-only";
   name: string | null;
+  verify: VerifyInventory | null;
 }
 
 type ParseGoResult = { kind: "ok"; options: GoOptions } | { kind: "error"; message: string };
@@ -132,7 +137,7 @@ function parseGoArgs(argv: string[]): ParseGoResult {
     }
     flags.set(name, value);
   }
-  const unknown = [...flags.keys()].filter((name) => !["repo", "resume", "runId", "pr", "base", "scope", "mode", "name"].includes(name));
+  const unknown = [...flags.keys()].filter((name) => !["repo", "resume", "runId", "pr", "base", "scope", "mode", "name", "verify"].includes(name));
   if (unknown.length > 0) {
     return { kind: "error", message: `unknown option: --${unknown.join(", --")}` };
   }
@@ -144,6 +149,10 @@ function parseGoArgs(argv: string[]): ParseGoResult {
   const mode = flags.get("mode") ?? "fix";
   if (mode !== "fix" && mode !== "report-only") {
     return { kind: "error", message: `--mode is fix or report-only, got ${mode}` };
+  }
+  const verify = flags.get("verify") ?? null;
+  if (verify !== null && verify !== "scoped" && verify !== "full") {
+    return { kind: "error", message: `--verify is scoped or full, got ${verify}` };
   }
   const prRaw = flags.get("pr");
   const pr = prRaw === undefined ? null : Number(prRaw);
@@ -160,6 +169,7 @@ function parseGoArgs(argv: string[]): ParseGoResult {
       scopeAll: flags.get("scope") === "all",
       mode,
       name: flags.get("name") ?? null,
+      verify,
     },
   };
 }
@@ -403,6 +413,8 @@ async function visualUntilSettled({ run, runId }: { run: GoRun; runId: string })
 
 /** Compile, then execute every FN/CH key and the visual checks, all in this process. */
 async function compileAndExecute({ run, runId, runFolder }: { run: GoRun; runId: string; runFolder: string }): Promise<void> {
+  await run.call({ command: "run ready", fields: { runId } });
+  run.stage("stack-ready");
   const compiled = await run.call({ command: "plan compile", fields: { runId, tests: chaosTests({ runFolder }), walkthroughs: true } });
   if (compiled.droppedTests.length > 0) {
     throw new GoError({ code: "tests-dropped", message: compiled.droppedTests.map((dropped) => `${dropped.name}: ${dropped.reason}`).join("; ") });
@@ -421,6 +433,27 @@ async function compileAndExecute({ run, runId, runFolder }: { run: GoRun; runId:
   await Promise.all([scenarios, visualUntilSettled({ run, runId })]);
   await run.call({ command: "scenario visited", fields: { runId } });
   run.stage("execute");
+}
+
+const RETRY_DEADLINE_FACTOR = 1.5;
+const RETRY_DEADLINE_SLACK_MS = 2000;
+const RETRY_DEADLINE_MAX_MS = 30_000;
+
+interface RetryDeadlineParams {
+  steps: StepLogEntry[];
+  keys: string[];
+  slots: number;
+}
+
+/** Waves × 1.5 × the slowest initial attempt + 2 s, at most 30 s: a stuck retry never holds the batch. */
+function retryDeadlineMs({ steps, keys, slots }: RetryDeadlineParams): number {
+  const durations = keys.map((key) => {
+    const own = steps.filter((entry) => entry.executionKey === key && entry.purpose === "test" && entry.targetInstance === "dev" && !entry.inRepro);
+    const first = own[0]?.attemptId;
+    return own.filter((entry) => entry.attemptId === first).reduce((total, entry) => total + entry.durationMs, 0);
+  });
+  const waves = Math.ceil(keys.length / Math.max(1, slots));
+  return Math.min(RETRY_DEADLINE_MAX_MS, Math.round(waves * RETRY_DEADLINE_FACTOR * Math.max(...durations, 1000) + RETRY_DEADLINE_SLACK_MS));
 }
 
 interface TriageOutcome {
@@ -460,9 +493,23 @@ async function ruleTriage({ run, runId, repoPath }: { run: GoRun; runId: string;
     }
     recorded.push({ executionKey: retry.executionKey, outcome: decision.outcome, rule: decision.rule });
   };
+  const earlier = await earlierOpenBugs({ repoPath, currentRunId: runId });
+  const steps = earlier.length === 0 ? [] : readSteps({ path: paths.stepsJsonl });
   const toRetry: string[] = [];
   for (const initial of failed) {
     const execution = plan.find((candidate) => candidate.executionKey === initial.executionKey);
+    const signature = execution === undefined || earlier.length === 0 ? null : failureSignature({ scenarioId: execution.scenarioId, steps, executionKey: execution.executionKey });
+    const known = signature === null ? undefined : earlier.find((bug) => bug.ref.signature === signature);
+    if (execution !== undefined && known !== undefined) {
+      const screenshotPath = /\.(png|jpe?g|webp)$/i.test(initial.evidence) ? initial.evidence : null;
+      try {
+        await run.send(knownTriageRequest({ runId, execution, observed: initial.observed, screenshotPath, known: known.ref }));
+        recorded.push({ executionKey: initial.executionKey, outcome: "known", rule: `known-bug ${known.ref.bugId} (${known.ref.runId})` });
+        continue;
+      } catch {
+        // Recording failed: fall through to the normal retry and triage.
+      }
+    }
     const rule = execution === undefined ? null : preRetryRule({ observed: initial.observed, execution });
     if (rule === null) {
       toRetry.push(initial.executionKey);
@@ -470,7 +517,7 @@ async function ruleTriage({ run, runId, repoPath }: { run: GoRun; runId: string;
     }
     await record({ retry: skippedRetry({ executionKey: initial.executionKey }), decision: { kind: "record", outcome: "retired", ...rule } });
   }
-  const retries = toRetry.length === 0 ? [] : (await run.call({ command: "triage retry", fields: { runId, executionKeys: toRetry } })).retries;
+  const retries = toRetry.length === 0 ? [] : (await run.call({ command: "triage retry", fields: { runId, executionKeys: toRetry, deadlineMs: retryDeadlineMs({ steps: steps.length > 0 ? steps : readSteps({ path: paths.stepsJsonl }), keys: toRetry, slots: before.model.record.config.requestedBrowserSlots }) } })).retries;
   writeFileSync(join(paths.runFolder, "agents", "triage-retry-all.json"), `${JSON.stringify({ retries, ruleSkipped: recorded.map((entry) => entry.executionKey) }, null, 2)}\n`, "utf8");
   for (const retry of retries) {
     const execution = plan.find((candidate) => candidate.executionKey === retry.executionKey);
@@ -634,11 +681,34 @@ interface ReproduceBugParams {
 
 type ReproduceBugResult = { ok: true; reproPath: string } | { ok: false; reason: string };
 
-/** Writes a replay repro when none exists and checks it (two fresh dev attempts). */
+const INFRA_FAILURE = /timeout|deadline|net::|navigation produced no response|target closed|crashed/i;
+
+interface AutoEvidenceParams {
+  attempts: ReproResult[];
+  stepsPath: string;
+  bugId: string;
+}
+
+/** Why an auto replay is not bug evidence: it must fail 2/2 on the unpatched tree on an unmet expectation, never a timeout or infra error. */
+function autoReplayRejection({ attempts, stepsPath, bugId }: AutoEvidenceParams): string | null {
+  if (attempts.length !== 2 || attempts.some((attempt) => attempt.outcome !== "bug-present")) {
+    return `failed ${attempts.filter((attempt) => attempt.outcome === "bug-present").length}/${attempts.length} on the unpatched tree`;
+  }
+  const ids = new Set(attempts.map((attempt) => attempt.attemptId));
+  const unmet = readSteps({ path: stepsPath }).filter((entry) => entry.bugId === bugId && ids.has(entry.attemptId) && entry.expectationMet === false);
+  if (unmet.length === 0) {
+    return "no unmet expectation in the replay steps";
+  }
+  const infra = unmet.find((entry) => entry.errorText !== null || entry.errors.some((error) => !error.injected && INFRA_FAILURE.test(error.text)));
+  return infra === undefined ? null : `the unmet expectation at step ${infra.stepIndex} is a timeout or infra error`;
+}
+
+/** Writes a replay repro when none exists and checks it (two fresh dev attempts). An auto replay that is not valid evidence goes to a repro-writer. */
 async function reproduceBug({ run, runId, repoPath, bugId }: ReproduceBugParams): Promise<ReproduceBugResult> {
   const paths = runPathsFor({ repoPath, runId });
   const reproPath = join(paths.reproDir, `${bugId}.mjs`);
-  if (!existsSync(reproPath)) {
+  const generated = !existsSync(reproPath);
+  if (generated) {
     const read = readRun({ paths });
     if (read.status === "failed") {
       return { ok: false, reason: "run folder unreadable" };
@@ -649,14 +719,21 @@ async function reproduceBug({ run, runId, repoPath, bugId }: ReproduceBugParams)
     if (execution === undefined) {
       return { ok: false, reason: `no plan execution for ${bugId}` };
     }
-    const generated = autoReproSource({ execution, bugId });
-    if (!generated.ok) {
-      return { ok: false, reason: `no replay repro: ${generated.reason}; needs a repro-writer` };
+    const source = autoReproSource({ execution, bugId });
+    if (!source.ok) {
+      return { ok: false, reason: `no replay repro: ${source.reason}; needs a repro-writer` };
     }
     mkdirSync(paths.reproDir, { recursive: true });
-    writeFileSync(reproPath, generated.source, "utf8");
+    writeFileSync(reproPath, source.source, "utf8");
   }
   const checked = await run.call({ command: "repro check", fields: { runId, bugId } });
+  if (generated) {
+    const rejection = autoReplayRejection({ attempts: checked.attempts, stepsPath: paths.stepsJsonl, bugId });
+    if (rejection !== null || checked.verdict !== "reproduced") {
+      rmSync(reproPath, { force: true });
+      return { ok: false, reason: `auto replay is not bug evidence (${rejection ?? `repro check: ${checked.verdict}`}); needs a repro-writer` };
+    }
+  }
   return checked.verdict === "reproduced" ? { ok: true, reproPath } : { ok: false, reason: `repro check: ${checked.verdict}` };
 }
 
@@ -690,8 +767,28 @@ async function prepareFixes({ run, runId, repoPath, bugIds }: { run: GoRun; runI
   return { fixes, skipped };
 }
 
-/** Verifies every patch-ready bug in parallel (runner replays), then reports. */
-async function verifyFixes({ run, runId, runFolder, repoPath }: FinishParams): Promise<GoResult> {
+const VERIFY_OPTION_FILE = "go-verify.json";
+
+function writeVerifyOption({ runFolder, inventory }: { runFolder: string; inventory: VerifyInventory }): void {
+  writeFileSync(join(runFolder, "agents", VERIFY_OPTION_FILE), `${JSON.stringify({ inventory })}\n`, "utf8");
+}
+
+/** `--verify` of this call, else the one the run started with, else scoped. */
+function verifyInventoryFor({ runFolder, option }: { runFolder: string; option: VerifyInventory | null }): VerifyInventory {
+  if (option !== null) {
+    return option;
+  }
+  const path = join(runFolder, "agents", VERIFY_OPTION_FILE);
+  const saved = existsSync(path) ? (readJsonFile(path) as { inventory?: unknown }).inventory : undefined;
+  return saved === "full" ? "full" : "scoped";
+}
+
+interface VerifyFixesParams extends FinishParams {
+  inventory: VerifyInventory;
+}
+
+/** Verifies every patch-ready bug in parallel (runner replays, tiered unless `--verify full`), then reports. */
+async function verifyFixes({ run, runId, runFolder, repoPath, inventory }: VerifyFixesParams): Promise<GoResult> {
   const fixDir = runPathsFor({ repoPath, runId }).fixDir;
   const patchReady = existsSync(fixDir)
     ? readdirSync(fixDir)
@@ -702,7 +799,7 @@ async function verifyFixes({ run, runId, runFolder, repoPath }: FinishParams): P
     : [];
   if (patchReady.length > 0) {
     await run.call({ command: "run phase", fields: { runId, phase: "verifying" } });
-    await Promise.all(patchReady.map((bugId) => run.call({ command: "verify", fields: { runId, bugId, replayMode: "runner" } })));
+    await Promise.all(patchReady.map((bugId) => run.call({ command: "verify", fields: { runId, bugId, replayMode: "runner", inventory } })));
     run.stage("verify");
   }
   return report({ run, runId, runFolder, repoPath });
@@ -773,6 +870,7 @@ async function freshRun({ run, options }: { run: GoRun; options: GoOptions }): P
     mode: options.mode,
     agents: ["functional", "chaos", "visual"],
     engines: ["chromium"],
+    backgroundStack: true,
   });
   if (request.command !== "run init") {
     throw new GoError({ code: "invalid-request", message: "run init request did not parse as run init" });
@@ -783,7 +881,14 @@ async function freshRun({ run, options }: { run: GoRun; options: GoOptions }): P
   const runFolder = init.runFolder.startsWith("/") ? init.runFolder : join(options.repoPath, init.runFolder);
   mkdirSync(join(runFolder, "agents"), { recursive: true });
   mkdirSync(join(runFolder, "tests"), { recursive: true });
-  run.stage("init-stack");
+  if (options.verify !== null) {
+    writeVerifyOption({ runFolder, inventory: options.verify });
+  }
+  run.stage("init");
+  if (scope.kind === "all") {
+    await run.call({ command: "run ready", fields: { runId } });
+    run.stage("stack-ready");
+  }
   await run.call({ command: "run phase", fields: { runId, phase: "mapping" } });
   await run.call({ command: "map", fields: { runId } });
   run.stage("map");
@@ -811,7 +916,7 @@ async function resumeRun({ run, options, runId }: { run: GoRun; options: GoOptio
   }
   if (phase === "fixing" || phase === "verifying") {
     await recordHandoffSpan({ run, runId, runFolder });
-    return verifyFixes({ run, runId, runFolder, repoPath: options.repoPath });
+    return verifyFixes({ run, runId, runFolder, repoPath: options.repoPath, inventory: verifyInventoryFor({ runFolder, option: options.verify }) });
   }
   if (phase === "reproducing" && mode === "fix") {
     await recordHandoffSpan({ run, runId, runFolder });

@@ -78,7 +78,7 @@ async function recordTriage({ locator, request }: { locator: RunLocator; request
   const retryLogged = (await readStepLog({ path: paths.stepsJsonl }).catch(() => [])).some(
     (entry) => entry.attemptId === result.retry.attemptId && (entry.executionKey ?? entry.scenarioKey) === result.executionKey,
   );
-  const noRetryNeeded = result.retry.attemptId === NO_RETRY_ATTEMPT && result.outcome === "retired";
+  const noRetryNeeded = result.retry.attemptId === NO_RETRY_ATTEMPT && (result.outcome === "retired" || result.outcome === "known");
   if (!retryLogged && !noRetryNeeded) {
     return fail({ code: "retry-attempt-unknown", message: `retry attempt ${result.retry.attemptId} has no steps for ${result.executionKey} in steps.jsonl` });
   }

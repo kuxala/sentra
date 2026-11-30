@@ -35,6 +35,24 @@ function verdictFor({ retryStatus, initialObserved, retryObserved }: VerdictPara
   return "inconclusive";
 }
 
+interface DeadlineParams {
+  running: Promise<RunnerResponse>;
+  deadlineMs: number;
+}
+
+/** The batch response, or null when the deadline passed first (the retries keep running and are ignored). */
+async function withDeadline({ running, deadlineMs }: DeadlineParams): Promise<RunnerResponse | null> {
+  let timer: NodeJS.Timeout | undefined;
+  const expired = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), deadlineMs);
+  });
+  try {
+    return await Promise.race([running, expired]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * `triage retry`: one fresh retry per initial FAIL, executed by the runner itself through `scenario run` as a replay on
  * the run's own dev target (so findings.md is not rewritten and the baseline barrier does not apply). Retries run in
@@ -62,13 +80,19 @@ export function createTriageRetryHandler(deps: TriageRetryDeps): CommandHandler<
     }
 
     const startedAt = new Date().toISOString();
-    const response = await scenarioRun({
+    const running = scenarioRun({
       command: "scenario run",
       runId: request.runId,
       executionKeys: keys,
       purpose: "triage",
       target: { targetInstance: "dev", baseUrl: view.config.appUrl, instanceId: "triage-retry" },
     });
+    const response = request.deadlineMs === undefined ? await running : await withDeadline({ running, deadlineMs: request.deadlineMs });
+    if (response === null) {
+      const retries: TriageRetryOutcome[] = keys.map((executionKey) => ({ executionKey, attemptId: null, retryStatus: "BLOCKED", retrySignature: `retry exceeded the ${request.deadlineMs} ms batch deadline`, verdict: "inconclusive" }));
+      appendGateSpan({ paths: view.paths, span: { bugId: null, gate: "triage-retry", startedAt, endedAt: new Date().toISOString(), browserExecutions: 0, outcome: "deadline" } });
+      return { ok: true, result: { retries } };
+    }
     if (!response.ok || response.command !== "scenario run") {
       return { ok: false, error: response.ok ? { code: "internal-error", message: "unexpected response to scenario run" } : response.error };
     }

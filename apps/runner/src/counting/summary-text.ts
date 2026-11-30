@@ -2,7 +2,8 @@ import { pathToFileURL } from "node:url";
 import type { RunMetrics } from "@sentra/contracts";
 import { headlineOf, walkthroughsOf } from "./report-config";
 import type { ReportDevice } from "./report-config";
-import type { ConfirmedBug, RunSummary } from "./summary";
+import type { ConfirmedBug, KnownTriageResult, RunSummary } from "./summary";
+import { verifiedLabel } from "./tables";
 
 const MAX_BUGS = 10;
 const MAX_MANUAL = 5;
@@ -15,9 +16,19 @@ export interface RunSummaryTextParams {
   reportPath: string | null;
 }
 
+function knownByBug({ summary }: { summary: RunSummary }): Map<string, KnownTriageResult[]> {
+  const grouped = new Map<string, KnownTriageResult[]>();
+  for (const result of summary.known) {
+    const key = `${result.knownBug.runId}/${result.knownBug.bugId}`;
+    grouped.set(key, [...(grouped.get(key) ?? []), result]);
+  }
+  return new Map([...grouped].map(([key, results]) => [key.split("/")[1] ?? key, results]));
+}
+
 function bugVerdict({ summary, bug }: { summary: RunSummary; bug: ConfirmedBug }): string {
   if (summary.verifiedBugIds.includes(bug.bugId)) {
-    return "fix verified";
+    const view = summary.verifyByBug.get(bug.bugId);
+    return view?.kind === "result" ? `fix ${verifiedLabel({ result: view.result }).toLowerCase()}` : "fix verified";
   }
   if (summary.verifyByBug.get(bug.bugId)?.kind === "result") {
     return "fix unverified";
@@ -80,6 +91,9 @@ export function buildRunSummaryText({ summary, metrics, reportPath }: RunSummary
   }
   for (const bug of summary.confirmed.slice(0, MAX_BUGS)) {
     lines.push(`${bug.severity ?? "unrated"} · ${bug.title} · ${bugVerdict({ summary, bug })}`);
+  }
+  for (const [bugId, results] of knownByBug({ summary })) {
+    lines.push(`known bug, still present · ${bugId} (run ${results[0]?.knownBug.runId ?? "?"}) · ${results.map((result) => result.executionKey).join(", ")}`);
   }
   if (summary.confirmed.length > MAX_BUGS) {
     lines.push(`+${summary.confirmed.length - MAX_BUGS} more`);

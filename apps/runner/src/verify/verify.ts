@@ -3,7 +3,7 @@ import { readFile, readdir, realpath, rename, unlink, writeFile } from "node:fs/
 import { isAbsolute, join, relative, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import { BaselineFileSchema, ReplayRecordSchema, ReproResultSchema, VerifyConfigSchema, VerifyResultSchema } from "@sentra/contracts";
-import type { BaselineResult, ConditionEvent, PlanExecution, ReplayRecord, ReproResult, ScenarioAction, ScenarioTarget, StepLogEntry, VerifyConfig, VerifyReplayMode, VerifyReplayResult, VerifyResult } from "@sentra/contracts";
+import type { BaselineResult, ConditionEvent, PlanExecution, ReplayRecord, ReproResult, ScenarioAction, ScenarioTarget, StepLogEntry, VerifyConfig, VerifyInventory, VerifyReplayMode, VerifyReplayResult, VerifyResult } from "@sentra/contracts";
 import { executeScenario } from "../browser/execute-scenario";
 import { ScenarioRunState } from "../commands/scenario-run";
 import { parseBugNote } from "../counting/bug-notes";
@@ -17,7 +17,7 @@ import { appendGateSpan, writeJsonAtomic } from "../run/run-folder";
 import { readConditionEvents, readStepLog } from "../run/step-log";
 import { attemptEvidenceIssues, conditionEvidenceIssues, contentHash, executeFreshRepro, fileHash, freezeInputs, inputDriftReasons, InstanceCleanupError, sameData, verifyConcurrencyLimit, verifySlotRefusalMessage } from "./baseline";
 import type { FrozenInputs, VerificationDeps } from "./baseline";
-import { selectImpactedScenarios } from "./impact";
+import { selectImpactedScenarios, selectScopedScenarios } from "./impact";
 import { geometryEvidencePath, readGeometryEvidence } from "../visual/geometry-evidence";
 import { runVisualChecks } from "../visual/run-visual";
 
@@ -48,6 +48,8 @@ export interface StartVerifyParams extends VerifyParams {
   /** Absent = `orchestrator`: over the concurrency limit it is refused. `runner` waits for a slot. */
   replayMode?: VerifyReplayMode;
   config?: Partial<VerifyConfig>;
+  /** Absent = `full`. `scoped` needs `replayMode: runner`. */
+  inventory?: VerifyInventory;
 }
 interface InvalidationReason { reason: string }
 interface ReplayTarget { side: ReplayRecord["side"]; target: ScenarioTarget }
@@ -74,6 +76,8 @@ function reproExecutionCount({ result }: ReproExecutionCountParams): number {
 interface ReplayValidationParams { pending: PendingVerification; record: ReplayRecord; execution: PlanExecution; steps: StepLogEntry[]; events: ConditionEvent[] }
 interface CheckedReplay { issues: string[]; failureFingerprint: string | null }
 const now = (): Date => new Date();
+const SCOPED_SAMPLE_COUNT = 8;
+const replaysPerSideOf = (scenario: { replaysPerSide?: number }): number => scenario.replaysPerSide ?? 1;
 const stepKey = (entry: StepLogEntry): string => `${entry.sessionId}:${entry.stepIndex}`;
 
 /** Equal errors are not equality of valid observations. Each side needs two fresh, stable results. */
@@ -399,8 +403,9 @@ export class VerificationCoordinator {
     appendGateSpan({ paths: location.paths, span: { bugId: params.bugId, gate, startedAt, endedAt: new Date().toISOString(), browserExecutions, outcome } });
   }
 
-  private async runStart({ runId, bugId, replayMode, config }: StartVerifyParams): Promise<VerifyResult> {
+  private async runStart({ runId, bugId, replayMode, config, inventory = "full" }: StartVerifyParams): Promise<VerifyResult> {
     if (!/^SN-[1-9]\d*$/.test(bugId)) throw new Error("Invalid bug id");
+    if (inventory === "scoped" && replayMode !== "runner") throw new Error("A scoped verify inventory needs replayMode runner");
     const existing = this.pending.get(pendingKey({ runId, bugId }));
     if (existing !== undefined && !existing.processing) return existing.result;
     const verifyConfig = VerifyConfigSchema.parse(config ?? {});
@@ -442,13 +447,22 @@ export class VerificationCoordinator {
       const own = frozen.notes.get(bugId)?.note.frontmatter.scenarioRefs;
       if (own === undefined) throw new Error("Bug note missing");
       const ownRefs = [...new Set([...own, ...frozen.triage.results.flatMap((entry) => entry.outcome === "confirmed" && entry.bugId === bugId ? [entry.executionKey] : [])])];
-      const retiredRefs = frozen.triage.results.flatMap((entry) => entry.outcome === "retired" ? [entry.executionKey] : []);
+      const retiredRefs = frozen.triage.results.flatMap((entry) => entry.outcome === "retired" || entry.outcome === "known" ? [entry.executionKey] : []);
+      const stepLog = await readStepLog({ path: run.paths.stepsJsonl });
+      const devTestSteps = stepLog.filter((entry) => entry.purpose === "test" && entry.targetInstance === "dev" && !entry.inRepro);
       // Executions whose initial run hit a policy-denied same-origin write (no fixture) were never testable here: like retired keys
       // they carry no baseline evidence, so they are not replayed. The report lists them as Blocked.
-      const writeDeniedRefs = run.config.allowLocalWrites ? [] : [...new Set((await readStepLog({ path: run.paths.stepsJsonl })).filter((entry) => entry.purpose === "test" && entry.targetInstance === "dev" && !entry.inRepro && entry.errors.some((error) => !error.injected && error.text.startsWith("blocked by origin policy (mutation-not-allowed)"))).flatMap((entry) => entry.executionKey === undefined || entry.executionKey === null ? [] : [entry.executionKey]))];
-      result.impactedScenarios = selectImpactedScenarios({ plan: frozen.plan, routeMap: frozen.routeMap, changedFiles: result.changedFiles, ownExecutionKeys: ownRefs, canonicalBaseUrl: run.config.appUrl, retiredExecutionKeys: [...retiredRefs, ...writeDeniedRefs] }).impactedScenarios;
+      const writeDeniedRefs = run.config.allowLocalWrites ? [] : [...new Set(devTestSteps.filter((entry) => entry.errors.some((error) => !error.injected && error.text.startsWith("blocked by origin policy (mutation-not-allowed)"))).flatMap((entry) => entry.executionKey === undefined || entry.executionKey === null ? [] : [entry.executionKey]))];
+      if (inventory === "scoped") {
+        const scoped = selectScopedScenarios({ plan: frozen.plan, ownExecutionKeys: ownRefs, excludedExecutionKeys: [...retiredRefs, ...writeDeniedRefs], initialSteps: devTestSteps, seed: `${runId}/${bugId}`, sampleCount: SCOPED_SAMPLE_COUNT });
+        result.impactedScenarios = scoped.impactedScenarios;
+        result.coverage = { inventory, replayedKeys: scoped.impactedScenarios.length, totalKeys: scoped.totalKeys };
+      } else {
+        result.impactedScenarios = selectImpactedScenarios({ plan: frozen.plan, routeMap: frozen.routeMap, changedFiles: result.changedFiles, ownExecutionKeys: ownRefs, canonicalBaseUrl: run.config.appUrl, retiredExecutionKeys: [...retiredRefs, ...writeDeniedRefs] }).impactedScenarios;
+        result.coverage = { inventory, replayedKeys: result.impactedScenarios.length, totalKeys: result.impactedScenarios.length };
+      }
       this.persist(pending);
-      const initialSteps = (await readStepLog({ path: run.paths.stepsJsonl })).filter((entry) => entry.purpose === "test" && entry.targetInstance === "dev" && !entry.inRepro && result.impactedScenarios.some((selected) => selected.executionKey === entry.executionKey));
+      const initialSteps = devTestSteps.filter((entry) => result.impactedScenarios.some((selected) => selected.executionKey === entry.executionKey));
       const initialEvidenceIssues = await captureStepEvidence(pending, initialSteps);
       if (initialEvidenceIssues.length > 0) throw new Error(initialEvidenceIssues.join("; "));
       const initialIntegrity = await this.integrity(pending);
@@ -564,7 +578,11 @@ export class VerificationCoordinator {
       }
       const records = replays.map((record) => ReplayRecordSchema.parse(record));
       const required = new Set(pending.result.impactedScenarios.map((entry) => entry.executionKey));
-      if (records.length !== required.size * 2 || new Set(records.map((entry) => `${entry.executionKey}/${entry.side}`)).size !== records.length) issues.push("Replay inventory is missing/duplicate; every required key needs both sides");
+      const perSide = new Map(pending.result.impactedScenarios.map((entry) => [entry.executionKey, replaysPerSideOf(entry)]));
+      const sideCounts = new Map<string, number>();
+      for (const entry of records) sideCounts.set(`${entry.executionKey}/${entry.side}`, (sideCounts.get(`${entry.executionKey}/${entry.side}`) ?? 0) + 1);
+      const inventoryComplete = pending.result.impactedScenarios.every((entry) => (["baseline", "patched"] as const).every((side) => sideCounts.get(`${entry.executionKey}/${side}`) === replaysPerSideOf(entry)));
+      if (!inventoryComplete || records.length !== [...perSide.values()].reduce((total, count) => total + count * 2, 0)) issues.push("Replay inventory is missing/duplicate; every required key needs its replays on both sides");
       if (records.some((entry) => !required.has(entry.executionKey))) issues.push("Unexpected replay key");
       if (new Set(records.map((entry) => entry.attemptId)).size !== records.length) issues.push("Replay attempts were reused");
       const [steps, events] = await Promise.all([readStepLog({ path: pending.run.paths.stepsJsonl }), readConditionEvents({ path: pending.run.paths.conditionsJsonl })]);
@@ -577,6 +595,8 @@ export class VerificationCoordinator {
         fingerprints.set(`${record.executionKey}/${record.side}`, checked.failureFingerprint);
         const selected = pending.result.impactedScenarios.find((entry) => entry.executionKey === record.executionKey);
         if (selected !== undefined) {
+          const previous = record.side === "baseline" ? selected.baselineStatus : selected.patchedStatus;
+          if (previous !== null && previous !== record.status) issues.push(`${record.executionKey}: ${record.side} replays disagree (${previous} vs ${record.status})`);
           if (record.side === "baseline") { selected.baselineStatus = record.status; selected.baselineDefectSignature = record.defectSignature; }
           else { selected.patchedStatus = record.status; selected.patchedDefectSignature = record.defectSignature; }
           if (selected.ownScenario && record.side === "baseline" && record.defectSignature !== pending.baseline.devAttempts[0]?.defectSignature) issues.push("Own scenario does not demonstrate the frozen original defect");
@@ -621,7 +641,7 @@ export class VerificationCoordinator {
       { side: "baseline", target: { targetInstance: "worktree-before", baseUrl: before.baseUrl, instanceId: before.instanceId } },
       { side: "patched", target: { targetInstance: "worktree-after", baseUrl: after.baseUrl, instanceId: after.instanceId } },
     ];
-    const executions = pending.result.impactedScenarios.flatMap((selected) => pending.frozen.plan.executions.filter((entry) => entry.executionKey === selected.executionKey));
+    const executions = pending.result.impactedScenarios.flatMap((selected) => pending.frozen.plan.executions.filter((entry) => entry.executionKey === selected.executionKey).flatMap((entry) => Array.from({ length: replaysPerSideOf(selected) }, () => entry)));
     const replays: ReplayRecord[] = [];
     try {
       const attempts = await Promise.all(targets.flatMap(({ side, target }) => executions.map(async (execution) => {

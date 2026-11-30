@@ -27,7 +27,7 @@ import { createPlanCompileHandler, createPlanRenderHandler, createPlanValidateHa
 import { createReproCheckHandler, createReproRunHandler } from "./repro";
 import { createRunInitHandler } from "./run-init";
 import { createRunSummaryHandler } from "./run-summary";
-import { createRunEndHandler, createRunPhaseHandler, createRunRecoverHandler, createRunStopHandler } from "./run-end";
+import { createRunEndHandler, createRunPhaseHandler, createRunReadyHandler, createRunRecoverHandler, createRunStopHandler } from "./run-end";
 import { createScenarioRunHandler, ScenarioRunState } from "./scenario-run";
 import { createSessionCloseHandler, createSessionOpenHandler } from "./session";
 import { createStepHandler } from "./step";
@@ -143,6 +143,7 @@ export function createCommandRegistry({ sessions, runs, daemon, executor }: Regi
   registry.register("run end", createRunEndHandler(runs));
   registry.register("run stop", createRunStopHandler(runs));
   registry.register("run recover", createRunRecoverHandler(runs));
+  registry.register("run ready", createRunReadyHandler(runs));
   registry.register("capacity calibrate", createCapacityCalibrateHandler(runs));
   registry.register("step", createStepHandler({ sessions, runs, executor }));
   const scenarioRunState = new ScenarioRunState();

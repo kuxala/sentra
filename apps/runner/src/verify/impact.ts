@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { ImpactedScenarioSchema, RouteMapSchema, ScenarioPlanSchema } from "@sentra/contracts";
-import type { ImpactedScenario, Route, RouteMap, ScenarioPlan } from "@sentra/contracts";
+import type { ImpactedScenario, Route, RouteMap, ScenarioPlan, StepLogEntry } from "@sentra/contracts";
 import { selectFlowNames } from "../map/scenario-plan";
 
 export interface SelectImpactParams {
@@ -89,4 +90,84 @@ export function selectImpactedScenarios({ plan: rawPlan, routeMap: rawMap, chang
     baselineStatus: null, patchedStatus: null, baselineDefectSignature: null, patchedDefectSignature: null,
   }));
   return { requiredExecutionKeys: impactedScenarios.map((scenario) => scenario.executionKey), fallbackReason, impactedScenarios };
+}
+
+export interface SelectScopedParams {
+  plan: ScenarioPlan;
+  ownExecutionKeys: string[];
+  /** Retired, write-denied and known-bug keys: never replayed. Own keys are never dropped. */
+  excludedExecutionKeys: string[];
+  /** The run's initial dev test steps: where each execution ended and where the own failures were observed. */
+  initialSteps: StepLogEntry[];
+  seed: string;
+  sampleCount: number;
+}
+
+export interface ScopedSelection {
+  impactedScenarios: ImpactedScenario[];
+  totalKeys: number;
+}
+
+const OWN_REPLAYS_PER_SIDE = 2;
+
+function pathOf(url: string | null): string | null {
+  if (url === null) return null;
+  try { return new URL(url).pathname.replace(/\/+$/, "") || "/"; } catch { return null; }
+}
+
+function firstAttempt({ steps, executionKey }: { steps: StepLogEntry[]; executionKey: string }): StepLogEntry[] {
+  const own = steps.filter((entry) => entry.executionKey === executionKey);
+  const attemptId = own[0]?.attemptId;
+  return own.filter((entry) => entry.attemptId === attemptId);
+}
+
+function seededRank({ seed, value }: { seed: string; value: string }): string {
+  return createHash("sha256").update(`${seed}\u0000${value}`).digest("hex");
+}
+
+/** Tiered inventory: own ×2, executions ending on a route where an own failure was seen ×1, then seeded samples of the other routes ×1. */
+export function selectScopedScenarios({ plan: rawPlan, ownExecutionKeys, excludedExecutionKeys, initialSteps, seed, sampleCount }: SelectScopedParams): ScopedSelection {
+  const plan = ScenarioPlanSchema.parse(rawPlan);
+  const selection = selectFlowNames({ names: plan.flows.map((flow) => flow.name), scope: plan.scope });
+  if (!selection.valid) throw new Error(selection.issues.join("; "));
+  const flows = new Set(selection.names.map((name) => name.toLowerCase()));
+  const own = new Set(ownExecutionKeys);
+  const excluded = new Set(excludedExecutionKeys.filter((key) => !own.has(key)));
+  const universe = plan.executions.filter((execution) => flows.has(execution.flow.toLowerCase()) && !excluded.has(execution.executionKey));
+  for (const key of own) if (!universe.some((execution) => execution.executionKey === key)) throw new Error(`Own execution ${key} is missing or outside frozen scope`);
+  const failRoutes = new Set<string>();
+  for (const key of own) {
+    const failing = firstAttempt({ steps: initialSteps, executionKey: key }).find((entry) => entry.expectationMet === false || entry.errorText !== null);
+    const path = pathOf(failing?.currentUrl ?? null);
+    if (path !== null) failRoutes.add(path);
+  }
+  const endRoute = (key: string): string => pathOf(firstAttempt({ steps: initialSteps, executionKey: key }).at(-1)?.currentUrl ?? null) ?? "(unknown)";
+  const others = universe.filter((execution) => !own.has(execution.executionKey));
+  const sameRoute = others.filter((execution) => failRoutes.has(endRoute(execution.executionKey)));
+  const byRoute = new Map<string, string[]>();
+  for (const execution of others.filter((candidate) => !sameRoute.includes(candidate))) {
+    const route = endRoute(execution.executionKey);
+    byRoute.set(route, [...(byRoute.get(route) ?? []), execution.executionKey]);
+  }
+  const queues = [...byRoute.entries()]
+    .sort(([left], [right]) => seededRank({ seed, value: left }).localeCompare(seededRank({ seed, value: right })))
+    .map(([route, keys]) => ({ route, keys: [...keys].sort((left, right) => seededRank({ seed, value: left }).localeCompare(seededRank({ seed, value: right }))) }));
+  const samples: { key: string; route: string }[] = [];
+  for (let round = 0; samples.length < sampleCount && queues.some((queue) => queue.keys.length > round); round += 1) {
+    for (const queue of queues) {
+      const key = queue.keys[round];
+      if (key !== undefined && samples.length < sampleCount) samples.push({ key, route: queue.route });
+    }
+  }
+  const scenario = ({ executionKey, ownScenario, selectionReason }: { executionKey: string; ownScenario: boolean; selectionReason: string }): ImpactedScenario => ImpactedScenarioSchema.parse({
+    executionKey, ownScenario, selectionReason,
+    baselineStatus: null, patchedStatus: null, baselineDefectSignature: null, patchedDefectSignature: null,
+    ...(ownScenario ? { replaysPerSide: OWN_REPLAYS_PER_SIDE } : {}),
+  });
+  const impactedScenarios = [
+    ...universe.filter((execution) => own.has(execution.executionKey)).map((execution) => scenario({ executionKey: execution.executionKey, ownScenario: true, selectionReason: "Bug's own execution (scoped: ×2, must flip FAIL→PASS)" })),
+    ...sameRoute.map((execution) => scenario({ executionKey: execution.executionKey, ownScenario: false, selectionReason: `Same route as the failure (${endRoute(execution.executionKey)})` })),
+    ...samples.map((sample) => scenario({ executionKey: sample.key, ownScenario: false, selectionReason: `Seeded sample of another route (${sample.route})` })),
+  ];
+  return { impactedScenarios, totalKeys: universe.length };
 }

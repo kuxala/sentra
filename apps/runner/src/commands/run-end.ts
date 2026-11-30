@@ -16,3 +16,7 @@ export function createRunStopHandler(runs: RunManager): CommandHandler<"run stop
 export function createRunRecoverHandler(runs: RunManager): CommandHandler<"run recover"> {
   return (request) => runs.recover({ repoPath: request.repoPath, runId: request.runId });
 }
+
+export function createRunReadyHandler(runs: RunManager): CommandHandler<"run ready"> {
+  return (request) => runs.ready({ runId: request.runId });
+}

@@ -309,6 +309,11 @@ function headlineVerdict({ summary, metrics }: { summary: RunSummary; metrics: R
     const found = `🐞 Finished · ${bugs} bug(s) · ${metrics.fixesVerified} fix(es) verified`;
     return { verdict: incomplete === null ? found : `${found} · ${incomplete}`, tone: "bad" };
   }
+  const knownBugs = new Set(summary.known.map((result) => `${result.knownBug.runId}/${result.knownBug.bugId}`)).size;
+  if (knownBugs > 0) {
+    const known = `🐞 Finished · ${knownBugs} known bug(s), still present`;
+    return { verdict: incomplete === null ? known : `${known} · ${incomplete}`, tone: "bad" };
+  }
   if (counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok") {
     return { verdict: `⚠️ Finished · ${counts.failed} failed, not triaged`, tone: "warn" };
   }
@@ -331,11 +336,12 @@ export function headlineOf({ summary, metrics }: { summary: RunSummary; metrics:
     const device = profile === undefined ? "desktop" : deviceOf({ profile });
     const label = stepTitleOf({ summary, scenarioId: execution.scenarioId }) ?? execution.scenarioId.replace(/^(FN|CH|VS)-/, "");
     const retiredResult = summary.retired.find((result) => result.executionKey === execution.executionKey);
+    const knownResult = summary.known.find((result) => result.executionKey === execution.executionKey);
     tests[execution.executionKey] = {
       device,
       label,
       testError: retiredResult !== undefined && execution.status === "FAIL",
-      reason: retiredResult === undefined ? null : oneLine({ text: retiredResult.reason }),
+      reason: retiredResult !== undefined ? oneLine({ text: retiredResult.reason }) : knownResult !== undefined ? oneLine({ text: knownResult.reason }) : null,
     };
     const entry = deviceCounts.get(device) ?? { device, passed: 0, total: 0 };
     entry.total += 1;

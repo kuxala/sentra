@@ -245,6 +245,20 @@ function otherChecks({ result }: { result: VerifyResult }): string {
   return `repros ${repros}/${result.otherRepros.requiredBugIds.length}, scenarios ${passing}/${others.length} unchanged`;
 }
 
+/** "Verified (scoped: n/m)" for a scoped replay inventory; plain "Verified" only for a full one. */
+export function verifiedLabel({ result }: { result: VerifyResult }): string {
+  const coverage = result.coverage;
+  return coverage === undefined || coverage.inventory === "full" ? "Verified" : `Verified (scoped: ${coverage.replayedKeys}/${coverage.totalKeys})`;
+}
+
+function verifiedVerdict({ summary, bug }: { summary: RunSummary; bug: ConfirmedBug }): string {
+  const view = summary.verifyByBug.get(bug.bugId);
+  if (!summary.verifiedBugIds.includes(bug.bugId)) {
+    return "Unverified";
+  }
+  return view?.kind === "result" ? verifiedLabel({ result: view.result }) : "Verified";
+}
+
 function verifyRow({ summary, bug }: { summary: RunSummary; bug: ConfirmedBug }): string[] {
   const view = summary.verifyByBug.get(bug.bugId);
   if (view?.kind !== "result") {
@@ -256,7 +270,7 @@ function verifyRow({ summary, bug }: { summary: RunSummary; bug: ConfirmedBug })
   const after = result.reproAfter.status === "recorded" ? `Passes ${countAttempts({ attempts: result.reproAfter.attempts, outcome: "bug-absent" })}` : `Missing: ${result.reproAfter.reason}`;
   const verdict =
     result.state.status === "verified"
-      ? "Verified"
+      ? verifiedLabel({ result })
       : result.state.status === "unverified"
         ? `Unverified (${result.state.reason})`
         : "Unverified (pending scenario replay)";
@@ -381,10 +395,13 @@ function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { sum
     parts.push(
       markdownTable({
         headers: ["ID", "Severity", "Title", "Verdict"],
-        rows: summary.confirmed.map((bug) => [bug.bugId, bug.severity ?? "unknown", bug.title, summary.verifiedBugIds.includes(bug.bugId) ? "Verified" : "Unverified"]),
+        rows: summary.confirmed.map((bug) => [bug.bugId, bug.severity ?? "unknown", bug.title, verifiedVerdict({ summary, bug })]),
       }),
     );
     parts.push(totalsLine);
+  }
+  if (summary.known.length > 0) {
+    parts.push(`Known bugs, still present (earlier run, patch not applied; not retried or triaged): ${summary.known.map((result) => `${result.executionKey}: ${result.knownBug.bugId} of ${result.knownBug.runId}`).join("; ")}.`);
   }
   const retired = retiredText({ summary });
   if (retired !== null) {

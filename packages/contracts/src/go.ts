@@ -36,7 +36,7 @@ export type GoStageTiming = z.infer<typeof GoStageTimingSchema>;
 /** A failure `sr go` classified by rule, without a model. */
 export const GoRuleTriageSchema = z.object({
   executionKey: z.string().min(1),
-  outcome: z.enum(["flaky", "inconclusive", "retired"]),
+  outcome: z.enum(["flaky", "inconclusive", "retired", "known"]),
   rule: z.string().min(1),
 });
 export type GoRuleTriage = z.infer<typeof GoRuleTriageSchema>;

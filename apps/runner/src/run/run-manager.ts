@@ -120,7 +120,11 @@ interface ActiveRun {
   stopping: Promise<void> | null;
   calibrating: boolean;
   developerOwnedApp: boolean;
+  /** Set when `run init` started the stack in the background; `run ready` awaits it. */
+  stackReady: Promise<StackOutcome> | null;
 }
+
+type StackOutcome = { ok: true } | { ok: false; code: string; reason: string };
 
 /** A read-only crawl that temporarily needs more browser contexts than the checks do. */
 export interface ReadOnlyCrawlTask<Result> {
@@ -679,6 +683,7 @@ export class RunManager implements SessionRunAccess {
         stopping: null,
         calibrating: false,
         developerOwnedApp: false,
+        stackReady: null,
       };
       this.pool.setSlotLimit(initialSlots);
       await this.pool.useHeaded(validated.headed);
@@ -691,42 +696,62 @@ export class RunManager implements SessionRunAccess {
       // run.json first (placeholder binding is known up front). A PORT-env binding cannot be written
       // until a startup check has proven it, so that run.json follows the check. A public target is
       // already running elsewhere: nothing is probed or started, and the binding is external.
+      const placeholder = usesPortPlaceholder({ command: request.startCommand });
+      const background = request.backgroundStack === true && validated.targetMode !== "public" && (placeholder || request.readyPorts !== undefined);
       if (validated.targetMode === "public") {
         active.config = buildConfig({ kind: "external" });
         this.writeInitialRecord({ active, config: active.config });
+      } else if (placeholder) {
+        active.config = buildConfig({ kind: "placeholder" });
+        this.writeInitialRecord({ active, config: active.config });
+      } else if (background && request.readyPorts !== undefined) {
+        active.config = buildConfig({ kind: "fixed", readyPorts: request.readyPorts });
+        this.writeInitialRecord({ active, config: active.config });
+      }
+      const recordWritten = active.config !== null;
+
+      const bringUp = async (): Promise<StackOutcome> => {
+        if (validated.targetMode !== "public") {
+          const startup = await this.prepareApp({ validated, request, journal: active.journal, paths, signal: limits.signal });
+          if (!startup.ok) {
+            return { ok: false, code: startup.code, reason: startup.reason };
+          }
+          active.developerOwnedApp = startup.developerOwnedApp;
+          if (!recordWritten) {
+            active.config = buildConfig(startup.portBinding);
+            this.writeInitialRecord({ active, config: active.config });
+          }
+        }
+        const readyPortSet = new Set(request.readyPorts ?? []);
+        const probeOrigins = validated.extraOrigins.filter((origin) => !readyPortSet.has(Number(new URL(origin).port)));
+        const downOrigins = await probeExtraOrigins({ origins: probeOrigins });
+        if (downOrigins.length > 0) {
+          return { ok: false, code: "extra-origins-down", reason: `extraOrigins not reachable after the stack started: ${downOrigins.map((down) => `${down.origin} (${down.reason})`).join("; ")}` };
+        }
+        if (validated.targetMode === "local" && active.config !== null) {
+          const repoConfig = readRepoConfig({ repoPath });
+          const loginPath = repoConfig.status === "ok" ? (repoConfig.config.login?.path ?? null) : null;
+          const appUrl = active.config.appUrl;
+          await warmRoutes({ urls: loginPath === null ? [appUrl] : [appUrl, new URL(loginPath, appUrl).href] });
+        }
+        return { ok: true };
+      };
+
+      if (background) {
+        active.stackReady = bringUp()
+          .catch((error: unknown): StackOutcome => ({ ok: false, code: "app-start-failed", reason: error instanceof Error ? error.message : String(error) }))
+          .then(async (outcome) => {
+            if (!outcome.ok && this.active === active) {
+              await this.abortInit({ active, reason: outcome.reason });
+            }
+            return outcome;
+          });
       } else {
-        const placeholder = usesPortPlaceholder({ command: request.startCommand });
-        if (placeholder) {
-          active.config = buildConfig({ kind: "placeholder" });
-          this.writeInitialRecord({ active, config: active.config });
+        const outcome = await bringUp();
+        if (!outcome.ok) {
+          await this.abortInit({ active, reason: outcome.reason });
+          return failure({ code: outcome.code, message: `${outcome.reason}\nrun folder: ${paths.runFolder}` });
         }
-
-        const startup = await this.prepareApp({ validated, request, journal, paths, signal: limits.signal });
-        if (!startup.ok) {
-          await this.abortInit({ active, reason: startup.reason });
-          return failure({ code: startup.code, message: `${startup.reason}\nrun folder: ${paths.runFolder}` });
-        }
-        active.developerOwnedApp = startup.developerOwnedApp;
-        if (!placeholder) {
-          active.config = buildConfig(startup.portBinding);
-          this.writeInitialRecord({ active, config: active.config });
-        }
-      }
-
-      const readyPortSet = new Set(request.readyPorts ?? []);
-      const probeOrigins = validated.extraOrigins.filter((origin) => !readyPortSet.has(Number(new URL(origin).port)));
-      const downOrigins = await probeExtraOrigins({ origins: probeOrigins });
-      if (downOrigins.length > 0) {
-        const reason = `extraOrigins not reachable after the stack started: ${downOrigins.map((down) => `${down.origin} (${down.reason})`).join("; ")}`;
-        await this.abortInit({ active, reason });
-        return failure({ code: "extra-origins-down", message: `${reason}\nrun folder: ${paths.runFolder}` });
-      }
-
-      if (validated.targetMode === "local" && active.config !== null) {
-        const repoConfig = readRepoConfig({ repoPath });
-        const loginPath = repoConfig.status === "ok" ? (repoConfig.config.login?.path ?? null) : null;
-        const appUrl = active.config.appUrl;
-        await warmRoutes({ urls: loginPath === null ? [appUrl] : [appUrl, new URL(loginPath, appUrl).href] });
       }
 
       // Preparing state is updated after the health check.
@@ -907,6 +932,16 @@ export class RunManager implements SessionRunAccess {
       });
     }
     await this.finishRun({ active });
+  }
+
+  /** `run ready`: waits for a stack `run init` started in the background; immediate otherwise. */
+  async ready({ runId }: { runId: string }): Promise<Outcome<ResultFor<"run ready">>> {
+    const active = this.active;
+    if (active === null || active.runId !== runId) {
+      return failure({ code: "run-not-available", message: `run ${runId} is not an active run of this runner` });
+    }
+    const outcome = active.stackReady === null ? { ok: true as const } : await active.stackReady;
+    return outcome.ok ? success({ ready: true as const }) : failure({ code: outcome.code, message: outcome.reason });
   }
 
   // -------------------------------------------------------------------------
