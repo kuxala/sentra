@@ -39,8 +39,57 @@ Notes on reading the table:
 - `preparing` is 0.0 s because the phase entry is stamped after the app health check (existing `run-manager.ts` behaviour); startup time before it is not in any phase.
 - The verify gate span ends at `awaiting-scenarios`. The replay execution itself (2 x `scenario run` of 25 keys, 30-37 s each) happens between the `verify` and `verify-replay` spans; it is inside the `verifying` phase but in no gate span.
 
-## /sentra on the demo fixture (fix mode), 2 runs
-Pending, see section at end of file.
+## /sentra on the demo fixture (fix mode), 2 finished runs
+Run from a main session via the Skill tool; subagents were spawned (Agent tool works from here). 1 browser slot, 30 min execution budget. Both runs finished (`finished`, report built). Orchestration was one model session (me) plus subagents, so phase spans include orchestrator latency (waiting on agent notifications, polling sleeps of up to ~3 min). Treat phase wall times as an upper bound; agent spans and gate spans are tighter.
+
+Adaptation (decision 9 of index.md, done here by orchestrator instruction): the mapper pre-authors typed scenarios, so the Functional, Chaos and Visual agents only call `scenario run` / `visual check` and write findings rows; they do not drive steps. Each subagent is still a full model session (it reads its role file, contracts, runner output).
+
+| Metric | run A (`p2-baseline-1b`) | run B (`p2-baseline-2`) |
+|---|---|---|
+| Executions planned / run | 66 / 66 | 59 / 59 |
+| Passed / failed | 64 / 2 | 58 / 1 |
+| Confirmed bugs | 2 (SN-1 SAVE10 coupon, SN-2 raw JSON 404) | 1 (SN-1 SAVE10 coupon) |
+| Verdicts | SN-1 Verified, SN-2 Verified | SN-1 Verified |
+| Wall (init to run end) | 27 min 45 s (08:19:01-08:46:45) | 11 min 15 s (08:47:40-08:58:55) |
+| Phase mapping (s) | 134.1 | 184.7 |
+| Phase testing (s) | 207.8 | 116.1 |
+| Phase triage (s) | 222.7 | 78.4 |
+| Phase reproducing (s) | 343.4 | 96.0 |
+| Phase fixing (s) | 237.2 | 69.4 |
+| Phase verifying (s) | 396.3 | 129.7 |
+| Phase reporting (s) | 122.0 | open at metrics time |
+| Gate repro-check (n, s, browser execs) | 2, 22.8, 4 | 1, 2.7, 2 |
+| Gate baseline-check | 2, 49.0, 8 | 1, 7.2, 4 |
+| Gate worktree-create | 2, 0.1, 0 | 1, 0.0, 0 |
+| Gate verify | 2, 88.3, 16 | 1, 10.3, 4 |
+| Gate verify-replay (record call) | 2, 3.7, 264 | 1, 1.5, 118 |
+| Slot wait: admissions / summed s / max s | 374 / 5261 / 59.1 | 203 / 2026 / 46.3 |
+| Replays (step-log attempts with a bug id) | 28 (SN-1 14, SN-2 14) | 10 (SN-1) |
+
+The two runs differ in size because the mapper plans a different number of scenarios each time (66 vs 59 executions) and run A found a second real defect (SN-2: unknown URL answers raw JSON 404; the app source shows an intended not-found page). Compare per-bug and per-role numbers, not run totals.
+
+Subagents by role (caller-reported spans; `n` = count; duration = sum of caller-reported spans; tokens = the harness `subagent_tokens` total per Task result, input and output not split, so span token fields stay null):
+
+| Role | Model | Run A n / dur s / tokens | Run B n / dur s / tokens |
+|---|---|---|---|
+| mapper | sonnet | 1 / 111 / 98,193 | 1 / 82 / 110,809 |
+| functional | sonnet | 1 / 85 / 63,555 | 1 / 74 / 67,037 |
+| chaos | sonnet | 1 / 66 / 59,939 | 1 / 60 / 62,713 |
+| visual | sonnet | 1 / 47 / 59,168 | 1 / 62 / 65,665 |
+| triage | sonnet | 2 / 104 / 138,794 | 1 / 59 / 80,577 |
+| repro-writer | sonnet | 2 / 310 / 136,361 | 1 / 22 / 68,496 |
+| fixer | opus | 2 / 56 / 125,971 | 1 / 26 / 58,612 |
+| subagent total | | 11 spans / 681,981 | 7 spans / 513,909 |
+
+Not measured: the orchestrator's own tokens (this session) and cost in USD (harness reports neither). Both stay null.
+
+Events and caveats:
+- An earlier first attempt of run A (`p2-baseline-1`, 08:10-08:19) was cancelled after a triage subagent piped `session open` through `tail`, lost the session id and leaked the only browser slot. Its subagents (mapper 104,159, functional 62,677, chaos 60,661, visual 61,336, triage 72,736 tokens = 361,569) are wasted spend and are not in the tables. Skill note for P7: tell triage agents to keep the full `session open` reply; consider an orchestrator-side `session list` or auto-close on agent end.
+- The run A visual agent left 13 `-ML` keys BLOCKED by the baseline barrier ("baseline barrier") without resubmitting; I re-ran them by hand (`visual check`, about 15 s). In run B the prompt told it to resubmit and it needed none. Run A testing time includes that manual step.
+- Run A chaos tester earlier (first attempt) re-ran keys to the 8-round cap; fixed by prompt in the later runs.
+- Both fixer subagents saw demo hints in the worktree (README planted-bug section, `patches/*.diff`): the fixer cost of this fixture is not a blind-fix cost and is likely an under-estimate. Fixer spans are 26-30 s.
+- `metrics.json` `timings` section present in both; every completed phase has a non-null exit. Phase `reporting` is open in run B metrics only because `metrics` is taken inside that phase (run A showed 122.0 s because a retried `report` call followed).
+- `report` returned `ok:false` once in run A (immediately after `metrics`) and `ok:true` on the next call; cause not investigated.
 
 ## Fidelity starting point (this Mac)
 Chrome for Testing 158.0.8127.89, `npm run profile -- <os>` then `npm run score`, baseline `reference-baselines/<os>/158.0.8127.89`.
@@ -56,11 +105,19 @@ Chrome for Testing 158.0.8127.89, `npm run profile -- <os>` then `npm run score`
 
 Layout, text, input, identity match the P1 handoff exactly. Pixels are 1 probe lower than the handoff (25/26 vs 26/26) for both windows and the macos control, so it is a host or OS drift on this Mac, not a profile effect. Stock Chrome here is 158.0.8127.88; the Chrome for Testing 158.0.8127.89 was used so `findBaseline` matches.
 
-## Conclusions (wall-time sinks, from demo:verify)
-Per pipeline median 189 s.
-1. Verify replays: ~62-70 s of the 80 s `verifying` phase (2 x `scenario run` of the 25 impacted keys, one per side, 1 slot) = ~35% of the pipeline. Gate spans see only 11 s of it.
-2. Testing phase: 34 s (25 baseline executions serial on 1 slot, two `scenario run` calls of ~16-18 s).
-3. Triage retry 11.3 s (one fresh retry, step-by-step through the daemon), then baseline-check 6.7 s and verify gate 10 s (browser executions 4 each, mostly worktree app start and fresh sessions).
-Mapping (2.8 s), repro (2.5 s) and worktree (<0.1 s) are negligible.
+## Conclusions
+### Top 3 wall-time sinks
+1. **Verify replays (demo:verify and /sentra).** demo:verify: ~62-70 s of the 80 s `verifying` phase (2 x `scenario run` of 25 impacted keys, one per side, 1 slot), about 35% of a 189 s pipeline; gate spans see only 11 s. /sentra run A replayed 66 keys x 2 sides x 2 bugs = 264 executions (verify-replay gate 264, verifying phase 396 s); run B 118 executions, 130 s. Verify cost scales with impacted-scenario count x bugs, all on one slot.
+2. **Serial testing on one slot.** demo:verify testing phase 34 s for 25 executions; /sentra testing 116-208 s for 59-66 executions (median demo + agent overhead). 374 and 203 admissions queued in runs A and B (max single wait 46-59 s).
+3. **Model-agent round trips between runner phases.** In /sentra, mapping (134-185 s), triage (78-223 s) and reproducing (96-343 s) are dominated by subagent start, reading, and the orchestrator waiting, not by the runner: demo:verify does the same phases in 2.8 s, 11.3 s and 2.5 s. Repro-writer for SN-1 took 273 s in run A when two writers contended for the single slot, 22 s alone in run B.
 
-Token sinks: demo:verify is deterministic, no model calls (tokens 0). See the /sentra section for token sinks.
+Runner-side baseline-check (6.7 s) and verify gate (10 s) per bug are small by comparison.
+
+### Top 3 token sinks (subagent totals per Task result)
+1. **Fixed per-agent overhead.** Every subagent costs 59-110k tokens even when it only calls `scenario run` (functional, chaos, visual: 59-68k each, 3 per run = ~190k of ~510-680k). This is context loading (role file, contracts, skill), not judgement.
+2. **Per-bug agents: triage + repro-writer + fixer.** ~58-80k tokens each per bug, ~200k per bug combined (run A 401k for 2 bugs, run B 208k for 1). Scales linearly with confirmed bugs. Fixer uses opus.
+3. **Mapper.** 98-111k tokens, one per run, the largest single agent (it reads routes, source and the contract and authors the whole plan).
+
+Total subagent spend per finished run: 514k to 682k tokens (1 to 2 bugs), before the orchestrator's own tokens, which are not reported. demo:verify uses 0 tokens.
+
+P4 targets: verify replay count and slot parallelism. P5 targets: collapse per-agent fixed cost (typed-scenario testers need no model; deterministic triage retry). P8 compares to these numbers.
