@@ -493,13 +493,6 @@ export class RunManager implements SessionRunAccess {
         message: sameRepo ? REPO_RUN_IN_PROGRESS_MESSAGE : `this runner already executes run ${this.active?.runId ?? "(starting)"}; one active run per runner`,
       });
     }
-    const downOrigins = await probeExtraOrigins({ origins: withCache.value.extraOrigins });
-    if (downOrigins.length > 0) {
-      return failure({
-        code: "extra-origins-down",
-        message: `extraOrigins not reachable (start them yourself, then retry run init): ${downOrigins.map((down) => `${down.origin} (${down.reason})`).join("; ")}`,
-      });
-    }
     let diff: ResolvedDiffScope | null = null;
     if (request.scope.kind === "diff") {
       if (withCache.value.targetMode !== "local") {
@@ -714,6 +707,15 @@ export class RunManager implements SessionRunAccess {
           active.config = buildConfig(startup.portBinding);
           this.writeInitialRecord({ active, config: active.config });
         }
+      }
+
+      const readyPortSet = new Set(request.readyPorts ?? []);
+      const probeOrigins = validated.extraOrigins.filter((origin) => !readyPortSet.has(Number(new URL(origin).port)));
+      const downOrigins = await probeExtraOrigins({ origins: probeOrigins });
+      if (downOrigins.length > 0) {
+        const reason = `extraOrigins not reachable after the stack started: ${downOrigins.map((down) => `${down.origin} (${down.reason})`).join("; ")}`;
+        await this.abortInit({ active, reason });
+        return failure({ code: "extra-origins-down", message: `${reason}\nrun folder: ${paths.runFolder}` });
       }
 
       // Preparing state is updated after the health check.
