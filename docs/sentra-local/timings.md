@@ -192,3 +192,41 @@ npx tsx src/score.ts --run runs/wc-ho --baseline baselines/heldout/windows/158.0
 ```
 
 Reference baseline screenshots are git-ignored; copy them from the main checkout's `sentra-fidelity/reference-baselines/*/*/screenshots/`. The required fonts must be installed (see `apps/runner/src/browser/compat/fonts/`).
+
+## P4 speed (from `p4-handoff.md`, measured on `p4-speed` before P2 was merged)
+
+| Config | n | Runs (s) | Median (s) | vs before |
+|---|---|---|---|---|
+| Before: P3 code (`a0061a1`), 1 slot, 25 executions | 3 | 434, 379, 362 | 379 | n/a |
+| P4, `--slots 1` (reuse + runner replay), 26 executions | 2 | 372, 368 | 370 | -2% (within noise) |
+| P4, cached tier 8 slots, 26 executions | 3 | 269, 271, 268 | 269 | -29% |
+| P4 `--calibrate` + cached tier (includes calibration) | 1 | 277 | n/a | calibration about 8 s |
+
+Two bugs (`--two-bugs`, 8 slots, n=1): concurrent 216 s (verify overlap 52.5 s), serial 230 s; both Verified in both modes.
+
+## Integrated (after P2–P6)
+
+Branch `integrate` (P2–P6 + P7-A merged, deferred cross-owner changes applied). Same Mac (Apple M3, 16 GB), 2026-11-30. Local vision server running (started by `run init`, P5). Swap was at 6.5 of 7 GB used before these runs, so this is a loaded host.
+
+### demo:verify (cached tier, 26 executions)
+- Calibration (`--calibrate`): first attempt validated only tiers 1, 2 (tier 4 failed: swap grew 392 MiB, budget 256 MiB); second attempt validated 1, 2, 4, 6, 8. That run (calibration + both pipelines) took 262 s. The three runs below reuse the cached 8-slot tier.
+
+| Run | Whole wall (s) | good pipeline (s) | regression pipeline (s) | Verdicts |
+|---|---|---|---|---|
+| 1 | 244 | 120.3 | 123.8 | Verified / Unverified |
+| 2 | 294 | 123.4 | 170.6 | Verified / Unverified |
+| 3 | 354 | 153.5 | 199.7 | Verified / Unverified |
+| **median** | **294** | 123.4 (pipelines pooled, n=6: 120–200) | | |
+
+vs P2 baseline: whole wall median 384 s → 294 s (-23%); pipeline median 189.4 s → 138 s (pooled median of 6). Runs slowed monotonically (244 → 354 s) on the loaded host; run 1 matches P4's 269 s band, runs 2–3 do not. Unverified reason for the regression patch is unchanged (FN-GIFT-DB/ML).
+
+Per pipeline (run 1, good / reg): phases testing 17.8 / 18.5 s (P2 34.0), triage 4.4 / 4.3 s (P2 11.3), verifying 39.7 / 42.5 s (P2 80.1). Gates: triage-retry 4.4 s (1 exec, run-level), baseline-check 4.0 s (2 execs; P2 6.7 s, 4 execs: dev attempts reused), verify 9.4 s (4 execs), verify-replay 30.3–32.9 s, now including the runner-side replay of 52 executions (P2 measured 1.1 s for the record call only, with ~62–70 s of replay outside any span).
+
+### demo:verify --two-bugs (cached 8 slots, n=1)
+SN-1 Verified, SN-2 Verified. Whole wall 233 s (pipeline 231.2 s). Verify spans overlap 65.0 s (SN-1 95.3 s, SN-2 65.0 s). Gates: verify 2x 49.8 s (16 execs), verify-replay 2x 110.4 s (104 execs).
+
+### Fidelity windows-chrome via runner
+Chrome for Testing 158.0.8127.89 (`CHROME_PATH`), `--via-runner windows-chrome --scrollbars hidden`, n=1: layout 266/276, text 21/24, input 35/35, identity 24/24, pixels 25/26, 16 mismatches. Identical to P6. (`windows-chrome` `resolvedHash` changed: `formFactors` and font aliases are now part of the hashed profile.)
+
+### Local model
+`model status`: server, model, projector artifacts `verified` (weights imported); server `running`.
