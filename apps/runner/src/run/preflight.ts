@@ -12,6 +12,7 @@ import type {
 import { allowsTargetHost } from "@sentra/contracts";
 import { assessProfile, getBuiltInProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
+import { DEFAULT_SLOT_CEILING } from "./capacity";
 import { resolveRunLimits } from "./limits";
 import type { Failure } from "./outcome";
 import { failure } from "./outcome";
@@ -103,8 +104,9 @@ export function validateInitRequest({ request, cachedTier = null }: ValidateInit
       allowWrites: request.allowWrites === true,
       port: appUrl.port === "" ? 0 : Number(appUrl.port),
       engines,
-      // A local run without an explicit count asks for the machine's cached validated tier; a public target never does.
-      requestedBrowserSlots: request.requestedBrowserSlots ?? (targetMode === "local" && cachedTier !== null ? cachedTier : 1),
+      // A local run without an explicit count asks for the machine's cached validated tier, capped at DEFAULT_SLOT_CEILING;
+      // a public target never does.
+      requestedBrowserSlots: request.requestedBrowserSlots ?? (targetMode === "local" && cachedTier !== null ? Math.min(cachedTier, DEFAULT_SLOT_CEILING) : 1),
       fixture: request.fixture ?? { declared: false },
       limits,
       declaresPortEnv: request.declaresPortEnv === true,

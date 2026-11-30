@@ -3,7 +3,7 @@
 // Deterministic triage (no model), hand-written repro, every other step is a plain runner command.
 // Node built-ins only. Usage: node scripts/demo-verify.mjs [--app <url>] [--repo <path>] [--slots <n>] [--calibrate]
 // --slots N asks run init for N browser slots; absent, the runner uses this machine's cached validated tier (else 1).
-// --calibrate first measures the demo fixture at tiers 1, 2, 4, 6, 8 in a separate run, filling that cache.
+// --calibrate first measures the demo fixture at tiers 1, 2, 4 (CALIBRATION_CEILING) in a separate run, filling that cache.
 // --replay runner|orchestrator (default runner): who replays the impacted keys during verify.
 // --two-bugs: one run with both planted bugs (app started with --seed two-bugs); both verifies run concurrently
 // unless --serial. Expects Verified for both good patches.
@@ -50,7 +50,7 @@ const CABLE_TRAY_BUG = {
 const TWO_BUGS_SEED = "two-bugs";
 const BASELINE_PROFILE_ID = "desktop-baseline";
 const MAX_DEFERRED_ROUNDS = 5;
-const CALIBRATION_CEILING = 8;
+const CALIBRATION_CEILING = 4; // matches DEFAULT_SLOT_CEILING in apps/runner/src/run/capacity.ts
 /** Same P0 budgets as `sentra-runner test` (apps/runner/src/composite/test-command.ts). */
 const CALIBRATION_BUDGETS = {
   maxPeakRssSumMiB: 6144,

@@ -18,6 +18,11 @@ import { writeJsonAtomic } from "./run-folder";
 /** Ramp from `demo-profiles.md`. 50 is only ever tested by measurement, never inferred. */
 export const STANDARD_TIERS: readonly number[] = [1, 2, 4, 6, 8, 10, 20, 50];
 export const HARD_SLOT_CEILING = 50;
+/**
+ * Upper bound for the slot count a local run takes by default from the machine's cached validated tier. An explicit
+ * `requestedBrowserSlots` may still go higher (up to the validated tier). 4: an M3/16 GB Mac swapped heavily at 8.
+ */
+export const DEFAULT_SLOT_CEILING = 4;
 /** A tier needs at least this many telemetry samples to count as measured. */
 export const MIN_TELEMETRY_SAMPLES = 2;
 
