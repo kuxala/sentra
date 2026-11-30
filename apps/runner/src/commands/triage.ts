@@ -8,6 +8,9 @@ import type { RunLocator } from "../counting/load-summary";
 import { bugNumber } from "../counting/summary";
 import { writeJsonAtomic } from "../run/run-folder";
 import { readStepLog } from "../run/step-log";
+
+/** Attempt id of a rule classification that needed no retry. */
+export const NO_RETRY_ATTEMPT = "none";
 import type { CommandHandler, HandlerOutcome, RequestFor, ResultFor } from "./registry";
 
 type TriageRecordOutcome = HandlerOutcome<ResultFor<"triage record">>;
@@ -75,7 +78,8 @@ async function recordTriage({ locator, request }: { locator: RunLocator; request
   const retryLogged = (await readStepLog({ path: paths.stepsJsonl }).catch(() => [])).some(
     (entry) => entry.attemptId === result.retry.attemptId && (entry.executionKey ?? entry.scenarioKey) === result.executionKey,
   );
-  if (!retryLogged) {
+  const noRetryNeeded = result.retry.attemptId === NO_RETRY_ATTEMPT && result.outcome === "retired";
+  if (!retryLogged && !noRetryNeeded) {
     return fail({ code: "retry-attempt-unknown", message: `retry attempt ${result.retry.attemptId} has no steps for ${result.executionKey} in steps.jsonl` });
   }
 

@@ -452,7 +452,12 @@ async function ruleTriage({ run, runId, repoPath }: { run: GoRun; runId: string;
       return;
     }
     const screenshotPath = /\.(png|jpe?g|webp)$/i.test(initial.evidence) ? initial.evidence : null;
-    await run.send(ruleTriageRequest({ runId, retry, execution, observed: initial.observed, screenshotPath, outcome: decision.outcome, reason: decision.reason }));
+    try {
+      await run.send(ruleTriageRequest({ runId, retry, execution, observed: initial.observed, screenshotPath, outcome: decision.outcome, reason: decision.reason }));
+    } catch {
+      unexplained.push(retry);
+      return;
+    }
     recorded.push({ executionKey: retry.executionKey, outcome: decision.outcome, rule: decision.rule });
   };
   const toRetry: string[] = [];
@@ -558,7 +563,13 @@ async function fromMapping({ run, runId, runFolder, repoPath, mode }: FromMappin
     };
   }
   await compileAndExecute({ run, runId, runFolder });
-  const triage = await ruleTriage({ run, runId, repoPath });
+  let triage: TriageOutcome;
+  try {
+    triage = await ruleTriage({ run, runId, repoPath });
+  } catch {
+    run.stage("triage-unclassified");
+    return report({ run, runId, runFolder, repoPath });
+  }
   return afterTriage({ run, runId, runFolder, repoPath, mode, triage });
 }
 
