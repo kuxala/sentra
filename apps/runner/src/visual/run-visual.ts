@@ -153,7 +153,9 @@ async function checkOneExecutionBody({ execution, run, sessions, executor, attem
   const actionTimeoutMs = Math.min(execution.timings.actionTimeoutMs, limits.limits.actionTimeoutMs);
   let lease: SlotLease;
   try {
-    lease = await run.scheduler.acquire({ workClass: workClassFor({ execution }), signal: limits.signal, waitTimeoutMs: limits.limits.startupTimeoutMs });
+    // Same admission rule as scenario executions: queue time is bounded by the run signal, not the startup timeout
+    // (a large verify replay set queues far longer than 60 s on a few slots).
+    lease = await run.scheduler.acquire({ workClass: workClassFor({ execution }), signal: limits.signal });
   } catch (error) {
     if (error instanceof SchedulerError) {
       return blocked({ execution, reason: `no browser slot: ${error.message}` });
