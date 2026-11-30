@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { LocalVisionArtifactKindSchema, LocalVisionCacheStateSchema, LocalVisionImportResultSchema, LocalVisionPlatformSchema } from "./local-vision.js";
 import type { RunInput } from "./index.js";
 
 /**
@@ -214,6 +215,66 @@ export const CapabilitySupportSchema = z.discriminatedUnion("status", [
 ]);
 export type CapabilitySupport = z.infer<typeof CapabilitySupportSchema>;
 
+// ---------------------------------------------------------------------------
+// P3: fidelity profile axes (optional; absent on the five original profiles so their hashes hold)
+// ---------------------------------------------------------------------------
+
+export const ClientHintBrandSchema = z.object({ brand: z.string().min(1), version: z.string().min(1) });
+export type ClientHintBrand = z.infer<typeof ClientHintBrandSchema>;
+
+export const ClientHintsSchema = z.object({
+  brands: z.array(ClientHintBrandSchema),
+  fullVersionList: z.array(ClientHintBrandSchema),
+  platform: z.string().min(1),
+  platformVersion: z.string(),
+  architecture: z.string(),
+  model: z.string(),
+  mobile: z.boolean(),
+  bitness: z.string(),
+  wow64: z.boolean(),
+});
+export type ClientHints = z.infer<typeof ClientHintsSchema>;
+
+export const ProfileIdentitySchema = z.object({
+  userAgent: z.string().min(1),
+  clientHints: ClientHintsSchema,
+  navigatorPlatform: z.string().min(1),
+  locale: z.string().min(1),
+  timezone: z.string().min(1),
+  acceptLanguage: z.string().min(1),
+});
+export type ProfileIdentity = z.infer<typeof ProfileIdentitySchema>;
+
+export const ProfileFontsSchema = z.object({
+  genericFamilies: z.object({
+    standard: z.string().min(1),
+    sansSerif: z.string().min(1),
+    serif: z.string().min(1),
+    monospace: z.string().min(1),
+    systemUi: z.string().min(1),
+  }),
+  requiredLocalFamilies: z.array(z.string().min(1)),
+});
+export type ProfileFonts = z.infer<typeof ProfileFontsSchema>;
+
+export const ProfileInputSchema = z.object({
+  primaryModifier: z.enum(["control", "meta"]),
+  editingCommands: z.object({
+    selectAll: z.string().min(1),
+    copy: z.string().min(1),
+    paste: z.string().min(1),
+    cut: z.string().min(1),
+  }),
+});
+export type ProfileInput = z.infer<typeof ProfileInputSchema>;
+
+export const ProfileScrollbarSchema = z.enum(["classic", "overlay"]);
+export type ProfileScrollbar = z.infer<typeof ProfileScrollbarSchema>;
+
+/** `chrome` requires stock Chrome (`SENTRA_BROWSER_CHANNEL=chrome`); `any` accepts headless-shell. */
+export const BrowserChannelRequirementSchema = z.enum(["any", "chrome"]);
+export type BrowserChannelRequirement = z.infer<typeof BrowserChannelRequirementSchema>;
+
 /**
  * Immutable once resolved. A change creates a new revision and hash.
  * Engine is independent of screen and conditions. CPU slowdown is Chromium-only.
@@ -235,6 +296,12 @@ export const BrowserProfileSchema = z
     pagesPerContext: z.literal(1),
     support: CapabilitySupportSchema,
     capabilityGaps: z.array(CapabilityGapSchema),
+    // P3 axes: optional, absent means today's behaviour and keeps existing hashes.
+    identity: ProfileIdentitySchema.optional(),
+    fonts: ProfileFontsSchema.optional(),
+    input: ProfileInputSchema.optional(),
+    scrollbar: ProfileScrollbarSchema.optional(),
+    browserChannel: BrowserChannelRequirementSchema.optional(),
   })
   .superRefine((profile, ctx) => {
     if (profile.cpuSlowdownRate !== null && profile.engine !== "chromium") {
@@ -2190,6 +2257,8 @@ export const BuiltInProfileIdSchema = z.enum([
   "slow-connection",
   "service-failure",
   "impatient-user",
+  "windows-chrome",
+  "android-chrome",
 ]);
 export type BuiltInProfileId = z.infer<typeof BuiltInProfileIdSchema>;
 
@@ -2244,6 +2313,68 @@ export const FixRecordSchema = z
   });
 export type FixRecord = z.infer<typeof FixRecordSchema>;
 
+// ---------------------------------------------------------------------------
+// P3: optimisation shapes (verify replay, triage retry, local model). Additive; P2 timing shapes live elsewhere.
+// ---------------------------------------------------------------------------
+
+/** `orchestrator` = today's behaviour; `runner` = the runner replays every required key itself. */
+export const VerifyReplayModeSchema = z.enum(["orchestrator", "runner"]);
+export type VerifyReplayMode = z.infer<typeof VerifyReplayModeSchema>;
+
+export const VerifyConfigSchema = z.object({
+  /** Other-repro attempts per side; default 2. */
+  otherReproAttemptsPerSide: z.union([z.literal(1), z.literal(2)]).default(2),
+  /** With 1 attempt per side, add a second when the sides disagree. */
+  escalateOnDisagreement: z.boolean().default(false),
+});
+export type VerifyConfig = z.infer<typeof VerifyConfigSchema>;
+
+/** Dev-side attempts of one bug reused from `repro check` (same source fingerprint and profile hash). */
+export const BaselineReuseSchema = z.object({
+  bugId: IdSchema,
+  reusedAttemptIds: z.array(IdSchema),
+});
+export type BaselineReuse = z.infer<typeof BaselineReuseSchema>;
+
+export const TriageRetryVerdictSchema = z.enum(["stable-fail", "flaky", "inconclusive"]);
+export type TriageRetryVerdict = z.infer<typeof TriageRetryVerdictSchema>;
+
+export const TriageRetryOutcomeSchema = z.object({
+  executionKey: IdSchema,
+  attemptId: IdSchema.nullable(),
+  retryStatus: FindingStatusSchema,
+  retrySignature: IdSchema.nullable(),
+  verdict: TriageRetryVerdictSchema,
+});
+export type TriageRetryOutcome = z.infer<typeof TriageRetryOutcomeSchema>;
+
+export const LocalModelServerStateSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("not-installed") }),
+  z.object({ state: z.literal("installed") }),
+  z.object({ state: z.literal("running"), url: VisionUrlSchema }),
+]);
+export type LocalModelServerState = z.infer<typeof LocalModelServerStateSchema>;
+
+export const LocalModelArtifactStatusSchema = z.object({
+  kind: LocalVisionArtifactKindSchema,
+  platform: LocalVisionPlatformSchema,
+  cache: LocalVisionCacheStateSchema,
+});
+export type LocalModelArtifactStatus = z.infer<typeof LocalModelArtifactStatusSchema>;
+
+export const LocalModelStatusResultSchema = z.object({
+  artifacts: z.array(LocalModelArtifactStatusSchema),
+  server: LocalModelServerStateSchema,
+});
+export type LocalModelStatusResult = z.infer<typeof LocalModelStatusResultSchema>;
+
+export const LocalModelImportResultSchema = z.object({ results: z.array(LocalVisionImportResultSchema) });
+export type LocalModelImportResult = z.infer<typeof LocalModelImportResultSchema>;
+
+/** `run init` local model switch: `auto` (default) manages the local server; `off` disables it. */
+export const LocalModelModeSchema = z.enum(["auto", "off"]);
+export type LocalModelMode = z.infer<typeof LocalModelModeSchema>;
+
 export const RunnerCommandSchema = z.enum([
   "daemon start",
   "daemon stop",
@@ -2271,6 +2402,10 @@ export const RunnerCommandSchema = z.enum([
   "worktree create",
   "verify",
   "verify record-scenarios",
+  "verify replay",
+  "triage retry",
+  "model status",
+  "model import",
   "triage record",
   "table",
   "metrics",
@@ -2292,6 +2427,13 @@ export const ReplayRecordSchema = z.object({
   attemptId: IdSchema,
 });
 export type ReplayRecord = z.infer<typeof ReplayRecordSchema>;
+
+/** P3: `verify replay` response, the existing verify state plus per-key replay outcomes. */
+export const VerifyReplayResultSchema = z.object({
+  verify: VerifyResultSchema,
+  replays: z.array(ReplayRecordSchema),
+});
+export type VerifyReplayResult = z.infer<typeof VerifyReplayResultSchema>;
 
 export const RunnerRequestSchema = z.discriminatedUnion("command", [
   // Daemon (P2)
@@ -2341,6 +2483,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     visionUrl: VisionUrlSchema.nullable().optional(),
     /** Why there is no vision URL; null or absent when vision is available. */
     visionUnavailableReason: VisionUnavailableReasonSchema.nullable().optional(),
+    /** P3: local model management. Absent = `auto`. `visionUrl` still serves callers who run their own server. */
+    localModel: LocalModelModeSchema.optional(),
     })
     .refine((request) => request.targetMode === "public" ? request.mode === "report-only" :
       request.startCommand.length > 0 && (request.startCommand.includes("{port}") || request.declaresPortEnv === true), {
@@ -2419,7 +2563,19 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
   // Baseline, worktree, verify (P8)
   z.object({ command: z.literal("baseline check"), ...runScoped, bugIds: z.array(IdSchema).min(1).optional() }),
   z.object({ command: z.literal("worktree create"), ...runScoped, bugId: IdSchema }),
-  z.object({ command: z.literal("verify"), ...runScoped, bugId: IdSchema }),
+  z.object({
+    command: z.literal("verify"),
+    ...runScoped,
+    bugId: IdSchema,
+    /** P3: absent = `orchestrator` (today's behaviour). */
+    replayMode: VerifyReplayModeSchema.optional(),
+    config: VerifyConfigSchema.optional(),
+  }),
+  // P3 optimisation commands (stubs until P4/P5)
+  z.object({ command: z.literal("verify replay"), ...runScoped, bugId: IdSchema, config: VerifyConfigSchema.optional() }),
+  z.object({ command: z.literal("triage retry"), ...runScoped, executionKeys: z.array(IdSchema).min(1).optional() }),
+  z.object({ command: z.literal("model status") }),
+  z.object({ command: z.literal("model import"), path: z.string().min(1) }),
   z.object({
     command: z.literal("verify record-scenarios"),
     ...runScoped,
@@ -2594,10 +2750,14 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   responseFor("scenario visited", ScenarioVisitedResultSchema),
   responseFor("repro run", z.object({ result: ReproResultSchema })),
   responseFor("repro check", ReproCheckResultSchema),
-  responseFor("baseline check", z.object({ results: z.array(BaselineResultSchema) })),
+  responseFor("baseline check", z.object({ results: z.array(BaselineResultSchema), reused: z.array(BaselineReuseSchema).optional() })),
   responseFor("worktree create", z.object({ worktreePath: IdSchema, bugId: IdSchema, dependencies: WorktreeDependencyStatusSchema.optional() })),
   responseFor("verify", z.object({ verify: VerifyResultSchema })),
   responseFor("verify record-scenarios", z.object({ verify: VerifyResultSchema })),
+  responseFor("verify replay", VerifyReplayResultSchema),
+  responseFor("triage retry", z.object({ retries: z.array(TriageRetryOutcomeSchema) })),
+  responseFor("model status", LocalModelStatusResultSchema),
+  responseFor("model import", LocalModelImportResultSchema),
   responseFor("triage record", z.object({ result: TriageResultSchema, bugNotePath: IdSchema.nullable() })),
   responseFor("table", z.object({ markdown: z.string() })),
   responseFor("metrics", z.object({ metrics: RunMetricsSchema, path: IdSchema })),
@@ -2639,6 +2799,7 @@ export const ProfileAssessmentSchema = z.discriminatedUnion("status", [
       "profile-unsupported",
       "engine-unsupported",
       "fixture-required",
+      "not-implemented",
     ]),
     reason: IdSchema,
   }),

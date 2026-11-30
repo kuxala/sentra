@@ -13,11 +13,13 @@ import {
   createDaemonStopHandler,
 } from "./daemon";
 import type { DaemonControl } from "./daemon";
+import { createModelImportHandler, createModelStatusHandler } from "./model";
 import { createMapHandler, createScenarioVisitedHandler } from "./map";
 import { createMetricsHandler } from "./metrics";
 import { createReportHandler } from "./report";
 import { createTableHandler } from "./table";
 import { createTriageRecordHandler } from "./triage";
+import { createTriageRetryHandler } from "./triage-retry";
 import { createVisualCheckHandler } from "./visual";
 import { createFixRecordHandler } from "./fix";
 import { createPlanCompileHandler, createPlanRenderHandler, createPlanValidateHandler } from "./plan";
@@ -28,6 +30,7 @@ import { createScenarioRunHandler, ScenarioRunState } from "./scenario-run";
 import { createSessionCloseHandler, createSessionOpenHandler } from "./session";
 import { createStepHandler } from "./step";
 import { createVerifyHandler, createVerifyRecordScenariosHandler } from "./verify";
+import { createVerifyReplayHandler } from "./verify-replay";
 import { createWorktreeCreateHandler } from "./worktree";
 
 export type RequestFor<Command extends RunnerCommand> = Extract<RunnerRequest, { command: Command }>;
@@ -153,6 +156,10 @@ export function createCommandRegistry({ sessions, runs, daemon, executor }: Regi
   const verificationCoordinator = new VerificationCoordinator(verificationDeps);
   registry.register("verify", createVerifyHandler(verificationCoordinator));
   registry.register("verify record-scenarios", createVerifyRecordScenariosHandler(verificationCoordinator));
+  registry.register("verify replay", createVerifyReplayHandler());
+  registry.register("triage retry", createTriageRetryHandler());
+  registry.register("model status", createModelStatusHandler());
+  registry.register("model import", createModelImportHandler());
   registry.register("plan validate", createPlanValidateHandler(runs));
   registry.register("plan render", createPlanRenderHandler(runs));
   registry.register("plan compile", createPlanCompileHandler(runs));
