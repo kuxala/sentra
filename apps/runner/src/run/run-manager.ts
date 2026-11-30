@@ -1340,14 +1340,19 @@ export class RunManager implements SessionRunAccess {
         return;
       }
       sampling = true;
-      sampleProcessTree({ rootPid: process.pid })
+      const appRoots = active.journal.snapshot().processes.filter((entry) => entry.kind === "app" || entry.kind === "other").map((entry) => entry.pid);
+      sampleProcessTree({ rootPid: process.pid, excludeSubtreeRoots: appRoots })
         .then((sample) => {
           if (sample.rssMiB > budgets.maxPeakRssSumMiB) {
+            const before = active.scheduler.stats().effectiveSlots;
             const reduced = active.scheduler.reduceForPressure({
               validatedTiers: validatedTierSlots({ capacity: active.capacity }),
-              reason: `resident memory ${Math.round(sample.rssMiB)} MiB exceeds the ${budgets.maxPeakRssSumMiB} MiB budget; queued work is kept`,
+              reason: `Sentra-owned memory (browsers and runner children, app stack excluded) ${Math.round(sample.rssMiB)} MiB exceeds the ${budgets.maxPeakRssSumMiB} MiB budget; queued work is kept`,
             });
             this.pool.setSlotLimit(reduced);
+            if (reduced < before) {
+              process.stderr.write(`[sentra] browser slots reduced ${before} -> ${reduced}: Sentra-owned memory ${Math.round(sample.rssMiB)} MiB (browsers + runner children, your app stack excluded) exceeds the ${budgets.maxPeakRssSumMiB} MiB budget\n`);
+            }
           }
         })
         .catch(() => undefined)

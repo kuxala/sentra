@@ -19,9 +19,17 @@ export interface TreeSample {
   cpuByPid: Map<number, number>;
 }
 
-export function sampleFromRows({ rows, rootPid, atMs }: { rows: ProcessRow[]; rootPid: number; atMs: number }): TreeSample {
+export interface SampleFromRowsParams {
+  rows: ProcessRow[];
+  rootPid: number;
+  atMs: number;
+  excludeSubtreeRoots?: readonly number[];
+}
+
+export function sampleFromRows({ rows, rootPid, atMs, excludeSubtreeRoots = [] }: SampleFromRowsParams): TreeSample {
   const root = rows.find((row) => row.pid === rootPid);
-  const tree = [...(root === undefined ? [] : [root]), ...descendantsOf({ rows, rootPid })];
+  const excluded = new Set(excludeSubtreeRoots.flatMap((pid) => [pid, ...descendantsOf({ rows, rootPid: pid }).map((row) => row.pid)]));
+  const tree = [...(root === undefined ? [] : [root]), ...descendantsOf({ rows, rootPid })].filter((row) => !excluded.has(row.pid));
   return {
     atMs,
     rssMiB: tree.reduce((sum, row) => sum + row.rssKiB, 0) / KIB_PER_MIB,
@@ -30,8 +38,8 @@ export function sampleFromRows({ rows, rootPid, atMs }: { rows: ProcessRow[]; ro
   };
 }
 
-export async function sampleProcessTree({ rootPid }: { rootPid: number }): Promise<TreeSample> {
-  return sampleFromRows({ rows: await readProcessTable(), rootPid, atMs: Date.now() });
+export async function sampleProcessTree({ rootPid, excludeSubtreeRoots }: { rootPid: number; excludeSubtreeRoots?: readonly number[] }): Promise<TreeSample> {
+  return sampleFromRows({ rows: await readProcessTable(), rootPid, atMs: Date.now(), excludeSubtreeRoots });
 }
 
 export interface TelemetrySummary {
