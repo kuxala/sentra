@@ -88,9 +88,25 @@ function plannedSteps({ execution }: { execution: PlanExecution }): PlannedStep[
   ];
 }
 
-/** Evidence steps: an expect/check, the last step. Replays (verify) keep a screenshot per step. */
-function screenshotModeFor({ step, isLast, targetInstance }: { step: PlannedStep; isLast: boolean; targetInstance: ReproTarget }): StepScreenshotMode {
-  if (targetInstance !== "dev" || isLast || step.action.kind === "check" || step.action.expectation !== undefined) {
+/** Evidence steps: an expect/check, the last step, a failure; replays (triage, verify) follow the same rule. */
+function isEvidenceStep(step: PlannedStep): boolean {
+  return step.action.kind === "check" || step.action.expectation !== undefined;
+}
+
+interface ScreenshotModeParams {
+  step: PlannedStep;
+  next: PlannedStep | undefined;
+}
+
+/** A check followed by another check sees the same page: only the last check of such a run keeps its screenshot. */
+function screenshotModeFor({ step, next }: ScreenshotModeParams): StepScreenshotMode {
+  if (next === undefined) {
+    return "always";
+  }
+  if (step.action.kind === "check" && next.action.kind === "check") {
+    return "on-failure";
+  }
+  if (isEvidenceStep(step)) {
     return "always";
   }
   return "on-failure";
@@ -230,7 +246,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
         canonicalBaseUrl: run.config.appUrl,
         settle: nextActionOverlaps({ execution, next: steps[index + 1]?.action }) ? "none" : "full",
         vision: { url: run.config.visionUrl ?? null, unavailableReason: run.config.visionUnavailableReason ?? null },
-        screenshot: screenshotModeFor({ step, isLast: index === steps.length - 1, targetInstance }),
+        screenshot: screenshotModeFor({ step, next: steps[index + 1] }),
       });
       executedSteps += 1;
       const { entry } = result;

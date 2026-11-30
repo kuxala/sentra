@@ -39,7 +39,7 @@ const SCREENSHOT_TIMEOUT_MS = 10_000;
 const MAX_REASON_CHARS = 200;
 
 /** Elements a healed point may land on or inside. Anything else is background, not a target. */
-const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, label, [role=button], [onclick], [data-testid]";
+const INTERACTIVE_SELECTOR = "button, a, input, select, textarea, label, summary, [role=button], [role=link], [role=menuitem], [tabindex]:not([tabindex=\"-1\"]), [onclick], [data-testid]";
 
 /** The page operations healing needs; `runnerHealingPage` implements them on a Playwright page. */
 export interface HealingPage {
@@ -67,7 +67,15 @@ export function runnerHealingPage({ page }: { page: Page }): HealingPage {
             if (element === null || element === document.documentElement || element === document.body) {
               return false;
             }
-            return element.closest(selector) !== null;
+            if (element.closest(selector) !== null) {
+              return true;
+            }
+            for (let node: Element | null = element, depth = 0; node !== null && node !== document.body && depth < 6; node = node.parentElement, depth += 1) {
+              if (getComputedStyle(node).cursor === "pointer") {
+                return true;
+              }
+            }
+            return false;
           },
           { x: point.x, y: point.y, selector: INTERACTIVE_SELECTOR },
         );

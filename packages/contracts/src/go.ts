@@ -41,6 +41,19 @@ export const GoRuleTriageSchema = z.object({
 });
 export type GoRuleTriage = z.infer<typeof GoRuleTriageSchema>;
 
+/** One reproduced, baseline-eligible bug with its fix worktree: the fixer's whole input. */
+export const GoFixJobSchema = z.object({
+  bugId: z.string().min(1),
+  worktreePath: z.string().min(1),
+  reproPath: z.string().min(1),
+  notePath: z.string().nullable(),
+});
+export type GoFixJob = z.infer<typeof GoFixJobSchema>;
+
+/** A confirmed bug `sr go` could not hand to a fixer, with why (not reproduced, not baseline-eligible). */
+export const GoFixSkipSchema = z.object({ bugId: z.string().min(1), reason: z.string().min(1) });
+export type GoFixSkip = z.infer<typeof GoFixSkipSchema>;
+
 const goBase = {
   runId: z.string().min(1),
   runFolder: z.string().min(1),
@@ -52,8 +65,22 @@ const goBase = {
 export const GoResultSchema = z.discriminatedUnion("status", [
   z.object({ ...goBase, status: z.literal("needs-authoring"), tier: GoAuthorTierSchema, contextPath: z.string().min(1), docs: z.array(GoAuthoringDocSchema), chaos: z.boolean() }),
   z.object({ ...goBase, status: z.literal("needs-triage"), retryPath: z.string().min(1), executionKeys: z.array(z.string()), ruleTriage: z.array(GoRuleTriageSchema) }),
-  z.object({ ...goBase, status: z.literal("needs-fix"), bugIds: z.array(z.string()), ruleTriage: z.array(GoRuleTriageSchema) }),
+  z.object({
+    ...goBase,
+    status: z.literal("needs-fix"),
+    bugIds: z.array(z.string()),
+    fixes: z.array(GoFixJobSchema),
+    skipped: z.array(GoFixSkipSchema),
+    ruleTriage: z.array(GoRuleTriageSchema),
+  }),
   z.object({ ...goBase, status: z.literal("done"), reportPath: z.string().nullable(), summary: z.string(), ruleTriage: z.array(GoRuleTriageSchema) }),
   z.object({ status: z.literal("failed"), code: z.string().min(1), message: z.string(), runId: z.string().nullable(), timings: z.array(GoStageTimingSchema), wallMs: z.number().nonnegative() }),
 ]);
 export type GoResult = z.infer<typeof GoResultSchema>;
+
+/** `<run>/agents/go-handoff.json`: when `sr go` handed work to an agent; on resume, a hand-off with no recorded span is recorded as its wall time. */
+export const GoHandoffSchema = z.object({
+  role: z.enum(["walkthrough", "triage", "fixer"]),
+  at: z.iso.datetime(),
+});
+export type GoHandoff = z.infer<typeof GoHandoffSchema>;

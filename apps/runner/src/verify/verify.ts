@@ -126,6 +126,7 @@ async function captureStepEvidence(pending: PendingVerification, entries: StepLo
     const previous = pending.frozenSteps.get(key);
     if (previous !== undefined && previous !== hash) issues.push(`Step evidence changed: ${key}`);
     pending.frozenSteps.set(key, hash);
+    if (entry.screenshot.status === "skipped") continue;
     if (entry.screenshot.status !== "captured") { issues.push(`Screenshot missing: ${key}`); continue; }
     try {
       const path = await realpath(entry.screenshot.path);
@@ -481,9 +482,7 @@ export class VerificationCoordinator {
         };
         // The bug's own repro always runs twice per side; other repros follow `otherReproAttemptsPerSide`.
         const perSide = currentBugId === bugId ? 2 : verifyConfig.otherReproAttemptsPerSide;
-        for (const side of ["worktree-before", "worktree-after"] as const) {
-          for (let index = 0; index < perSide; index++) await runAttempt(side);
-        }
+        await Promise.all((["worktree-before", "worktree-after"] as const).flatMap((side) => Array.from({ length: perSide }, () => runAttempt(side))));
         if (perSide === 1 && verifyConfig.escalateOnDisagreement) {
           const frozenOutcome = baselineFile.results.find((entry) => entry.bugId === currentBugId)?.devAttempts[0]?.outcome;
           const disagrees = before[0]?.outcome !== after[0]?.outcome || (frozenOutcome !== undefined && before[0]?.outcome !== frozenOutcome);

@@ -1,13 +1,16 @@
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { DiffSummarySchema, GoResultSchema, HandTestFileSchema, RunRecordSchema, RunnerRequestSchema } from "@sentra/contracts";
+import { DiffSummarySchema, FixRecordSchema, GoHandoffSchema, GoResultSchema, HandTestFileSchema, RunRecordSchema, RunnerRequestSchema, RunTimingsSchema } from "@sentra/contracts";
 import type {
   DiffSummary,
   GoAuthorContext,
   GoAuthoringDoc,
+  GoFixJob,
+  GoFixSkip,
+  GoHandoff,
   GoResult,
   GoRuleTriage,
   GoStageTiming,
@@ -24,7 +27,9 @@ import { readRepoConfig, runInitDefaults } from "../run/repo-config";
 import { runPathsFor } from "../run/run-folder";
 import { fetchHealth, isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
 import type { OkResponse } from "./daemon-client";
-import { decideRuleTriage, ruleTriageRequest } from "./rule-triage";
+import { autoReproSource } from "./auto-repro";
+import { decideRuleTriage, preRetryRule, ruleTriageRequest, skippedRetry } from "./rule-triage";
+import type { RuleTriageDecision } from "./rule-triage";
 
 const execFileAsync = promisify(execFile);
 const SENTRA_HOME = process.env.SENTRA_HOME ?? fileURLToPath(new URL("../../../../", import.meta.url));
@@ -378,17 +383,21 @@ async function runUntilSettled({ run, runId, executionKeys }: { run: GoRun; runI
   }
 }
 
-async function visualUntilSettled({ run, runId, scenarios }: { run: GoRun; runId: string; scenarios: Promise<void> }): Promise<void> {
+const BARRIER_POLL_MS = 300;
+const BARRIER_WAIT_MS = 120_000;
+
+/** Visual checks held by the baseline barrier are re-sent as soon as it releases, not after every scenario finished. */
+async function visualUntilSettled({ run, runId }: { run: GoRun; runId: string }): Promise<void> {
   let keys: string[] | undefined;
-  for (let round = 1; round <= MAX_DEFERRED_ROUNDS; round += 1) {
+  const giveUpAt = Date.now() + BARRIER_WAIT_MS;
+  while (Date.now() < giveUpAt) {
     const result = await run.call({ command: "visual check", fields: { runId, ...(keys === undefined ? {} : { executionKeys: keys }) } });
     const barred = result.executions.filter((execution) => execution.status === "BLOCKED" && execution.attemptId === null).map((execution) => execution.executionKey);
     if (barred.length === 0) {
       return;
     }
     keys = barred;
-    await scenarios.catch(() => undefined);
-    await sleep(round === 1 ? 0 : DEFERRED_RETRY_DELAY_MS);
+    await sleep(BARRIER_POLL_MS);
   }
 }
 
@@ -409,7 +418,7 @@ async function compileAndExecute({ run, runId, runFolder }: { run: GoRun; runId:
   await run.call({ command: "run phase", fields: { runId, phase: "testing" } });
   const keys = compiled.executionKeys;
   const scenarios = keys.length === 0 ? Promise.resolve() : runUntilSettled({ run, runId, executionKeys: keys });
-  await Promise.all([scenarios, visualUntilSettled({ run, runId, scenarios })]);
+  await Promise.all([scenarios, visualUntilSettled({ run, runId })]);
   await run.call({ command: "scenario visited", fields: { runId } });
   run.stage("execute");
 }
@@ -419,7 +428,7 @@ interface TriageOutcome {
   ruleTriage: GoRuleTriage[];
 }
 
-/** Retries every FAIL once, records what the rules explain, returns the rest for the model. */
+/** Rule-classified test errors are recorded without a retry; only the other FAILs are retried (in parallel), then classified. */
 async function ruleTriage({ run, runId, repoPath }: { run: GoRun; runId: string; repoPath: string }): Promise<TriageOutcome> {
   await run.call({ command: "run phase", fields: { runId, phase: "triage" } });
   const paths = runPathsFor({ repoPath, runId });
@@ -429,13 +438,35 @@ async function ruleTriage({ run, runId, repoPath }: { run: GoRun; runId: string;
   }
   const failed = summarizeRun({ model: before.model }).executions.filter((execution) => execution.status === "FAIL");
   if (failed.length === 0) {
+    run.stage("triage");
     return { unexplained: [], ruleTriage: [] };
   }
-  const { retries } = await run.call({ command: "triage retry", fields: { runId } });
-  writeFileSync(join(paths.runFolder, "agents", "triage-retry-all.json"), `${JSON.stringify({ retries }, null, 2)}\n`, "utf8");
   const plan = before.model.plan.status === "ok" ? before.model.plan.value.executions : [];
   const unexplained: TriageRetryOutcome[] = [];
   const recorded: GoRuleTriage[] = [];
+  const record = async ({ retry, decision }: { retry: TriageRetryOutcome; decision: Extract<RuleTriageDecision, { kind: "record" }> }): Promise<void> => {
+    const execution = plan.find((candidate) => candidate.executionKey === retry.executionKey);
+    const initial = failed.find((candidate) => candidate.executionKey === retry.executionKey);
+    if (execution === undefined || initial === undefined) {
+      unexplained.push(retry);
+      return;
+    }
+    const screenshotPath = /\.(png|jpe?g|webp)$/i.test(initial.evidence) ? initial.evidence : null;
+    await run.send(ruleTriageRequest({ runId, retry, execution, observed: initial.observed, screenshotPath, outcome: decision.outcome, reason: decision.reason }));
+    recorded.push({ executionKey: retry.executionKey, outcome: decision.outcome, rule: decision.rule });
+  };
+  const toRetry: string[] = [];
+  for (const initial of failed) {
+    const execution = plan.find((candidate) => candidate.executionKey === initial.executionKey);
+    const rule = execution === undefined ? null : preRetryRule({ observed: initial.observed, execution });
+    if (rule === null) {
+      toRetry.push(initial.executionKey);
+      continue;
+    }
+    await record({ retry: skippedRetry({ executionKey: initial.executionKey }), decision: { kind: "record", outcome: "retired", ...rule } });
+  }
+  const retries = toRetry.length === 0 ? [] : (await run.call({ command: "triage retry", fields: { runId, executionKeys: toRetry } })).retries;
+  writeFileSync(join(paths.runFolder, "agents", "triage-retry-all.json"), `${JSON.stringify({ retries, ruleSkipped: recorded.map((entry) => entry.executionKey) }, null, 2)}\n`, "utf8");
   for (const retry of retries) {
     const execution = plan.find((candidate) => candidate.executionKey === retry.executionKey);
     const initial = failed.find((candidate) => candidate.executionKey === retry.executionKey);
@@ -443,15 +474,12 @@ async function ruleTriage({ run, runId, repoPath }: { run: GoRun; runId: string;
       unexplained.push(retry);
       continue;
     }
-    const screenshotPath = /\.(png|jpe?g|webp)$/i.test(initial.evidence) ? initial.evidence : null;
-    const input = { runId, retry, execution, observed: initial.observed, screenshotPath };
-    const decision = decideRuleTriage(input);
+    const decision = decideRuleTriage({ runId, retry, execution, observed: initial.observed, screenshotPath: null });
     if (decision.kind === "unexplained") {
       unexplained.push(retry);
       continue;
     }
-    await run.send(ruleTriageRequest({ ...input, outcome: decision.outcome, reason: decision.reason }));
-    recorded.push({ executionKey: retry.executionKey, outcome: decision.outcome, rule: decision.rule });
+    await record({ retry, decision });
   }
   run.stage("triage");
   return { unexplained, ruleTriage: recorded };
@@ -514,6 +542,7 @@ async function fromMapping({ run, runId, runFolder, repoPath, mode }: FromMappin
   const needs = authoringNeeds({ status, diff });
   run.stage("walkthrough-status");
   if (needs.length > 0) {
+    writeHandoff({ runFolder, role: "walkthrough" });
     const record = readRecord({ repoPath, runId });
     const { path, context } = writeAuthorContext({ record, runFolder, repoPath, docs: needs, diff });
     return {
@@ -533,12 +562,148 @@ async function fromMapping({ run, runId, runFolder, repoPath, mode }: FromMappin
   return afterTriage({ run, runId, runFolder, repoPath, mode, triage });
 }
 
+const HANDOFF_FILE = "go-handoff.json";
+
+function writeHandoff({ runFolder, role }: { runFolder: string; role: GoHandoff["role"] }): void {
+  const handoff: GoHandoff = { role, at: new Date().toISOString() };
+  writeFileSync(join(runFolder, "agents", HANDOFF_FILE), `${JSON.stringify(handoff)}\n`, "utf8");
+}
+
+/** A hand-off the orchestrator recorded no agent span for is recorded as its wall time, model unreported. */
+async function recordHandoffSpan({ run, runId, runFolder }: { run: GoRun; runId: string; runFolder: string }): Promise<void> {
+  const path = join(runFolder, "agents", HANDOFF_FILE);
+  if (!existsSync(path)) {
+    return;
+  }
+  const handoff = GoHandoffSchema.safeParse(readJsonFile(path));
+  rmSync(path, { force: true });
+  if (!handoff.success) {
+    return;
+  }
+  const timingsPath = join(runFolder, "timings.json");
+  const timings = existsSync(timingsPath) ? RunTimingsSchema.safeParse(readJsonFile(timingsPath)) : null;
+  const handoffAt = Date.parse(handoff.data.at);
+  const reported = timings?.success === true && timings.data.agents.some((span) => span.role === handoff.data.role && Date.parse(span.endedAt) >= handoffAt);
+  if (reported) {
+    return;
+  }
+  await run.call({
+    command: "agent record",
+    fields: {
+      runId,
+      span: {
+        role: handoff.data.role,
+        harness: "other",
+        model: "unreported (hand-off wall time)",
+        startedAt: handoff.data.at,
+        endedAt: new Date().toISOString(),
+        inputTokens: null,
+        outputTokens: null,
+        costUsd: null,
+        cacheCreationInputTokens: null,
+        cacheReadInputTokens: null,
+        bugId: null,
+        callerReported: true,
+      },
+    },
+  });
+}
+
+interface PreparedFixes {
+  fixes: GoFixJob[];
+  skipped: GoFixSkip[];
+}
+
+interface ReproduceBugParams {
+  run: GoRun;
+  runId: string;
+  repoPath: string;
+  bugId: string;
+}
+
+type ReproduceBugResult = { ok: true; reproPath: string } | { ok: false; reason: string };
+
+/** Writes a replay repro when none exists and checks it (two fresh dev attempts). */
+async function reproduceBug({ run, runId, repoPath, bugId }: ReproduceBugParams): Promise<ReproduceBugResult> {
+  const paths = runPathsFor({ repoPath, runId });
+  const reproPath = join(paths.reproDir, `${bugId}.mjs`);
+  if (!existsSync(reproPath)) {
+    const read = readRun({ paths });
+    if (read.status === "failed") {
+      return { ok: false, reason: "run folder unreadable" };
+    }
+    const bug = summarizeRun({ model: read.model }).confirmed.find((candidate) => candidate.bugId === bugId);
+    const plan = read.model.plan.status === "ok" ? read.model.plan.value.executions : [];
+    const execution = plan.find((candidate) => candidate.executionKey === bug?.executionKeys[0]);
+    if (execution === undefined) {
+      return { ok: false, reason: `no plan execution for ${bugId}` };
+    }
+    const generated = autoReproSource({ execution, bugId });
+    if (!generated.ok) {
+      return { ok: false, reason: `no replay repro: ${generated.reason}; needs a repro-writer` };
+    }
+    mkdirSync(paths.reproDir, { recursive: true });
+    writeFileSync(reproPath, generated.source, "utf8");
+  }
+  const checked = await run.call({ command: "repro check", fields: { runId, bugId } });
+  return checked.verdict === "reproduced" ? { ok: true, reproPath } : { ok: false, reason: `repro check: ${checked.verdict}` };
+}
+
+/** Reproduce (parallel) → baseline check → one worktree per eligible bug. Only the fixer is left to the orchestrator. */
+async function prepareFixes({ run, runId, repoPath, bugIds }: { run: GoRun; runId: string; repoPath: string; bugIds: string[] }): Promise<PreparedFixes> {
+  if (readRecord({ repoPath, runId }).state.phase !== "reproducing") {
+    await run.call({ command: "run phase", fields: { runId, phase: "reproducing" } });
+  }
+  const reproduced = await Promise.all(bugIds.map(async (bugId) => ({ bugId, result: await reproduceBug({ run, runId, repoPath, bugId }) })));
+  run.stage("reproduce");
+  const skipped: GoFixSkip[] = reproduced.flatMap(({ bugId, result }) => (result.ok ? [] : [{ bugId, reason: result.reason }]));
+  const ready = reproduced.flatMap(({ bugId, result }) => (result.ok ? [{ bugId, reproPath: result.reproPath }] : []));
+  if (ready.length === 0) {
+    return { fixes: [], skipped };
+  }
+  await run.call({ command: "run phase", fields: { runId, phase: "fixing" } });
+  const baseline = await run.call({ command: "baseline check", fields: { runId, bugIds: ready.map((entry) => entry.bugId) } });
+  const read = readRun({ paths: runPathsFor({ repoPath, runId }) });
+  const notes = read.status === "ok" ? summarizeRun({ model: read.model }).confirmed : [];
+  const fixes: GoFixJob[] = [];
+  for (const entry of ready) {
+    const result = baseline.results.find((candidate) => candidate.bugId === entry.bugId);
+    if (result === undefined || !result.eligibility.eligible) {
+      skipped.push({ bugId: entry.bugId, reason: result === undefined ? "no baseline result" : `baseline: ${result.eligibility.eligible ? "" : result.eligibility.reason}` });
+      continue;
+    }
+    const { worktreePath } = await run.call({ command: "worktree create", fields: { runId, bugId: entry.bugId } });
+    fixes.push({ bugId: entry.bugId, worktreePath, reproPath: entry.reproPath, notePath: notes.find((bug) => bug.bugId === entry.bugId)?.note?.path ?? null });
+  }
+  run.stage("baseline-worktrees");
+  return { fixes, skipped };
+}
+
+/** Verifies every patch-ready bug in parallel (runner replays), then reports. */
+async function verifyFixes({ run, runId, runFolder, repoPath }: FinishParams): Promise<GoResult> {
+  const fixDir = runPathsFor({ repoPath, runId }).fixDir;
+  const patchReady = existsSync(fixDir)
+    ? readdirSync(fixDir)
+      .filter((file) => file.endsWith(".json"))
+      .map((file) => FixRecordSchema.parse(readJsonFile(join(fixDir, file))))
+      .filter((record) => record.outcome === "patch-ready")
+      .map((record) => record.bugId)
+    : [];
+  if (patchReady.length > 0) {
+    await run.call({ command: "run phase", fields: { runId, phase: "verifying" } });
+    await Promise.all(patchReady.map((bugId) => run.call({ command: "verify", fields: { runId, bugId, replayMode: "runner" } })));
+    run.stage("verify");
+  }
+  return report({ run, runId, runFolder, repoPath });
+}
+
 interface AfterTriageParams extends FromMappingParams {
   triage: TriageOutcome;
 }
 
 async function afterTriage({ run, runId, runFolder, repoPath, mode, triage }: AfterTriageParams): Promise<GoResult> {
   if (triage.unexplained.length > 0) {
+    writeHandoff({ runFolder, role: "triage" });
     const retryPath = join(runFolder, "agents", "triage-retry.json");
     writeFileSync(retryPath, `${JSON.stringify({ retries: triage.unexplained }, null, 2)}\n`, "utf8");
     return {
@@ -554,7 +719,9 @@ async function afterTriage({ run, runId, runFolder, repoPath, mode, triage }: Af
   }
   const bugIds = confirmedBugIds({ repoPath, runId });
   if (mode === "fix" && bugIds.length > 0) {
-    return { status: "needs-fix", runId, runFolder, bugIds, ruleTriage: triage.ruleTriage, timings: run.timings, wallMs: run.wallMs() };
+    const prepared = await prepareFixes({ run, runId, repoPath, bugIds });
+    writeHandoff({ runFolder, role: "fixer" });
+    return { status: "needs-fix", runId, runFolder, bugIds, fixes: prepared.fixes, skipped: prepared.skipped, ruleTriage: triage.ruleTriage, timings: run.timings, wallMs: run.wallMs() };
   }
   const done = await report({ run, runId, runFolder, repoPath });
   return done.status === "done" ? { ...done, ruleTriage: triage.ruleTriage } : done;
@@ -620,6 +787,7 @@ async function resumeRun({ run, options, runId }: { run: GoRun; options: GoOptio
   const phase = record.state.phase;
   const params = { run, runId, runFolder, repoPath: options.repoPath, mode } as const;
   if (phase === "mapping") {
+    await recordHandoffSpan({ run, runId, runFolder });
     return fromMapping(params);
   }
   if (phase === "triage") {
@@ -627,9 +795,18 @@ async function resumeRun({ run, options, runId }: { run: GoRun; options: GoOptio
     if (left.length > 0) {
       throw new GoError({ code: "triage-incomplete", message: `FAIL keys without a triage record: ${left.join(", ")}` });
     }
+    await recordHandoffSpan({ run, runId, runFolder });
     return afterTriage({ ...params, triage: { unexplained: [], ruleTriage: [] } });
   }
-  if (phase === "reproducing" || phase === "fixing" || phase === "verifying" || phase === "reporting") {
+  if (phase === "fixing" || phase === "verifying") {
+    await recordHandoffSpan({ run, runId, runFolder });
+    return verifyFixes({ run, runId, runFolder, repoPath: options.repoPath });
+  }
+  if (phase === "reproducing" && mode === "fix") {
+    await recordHandoffSpan({ run, runId, runFolder });
+    return afterTriage({ ...params, triage: { unexplained: [], ruleTriage: [] } });
+  }
+  if (phase === "reproducing" || phase === "reporting") {
     return report({ run, runId, runFolder, repoPath: options.repoPath });
   }
   throw new GoError({ code: "resume-wrong-phase", message: `run ${runId} is in ${phase}; go resumes from mapping, triage, reproducing, fixing or verifying` });

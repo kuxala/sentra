@@ -110,7 +110,7 @@ export interface NetworkQuietResult {
   pendingRequests: number;
 }
 
-const NETWORK_QUIET_WINDOW_MS = 500;
+const NETWORK_QUIET_WINDOW_MS = 250;
 const NETWORK_QUIET_POLL_MS = 50;
 
 interface WaitForQuietParams {

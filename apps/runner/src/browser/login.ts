@@ -13,6 +13,7 @@ import { resolveUniqueTarget, waitForExpectation } from "./step-targets";
 export const LOGIN_FAILED = "login-failed";
 
 const LOGIN_ACTION_TIMEOUT_MS = 10_000;
+const LOGIN_NAVIGATION_TIMEOUT_MS = 60_000;
 
 export interface EnsureLoginParams {
   run: ActiveRunView;
@@ -174,7 +175,11 @@ async function runLogin({ run, sessions, role, profile, baseUrl, targetInstance,
   });
   try {
     const { page } = session;
-    await page.goto(new URL(login.path, baseUrl).href, { timeout: LOGIN_ACTION_TIMEOUT_MS, waitUntil: "load" });
+    try {
+      await page.goto(new URL(login.path, baseUrl).href, { timeout: LOGIN_NAVIGATION_TIMEOUT_MS, waitUntil: "load" });
+    } catch (error) {
+      return { ok: false, reason: `${where}: opening ${login.path} failed: ${error instanceof Error ? (error.message.split("\n")[0] ?? "error") : String(error)}` };
+    }
     for (const [index, step] of login.steps.entries()) {
       const failure = await performLoginStep({ page, step, role, repoPath: run.config.repoPath }).catch((error: unknown) => (error instanceof Error ? (error.message.split("\n")[0] ?? "error") : String(error)));
       if (failure !== null) {

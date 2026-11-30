@@ -274,14 +274,42 @@ interface UiLoginIssueParams {
  * A step that types an account placeholder logs in through the UI. Only a step that opens the configured login page
  * (a walkthrough of the login page itself) may; every other step declares `as: <role>` and starts signed in.
  */
-function uiLoginIssue({ step, loginPath }: UiLoginIssueParams): string | null {
-  const typesAccount = step.actions.some((action) => "type" in action && action.text.includes("{{account:"));
-  if (!typesAccount) {
-    return null;
+const SUBMIT_LOGIN = /log ?in|sign ?in/i;
+const MIN_KEYSTROKE_RUN = 4;
+
+function keystrokeRun({ step }: { step: WalkthroughStep }): number {
+  let longest = 0;
+  let current = 0;
+  for (const action of step.actions) {
+    current = "press" in action && action.press.length === 1 ? current + 1 : 0;
+    longest = Math.max(longest, current);
   }
+  return longest;
+}
+
+function submitsLogin(action: WalkthroughStep["actions"][number]): boolean {
+  return "click" in action && SUBMIT_LOGIN.test(JSON.stringify(action.click));
+}
+
+function uiLoginIssue({ step, loginPath }: UiLoginIssueParams): string | null {
+  if (keystrokeRun({ step }) >= MIN_KEYSTROKE_RUN) {
+    return "types text one key at a time; type secrets with `{{account:<role>:...}}` placeholders and declare `as: <role>` instead of logging in";
+  }
+  const typesAccount = step.actions.some((action) => "type" in action && action.text.includes("{{account:"));
   const first = step.actions[0];
   const opensLoginPage = loginPath !== null && first !== undefined && "open" in first && first.open.split(/[?#]/)[0] === loginPath;
-  return opensLoginPage ? null : "logs in through the UI; remove the login steps and declare `as: <role>` (only a walkthrough of the login page itself writes login steps)";
+  if (!typesAccount && !opensLoginPage) {
+    return null;
+  }
+  const submitIndex = step.actions.findIndex(submitsLogin);
+  const continuesPastLogin = submitIndex !== -1 && submitIndex < step.actions.length - 1;
+  if (opensLoginPage && !continuesPastLogin) {
+    return null;
+  }
+  if (!typesAccount && !continuesPastLogin) {
+    return null;
+  }
+  return "logs in through the UI; remove the login steps and declare `as: <role>` (only a walkthrough of the login page itself writes login steps)";
 }
 
 function sourcePathIssues({ repoPath, parsed }: { repoPath: string; parsed: ParsedWalkthroughFile }): string[] {

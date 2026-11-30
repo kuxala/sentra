@@ -416,16 +416,13 @@ export async function checkRepro(params: ReproCheckParams): Promise<ReproCheckOu
 }
 
 async function runReproCheck(params: ReproCheckParams): Promise<ReproCheckOutcome> {
+  const outcomes = await Promise.all([0, 1].map(() => runRepro({ ...params, target: "dev", baseUrl: undefined, purpose: "repro" })));
   const attempts: ReproResult[] = [];
-  for (let index = 0; index < 2; index += 1) {
-    const outcome = await runRepro({ ...params, target: "dev", baseUrl: undefined, purpose: "repro" });
+  for (const outcome of outcomes) {
     if (!outcome.ok) {
       return outcome;
     }
     attempts.push(outcome.result);
-    if (outcome.result.outcome === "script-error" || outcome.result.outcome === "blocked") {
-      break;
-    }
   }
   return { ok: true, value: { attempts, verdict: verdictFor({ attempts }) } };
 }

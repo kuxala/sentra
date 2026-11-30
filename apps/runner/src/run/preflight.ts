@@ -12,7 +12,8 @@ import type {
 import { allowsTargetHost, expandExtraOrigins } from "@sentra/contracts";
 import { assessProfile, getBuiltInProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
-import { DEFAULT_SLOT_CEILING } from "./capacity";
+import { availableParallelism } from "node:os";
+import { DEFAULT_SLOT_CEILING, uncalibratedLocalSlots } from "./capacity";
 import { resolveRunLimits } from "./limits";
 import type { Failure } from "./outcome";
 import { failure } from "./outcome";
@@ -115,9 +116,7 @@ export function validateInitRequest({ request, cachedTier = null }: ValidateInit
       allowLocalWrites: request.allowLocalWrites === true,
       port: appUrl.port === "" ? 0 : Number(appUrl.port),
       engines,
-      // A local run without an explicit count asks for the machine's cached validated tier, capped at DEFAULT_SLOT_CEILING;
-      // a public target never does.
-      requestedBrowserSlots: request.requestedBrowserSlots ?? (targetMode === "local" && cachedTier !== null ? Math.min(cachedTier, DEFAULT_SLOT_CEILING) : 1),
+      requestedBrowserSlots: request.requestedBrowserSlots ?? (targetMode !== "local" ? 1 : cachedTier !== null ? Math.min(cachedTier, DEFAULT_SLOT_CEILING) : uncalibratedLocalSlots({ cpuCount: availableParallelism() })),
       fixture: request.fixture ?? { declared: false },
       limits,
       declaresPortEnv: request.declaresPortEnv === true,

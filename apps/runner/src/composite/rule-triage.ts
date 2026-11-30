@@ -19,7 +19,20 @@ export type RuleTriageDecision =
 
 type TriageRecordRequest = Extract<RunnerRequest, { command: "triage record" }>;
 
-function retiredRule({ observed, execution }: { observed: string; execution: PlanExecution }): { rule: string; reason: string } | null {
+interface RetiredRuleParams {
+  observed: string;
+  execution: PlanExecution;
+}
+
+interface RetiredRule {
+  rule: string;
+  reason: string;
+}
+
+function retiredRule({ observed, execution }: RetiredRuleParams): RetiredRule | null {
+  if (SLOW_PROFILE.test(execution.profile.id) && DEADLINE.test(observed)) {
+    return { rule: "slow-profile-timeout", reason: `navigation timeout under the ${execution.profile.id} profile, not a functional defect` };
+  }
   const ambiguous = /ambiguous-target: [^;.]*/.exec(observed);
   if (ambiguous !== null) {
     return { rule: "ambiguous-target", reason: `${ambiguous[0]}; the step needs a unique role target` };
@@ -31,10 +44,17 @@ function retiredRule({ observed, execution }: { observed: string; execution: Pla
   if (FIRST_STEP_MISSING.test(observed)) {
     return { rule: "selector-not-found", reason: `selector-not-found on the first step (${failingStep}); the target does not exist as authored` };
   }
-  if (SLOW_PROFILE.test(execution.profile.id) && DEADLINE.test(observed)) {
-    return { rule: "slow-profile-timeout", reason: `navigation timeout under the ${execution.profile.id} profile, not a functional defect` };
-  }
   return null;
+}
+
+/** A test error the rules explain from the first attempt alone: retrying it cannot change the outcome. */
+export function preRetryRule(params: RetiredRuleParams): RetiredRule | null {
+  return retiredRule(params);
+}
+
+/** The retry record of a failure classified without a retry. */
+export function skippedRetry({ executionKey }: { executionKey: string }): TriageRetryOutcome {
+  return { executionKey, attemptId: null, retryStatus: "FAIL", retrySignature: "retry skipped: rule-classified test error", verdict: "stable-fail" };
 }
 
 /** Classifies one retried failure by rule; anything a rule does not explain goes to the model triage agent. */

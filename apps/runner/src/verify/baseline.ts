@@ -435,8 +435,8 @@ async function checkOneBaseline({ run, deps, frozen, runId, bugId }: CheckOneBas
       result.devAttempts.push(...reusable);
       reusedAttemptIds = reusable.map((attempt) => attempt.attemptId);
     } else {
-      for (let index = 0; index < 2; index++) {
-        const attempt = await executeFreshRepro({ run, sessions: deps.sessions, executor: deps.executor, bugId, target: "dev" });
+      const devPair = await Promise.all([0, 1].map(() => executeFreshRepro({ run, sessions: deps.sessions, executor: deps.executor, bugId, target: "dev" })));
+      for (const attempt of devPair) {
         const issues = attemptEvidenceIssues({ attempt, execution, bugId, reproHash, target: "dev", signature: defectSignature });
         if (issues.length > 0) throw new Error(`${attempt.attemptId}: ${issues.join("; ")}`);
         result.devAttempts.push(attempt);
@@ -447,8 +447,9 @@ async function checkOneBaseline({ run, deps, frozen, runId, bugId }: CheckOneBas
     if (!created.ok) throw new Error(created.reason);
     worktreePath = created.path;
     if (created.dependencies.status === "incompatible") throw new Error(`Dependencies incompatible: ${created.dependencies.reason}`);
-    for (let index = 0; index < 2; index++) {
-      const attempt = await executeFreshRepro({ run, sessions: deps.sessions, executor: deps.executor, bugId, target: "worktree-before", worktreePath });
+    const cleanPath = created.path;
+    const cleanPair = await Promise.all([0, 1].map(() => executeFreshRepro({ run, sessions: deps.sessions, executor: deps.executor, bugId, target: "worktree-before", worktreePath: cleanPath })));
+    for (const attempt of cleanPair) {
       const issues = attemptEvidenceIssues({ attempt, execution, bugId, reproHash, target: "worktree-before", signature: defectSignature });
       if (issues.length > 0) throw new Error(`${attempt.attemptId}: ${issues.join("; ")}`);
       result.cleanHeadAttempts.push(attempt);

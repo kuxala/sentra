@@ -23,7 +23,8 @@ import type { BrowserPool, PoolHooks } from "../browser/pool";
 import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
 import { canonicalPathSync, samePath } from "../instances/fs-paths";
-import { downPorts, findFreePort, probeApp, probeExtraOrigins, runPreStartCheck, startCommandProcess, substitutePort, waitForApp, waitForPorts } from "./app-health";
+import { readRepoConfig } from "./repo-config";
+import { downPorts, findFreePort, probeApp, probeExtraOrigins, warmRoutes, runPreStartCheck, startCommandProcess, substitutePort, waitForApp, waitForPorts } from "./app-health";
 import { calibrationWorkloadHash, runCalibration } from "./calibration";
 import { capacityCacheKey, findCachedCapacity, findMachineCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
 import type { MachineCapacity } from "./capacity-cache";
@@ -598,7 +599,7 @@ export class RunManager implements SessionRunAccess {
         : reuseCapacityForRun({ cached: machineCapacity.capacity, runId, now: this.now() });
       writeCapacityFile({ path: paths.capacityJson, capacity });
       const initialSlots = machineCapacity === null
-        ? 1
+        ? (publicTarget ? 1 : validated.requestedBrowserSlots)
         : effectiveSlotsFor({
           capacity,
           currentFingerprint: computeCapacityFingerprint({
@@ -651,7 +652,10 @@ export class RunManager implements SessionRunAccess {
       });
       if (initialSlots > 1) {
         const source = capacity.reusedFrom === undefined ? "measured now" : `cached from run ${capacity.reusedFrom.runId}, measured ${capacity.reusedFrom.measuredAt}`;
-        scheduler.setEffectiveSlots({ slots: initialSlots, reason: `machine capacity cache validated ${validatedTierSlots({ capacity }).join(", ")} slot tier(s) (${source})` });
+        const reason = machineCapacity === null
+          ? `uncalibrated local run: ${initialSlots} slot(s), lowered on memory pressure`
+          : `machine capacity cache validated ${validatedTierSlots({ capacity }).join(", ")} slot tier(s) (${source})`;
+        scheduler.setEffectiveSlots({ slots: initialSlots, reason });
       }
       const active: ActiveRun = {
         runId,
@@ -716,6 +720,13 @@ export class RunManager implements SessionRunAccess {
         const reason = `extraOrigins not reachable after the stack started: ${downOrigins.map((down) => `${down.origin} (${down.reason})`).join("; ")}`;
         await this.abortInit({ active, reason });
         return failure({ code: "extra-origins-down", message: `${reason}\nrun folder: ${paths.runFolder}` });
+      }
+
+      if (validated.targetMode === "local" && active.config !== null) {
+        const repoConfig = readRepoConfig({ repoPath });
+        const loginPath = repoConfig.status === "ok" ? (repoConfig.config.login?.path ?? null) : null;
+        const appUrl = active.config.appUrl;
+        await warmRoutes({ urls: loginPath === null ? [appUrl] : [appUrl, new URL(loginPath, appUrl).href] });
       }
 
       // Preparing state is updated after the health check.

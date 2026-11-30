@@ -23,6 +23,10 @@ export const HARD_SLOT_CEILING = 50;
  * `requestedBrowserSlots` may still go higher (up to the validated tier). 4: an M3/16 GB Mac swapped heavily at 8.
  */
 export const DEFAULT_SLOT_CEILING = 4;
+/** Slots a local run takes before this machine has a measured tier: half the cores, at most DEFAULT_SLOT_CEILING. Memory pressure still lowers it. */
+export function uncalibratedLocalSlots({ cpuCount }: { cpuCount: number }): number {
+  return Math.max(1, Math.min(DEFAULT_SLOT_CEILING, Math.floor(cpuCount / 2)));
+}
 /** A tier needs at least this many telemetry samples to count as measured. */
 export const MIN_TELEMETRY_SAMPLES = 2;
 

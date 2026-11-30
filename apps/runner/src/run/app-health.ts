@@ -292,3 +292,24 @@ export async function runPreStartCheck({ command, cwd, timeoutMs }: PreStartChec
     });
   });
 }
+
+const WARM_TIMEOUT_MS = 60_000;
+
+export interface WarmRoutesParams {
+  urls: string[];
+  timeoutMs?: number;
+}
+
+/** One GET per URL, in parallel, so a dev server compiles them before the first test; failures are ignored. */
+export async function warmRoutes({ urls, timeoutMs = WARM_TIMEOUT_MS }: WarmRoutesParams): Promise<void> {
+  await Promise.all(
+    [...new Set(urls)].map(async (url) => {
+      try {
+        const response = await fetch(url, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(timeoutMs) });
+        await response.arrayBuffer();
+      } catch {
+        // Warming is best effort; the tests report a real failure.
+      }
+    }),
+  );
+}
