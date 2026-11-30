@@ -1,0 +1,197 @@
+import { createHash } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import type { Page } from "playwright";
+import type { BrowserProfile, HandStep, LoginOutcome, ReproTarget, SentraLogin, SignedInCheck } from "@sentra/contracts";
+import { actionFor } from "../map/compile-plan";
+import { readRepoConfig, resolveAccountText, withLoginRole } from "../run/repo-config";
+import type { ActiveRunView } from "../run/run-manager";
+import { targetPolicyOf } from "./network-policy";
+import type { SessionManager } from "./session-manager";
+import { resolveUniqueTarget, waitForExpectation } from "./step-targets";
+
+export const LOGIN_FAILED = "login-failed";
+
+const LOGIN_ACTION_TIMEOUT_MS = 10_000;
+
+export interface EnsureLoginParams {
+  run: ActiveRunView;
+  sessions: SessionManager;
+  role: string;
+  profile: BrowserProfile;
+  baseUrl: string;
+  targetInstance: ReproTarget;
+}
+
+export type LoginResult = { ok: true; storageStatePath: string } | { ok: false; reason: string };
+
+interface LoginRecord {
+  runId: string;
+  role: string;
+  profileId: string;
+  result: Promise<LoginResult>;
+}
+
+/** One login per run, target, role and profile; a failure is cached too, so dependents fail fast on the same reason. */
+const logins = new Map<string, LoginRecord>();
+
+function loginKey({ run, role, profile, baseUrl }: Pick<EnsureLoginParams, "run" | "role" | "profile" | "baseUrl">): string {
+  return `${run.config.runId}|${baseUrl}|${role}|${profile.id}`;
+}
+
+/** Signs `role` in once for this profile and returns the saved storage state; concurrent callers share the attempt. */
+export function ensureLogin(params: EnsureLoginParams): Promise<LoginResult> {
+  const key = loginKey(params);
+  const existing = logins.get(key);
+  if (existing !== undefined) {
+    return existing.result;
+  }
+  const result = performLogin(params).catch((error: unknown): LoginResult => ({ ok: false, reason: error instanceof Error ? (error.message.split("\n")[0] ?? "login error") : String(error) }));
+  logins.set(key, { runId: params.run.config.runId, role: params.role, profileId: params.profile.id, result });
+  return result;
+}
+
+export interface LoginOutcomesParams {
+  runId: string;
+  /** `role|profileId` pairs of the request; absent lists every login of the run. */
+  pairs?: ReadonlySet<string>;
+}
+
+/** Settled logins of a run, one entry per role and profile (a failure wins over a success on another target). */
+export async function loginOutcomesOf({ runId, pairs }: LoginOutcomesParams): Promise<LoginOutcome[]> {
+  const byPair = new Map<string, LoginOutcome>();
+  for (const record of logins.values()) {
+    const pair = `${record.role}|${record.profileId}`;
+    if (record.runId !== runId || (pairs !== undefined && !pairs.has(pair))) {
+      continue;
+    }
+    const result = await record.result;
+    const outcome: LoginOutcome = result.ok
+      ? { role: record.role, profileId: record.profileId, status: "signed-in" }
+      : { role: record.role, profileId: record.profileId, status: "login-failed", code: "login-failed", reason: result.reason };
+    if (byPair.get(pair)?.status !== "login-failed") {
+      byPair.set(pair, outcome);
+    }
+  }
+  return [...byPair.values()];
+}
+
+/** The profile's screen and identity without adverse conditions: logging in is setup, not the scenario under test. */
+function loginProfileOf({ profile }: { profile: BrowserProfile }): BrowserProfile {
+  return { ...profile, network: { mode: "normal" }, apiRules: [], user: { kind: "normal" }, cpuSlowdownRate: null };
+}
+
+interface LoginStepParams {
+  page: Page;
+  step: HandStep;
+  role: string;
+  repoPath: string;
+}
+
+async function performLoginStep({ page, step, role, repoPath }: LoginStepParams): Promise<string | null> {
+  const action = actionFor({ step });
+  const deadlineAt = Date.now() + LOGIN_ACTION_TIMEOUT_MS;
+  switch (action.kind) {
+    case "click":
+    case "type": {
+      if (action.target.by === "point" || action.target.by === "described") {
+        return `${action.instruction}: login steps need a role, label, placeholder, text or testid target`;
+      }
+      const locator = await resolveUniqueTarget({ page, target: action.target, timeoutMs: LOGIN_ACTION_TIMEOUT_MS });
+      if (action.kind === "click") {
+        await locator.click({ timeout: LOGIN_ACTION_TIMEOUT_MS });
+        break;
+      }
+      const typed = resolveAccountText({ repoPath, text: withLoginRole({ text: action.text, role }) });
+      if (!typed.ok) {
+        return typed.reason;
+      }
+      await locator.fill(typed.text, { timeout: LOGIN_ACTION_TIMEOUT_MS });
+      break;
+    }
+    case "press":
+      await page.keyboard.press(action.key);
+      break;
+    case "check":
+      break;
+    default:
+      return `${action.instruction}: not a login step`;
+  }
+  if (action.expectation === undefined) {
+    return null;
+  }
+  const verdict = await waitForExpectation({ page, expectation: action.expectation, deadlineAt });
+  return verdict.met ? null : `${action.instruction}: ${verdict.reason}`;
+}
+
+async function signedInCheckFails({ page, check }: { page: Page; check: SignedInCheck }): Promise<string | null> {
+  const deadlineAt = Date.now() + LOGIN_ACTION_TIMEOUT_MS;
+  if ("role" in check) {
+    const visible = await page.getByRole(check.role, { name: check.name }).first().waitFor({ state: "visible", timeout: LOGIN_ACTION_TIMEOUT_MS }).then(() => true, () => false);
+    return visible ? null : `signedInCheck: no visible ${check.role} "${check.name}"`;
+  }
+  const expectation = "text" in check ? { kind: "text-visible" as const, text: check.text } : { kind: "url-contains" as const, text: check.url };
+  const verdict = await waitForExpectation({ page, expectation, deadlineAt });
+  return verdict.met ? null : `signedInCheck: ${verdict.reason}`;
+}
+
+interface RunLoginParams extends EnsureLoginParams {
+  login: SentraLogin;
+}
+
+async function performLogin(params: EnsureLoginParams): Promise<LoginResult> {
+  const { run, role } = params;
+  const read = readRepoConfig({ repoPath: run.config.repoPath });
+  if (read.status !== "ok") {
+    return { ok: false, reason: read.status === "missing" ? `${role}: .sentra/config.json is missing` : read.message };
+  }
+  const { login, accounts } = read.config;
+  if (login === undefined) {
+    return { ok: false, reason: `${role}: .sentra/config.json has no login block` };
+  }
+  if (accounts?.[role] === undefined) {
+    return { ok: false, reason: `${role} is not an account role in .sentra/config.json` };
+  }
+  const lease = await run.scheduler.acquire({ workClass: "general", signal: run.limits.signal });
+  try {
+    return await runLogin({ ...params, login });
+  } finally {
+    lease.release();
+  }
+}
+
+async function runLogin({ run, sessions, role, profile, baseUrl, targetInstance, login }: RunLoginParams): Promise<LoginResult> {
+  const where = `${role} on ${profile.id}`;
+  const session = await sessions.open({
+    runId: run.config.runId,
+    attemptId: `login-${role}-${profile.id}`,
+    executionKey: null,
+    targetInstance,
+    baseUrl,
+    profile: loginProfileOf({ profile }),
+    fixture: { declared: false },
+    ...targetPolicyOf(run.config),
+  });
+  try {
+    const { page } = session;
+    await page.goto(new URL(login.path, baseUrl).href, { timeout: LOGIN_ACTION_TIMEOUT_MS, waitUntil: "load" });
+    for (const [index, step] of login.steps.entries()) {
+      const failure = await performLoginStep({ page, step, role, repoPath: run.config.repoPath }).catch((error: unknown) => (error instanceof Error ? (error.message.split("\n")[0] ?? "error") : String(error)));
+      if (failure !== null) {
+        return { ok: false, reason: `${where}: login step ${index + 1} failed: ${failure}` };
+      }
+    }
+    const notSignedIn = await signedInCheckFails({ page, check: login.signedInCheck });
+    if (notSignedIn !== null) {
+      return { ok: false, reason: `${where}: ${notSignedIn}` };
+    }
+    const authDir = join(run.paths.runFolder, "auth");
+    await mkdir(authDir, { recursive: true });
+    const target = createHash("sha256").update(baseUrl).digest("hex").slice(0, 8);
+    const storageStatePath = join(authDir, `${role}-${profile.id}-${target}.json`);
+    await session.context.storageState({ path: storageStatePath });
+    return { ok: true, storageStatePath };
+  } finally {
+    await sessions.close(session.sessionId).catch(() => undefined);
+  }
+}

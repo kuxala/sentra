@@ -27,6 +27,7 @@ import type {
 } from "@sentra/contracts";
 import { runGit } from "../instances/git-exec";
 import { sentraDirOf, writeJsonAtomic } from "../run/run-folder";
+import { loginAvailabilityOf, readRepoConfig } from "../run/repo-config";
 import { handTestIssues, withDeclaredRoutes } from "./compile-plan";
 
 /**
@@ -235,13 +236,52 @@ export type ValidateWalkthroughOutcome =
   | { ok: true; result: WalkthroughValidateResult }
   | { ok: false; code: "invalid-request" | "walkthrough-invalid"; issues: string[] };
 
-function handTestOf({ step }: { step: WalkthroughStep }): HandTestFile {
+const MOBILE_PROFILE_IDS: ReadonlySet<string> = new Set(["mobile-layout", "android-chrome"]);
+
+interface HandTestOfParams {
+  step: WalkthroughStep;
+  /** Absent keeps every authored profile (validation); false runs desktop only unless the step says `mobile: true`. */
+  keepMobile?: boolean;
+  /** The doc's `as`; the step's own `as` wins. */
+  docAs?: string;
+}
+
+function runProfilesOf({ step, keepMobile }: HandTestOfParams): WalkthroughStep["profiles"] {
+  if (keepMobile !== false || step.mobile === true) {
+    return step.profiles;
+  }
+  const desktop = step.profiles.filter((profile) => !MOBILE_PROFILE_IDS.has(profile));
+  return desktop.length === 0 ? step.profiles : desktop;
+}
+
+function handTestOf({ step, keepMobile, docAs }: HandTestOfParams): HandTestFile {
+  const as = step.as ?? docAs;
   return {
     name: step.key,
-    profiles: step.profiles,
+    profiles: runProfilesOf({ step, keepMobile }),
     steps: step.actions,
     ...(step.timeoutMs === undefined ? {} : { timeoutMs: step.timeoutMs }),
+    ...(as === undefined ? {} : { as }),
   };
+}
+
+interface UiLoginIssueParams {
+  step: WalkthroughStep;
+  loginPath: string | null;
+}
+
+/**
+ * A step that types an account placeholder logs in through the UI. Only a step that opens the configured login page
+ * (a walkthrough of the login page itself) may; every other step declares `as: <role>` and starts signed in.
+ */
+function uiLoginIssue({ step, loginPath }: UiLoginIssueParams): string | null {
+  const typesAccount = step.actions.some((action) => "type" in action && action.text.includes("{{account:"));
+  if (!typesAccount) {
+    return null;
+  }
+  const first = step.actions[0];
+  const opensLoginPage = loginPath !== null && first !== undefined && "open" in first && first.open.split(/[?#]/)[0] === loginPath;
+  return opensLoginPage ? null : "logs in through the UI; remove the login steps and declare `as: <role>` (only a walkthrough of the login page itself writes login steps)";
 }
 
 function sourcePathIssues({ repoPath, parsed }: { repoPath: string; parsed: ParsedWalkthroughFile }): string[] {
@@ -283,6 +323,9 @@ function docIssues({ dir, file, doc, routeMap: mappedRoutes, config, profiles }:
   }
   const brief = readParsed({ dir, file: BRIEF_FILE, kind: "brief" });
   const briefRoutes = brief?.kind === "brief" ? (brief.value.routes ?? []) : [];
+  const repoConfig = readRepoConfig({ repoPath: config.repoPath });
+  const loginPath = repoConfig.status === "ok" ? (repoConfig.config.login?.path ?? null) : null;
+  const logins = loginAvailabilityOf({ repoPath: config.repoPath });
   const { routeMap } = withDeclaredRoutes({ routeMap: mappedRoutes, paths: [...briefRoutes, ...stepOpenPaths({ steps: doc.steps })], appUrl: config.appUrl });
   const issues: string[] = [];
   const listed = index.value.docs.find((entry) => entry.file === file);
@@ -315,7 +358,11 @@ function docIssues({ dir, file, doc, routeMap: mappedRoutes, config, profiles }:
     if (step.manual) {
       return;
     }
-    for (const issue of handTestIssues({ test: handTestOf({ step }), routeMap, config, profiles })) {
+    const uiLogin = uiLoginIssue({ step, loginPath });
+    if (uiLogin !== null) {
+      issues.push(`$.steps[${index}].actions: ${uiLogin}`);
+    }
+    for (const issue of handTestIssues({ test: handTestOf({ step, docAs: doc.as }), routeMap, config, profiles, logins })) {
       issues.push(`$.steps[${index}].actions: ${issue.message}`);
     }
   });
@@ -381,6 +428,8 @@ export interface CompileWalkthroughsParams {
   config: RunConfig;
   /** Diff scope: the changed files. A doc none of whose sources is among them is skipped, fresh or not. */
   diffFiles?: readonly string[];
+  /** The diff touches responsive/mobile files: every step keeps its mobile profiles. */
+  keepMobile?: boolean;
 }
 
 export type CompileWalkthroughsOutcome =
@@ -413,7 +462,7 @@ function unrelatedToDiff({ doc, diffFiles }: { doc: WalkthroughDoc | undefined; 
   return !sourcesOf({ parsed: { kind: "doc", value: doc } }).some((source) => changed.has(source.path));
 }
 
-export async function compileWalkthroughs({ repoPath, routeCount, config, diffFiles }: CompileWalkthroughsParams): Promise<CompileWalkthroughsOutcome> {
+export async function compileWalkthroughs({ repoPath, routeCount, config, diffFiles, keepMobile }: CompileWalkthroughsParams): Promise<CompileWalkthroughsOutcome> {
   const status = await readStatus({ repoPath, routeCount });
   const skippedFiles = new Set(
     status.result.entries.filter((entry) => entry.kind === "doc" && unrelatedToDiff({ doc: status.docs.get(entry.file), diffFiles })).map((entry) => entry.file),
@@ -438,7 +487,7 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     const steps = doc.steps.map((step) => compiledStep({ step, config }));
     for (const step of steps) {
       if (step.compiled === "runner") {
-        tests.push(handTestOf({ step }));
+        tests.push(handTestOf({ step, keepMobile: keepMobile === true, docAs: doc.as }));
       }
     }
     docs.push({ ...doc, file: entry.file, state: Date.parse(doc.validatedAt) >= startedAt ? "written" : "reused", steps });

@@ -22,6 +22,7 @@ import type {
   ScenarioPlan,
 } from "@sentra/contracts";
 import { stableStringify } from "../browser/profiles";
+import type { LoginAvailability } from "../run/repo-config";
 import { planExecutionIssues } from "./scenario-plan";
 
 /** Hand-written tests -> `plan.json`. Pure: no I/O, no model; the caller validates the result with `validateScenarioPlan`. */
@@ -52,6 +53,8 @@ export interface CompilePlanParams {
   routeMap: RouteMap;
   config: RunConfig;
   profiles: ProfilesDocument;
+  /** Roles the repo config can sign in; absent skips the `as` check. */
+  logins?: LoginAvailability;
 }
 
 export interface CompileHandTestParams {
@@ -59,6 +62,7 @@ export interface CompileHandTestParams {
   routeMap: RouteMap;
   config: RunConfig;
   profiles: ProfilesDocument;
+  logins?: LoginAvailability;
 }
 
 export type CompilePlanResult = { ok: true; plan: ScenarioPlan; droppedTests: DroppedHandTest[] } | { ok: false; code: string; message: string };
@@ -218,7 +222,7 @@ function expectationFor({ text }: { text: string | undefined }): Pick<Extract<Sc
 }
 
 /** Steps without `expect` carry no expectation (the schema allows it; the step log records `expectationMet: null`). */
-function actionFor({ step }: { step: HandStep }): ScenarioAction {
+export function actionFor({ step }: { step: HandStep }): ScenarioAction {
   if ("open" in step) {
     return { kind: "open", path: step.open, instruction: `Open ${step.open}` };
   }
@@ -321,6 +325,7 @@ function compileExecution({ test, profileId, flow, routeIds, agent, config, prof
       routeIds,
       fixture,
       support,
+      ...(test.as === undefined ? {} : { as: test.as }),
     },
   };
 }
@@ -331,11 +336,49 @@ interface HandTestShape {
   routeIds: string[];
 }
 
-/** The per-test rules: key family, first step an open, every open a discovered route. */
-function handTestShape({ test, routeMap }: { test: HandTestFile; routeMap: RouteMap }): CompileOutcome<HandTestShape> {
+interface HandTestShapeParams {
+  test: HandTestFile;
+  routeMap: RouteMap;
+  config: RunConfig;
+  logins: LoginAvailability | undefined;
+}
+
+/** A `clickOn` target needs the local vision model; without it this run rejects the test before testing. */
+function describedTargetIssue({ test, config }: { test: HandTestFile; config: RunConfig }): string | null {
+  if (config.visionUrl !== undefined && config.visionUrl !== null) {
+    return null;
+  }
+  const described = test.steps.find((step): step is Extract<HandStep, { clickOn: string }> => "clickOn" in step);
+  if (described === undefined) {
+    return null;
+  }
+  const reason = config.visionUnavailableReason ?? "no vision server";
+  return `${test.name}: clickOn "${described.clickOn}" needs the local vision model, which this run does not have (${reason}); use a role, label, placeholder, text or testid target`;
+}
+
+function loginRoleIssue({ test, logins }: { test: HandTestFile; logins: LoginAvailability | undefined }): string | null {
+  if (test.as === undefined || logins === undefined) {
+    return null;
+  }
+  if (!logins.loginConfigured) {
+    return `${test.name}: runs as ${test.as} but .sentra/config.json has no login block`;
+  }
+  return logins.roles.includes(test.as) ? null : `${test.name}: runs as ${test.as}, which is not an account role in .sentra/config.json`;
+}
+
+/** The per-test rules: key family, first step an open, every open a discovered route, no clickOn without vision, a known `as`. */
+function handTestShape({ test, routeMap, config, logins }: HandTestShapeParams): CompileOutcome<HandTestShape> {
   const agent = agentFor({ name: test.name });
   if (agent === null) {
     return failed({ code: "invalid-request", message: `${test.name}: hand tests are functional (FN-) or chaos (CH-); visual checks are not hand-written` });
+  }
+  const described = describedTargetIssue({ test, config });
+  if (described !== null) {
+    return failed({ code: "vision-unavailable", message: described });
+  }
+  const role = loginRoleIssue({ test, logins });
+  if (role !== null) {
+    return failed({ code: "unknown-login-role", message: role });
   }
   const first = test.steps[0];
   if (first === undefined || !("open" in first)) {
@@ -366,8 +409,8 @@ export interface HandTestIssue {
  * Every reason one hand test would not compile on this run, with the exact `plan compile` rules: the test shape, each
  * profile's execution, and the plan validator's per-execution checks. Empty means it compiles.
  */
-export function handTestIssues({ test, routeMap, config, profiles }: CompileHandTestParams): HandTestIssue[] {
-  const shape = handTestShape({ test, routeMap });
+export function handTestIssues({ test, routeMap, config, profiles, logins }: CompileHandTestParams): HandTestIssue[] {
+  const shape = handTestShape({ test, routeMap, config, logins });
   if (!shape.ok) {
     return [{ code: shape.code, message: shape.message }];
   }
@@ -385,7 +428,7 @@ export function handTestIssues({ test, routeMap, config, profiles }: CompileHand
  * Expands hand tests into a plan: one logical scenario per test, one execution per listed profile (key = test name + profile
  * suffix), one flow per distinct first-open path. Whatever cannot be compiled honestly is rejected by name, never invented.
  */
-function compileHandTests({ tests, routeMap, config, profiles }: CompilePlanParams): PlanOutcome {
+function compileHandTests({ tests, routeMap, config, profiles, logins }: CompilePlanParams): PlanOutcome {
   const flows = new Map<string, PlanFlow>();
   const flowByPath = new Map<string, string>();
   const scenarios: ScenarioPlan["scenarios"] = [];
@@ -396,7 +439,7 @@ function compileHandTests({ tests, routeMap, config, profiles }: CompilePlanPara
       return failed({ code: "invalid-request", message: `duplicate test name ${test.name}` });
     }
     seenNames.add(test.name);
-    const shape = handTestShape({ test, routeMap });
+    const shape = handTestShape({ test, routeMap, config, logins });
     if (!shape.ok) {
       return shape;
     }

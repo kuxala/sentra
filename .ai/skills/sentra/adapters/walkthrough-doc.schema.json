@@ -60,6 +60,10 @@
         "type": "string"
       }
     },
+    "as": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
     "validatedAt": {
       "anyOf": [
         {
@@ -147,6 +151,9 @@
               ]
             }
           },
+          "mobile": {
+            "type": "boolean"
+          },
           "actions": {
             "type": "array",
             "items": {
@@ -169,8 +176,112 @@
                   "type": "object",
                   "properties": {
                     "click": {
-                      "type": "string",
-                      "minLength": 1
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "placeholder": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "placeholder"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "role": {
+                                  "type": "string",
+                                  "enum": [
+                                    "alert",
+                                    "button",
+                                    "cell",
+                                    "checkbox",
+                                    "columnheader",
+                                    "combobox",
+                                    "dialog",
+                                    "grid",
+                                    "gridcell",
+                                    "heading",
+                                    "img",
+                                    "link",
+                                    "list",
+                                    "listbox",
+                                    "listitem",
+                                    "menu",
+                                    "menuitem",
+                                    "menuitemcheckbox",
+                                    "menuitemradio",
+                                    "navigation",
+                                    "option",
+                                    "radio",
+                                    "row",
+                                    "rowheader",
+                                    "searchbox",
+                                    "slider",
+                                    "spinbutton",
+                                    "switch",
+                                    "tab",
+                                    "table",
+                                    "tabpanel",
+                                    "textbox",
+                                    "tree",
+                                    "treeitem"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "role",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      ]
                     },
                     "expect": {
                       "type": "string",
@@ -222,8 +333,112 @@
                   "type": "object",
                   "properties": {
                     "type": {
-                      "type": "string",
-                      "minLength": 1
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "placeholder": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "placeholder"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "role": {
+                                  "type": "string",
+                                  "enum": [
+                                    "alert",
+                                    "button",
+                                    "cell",
+                                    "checkbox",
+                                    "columnheader",
+                                    "combobox",
+                                    "dialog",
+                                    "grid",
+                                    "gridcell",
+                                    "heading",
+                                    "img",
+                                    "link",
+                                    "list",
+                                    "listbox",
+                                    "listitem",
+                                    "menu",
+                                    "menuitem",
+                                    "menuitemcheckbox",
+                                    "menuitemradio",
+                                    "navigation",
+                                    "option",
+                                    "radio",
+                                    "row",
+                                    "rowheader",
+                                    "searchbox",
+                                    "slider",
+                                    "spinbutton",
+                                    "switch",
+                                    "tab",
+                                    "table",
+                                    "tabpanel",
+                                    "textbox",
+                                    "tree",
+                                    "treeitem"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "role",
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      ]
                     },
                     "text": {
                       "type": "string"
@@ -276,6 +491,10 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "as": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
           },
           "destructive": {
             "type": "boolean"

@@ -41,7 +41,8 @@ import type { VisionAvailability, VisionHealing } from "./vision-heal";
 
 /**
  * Shared step executor for agent commands, scenario execution, mapping, visual checks and repro/verification.
- * One call = one action = exactly one `steps.jsonl` line and one screenshot (or a recorded capture failure).
+ * One call = one action = exactly one `steps.jsonl` line and one screenshot (or a recorded capture failure, or a
+ * by-design skip when the caller asked for `screenshot: "on-failure"` and the step neither failed nor missed its expectation).
  * No model-side browser access: callers only pass typed actions.
  */
 
@@ -89,7 +90,11 @@ export interface ExecuteStepParams {
   captureScreenshot?: ScreenshotCapture;
   /** The run's local vision server; absent for callers that had none (crawl, dashboard step). */
   vision?: VisionAvailability;
+  /** `on-failure` captures only when the step errors or misses its expectation. Absent means `always`. */
+  screenshot?: StepScreenshotMode;
 }
+
+export type StepScreenshotMode = "always" | "on-failure";
 
 export interface StepExecution {
   entry: StepLogEntry;
@@ -286,7 +291,8 @@ export class StepExecutor {
     const transportUrl = redactUrl(transportSource);
     const currentUrl = navigationSucceeded ? canonicalUrlFor({ transportUrl, session, canonicalBaseUrl: params.canonicalBaseUrl }) : null;
 
-    const screenshot = await this.captureEvidence({ params, stepIndex });
+    const wantsScreenshot = params.screenshot !== "on-failure" || errorText !== null || expectationMet === false;
+    const screenshot: ScreenshotRecord = wantsScreenshot ? await this.captureEvidence({ params, stepIndex }) : { status: "skipped" };
     if (screenshot.status === "failed") {
       errorText = errorText === null ? `screenshot capture failed: ${screenshot.reason}` : `${errorText}; screenshot capture failed: ${screenshot.reason}`;
     }

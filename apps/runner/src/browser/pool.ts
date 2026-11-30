@@ -58,6 +58,7 @@ export interface PoolStats {
 export interface OpenContextParams {
   profile: BrowserProfile;
   attemptId: string;
+  storageStatePath?: string;
 }
 
 export interface PoolContext {
@@ -146,7 +147,7 @@ export class BrowserPool {
     this.openPages = Math.max(0, this.openPages - 1);
   }
 
-  async openContext({ profile, attemptId }: OpenContextParams): Promise<PoolContext> {
+  async openContext({ profile, attemptId, storageStatePath }: OpenContextParams): Promise<PoolContext> {
     if (profile.engine !== "chromium") {
       throw new EngineUnavailableError(profile.engine);
     }
@@ -159,7 +160,7 @@ export class BrowserPool {
     let context: BrowserContext;
     try {
       local = await this.ensureBrowser(compatLaunchFor(profile));
-      context = await local.browser.newContext(contextOptionsFor(profile));
+      context = await local.browser.newContext({ ...contextOptionsFor(profile), ...(storageStatePath === undefined ? {} : { storageState: storageStatePath }) });
     } catch (error) {
       this.openContexts -= 1;
       throw error;

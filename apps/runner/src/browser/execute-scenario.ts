@@ -6,14 +6,16 @@ import type { ActiveRunView } from "../run/run-manager";
 import type { SlotLease, SlotWorkClass } from "../run/scheduler";
 import { SchedulerError } from "../run/scheduler";
 import { runAutoCheck } from "./auto-check";
-import type { StepExecutor, StepIdentity } from "./execute-step";
+import type { StepExecutor, StepIdentity, StepScreenshotMode } from "./execute-step";
+import { ensureLogin, LOGIN_FAILED } from "./login";
 import { LOCAL_WRITE_DENIED, PUBLIC_WRITE_BLOCKED, targetPolicyOf } from "./network-policy";
 import { assessProfile } from "./profiles";
 import type { SessionManager } from "./session-manager";
 
 /**
- * Deterministic execution of one planned scenario under its frozen profile: fresh context, B's typed
- * setup -> actions -> checks, one step-log line and screenshot per action. No model call per action.
+ * Deterministic execution of one planned scenario under its frozen profile: fresh context (signed in from the run's
+ * saved login when the execution declares `as`), B's typed setup -> actions -> checks, one step-log line per action.
+ * Initial testing captures a screenshot only at a checked step, the last step and a failure. No model call per action.
  * Each execution holds exactly one scheduler lease from before its context opens until after cleanup; the
  * step executor and every helper reuse it (no nested slot requests).
  */
@@ -86,6 +88,14 @@ function plannedSteps({ execution }: { execution: PlanExecution }): PlannedStep[
   ];
 }
 
+/** Evidence steps: an expect/check, the last step. Replays (verify) keep a screenshot per step. */
+function screenshotModeFor({ step, isLast, targetInstance }: { step: PlannedStep; isLast: boolean; targetInstance: ReproTarget }): StepScreenshotMode {
+  if (targetInstance !== "dev" || isLast || step.action.kind === "check" || step.action.expectation !== undefined) {
+    return "always";
+  }
+  return "on-failure";
+}
+
 function isExpectedInjection(event: ConditionEvent): boolean {
   return event.origin === "expected-injection";
 }
@@ -113,6 +123,15 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
   const assessment = assessProfile({ profile: execution.profile, fixture: sessionFixture, targetMode: run.config.targetMode });
   if (assessment.status === "rejected") {
     return blocked({ execution, reason: `${assessment.code}: ${assessment.reason}` });
+  }
+
+  let storageStatePath: string | undefined;
+  if (execution.as !== undefined) {
+    const login = await ensureLogin({ run, sessions, role: execution.as, profile: execution.profile, baseUrl: params.targetBaseUrl, targetInstance });
+    if (!login.ok) {
+      return blocked({ execution, reason: `${LOGIN_FAILED}: ${login.reason}` });
+    }
+    storageStatePath = login.storageStatePath;
   }
 
   const { limits } = run;
@@ -158,6 +177,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
       profile: execution.profile,
       fixture: sessionFixture,
       ...targetPolicyOf(run.config),
+      ...(storageStatePath === undefined ? {} : { storageStatePath }),
     });
     sessionId = session.sessionId;
 
@@ -210,6 +230,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
         canonicalBaseUrl: run.config.appUrl,
         settle: nextActionOverlaps({ execution, next: steps[index + 1]?.action }) ? "none" : "full",
         vision: { url: run.config.visionUrl ?? null, unavailableReason: run.config.visionUnavailableReason ?? null },
+        screenshot: screenshotModeFor({ step, isLast: index === steps.length - 1, targetInstance }),
       });
       executedSteps += 1;
       const { entry } = result;

@@ -54,7 +54,7 @@ export interface ReproTriggerInput extends ReproStepBase {
   trigger: ConditionTrigger;
 }
 
-export type ReproScreenshot = { status: "captured"; path: string } | { status: "failed"; reason: string };
+export type ReproScreenshot = { status: "captured"; path: string } | { status: "failed"; reason: string } | { status: "skipped" };
 
 /** Result of one step. Page-derived strings are untrusted data. */
 export interface ReproStepResult {

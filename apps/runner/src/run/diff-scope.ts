@@ -122,6 +122,8 @@ export async function resolveDiffScope({ repoPath, request }: ResolveDiffScopePa
   }
 }
 
+const MOBILE_PATH = /responsive|sidebar|mobile|breakpoint|media-quer|drawer|hamburger/i;
+
 /** `diff.json` + `diff.patch` in the run folder: the walkthrough author's whole input in diff scope. */
 export function writeDiffArtifacts({ runId, runFolder, resolved }: WriteDiffArtifactsParams): DiffSummary {
   writeFileSync(join(runFolder, "diff.patch"), resolved.patch, "utf8");
@@ -134,7 +136,8 @@ export function writeDiffArtifacts({ runId, runFolder, resolved }: WriteDiffArti
     patchPath: "diff.patch",
     patchTruncated: resolved.patchTruncated,
     touchedAreas: resolved.touchedAreas,
-    maxChaosTests: resolved.touchedAreas.length > 0 ? 2 : 0,
+    maxChaosTests: resolved.touchedAreas.length > 0 ? 1 : 0,
+    touchesMobile: resolved.changedFiles.some((path) => MOBILE_PATH.test(path)),
   });
   writeJsonAtomic({ path: join(runFolder, "diff.json"), value: summary });
   return summary;

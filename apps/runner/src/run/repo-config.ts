@@ -82,3 +82,27 @@ export function resolveAccountText({ repoPath, text }: ResolveAccountTextParams)
   });
   return unknown.length > 0 ? { ok: false, reason: `unknown account role(s) in .sentra/config.json: ${unknown.join(", ")}` } : { ok: true, text: resolved };
 }
+
+/** Which `as` roles a run can sign in: the repo config has a `login` block and an account per listed role. */
+export interface LoginAvailability {
+  loginConfigured: boolean;
+  roles: readonly string[];
+}
+
+export function loginAvailabilityOf({ repoPath }: RepoConfigParams): LoginAvailability {
+  const read = readRepoConfig({ repoPath });
+  if (read.status !== "ok") {
+    return { loginConfigured: false, roles: [] };
+  }
+  return { loginConfigured: read.config.login !== undefined, roles: Object.keys(read.config.accounts ?? {}) };
+}
+
+export interface WithLoginRoleParams {
+  text: string;
+  role: string;
+}
+
+/** `{{account:{role}:…}}` in a login step names the role being signed in. */
+export function withLoginRole({ text, role }: WithLoginRoleParams): string {
+  return text.replaceAll("{{account:{role}:", `{{account:${role}:`);
+}

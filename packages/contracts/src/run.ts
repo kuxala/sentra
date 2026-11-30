@@ -538,31 +538,12 @@ export const DiffSummarySchema = z.strictObject({
   patchPath: z.literal("diff.patch"),
   patchTruncated: z.boolean(),
   touchedAreas: z.array(DiffTouchedAreaSchema),
-  /** Chaos is off in diff scope unless the diff touches forms, payments or auth; then at most two tests. */
-  maxChaosTests: z.union([z.literal(0), z.literal(2)]),
+  /** Chaos is off in diff scope unless the diff touches forms, payments or auth; then at most one test (2 in older runs). */
+  maxChaosTests: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  /** The diff touches responsive, sidebar or mobile files: walkthrough steps keep their mobile profiles. Absent in older runs. */
+  touchesMobile: z.boolean().optional(),
 });
 export type DiffSummary = z.infer<typeof DiffSummarySchema>;
-
-/** A login for one role of the app under test. Lives only in the git-excluded repo config; never in reports or logs. */
-export const SentraAccountSchema = z.strictObject({ email: z.string().min(1), password: z.string().min(1) });
-export type SentraAccount = z.infer<typeof SentraAccountSchema>;
-
-/**
- * `<repo>/.sentra/config.json`: per-repo defaults for `run init` (CLI flags override them) plus authoring context.
- * `accounts` and `notes` never enter a runner request; `accounts` are typed through `{{account:<role>:email|password}}`.
- */
-export const SentraRepoConfigSchema = z.strictObject({
-  appUrl: z.url().optional(),
-  startCommand: z.string().min(1).optional(),
-  readyPorts: z.array(PortSchema).min(1).optional(),
-  preStartCheck: z.string().min(1).optional(),
-  extraOrigins: z.array(z.string().min(1)).optional(),
-  allowLocalWrites: z.boolean().optional(),
-  browserSlots: z.number().int().min(1).max(50).optional(),
-  accounts: z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), SentraAccountSchema).optional(),
-  notes: z.string().optional(),
-});
-export type SentraRepoConfig = z.infer<typeof SentraRepoConfigSchema>;
 
 export const TargetModeSchema = z.enum(["local", "public"]);
 export type TargetMode = z.infer<typeof TargetModeSchema>;
@@ -1004,6 +985,10 @@ export const AriaRoleSchema = z.enum([
 ]);
 export type AriaRole = z.infer<typeof AriaRoleSchema>;
 
+/** An account role of the repo config (`student`, `teacher`); tests declare it with `as`. */
+export const AccountRoleSchema = z.string().regex(/^[a-z][a-z0-9-]*$/, "role is lowercase letters, digits and dashes, letter first");
+export type AccountRole = z.infer<typeof AccountRoleSchema>;
+
 export const ActionTargetSchema = z.discriminatedUnion("by", [
   z.object({ by: z.literal("selector"), value: IdSchema }),
   z.object({ by: z.literal("text"), value: IdSchema }),
@@ -1087,6 +1072,8 @@ export type ObservedError = z.infer<typeof ObservedErrorSchema>;
 export const ScreenshotRecordSchema = z.discriminatedUnion("status", [
   z.object({ status: z.literal("captured"), path: IdSchema }),
   z.object({ status: z.literal("failed"), reason: IdSchema }),
+  /** Not captured by design: a plain navigation, type or click step that is neither checked, last nor failed. */
+  z.object({ status: z.literal("skipped") }),
 ]);
 export type ScreenshotRecord = z.infer<typeof ScreenshotRecordSchema>;
 
@@ -1283,6 +1270,8 @@ export const PlanExecutionSchema = z
     support: ExecutionSupportSchema,
     /** Set on a generated read-only check of one discovered route; absent for hand-written executions. */
     autoCheck: z.object({ url: z.url() }).optional(),
+    /** Account role: the execution starts from the run's saved login of this role (no UI login steps). */
+    as: AccountRoleSchema.optional(),
   })
   .superRefine((execution, ctx) => {
     if (execution.engine !== execution.profile.engine) {
@@ -2618,8 +2607,63 @@ export const HandTestFileSchema = z.strictObject({
   steps: z.array(HandStepSchema).min(1),
   /** Per-action timeout in ms for this test; absent means the compile default for hand-written tests (3000). */
   timeoutMs: z.number().int().positive().optional(),
+  /** Account role the test runs as: it starts signed in from the run's login, with no UI login steps. */
+  as: AccountRoleSchema.optional(),
 });
 export type HandTestFile = z.infer<typeof HandTestFileSchema>;
+
+/** What proves the login worked: an ARIA role + accessible name, visible text, or text the URL contains. */
+export const SignedInCheckSchema = z.union([
+  z.strictObject({ role: AriaRoleSchema, name: z.string().min(1).max(200) }),
+  z.strictObject({ text: z.string().min(1).max(200) }),
+  z.strictObject({ url: z.string().min(1).max(200) }),
+]);
+export type SignedInCheck = z.infer<typeof SignedInCheckSchema>;
+
+/**
+ * `login` of the repo config: open `path`, run `steps` (hand-test steps after the open, account placeholders typed as
+ * `{{account:{role}:email|password}}`), then `signedInCheck` must hold. `{role}` is replaced by the role being signed in.
+ */
+export const SentraLoginSchema = z
+  .strictObject({
+    path: z.string().startsWith("/"),
+    steps: z.array(HandStepSchema).min(1),
+    signedInCheck: SignedInCheckSchema,
+  })
+  .superRefine((login, ctx) => {
+    login.steps.forEach((step, index) => {
+      if ("open" in step) {
+        ctx.addIssue({ code: "custom", message: "login steps run after opening path; no open step", path: ["steps", index] });
+      }
+      if ("clickOn" in step) {
+        ctx.addIssue({ code: "custom", message: "login steps need a role, label, placeholder, text or testid target, not clickOn", path: ["steps", index] });
+      }
+    });
+  });
+export type SentraLogin = z.infer<typeof SentraLoginSchema>;
+
+/** A login for one role of the app under test. Lives only in the git-excluded repo config; never in reports or logs. */
+export const SentraAccountSchema = z.strictObject({ email: z.string().min(1), password: z.string().min(1) });
+export type SentraAccount = z.infer<typeof SentraAccountSchema>;
+
+/**
+ * `<repo>/.sentra/config.json`: per-repo defaults for `run init` (CLI flags override them) plus authoring context.
+ * `accounts` and `notes` never enter a runner request; `accounts` are typed through `{{account:<role>:email|password}}`.
+ */
+export const SentraRepoConfigSchema = z.strictObject({
+  appUrl: z.url().optional(),
+  startCommand: z.string().min(1).optional(),
+  readyPorts: z.array(PortSchema).min(1).optional(),
+  preStartCheck: z.string().min(1).optional(),
+  extraOrigins: z.array(z.string().min(1)).optional(),
+  allowLocalWrites: z.boolean().optional(),
+  browserSlots: z.number().int().min(1).max(50).optional(),
+  accounts: z.record(AccountRoleSchema, SentraAccountSchema).optional(),
+  /** Login once per role and profile before testing; tests that declare `as` start signed in. */
+  login: SentraLoginSchema.optional(),
+  notes: z.string().optional(),
+});
+export type SentraRepoConfig = z.infer<typeof SentraRepoConfigSchema>;
 
 // ---------------------------------------------------------------------------
 // Walkthroughs (`<repo>/.sentra/walkthroughs/`, JSON only)
@@ -2661,10 +2705,14 @@ const walkthroughStepShape = {
   evidence: IdSchema,
   sources: z.array(WalkthroughSourceSchema).min(1),
   profiles: z.array(BuiltInProfileIdSchema).min(1),
+  /** Keep the step's mobile profiles even when the diff touches no responsive file; absent means desktop only. */
+  mobile: z.boolean().optional(),
   /** The hand-test steps `plan compile` runs; empty only for a manual step. */
   actions: z.array(HandStepSchema),
   /** Per-action timeout in ms; absent means the hand-test default. */
   timeoutMs: z.number().int().positive().optional(),
+  /** Account role this step runs as; overrides the doc's `as`. */
+  as: AccountRoleSchema.optional(),
   destructive: z.boolean(),
   precondition: z.string().nullable(),
   manual: z.boolean(),
@@ -2708,6 +2756,8 @@ const walkthroughDocBaseShape = {
   coveredFiles: z.array(WalkthroughSourceSchema),
   unverified: z.array(z.string()),
   openQuestions: z.array(z.string()),
+  /** Account role every step runs as unless the step sets its own `as`. */
+  as: AccountRoleSchema.optional(),
   /** Set by `walkthrough validate`; null until then. */
   validatedAt: TimestampSchema.nullable(),
 };
@@ -3269,6 +3319,13 @@ const DeferredExecutionSchema = z.object({
 });
 export type DeferredExecution = z.infer<typeof DeferredExecutionSchema>;
 
+/** Result of signing one account role in once for one profile (`scenario run`). The storage state never leaves the run folder. */
+export const LoginOutcomeSchema = z.discriminatedUnion("status", [
+  z.object({ role: AccountRoleSchema, profileId: IdSchema, status: z.literal("signed-in") }),
+  z.object({ role: AccountRoleSchema, profileId: IdSchema, status: z.literal("login-failed"), code: z.literal("login-failed"), reason: IdSchema }),
+]);
+export type LoginOutcome = z.infer<typeof LoginOutcomeSchema>;
+
 const PlanValidationResultSchema = z.discriminatedUnion("valid", [
   z.object({ valid: z.literal(true), plan: ScenarioPlanSchema }),
   z.object({
@@ -3323,7 +3380,12 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   responseFor("step", StepResultSchema),
   responseFor(
     "scenario run",
-    z.object({ outcomes: z.array(ScenarioOutcomeSchema), deferred: z.array(DeferredExecutionSchema) }),
+    z.object({
+      outcomes: z.array(ScenarioOutcomeSchema),
+      deferred: z.array(DeferredExecutionSchema),
+      /** One entry per role and profile signed in for this request; a `login-failed` entry blocks its dependent executions. */
+      logins: z.array(LoginOutcomeSchema).optional(),
+    }),
   ),
   responseFor(
     "visual check",
