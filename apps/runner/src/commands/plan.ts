@@ -133,6 +133,7 @@ export function createPlanCompileHandler(runs: RunManager): CommandHandler<"plan
         executionKeys: validation.plan.executions.map((execution) => execution.executionKey),
         declaredRoutes: declared.declared,
         droppedTests: compiled.droppedTests,
+        ...(walkthroughs === null || walkthroughs.droppedProfiles.length === 0 ? {} : { droppedProfiles: walkthroughs.droppedProfiles }),
         ...(walkthroughs === null || walkthroughs.skipped.length === 0 ? {} : { skippedWalkthroughs: walkthroughs.skipped }),
       },
     };

@@ -95,11 +95,22 @@ export interface ExecutionSession extends TargetPolicy {
   policyDenials(): PolicyDenial[];
   /** Errors captured since the last drain. */
   drainErrors(): ObservedError[];
+  /**
+   * Throttled profiles only, once per session: loads `url` with shaping lifted so a cold dev server compiles the
+   * page before the measured run. Best effort; page errors raised by the warm-up are discarded.
+   */
+  warmUp(params: WarmUpParams): Promise<void>;
   /** Resolves once no request of this page is in flight for a short quiet window, or at `deadlineAt`. */
   waitForNetworkQuiet(params: WaitForNetworkQuietParams): Promise<NetworkQuietResult>;
   /** Restores every condition, closes the context and frees the slot. Idempotent. */
   close(): Promise<ExecutionSummary>;
 }
+
+export interface WarmUpParams {
+  url: string;
+}
+
+const WARM_UP_TIMEOUT_MS = 60_000;
 
 export interface WaitForNetworkQuietParams {
   deadlineAt: number;
@@ -375,6 +386,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       });
     }
 
+    let warmedUp = false;
     const session: ExecutionSession = {
       sessionId: params.sessionId,
       targetMode: params.targetMode,
@@ -400,6 +412,14 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       faultStatus: () => faultController.status(),
       policyDenials: () => networkPolicy.denials(),
       drainErrors: () => errors?.drain() ?? [],
+      async warmUp({ url }: WarmUpParams): Promise<void> {
+        if (warmedUp || profile.network.mode !== "throttled") {
+          return;
+        }
+        warmedUp = true;
+        await network.withoutShaping(() => page.goto(url, { waitUntil: "load", timeout: WARM_UP_TIMEOUT_MS }).catch(ignoreClosedTarget));
+        errors?.drain();
+      },
       waitForNetworkQuiet: ({ deadlineAt }) => waitForQuiet({ page, inFlight, deadlineAt }),
       close: closeAll,
     };

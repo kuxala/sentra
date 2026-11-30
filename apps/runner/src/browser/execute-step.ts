@@ -269,6 +269,12 @@ export class StepExecutor {
     if (action.kind === "open" && state.lastActionKind !== null && SETTLE_BEFORE_OPEN_KINDS.has(state.lastActionKind)) {
       await session.waitForNetworkQuiet({ deadlineAt: Date.now() + Math.min(SETTLE_BEFORE_OPEN_MS, actionTimeoutMs) });
     }
+    if (action.kind === "open") {
+      const warmTarget = new URL(action.path, session.baseUrl);
+      if (warmTarget.origin === new URL(session.baseUrl).origin) {
+        await session.warmUp({ url: warmTarget.toString() });
+      }
+    }
     state.lastActionKind = action.kind;
     const startedAt = new Date();
     const startedMs = Date.now();

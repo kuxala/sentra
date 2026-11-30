@@ -17,6 +17,8 @@ export interface ApplyNetworkConditionsParams {
 export interface NetworkConditionHandle {
   transportApplied: string | null;
   cacheApplied: string;
+  /** Runs `task` with transport shaping lifted, then re-applies it. A no-op wrapper when the profile is not throttled. */
+  withoutShaping<T>(task: () => Promise<T>): Promise<T>;
   /** Always restores; safe to call twice, after failure, cancellation and before context close. */
   reset(): Promise<void>;
 }
@@ -46,6 +48,8 @@ export async function applyNetworkConditions(params: ApplyNetworkConditionsParam
   }
 
   let transportApplied: string | null = null;
+  let shape: (() => Promise<void>) | null = null;
+  let unshape: (() => Promise<void>) | null = null;
   if (network.mode === "throttled") {
     const eventId = recorder.schedule({
       condition: "network-throttle",
@@ -57,12 +61,18 @@ export async function applyNetworkConditions(params: ApplyNetworkConditionsParam
       ],
       origin: "expected-injection",
     });
-    await cdp.send("Network.emulateNetworkConditions", {
-      offline: false,
-      latency: network.addedLatencyMs,
-      downloadThroughput: kbitToBytesPerSecond(network.downloadKbitPerSecond),
-      uploadThroughput: kbitToBytesPerSecond(network.uploadKbitPerSecond),
-    });
+    shape = () =>
+      cdp
+        .send("Network.emulateNetworkConditions", {
+          offline: false,
+          latency: network.addedLatencyMs,
+          downloadThroughput: kbitToBytesPerSecond(network.downloadKbitPerSecond),
+          uploadThroughput: kbitToBytesPerSecond(network.uploadKbitPerSecond),
+        })
+        .then(() => undefined);
+    unshape = () =>
+      cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }).then(() => undefined);
+    await shape();
     recorder.markFired(eventId);
     transportApplied = `${network.addedLatencyMs} ms latency, ${network.downloadKbitPerSecond} kbit/s down, ${network.uploadKbitPerSecond} kbit/s up (CDP, page-scoped)`;
     restorers.push(async () => {
@@ -133,6 +143,19 @@ export async function applyNetworkConditions(params: ApplyNetworkConditionsParam
 
   return {
     transportApplied,
+    async withoutShaping<T>(task: () => Promise<T>): Promise<T> {
+      if (shape === null || unshape === null || resetDone) {
+        return task();
+      }
+      await unshape();
+      try {
+        return await task();
+      } finally {
+        if (!resetDone) {
+          await shape().catch(() => undefined);
+        }
+      }
+    },
     cacheApplied: cachePolicy.httpCache === "disabled" ? "HTTP cache disabled, service workers blocked" : "HTTP cache default, service workers blocked",
     async reset(): Promise<void> {
       if (resetDone) {

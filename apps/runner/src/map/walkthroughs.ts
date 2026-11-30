@@ -468,7 +468,7 @@ export interface CompileWalkthroughsParams {
 }
 
 export type CompileWalkthroughsOutcome =
-  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[]; skipped: SkippedWalkthrough[] }
+  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[]; skipped: SkippedWalkthrough[]; droppedProfiles: string[] }
   | { ok: false; code: string; message: string };
 
 function compiledStep({ step, config }: { step: WalkthroughStep; config: RunConfig }): WalkthroughRunStep {
@@ -511,6 +511,7 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
   const startedAt = Date.parse(config.startedAt);
   const tests: HandTestFile[] = [];
   const docs: WalkthroughRunDoc[] = [];
+  const droppedProfiles = new Set<string>();
   for (const entry of [...status.index.docs].sort((left, right) => left.order - right.order)) {
     if (skippedFiles.has(entry.file)) {
       continue;
@@ -522,11 +523,15 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     const steps = doc.steps.map((step) => compiledStep({ step, config }));
     for (const step of steps) {
       if (step.compiled === "runner") {
-        tests.push(handTestOf({ step, keepMobile: keepMobile === true, keepSlow: keepSlow === true, optInProfiles, docAs: doc.as }));
+        const test = handTestOf({ step, keepMobile: keepMobile === true, keepSlow: keepSlow === true, optInProfiles, docAs: doc.as });
+        if (step.profiles.includes("slow-connection") && !test.profiles.includes("slow-connection")) {
+          droppedProfiles.add("dropped profile slow-connection (opt-in)");
+        }
+        tests.push(test);
       }
     }
     docs.push({ ...doc, file: entry.file, state: Date.parse(doc.validatedAt) >= startedAt ? "written" : "reused", steps });
   }
   const declaredPaths = [...(status.brief?.routes ?? []), ...tests.flatMap((test) => test.steps.flatMap((step) => ("open" in step ? [step.open] : [])))];
-  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs }, declaredPaths, skipped };
+  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs }, declaredPaths, skipped, droppedProfiles: [...droppedProfiles] };
 }

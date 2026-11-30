@@ -542,8 +542,10 @@ export const DiffSummarySchema = z.strictObject({
   maxChaosTests: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   /** The diff touches responsive, sidebar or mobile files: walkthrough steps keep their mobile profiles. Absent in older runs. */
   touchesMobile: z.boolean().optional(),
-  /** The diff touches loading or network-handling files: walkthrough steps keep their slow-connection profile. Absent in older runs. */
+  /** The diff touches network or loading infrastructure (HTTP client, interceptors, retry/timeout, service worker, loading/skeleton/Suspense components): walkthrough steps keep their slow-connection profile. Absent in older runs. */
   touchesNetwork: z.boolean().optional(),
+  /** The first changed file that set `touchesNetwork`; absent when it is false or in older runs. */
+  networkTrigger: RepoRelativePathSchema.optional(),
 });
 export type DiffSummary = z.infer<typeof DiffSummarySchema>;
 
@@ -3456,6 +3458,8 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
     executionKeys: z.array(IdSchema),
     declaredRoutes: z.array(IdSchema),
     droppedTests: z.array(DroppedHandTestSchema),
+    /** Profiles removed from walkthrough steps, e.g. "dropped profile slow-connection (opt-in)". */
+    droppedProfiles: z.array(z.string()).optional(),
     /** Diff scope: walkthrough docs not compiled because none of their sources is in the diff. */
     skippedWalkthroughs: z.array(SkippedWalkthroughSchema).optional(),
   })),

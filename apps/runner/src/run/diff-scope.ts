@@ -123,11 +123,22 @@ export async function resolveDiffScope({ repoPath, request }: ResolveDiffScopePa
 }
 
 const MOBILE_PATH = /responsive|sidebar|mobile|breakpoint|media-quer|drawer|hamburger/i;
-const NETWORK_PATH = /loading|loader|network|offline|skeleton|spinner|suspense|throttl|slow-conn|retry/i;
+const NETWORK_INFRA_PATH = /(^|[/._-])(http[-_.]?client|api[-_.]?client|fetch[-_.]?(wrapper|client)|interceptors?|axios|retry|timeouts?|service[-_.]?worker|sw|offline|network[-_.]?(status|state|error|client)|throttl\w*|slow[-_.]?conn\w*)([/._-]|$)/i;
+const LOADING_COMPONENT_PATH = /(^|[/._-])(loading|loaders?|skeletons?|spinners?|suspense)([/._-]|$)/i;
+const PAGE_LEVEL_PATH = /(^|\/)(pages?|routes?|views?|screens?)\//i;
+
+export interface NetworkTriggerParams {
+  changedFiles: readonly string[];
+}
+
+export function networkTriggerOf({ changedFiles }: NetworkTriggerParams): string | null {
+  return changedFiles.find((path) => NETWORK_INFRA_PATH.test(path) || (LOADING_COMPONENT_PATH.test(path) && !PAGE_LEVEL_PATH.test(path))) ?? null;
+}
 
 /** `diff.json` + `diff.patch` in the run folder: the walkthrough author's whole input in diff scope. */
 export function writeDiffArtifacts({ runId, runFolder, resolved }: WriteDiffArtifactsParams): DiffSummary {
   writeFileSync(join(runFolder, "diff.patch"), resolved.patch, "utf8");
+  const networkTrigger = networkTriggerOf({ changedFiles: resolved.changedFiles });
   const summary = DiffSummarySchema.parse({
     runId,
     base: resolved.scope.base,
@@ -139,8 +150,12 @@ export function writeDiffArtifacts({ runId, runFolder, resolved }: WriteDiffArti
     touchedAreas: resolved.touchedAreas,
     maxChaosTests: resolved.touchedAreas.length > 0 ? 1 : 0,
     touchesMobile: resolved.changedFiles.some((path) => MOBILE_PATH.test(path)),
-    touchesNetwork: resolved.changedFiles.some((path) => NETWORK_PATH.test(path)),
+    touchesNetwork: networkTrigger !== null,
+    ...(networkTrigger === null ? {} : { networkTrigger }),
   });
+  if (networkTrigger !== null) {
+    process.stderr.write(`sentra: touchesNetwork triggered by ${networkTrigger}\n`);
+  }
   writeJsonAtomic({ path: join(runFolder, "diff.json"), value: summary });
   return summary;
 }
