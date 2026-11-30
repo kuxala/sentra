@@ -151,6 +151,10 @@ export async function resolveUniqueTarget({ page, target, timeoutMs, preferEdita
   return assertUnique({ target, narrowed: await narrowMatches({ page, visible: loose, preferEditable }) });
 }
 
+export async function countVisibleTargets({ page, target }: Pick<ResolveUniqueTargetParams, "page" | "target">): Promise<number> {
+  return unscopedLocatorForTarget({ page, target, exact: false }).filter({ visible: true }).count();
+}
+
 interface AssertUniqueParams {
   target: ElementTarget;
   narrowed: NarrowedMatches;

@@ -2612,11 +2612,12 @@ export const HandTestFileSchema = z.strictObject({
 });
 export type HandTestFile = z.infer<typeof HandTestFileSchema>;
 
-/** What proves the login worked: an ARIA role + accessible name, visible text, or text the URL contains. */
+/** What proves the login worked: an ARIA role + accessible name, visible text, text the URL contains, or a URL that no longer contains `notUrl` with the login form gone. */
 export const SignedInCheckSchema = z.union([
   z.strictObject({ role: AriaRoleSchema, name: z.string().min(1).max(200) }),
   z.strictObject({ text: z.string().min(1).max(200) }),
   z.strictObject({ url: z.string().min(1).max(200) }),
+  z.strictObject({ notUrl: z.string().min(1).max(200) }),
 ]);
 export type SignedInCheck = z.infer<typeof SignedInCheckSchema>;
 

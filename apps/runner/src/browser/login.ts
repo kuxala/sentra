@@ -8,12 +8,13 @@ import { readRepoConfig, resolveAccountText, withLoginRole } from "../run/repo-c
 import type { ActiveRunView } from "../run/run-manager";
 import { targetPolicyOf } from "./network-policy";
 import type { SessionManager } from "./session-manager";
-import { resolveUniqueTarget, waitForExpectation } from "./step-targets";
+import { countVisibleTargets, resolveUniqueTarget, waitForExpectation } from "./step-targets";
 
 export const LOGIN_FAILED = "login-failed";
 
 const LOGIN_ACTION_TIMEOUT_MS = 10_000;
 const LOGIN_NAVIGATION_TIMEOUT_MS = 60_000;
+const LOGIN_NETWORK_QUIET_TIMEOUT_MS = 15_000;
 
 export interface EnsureLoginParams {
   run: ActiveRunView;
@@ -125,7 +126,37 @@ async function performLoginStep({ page, step, role, repoPath }: LoginStepParams)
   return verdict.met ? null : `${action.instruction}: ${verdict.reason}`;
 }
 
-async function signedInCheckFails({ page, check }: { page: Page; check: SignedInCheck }): Promise<string | null> {
+interface NotUrlCheckParams {
+  page: Page;
+  substring: string;
+  firstStep: HandStep | undefined;
+}
+
+async function notUrlCheckFails({ page, substring, firstStep }: NotUrlCheckParams): Promise<string | null> {
+  await page.waitForLoadState("networkidle", { timeout: LOGIN_NETWORK_QUIET_TIMEOUT_MS }).catch(() => undefined);
+  if (page.url().includes(substring)) {
+    return `signedInCheck: URL still contains "${substring}" (${page.url()})`;
+  }
+  const action = firstStep === undefined ? null : actionFor({ step: firstStep });
+  if (action !== null && (action.kind === "click" || action.kind === "type") && action.target.by !== "point" && action.target.by !== "described") {
+    const remaining = await countVisibleTargets({ page, target: action.target });
+    if (remaining > 0) {
+      return `signedInCheck: login form still visible (${action.instruction})`;
+    }
+  }
+  return null;
+}
+
+interface SignedInCheckParams {
+  page: Page;
+  check: SignedInCheck;
+  firstStep: HandStep | undefined;
+}
+
+async function signedInCheckFails({ page, check, firstStep }: SignedInCheckParams): Promise<string | null> {
+  if ("notUrl" in check) {
+    return notUrlCheckFails({ page, substring: check.notUrl, firstStep });
+  }
   const deadlineAt = Date.now() + LOGIN_ACTION_TIMEOUT_MS;
   if ("role" in check) {
     const visible = await page.getByRole(check.role, { name: check.name }).first().waitFor({ state: "visible", timeout: LOGIN_ACTION_TIMEOUT_MS }).then(() => true, () => false);
@@ -186,7 +217,7 @@ async function runLogin({ run, sessions, role, profile, baseUrl, targetInstance,
         return { ok: false, reason: `${where}: login step ${index + 1} failed: ${failure}` };
       }
     }
-    const notSignedIn = await signedInCheckFails({ page, check: login.signedInCheck });
+    const notSignedIn = await signedInCheckFails({ page, check: login.signedInCheck, firstStep: login.steps[0] });
     if (notSignedIn !== null) {
       return { ok: false, reason: `${where}: ${notSignedIn}` };
     }
