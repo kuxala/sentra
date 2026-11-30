@@ -28,7 +28,7 @@ export async function installRedirectGuard(params: InstallRedirectGuardParams): 
   cdp.on("Fetch.requestPaused", (event) => {
     const isRedirectHop = event.redirectedRequestId !== undefined;
     const decision = isRedirectHop
-      ? evaluateRequest({ url: event.request.url, method: event.request.method, targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites, navigation: event.resourceType === "Document" })
+      ? evaluateRequest({ url: event.request.url, method: event.request.method, targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites, extraOrigins: params.extraOrigins, allowLocalWrites: params.allowLocalWrites, navigation: event.resourceType === "Document" })
       : ({ allowed: true } as const);
     if (decision.allowed) {
       void cdp.send("Fetch.continueRequest", { requestId: event.requestId }).catch(() => undefined);
@@ -50,7 +50,7 @@ export async function installRedirectGuard(params: InstallRedirectGuardParams): 
     if (page === primaryPage) {
       return;
     }
-    const decision = evaluateRequest({ url: request.url(), method: request.method(), targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites, navigation: request.isNavigationRequest() });
+    const decision = evaluateRequest({ url: request.url(), method: request.method(), targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites, extraOrigins: params.extraOrigins, allowLocalWrites: params.allowLocalWrites, navigation: request.isNavigationRequest() });
     if (!decision.allowed && page !== null) {
       policy.record({ method: request.method(), url: request.url(), reason: decision.reason === "public-write" ? decision.reason : "off-origin-redirect-detected" });
       void page.close().catch(() => undefined);

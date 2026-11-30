@@ -137,13 +137,23 @@ interface StartupInputs {
 
 type StartupResult = { ok: true; portBinding: PortBinding; developerOwnedApp: boolean } | { ok: false; code: string; reason: string };
 
+export interface PreparedSession {
+  appUrl: string;
+  fixture: FixtureDeclaration;
+  targetMode: TargetMode;
+  allowWrites: boolean;
+  extraOrigins: string[];
+  allowLocalWrites: boolean;
+  lease: SlotLease;
+}
+
 /** What `session open` needs from the active run. Implemented by `RunManager`. */
 export interface SessionRunAccess {
   prepareSession(params: {
     runId: string;
     profile: BrowserProfile;
     executionKey: string | null;
-  }): Promise<Outcome<{ appUrl: string; fixture: FixtureDeclaration; targetMode: TargetMode; allowWrites: boolean; lease: SlotLease }>>;
+  }): Promise<Outcome<PreparedSession>>;
   sessionOpened(params: { sessionId: string; lease: SlotLease }): void;
   sessionFailed(params: { lease: SlotLease }): void;
   sessionClosed(params: { sessionId: string }): void;
@@ -568,6 +578,8 @@ export class RunManager implements SessionRunAccess {
           repoPath,
           targetMode: validated.targetMode,
           allowWrites: validated.allowWrites,
+          extraOrigins: validated.extraOrigins,
+          allowLocalWrites: validated.allowLocalWrites,
           startCommand: request.startCommand,
           portBinding,
           engines: validated.engines,
@@ -1013,7 +1025,7 @@ export class RunManager implements SessionRunAccess {
     runId: string;
     profile: BrowserProfile;
     executionKey: string | null;
-  }): Promise<Outcome<{ appUrl: string; fixture: FixtureDeclaration; targetMode: TargetMode; allowWrites: boolean; lease: SlotLease }>> {
+  }): Promise<Outcome<PreparedSession>> {
     const admission = this.admitWork({ runId });
     if (!admission.ok) {
       return admission;
@@ -1030,6 +1042,8 @@ export class RunManager implements SessionRunAccess {
         fixture: active.config.fixture,
         targetMode: active.config.targetMode,
         allowWrites: active.config.allowWrites,
+        extraOrigins: active.config.extraOrigins,
+        allowLocalWrites: active.config.allowLocalWrites,
         lease,
       });
     } catch (error) {

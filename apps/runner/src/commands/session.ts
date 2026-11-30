@@ -54,6 +54,8 @@ export function createSessionOpenHandler({
     let lease: SlotLease | null = null;
     let targetMode: TargetMode = "local";
     let allowWrites = false;
+    let extraOrigins: string[] = [];
+    let allowLocalWrites = false;
     if (request.runId !== undefined) {
       const prepared = await runs.prepareSession({ runId: request.runId, profile: request.profile, executionKey: request.executionKey });
       if (!prepared.ok) {
@@ -63,6 +65,8 @@ export function createSessionOpenHandler({
       fixture = prepared.result.fixture;
       targetMode = prepared.result.targetMode;
       allowWrites = prepared.result.allowWrites;
+      extraOrigins = prepared.result.extraOrigins;
+      allowLocalWrites = prepared.result.allowLocalWrites;
       appUrl = appUrl ?? prepared.result.appUrl;
     }
     if (appUrl === undefined) {
@@ -89,6 +93,8 @@ export function createSessionOpenHandler({
         fixture,
         targetMode,
         allowWrites,
+        extraOrigins,
+        allowLocalWrites,
       });
       if (lease !== null) {
         runs.sessionOpened({ sessionId: session.sessionId, lease });

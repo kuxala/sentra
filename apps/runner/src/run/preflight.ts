@@ -9,7 +9,7 @@ import type {
   RunnerRequest,
   TargetMode,
 } from "@sentra/contracts";
-import { allowsTargetHost } from "@sentra/contracts";
+import { allowsTargetHost, expandExtraOrigins } from "@sentra/contracts";
 import { assessProfile, getBuiltInProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
 import { DEFAULT_SLOT_CEILING } from "./capacity";
@@ -29,6 +29,8 @@ export interface ValidatedInit {
   appUrl: URL;
   targetMode: TargetMode;
   allowWrites: boolean;
+  extraOrigins: string[];
+  allowLocalWrites: boolean;
   /** Explicit port of the app URL; the start command receives it. 0 for a public target, which starts no app. */
   port: number;
   engines: Engine[];
@@ -75,6 +77,13 @@ export function validateInitRequest({ request, cachedTier = null }: ValidateInit
       return failure({ code: "invalid-request", message: "a local target needs a start command" });
     }
   }
+  const extraOrigins = expandExtraOrigins(request.extraOrigins ?? []);
+  if (!extraOrigins.ok) {
+    return failure({ code: "invalid-request", message: extraOrigins.message });
+  }
+  if (targetMode === "public" && (extraOrigins.origins.length > 0 || request.allowLocalWrites === true)) {
+    return failure({ code: "invalid-request", message: "extraOrigins and allowLocalWrites apply to local targets only" });
+  }
   if (!isSafeRunName(request.name)) {
     return failure({
       code: "invalid-request",
@@ -102,6 +111,8 @@ export function validateInitRequest({ request, cachedTier = null }: ValidateInit
       appUrl,
       targetMode,
       allowWrites: request.allowWrites === true,
+      extraOrigins: extraOrigins.origins.filter((origin) => origin !== appUrl.origin),
+      allowLocalWrites: request.allowLocalWrites === true,
       port: appUrl.port === "" ? 0 : Number(appUrl.port),
       engines,
       // A local run without an explicit count asks for the machine's cached validated tier, capped at DEFAULT_SLOT_CEILING;

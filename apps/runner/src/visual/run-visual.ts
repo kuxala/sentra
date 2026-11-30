@@ -3,7 +3,7 @@ import { dirname, relative } from "node:path";
 import type { Page } from "playwright";
 import type { FindingStatus, FixtureDeclaration, PlanExecution, ScenarioAction, ScenarioTarget, StepLogEntry, VisualIssue } from "@sentra/contracts";
 import type { StepExecutor, StepIdentity } from "../browser/execute-step";
-import { PUBLIC_WRITE_BLOCKED } from "../browser/network-policy";
+import { PUBLIC_WRITE_BLOCKED, targetPolicyOf } from "../browser/network-policy";
 import { assessProfile } from "../browser/profiles";
 import type { SessionManager } from "../browser/session-manager";
 import type { ScenarioRunState } from "../commands/scenario-run";
@@ -179,8 +179,7 @@ async function checkOneExecutionBody({ execution, run, sessions, executor, attem
       baseUrl: targetBaseUrl,
       profile: execution.profile,
       fixture,
-      targetMode: run.config.targetMode,
-      allowWrites: run.config.allowWrites,
+      ...targetPolicyOf(run.config),
     });
     sessionId = session.sessionId;
     const identity: StepIdentity = {

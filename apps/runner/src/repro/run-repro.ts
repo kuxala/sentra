@@ -13,7 +13,7 @@ import type {
 } from "@sentra/contracts";
 import type { StepExecutor, StepIdentity } from "../browser/execute-step";
 import type { ExecutionSummary } from "../browser/execution-session";
-import { isLocalOrPrivateHost } from "../browser/network-policy";
+import { isLocalOrPrivateHost, targetPolicyOf } from "../browser/network-policy";
 import { assessProfile } from "../browser/profiles";
 import { redactText } from "../browser/redact";
 import type { SessionManager } from "../browser/session-manager";
@@ -285,7 +285,7 @@ export async function runRepro(params: RunReproParams): Promise<RunReproOutcome>
 
     let session;
     try {
-      session = await sessions.open({ runId: run.config.runId, attemptId, executionKey: null, targetInstance: target, baseUrl, profile, fixture: sessionFixture });
+      session = await sessions.open({ runId: run.config.runId, attemptId, executionKey: null, targetInstance: target, baseUrl, profile, fixture: sessionFixture, ...targetPolicyOf(run.config) });
     } catch (error) {
       return await persist({ decision: notExecuted({ outcome: "blocked", reason: `session could not open: ${errorMessage(error)}` }) });
     }

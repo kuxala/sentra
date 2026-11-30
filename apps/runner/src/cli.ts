@@ -14,13 +14,15 @@ const USAGE = `sentra-runner <command> [--key value ...] [--json <object|@file|-
   session open ... --profile <built-in id>   expands to the frozen profile
   run recover            --repoPath defaults to the git top level of the working directory
   capacity calibrate ... [--recalibrate]   ignore the 24 h per-machine capacity cache
+  run init ... [--extraOrigins http://localhost:3050-3054,http://localhost:4000] [--allowLocalWrites]
+                         local only: reach other local origins / allow writes without a fixture (dev DB only)
   test <files...> --app <url> --repo <path> [--name <n>] [--startCommand '<cmd>'] [--recalibrate]
                          run hand-written test files end to end (composite of daemon commands, prints the report path)
   daemon port: SENTRA_RUNNER_PORT, else PORT, else 5182
   exit code: 0 ok, 1 command answered ok:false, 2 usage or transport error`;
 
-/** Flags that need no value: `--recalibrate` means true. */
-const BOOLEAN_FLAGS: readonly string[] = ["recalibrate"];
+/** Flags that need no value: `--recalibrate` / `--allowLocalWrites` mean true. */
+const BOOLEAN_FLAGS: readonly string[] = ["recalibrate", "allowLocalWrites"];
 
 interface ParsedArgs {
   command: RunnerCommand;
@@ -123,6 +125,9 @@ function expandRunInitShorthand({ command, fields }: { command: RunnerCommand; f
   }
   if (fields.agents !== undefined) {
     expanded.agents = splitList(fields.agents);
+  }
+  if (fields.extraOrigins !== undefined) {
+    expanded.extraOrigins = splitList(fields.extraOrigins);
   }
   if (fields.engines !== undefined) {
     expanded.engines = splitList(fields.engines);

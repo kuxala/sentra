@@ -510,6 +510,49 @@ export function isLocalOrPrivateHost(hostname: string): boolean {
     (first === 172 && second >= 16 && second <= 31);
 }
 
+export const MAX_EXTRA_ORIGINS = 64;
+
+export type ExtraOriginsResult = { ok: true; origins: string[] } | { ok: false; message: string };
+
+const PORT_RANGE_PATTERN = /^(https?:\/\/.+):(\d{1,5})-(\d{1,5})\/?$/;
+
+function parseLocalOrigin(value: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if ((url.protocol !== "http:" && url.protocol !== "https:") || url.username || url.password) return null;
+  return isLocalOrPrivateHost(url.hostname) ? url.origin : null;
+}
+
+/** Expands `http://localhost:3050-3054` port ranges and keeps only local/private http(s) origins. */
+export function expandExtraOrigins(values: readonly string[]): ExtraOriginsResult {
+  const origins = new Set<string>();
+  for (const raw of values) {
+    const value = raw.trim();
+    const range = PORT_RANGE_PATTERN.exec(value);
+    const candidates: string[] = [];
+    if (range === null) {
+      candidates.push(value);
+    } else {
+      const [, base = "", fromText = "", toText = ""] = range;
+      const from = Number(fromText);
+      const to = Number(toText);
+      if (from < 1 || to > 65535 || from > to) return { ok: false, message: `invalid port range in extra origin ${value}` };
+      for (let port = from; port <= to; port += 1) candidates.push(`${base}:${port}`);
+    }
+    for (const candidate of candidates) {
+      const origin = parseLocalOrigin(candidate);
+      if (origin === null) return { ok: false, message: `extra origin ${candidate} must be an http(s) origin on a local or private host` };
+      origins.add(origin);
+      if (origins.size > MAX_EXTRA_ORIGINS) return { ok: false, message: `at most ${MAX_EXTRA_ORIGINS} extra origins` };
+    }
+  }
+  return { ok: true, origins: [...origins] };
+}
+
 export function targetModeForUrl(url: string): TargetMode {
   return isLocalOrPrivateHost(new URL(url).hostname) ? "local" : "public";
 }
@@ -669,6 +712,10 @@ export const RunConfigSchema = z
     repoPath: z.string().min(1),
     targetMode: TargetModeSchema.default("local"),
     allowWrites: z.boolean().default(false),
+    /** Local mode: further local/private origins the browser may reach (e.g. API ports). Absent in old run folders. */
+    extraOrigins: z.array(z.string().min(1)).default([]),
+    /** Local mode: same-origin and extra-origin writes allowed without a fixture (dev database only). */
+    allowLocalWrites: z.boolean().default(false),
     startCommand: z.string(),
     portBinding: PortBindingSchema,
     engines: z.array(EngineSchema).min(1),
@@ -2846,6 +2893,10 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     repoPath: z.string().min(1),
     targetMode: TargetModeSchema.optional(),
     allowWrites: z.boolean().optional(),
+    /** Local origins or port ranges (`http://localhost:3050-3054`) the app calls besides its own origin. */
+    extraOrigins: z.array(z.string().min(1)).optional(),
+    /** Allow writes to the target and extra origins in a local run without a fixture. */
+    allowLocalWrites: z.boolean().optional(),
     startCommand: z.string(),
     scope: RunScopeSchema,
     mode: RunModeSchema,

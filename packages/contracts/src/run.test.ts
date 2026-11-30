@@ -193,7 +193,7 @@ const verifyPending: VerifyResult = {
 const partialRun: RunRecord = {
   config: {
     runId: "2026-11-28-demo", name: "demo", appUrl: "http://localhost:5173", repoPath: "/Users/dev/example-shop",
-    targetMode: "local", allowWrites: false, startCommand: "npm run dev -- --port {port}",
+    targetMode: "local", allowWrites: false, extraOrigins: [], allowLocalWrites: false, startCommand: "npm run dev -- --port {port}",
     portBinding: { kind: "placeholder" }, engines: ["chromium"], profiles: bundles.map(ref), requestedBrowserSlots: 10, capacityArtifact: { path: ".sentra/runs/2026-11-28-demo/capacity.json" },
     fixture: { declared: false }, browserLocalState: { supported: true }, scope: { kind: "all" }, mode: "fix", agents: ["functional", "chaos", "visual"],
     commitSha: "61b43ed0000000000000000000000000000000aa", gitStatus: " M src/App.jsx", sourceFingerprint: { hash: "a73c9d10e8b2f465", includesTracked: true, includesUntracked: true, exclusions: [".git", ".sentra", "node_modules", "dist"] },

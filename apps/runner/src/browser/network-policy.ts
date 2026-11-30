@@ -1,5 +1,5 @@
 import type { BrowserContext, Request, Route } from "playwright";
-import type { FixtureDeclaration, TargetMode } from "@sentra/contracts";
+import type { FixtureDeclaration, RunConfig, TargetMode } from "@sentra/contracts";
 import { redactUrl } from "./redact";
 
 export type PolicyDenialReason =
@@ -26,6 +26,26 @@ export type PolicyDecision = { allowed: true } | { allowed: false; reason: Polic
 export interface TargetPolicy {
   targetMode?: TargetMode | undefined;
   allowWrites?: boolean | undefined;
+  /** Local mode: origins reachable besides the target origin. */
+  extraOrigins?: readonly string[] | undefined;
+  /** Local mode: writes to allowed origins pass without a fixture. */
+  allowLocalWrites?: boolean | undefined;
+}
+
+export type RunTargetPolicy = Pick<RunConfig, "targetMode" | "allowWrites" | "extraOrigins" | "allowLocalWrites">;
+
+export function targetPolicyOf(config: RunConfig): RunTargetPolicy {
+  return { targetMode: config.targetMode, allowWrites: config.allowWrites, extraOrigins: config.extraOrigins, allowLocalWrites: config.allowLocalWrites };
+}
+
+export interface AllowedOriginCheck {
+  origin: string;
+  targetOrigin: string;
+  extraOrigins?: readonly string[] | undefined;
+}
+
+export function isAllowedLocalOrigin({ origin, targetOrigin, extraOrigins }: AllowedOriginCheck): boolean {
+  return origin === targetOrigin || (extraOrigins ?? []).includes(origin);
 }
 
 /** Prefix of the BLOCKED reason when a local run denied a same-origin write (no fixture declared). */
@@ -63,12 +83,12 @@ function toHttpOrigin(url: URL): string {
 }
 
 /**
- * Pure policy decision. Local mode: only the target origin is reachable, and same-origin mutating methods
- * need a declared disposable fixture that lists the exact method and path; real apps are read-only.
+ * Pure policy decision. Local mode: only the target origin and the run's extra origins are reachable, and
+ * mutating methods need `allowLocalWrites` or a declared disposable fixture listing the exact method and path.
  * Public mode: third-party subresources pass untouched, third-party navigations are denied and same-origin
  * writes are blocked unless the run explicitly allowed writes.
  */
-export function evaluateRequest({ url, method, targetOrigin, fixture, targetMode, allowWrites, navigation }: EvaluateRequestParams): PolicyDecision {
+export function evaluateRequest({ url, method, targetOrigin, fixture, targetMode, allowWrites, extraOrigins, allowLocalWrites, navigation }: EvaluateRequestParams): PolicyDecision {
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -86,10 +106,10 @@ export function evaluateRequest({ url, method, targetOrigin, fixture, targetMode
     if (SAFE_METHODS.has(method.toUpperCase()) || allowWrites === true) return { allowed: true };
     return { allowed: false, reason: "public-write" };
   }
-  if (parsed.origin !== targetOrigin) {
+  if (!isAllowedLocalOrigin({ origin: parsed.origin, targetOrigin, extraOrigins })) {
     return { allowed: false, reason: "off-origin" };
   }
-  if (SAFE_METHODS.has(method.toUpperCase())) {
+  if (SAFE_METHODS.has(method.toUpperCase()) || allowLocalWrites === true) {
     return { allowed: true };
   }
   const allowed =
@@ -114,7 +134,9 @@ export class NetworkPolicy {
     const policy = new NetworkPolicy(params, params.now ?? (() => new Date()));
     await params.context.route("**/*", (route) => policy.handle(route));
     await params.context.routeWebSocket(
-      (url) => toHttpOrigin(url) !== params.targetOrigin,
+      (url) => params.targetMode === "public"
+        ? toHttpOrigin(url) !== params.targetOrigin
+        : !isAllowedLocalOrigin({ origin: toHttpOrigin(url), targetOrigin: params.targetOrigin, extraOrigins: params.extraOrigins }),
       (socket) => {
         policy.record({ method: "GET", url: socket.url(), reason: "off-origin-websocket" });
         void socket.close({ code: 1008, reason: "blocked by sentra network policy" });
@@ -140,6 +162,8 @@ export class NetworkPolicy {
       fixture: this.params.fixture,
       targetMode: this.params.targetMode,
       allowWrites: this.params.allowWrites,
+      extraOrigins: this.params.extraOrigins,
+      allowLocalWrites: this.params.allowLocalWrites,
       navigation: request.isNavigationRequest(),
     });
     if (decision.allowed) {

@@ -220,7 +220,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
 
   try {
     const targetOrigin = new URL(baseUrl).origin;
-    const policyParams = { context, targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites };
+    const policyParams = { context, targetOrigin, fixture, targetMode: params.targetMode, allowWrites: params.allowWrites, extraOrigins: params.extraOrigins, allowLocalWrites: params.allowLocalWrites };
     const faultParams = { context, rules: profile.apiRules, fixture, recorder, triggers, targetMode: params.targetMode, targetOrigin };
     // Playwright runs the newest handler first. In public mode the write guard must see a request before a
     // fault could fulfill it, so the policy is installed after the faults; local mode keeps faults innermost.
@@ -251,6 +251,8 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       primaryPage: page,
       targetMode: params.targetMode,
       allowWrites: params.allowWrites,
+      extraOrigins: params.extraOrigins,
+      allowLocalWrites: params.allowLocalWrites,
       policy: networkPolicy,
       targetOrigin,
       fixture,

@@ -6,7 +6,7 @@ import type { SlotLease, SlotWorkClass } from "../run/scheduler";
 import { SchedulerError } from "../run/scheduler";
 import { runAutoCheck } from "./auto-check";
 import type { StepExecutor, StepIdentity } from "./execute-step";
-import { LOCAL_WRITE_DENIED, PUBLIC_WRITE_BLOCKED } from "./network-policy";
+import { LOCAL_WRITE_DENIED, PUBLIC_WRITE_BLOCKED, targetPolicyOf } from "./network-policy";
 import { assessProfile } from "./profiles";
 import type { SessionManager } from "./session-manager";
 
@@ -156,8 +156,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
       baseUrl,
       profile: execution.profile,
       fixture: sessionFixture,
-      targetMode: run.config.targetMode,
-      allowWrites: run.config.allowWrites,
+      ...targetPolicyOf(run.config),
     });
     sessionId = session.sessionId;
 

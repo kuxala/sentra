@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { BrowserProfile, TargetMode } from "@sentra/contracts";
 import type { StepExecutor } from "../browser/execute-step";
+import { targetPolicyOf } from "../browser/network-policy";
 import type { SessionManager } from "../browser/session-manager";
 import type { ActiveRunView } from "../run/run-manager";
 
@@ -123,7 +124,7 @@ export async function crawlApp({ run, sessions, executor, profile, workers }: Cr
       const session = await sessions.open({
         runId: run.config.runId, attemptId, executionKey: null, targetInstance: "dev",
         baseUrl: run.config.appUrl, profile, fixture: { declared: false },
-        targetMode: run.config.targetMode, allowWrites: run.config.allowWrites,
+        ...targetPolicyOf(run.config),
       });
       sessionId = session.sessionId;
       if (!run.limits.admitWork().admitted) {
