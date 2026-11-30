@@ -19,6 +19,7 @@ import type {
 import type { RunPaths } from "../run/run-folder";
 import { resolveScreenshotLocation, writeScreenshotExclusive } from "../run/screenshots";
 import { appendStepLogEntry } from "../run/step-log";
+import { pressKey } from "./compat/input";
 import type { ExecutionSession } from "./execution-session";
 import { PUBLIC_WRITE_BLOCKED } from "./network-policy";
 import type { PolicyDenial } from "./network-policy";
@@ -572,7 +573,7 @@ export class StepExecutor {
           break;
         }
         case "press":
-          await page.keyboard.press(action.key);
+          await pressKey({ page, key: action.key, input: session.profile.input });
           break;
         case "back": {
           result.navigationAttempted = true;

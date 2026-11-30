@@ -1,5 +1,7 @@
 import type { BrowserContext, BrowserContextOptions } from "playwright";
 import type { BrowserProfile } from "@sentra/contracts";
+import { compatContextOptions, compatLaunchFor } from "./compat/session";
+import type { CompatLaunch } from "./compat/session";
 import { startLocalChromium } from "./local-browser";
 import type { LocalBrowser } from "./local-browser";
 
@@ -14,6 +16,14 @@ export class EngineUnavailableError extends Error {
   constructor(engine: string) {
     super(`engine ${engine} is not available in this runner (Chromium only until P13)`);
     this.name = "EngineUnavailableError";
+  }
+}
+
+/** A compat profile needs stock Google Chrome (`browserChannel: chrome`) and it could not be launched. */
+export class ChannelUnavailableError extends Error {
+  constructor(reason: string) {
+    super(`profile requires stock Google Chrome (channel chrome) and it could not be launched: ${reason}`);
+    this.name = "ChannelUnavailableError";
   }
 }
 
@@ -57,7 +67,10 @@ export interface PoolContext {
   close(): Promise<void>;
 }
 
-/** Context options derived from the profile: screen, touch, scale and blocked service workers. */
+/**
+ * Context options derived from the profile: screen, touch, scale and blocked service workers, plus the compat
+ * identity's locale and timezone when the profile has an identity axis.
+ */
 export function contextOptionsFor(profile: BrowserProfile): BrowserContextOptions {
   const { viewport, deviceScaleFactor, touch } = profile.screen;
   return {
@@ -68,16 +81,21 @@ export function contextOptionsFor(profile: BrowserProfile): BrowserContextOption
     serviceWorkers: "block",
     acceptDownloads: false,
     permissions: [],
+    ...compatContextOptions(profile),
   };
 }
 
+/** Pool key of the default launch (`SENTRA_BROWSER_CHANNEL`, hidden scrollbars). */
+const DEFAULT_LAUNCH_KEY = "default";
+
 /**
- * Local engine pool: one lazily started headless browser, a fresh isolated context per execution/attempt,
- * bounded admission (one slot by default; P3 raises it from measured capacity), owned-resource hooks.
+ * Local engine pool: lazily started headless browsers (the default one, plus one per distinct compat launch:
+ * stock Chrome, classic or hidden scrollbars), a fresh isolated context per execution/attempt, bounded
+ * admission (one slot by default; P3 raises it from measured capacity), owned-resource hooks.
  */
 export class BrowserPool {
-  private localBrowser: LocalBrowser | null = null;
-  private starting: Promise<LocalBrowser> | null = null;
+  private readonly browsers = new Map<string, LocalBrowser>();
+  private readonly starting = new Map<string, Promise<LocalBrowser>>();
   private slotLimit = 1;
   private headed = false;
   private openContexts = 0;
@@ -138,7 +156,7 @@ export class BrowserPool {
     let local: LocalBrowser;
     let context: BrowserContext;
     try {
-      local = await this.ensureBrowser();
+      local = await this.ensureBrowser(compatLaunchFor(profile));
       context = await local.browser.newContext(contextOptionsFor(profile));
     } catch (error) {
       this.openContexts -= 1;
@@ -173,41 +191,53 @@ export class BrowserPool {
     };
   }
 
-  /** Closes the engine this pool launched. Open contexts must be closed first by their sessions. */
+  /** Closes every engine this pool launched. Open contexts must be closed first by their sessions. */
   async shutdown(): Promise<void> {
-    const local = this.localBrowser ?? (await this.starting?.catch(() => null)) ?? null;
-    this.localBrowser = null;
-    this.starting = null;
-    if (local !== null) {
+    const pending = await Promise.all([...this.starting.values()].map((start) => start.catch(() => null)));
+    const locals = new Set<LocalBrowser>([...this.browsers.values(), ...pending.filter((local): local is LocalBrowser => local !== null)]);
+    this.browsers.clear();
+    this.starting.clear();
+    for (const local of locals) {
       await local.stop();
       this.hooks.onEngineStopped?.({ engine: local.engine });
     }
   }
 
-  private async ensureBrowser(): Promise<LocalBrowser> {
-    if (this.localBrowser !== null) {
-      return this.localBrowser;
+  /** `null` is the default launch; a compat launch gets its own browser (stock Chrome, scrollbar flag). */
+  private async ensureBrowser(launch: CompatLaunch | null): Promise<LocalBrowser> {
+    const key = launch?.key ?? DEFAULT_LAUNCH_KEY;
+    const running = this.browsers.get(key);
+    if (running !== undefined) {
+      return running;
     }
-    this.starting ??= startLocalChromium({ headed: this.headed }).then((local) => {
-      this.localBrowser = local;
-      local.browser.on("disconnected", () => {
-        if (this.localBrowser === local) {
-          this.localBrowser = null;
-          this.starting = null;
-        }
+    let starting = this.starting.get(key);
+    if (starting === undefined) {
+      const params = launch === null ? { headed: this.headed } : { headed: this.headed, channel: launch.channel, extraArgs: launch.args, ignoreDefaultArgs: launch.ignoreDefaultArgs };
+      starting = startLocalChromium(params).then((local) => {
+        this.browsers.set(key, local);
+        local.browser.on("disconnected", () => {
+          if (this.browsers.get(key) === local) {
+            this.browsers.delete(key);
+            this.starting.delete(key);
+          }
+        });
+        this.browsersStarted += 1;
+        this.hooks.onEngineStarted?.({
+          engine: local.engine,
+          version: local.browserVersion,
+          launchMode: local.launchMode,
+        });
+        return local;
       });
-      this.browsersStarted += 1;
-      this.hooks.onEngineStarted?.({
-        engine: local.engine,
-        version: local.browserVersion,
-        launchMode: local.launchMode,
-      });
-      return local;
-    });
+      this.starting.set(key, starting);
+    }
     try {
-      return await this.starting;
+      return await starting;
     } catch (error) {
-      this.starting = null;
+      this.starting.delete(key);
+      if (launch?.channel === "chrome") {
+        throw new ChannelUnavailableError(error instanceof Error ? error.message.split("\n")[0] ?? error.message : String(error));
+      }
       throw error;
     }
   }

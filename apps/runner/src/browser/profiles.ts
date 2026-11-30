@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { BrowserProfileSchema } from "@sentra/contracts";
 import type { BrowserProfile, CapabilityGap, Engine, FixtureDeclaration, TargetMode } from "@sentra/contracts";
+import { COMPAT_PROFILE_AXES } from "./compat/profiles-compat";
 
 /** A profile before its hash is resolved. Changing any value means a new revision and hash. */
 export type ProfileDefinition = Omit<BrowserProfile, "resolvedHash">;
@@ -167,29 +168,28 @@ export function listBuiltInProfiles(): BrowserProfile[] {
   return builtInProfileDefinitions().map(freezeProfile);
 }
 
-/** Ids refused by `assessProfile` until P6 supplies their real values. */
-const PLACEHOLDER_PROFILE_IDS: readonly string[] = ["windows-chrome", "android-chrome"];
-
 /**
- * Placeholders for the compat profiles so the built-in id enum stays exhaustive. Real values arrive in P6.
- * Deliberately outside `listBuiltInProfiles`: runs and `profiles` output keep the five original profiles.
+ * The P6 compat profiles (`compat/profiles-compat.ts`): simulated Windows / mobile Chrome conditions on this
+ * host, never a real OS or device. Deliberately outside `listBuiltInProfiles`: runs and `profiles` output
+ * keep the five original profiles until the run's profile selection includes them (p6-handoff.md).
  */
-export function placeholderProfileDefinitions(): ProfileDefinition[] {
-  return [
-    { ...baseDefinition(), id: "windows-chrome", screen: desktopScreen(), network: { mode: "normal" }, browserChannel: "chrome" },
-    {
-      ...baseDefinition(),
-      id: "android-chrome",
-      screen: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, touch: true, input: "touch" },
-      network: { mode: "normal" },
-      browserChannel: "chrome",
-    },
-  ];
+export function compatProfileDefinitions(): ProfileDefinition[] {
+  return COMPAT_PROFILE_AXES.map((axes) => ({
+    ...baseDefinition(),
+    id: axes.id,
+    screen: axes.screen,
+    network: { mode: "normal" },
+    identity: axes.identity,
+    ...(axes.fonts === undefined ? {} : { fonts: axes.fonts }),
+    ...(axes.input === undefined ? {} : { input: axes.input }),
+    scrollbar: axes.scrollbar,
+    browserChannel: axes.browserChannel,
+  }));
 }
 
 export function getBuiltInProfile(id: string): BrowserProfile | undefined {
-  const placeholder = placeholderProfileDefinitions().find((definition) => definition.id === id);
-  return placeholder === undefined ? listBuiltInProfiles().find((profile) => profile.id === id) : freezeProfile(placeholder);
+  const compat = compatProfileDefinitions().find((definition) => definition.id === id);
+  return compat === undefined ? listBuiltInProfiles().find((profile) => profile.id === id) : freezeProfile(compat);
 }
 
 /**
@@ -209,9 +209,6 @@ export function assessProfile({ profile, fixture, targetMode }: AssessProfilePar
       code: "profile-hash-mismatch",
       reason: `resolvedHash ${resolvedHash} does not match content hash ${expectedHash}; resolve the profile with the runner`,
     };
-  }
-  if (PLACEHOLDER_PROFILE_IDS.includes(parsed.data.id)) {
-    return { status: "rejected", code: "not-implemented", reason: `profile ${parsed.data.id} is a placeholder until P6` };
   }
   if (parsed.data.support.status === "unsupported") {
     return { status: "rejected", code: "profile-unsupported", reason: parsed.data.support.reason };

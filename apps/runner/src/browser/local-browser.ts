@@ -15,6 +15,11 @@ export interface LocalBrowser {
 export interface StartLocalChromiumParams {
   /** Visible windows (full Chromium) instead of the headless shell. */
   headed: boolean;
+  /** Overrides `SENTRA_BROWSER_CHANNEL`. Compat profiles force `chrome` (P6, index question 5). */
+  channel?: BrowserChannel | undefined;
+  /** Extra switches and Playwright defaults to drop, for a compat launch (P6 scrollbar axis). */
+  extraArgs?: string[] | undefined;
+  ignoreDefaultArgs?: string[] | undefined;
 }
 
 /** Playwright's pinned Chromium (default) or the user's installed Google Chrome. */
@@ -24,6 +29,7 @@ export type BrowserLaunchMode = NonNullable<LocalBrowser["launchMode"]>;
 
 export interface ResolveLaunchModeParams {
   headed: boolean;
+  channel?: BrowserChannel | undefined;
 }
 
 export interface ResolvedLaunch {
@@ -44,8 +50,8 @@ function readBrowserChannel(): BrowserChannel {
   throw new Error(`${BROWSER_CHANNEL_ENV} must be chromium or chrome, got ${value}`);
 }
 
-function resolveLaunch({ headed }: ResolveLaunchModeParams): ResolvedLaunch {
-  const channel = readBrowserChannel();
+function resolveLaunch({ headed, channel: forced }: ResolveLaunchModeParams): ResolvedLaunch {
+  const channel = forced ?? readBrowserChannel();
   if (channel === "chrome") {
     return { channel, launchMode: headed ? "chrome-headed" : "chrome-new-headless" };
   }
@@ -64,9 +70,14 @@ export function resolveLaunchMode({ headed }: ResolveLaunchModeParams): BrowserL
  * installed Google Chrome through Playwright's `chrome` channel and never falls back. The Chromium
  * default requires `npm run install:browsers -w @sentra/runner` once on the machine.
  */
-export async function startLocalChromium({ headed }: StartLocalChromiumParams = { headed: false }): Promise<LocalBrowser> {
-  const { channel, launchMode } = resolveLaunch({ headed });
-  const browser = await chromium.launch({ headless: !headed, ...(channel === "chrome" ? { channel: "chrome" } : {}) });
+export async function startLocalChromium({ headed, channel: forced, extraArgs, ignoreDefaultArgs }: StartLocalChromiumParams = { headed: false }): Promise<LocalBrowser> {
+  const { channel, launchMode } = resolveLaunch({ headed, channel: forced });
+  const browser = await chromium.launch({
+    headless: !headed,
+    ...(channel === "chrome" ? { channel: "chrome" } : {}),
+    ...(extraArgs === undefined || extraArgs.length === 0 ? {} : { args: extraArgs }),
+    ...(ignoreDefaultArgs === undefined || ignoreDefaultArgs.length === 0 ? {} : { ignoreDefaultArgs }),
+  });
   let stopped = false;
   return {
     engine: "chromium",

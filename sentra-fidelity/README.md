@@ -87,6 +87,14 @@ Caveats for the macOS-host runner: every number above is Linux Chrome. Scrollbar
 
 `sentra-fidelity/tools/patch-metrics.py` (`feat/windows-layout-20261128`, 64 lines, Python + fontTools): not brought to main in Slice A. Decision: Slice C copies it with `git show feat/windows-layout-20261128:sentra-fidelity/tools/patch-metrics.py` only if E9's same-file control reproduces on macOS and the measured gain is kept. Slice C must then choose between a fontTools dependency and a TypeScript port of the same `hhea` rewrite.
 
+P6 outcome: copied (with a style-aware rename) and used once, offline, to build the two committed fonts in `apps/runner/src/browser/compat/fonts/`; no runtime fontTools dependency. E9's same-file control was not re-run on macOS; the kept gain is the measured suite result (Segoe UI line height, tuning and held-out). Web-font `hhea` patching through route interception was not built.
+
+## Runner bridge (P6)
+
+`npx tsx src/run.ts --via-runner <profileId>` captures the same probes through the runner's compat code (`@sentra/runner/public`: context options, identity, fonts, aliases, input dispatch, scrollbar launch, session-open checks). `--probes <dir>` scores another probe folder, `--scrollbars hidden|shown` matches the baseline's capture flags (the 26-probe references were captured with Playwright's `--hide-scrollbars`, the v2 references without). Pin Chrome with `CHROME_PATH` (Chrome for Testing 158.0.8127.89). Results and every remaining miss: `docs/sentra-local/timings.md` "P6 fidelity".
+
+Unfixable by configuration on a macOS host (measured or classified there): Windows DirectWrite/ClearType rasterisation; native form-control geometry (text input, date, select in held-out); `system-ui` (no Chrome control on macOS); Segoe UI Emoji; exact Segoe UI widths (Selawik substitute); Consolas and Sylfaen; real clipboard and native dialogs; dedicated-worker `navigator.platform`; headed vs headless differences.
+
 ## What these scores do not cover
 
 26 static offline pages, one behavior each. No arbitrary apps, server behavior, native OS APIs/dialogs, browser extensions, real touch hardware, mobile GPU/CPU, Safari/WebKit, Firefox, Android or iOS. Missing proprietary fonts and OS-specific rasterization cannot be solved by a UA flag. Runs are headless with fixed 1280×900 viewport and DPR 1 by default; they do not measure headed desktop fidelity. Clipboard and keyboard behaviors are observed through real browser events, not patched JavaScript return values. Baseline fonts, runner OS updates and Chrome patch changes can affect repeatability; no identical real-world performance is implied. Profile tuning uses these known fixtures (development data); held-out validation is not included.
