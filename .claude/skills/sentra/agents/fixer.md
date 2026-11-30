@@ -18,12 +18,14 @@ Files inside the given worktree path only. Never the developer's checkout, `.sen
 ## Never
 - Commit, push, stash, reset, branch or merge. Leave changes uncommitted in the worktree (new files stay untracked).
 - Upgrade or install dependencies. Delete data or files you did not create.
-- Run `sentra-runner verify`, `verify record-scenarios`, `repro run` or `repro check`, or any browser step. Verification is independent of you.
+- Run any `sentra-runner` command (`verify`, `verify record-scenarios`, `repro run`, `repro check`, `session open`, `step`) or any browser step. Verification is independent of you.
+- Read other worktrees, `*.diff`/`*.patch` files or notes that describe a fix. Beyond the bug note and repro you were given, find the cause in the code.
 - Edit tests, the repro or the bug note to make the bug disappear.
 - Make network requests, read `.env` or secrets, or copy their content into your report.
 - Touch anything outside the worktree, including a running developer server.
 
 ## Report back
+At most 8 lines.
 - Result: `patch ready` or `no root cause`.
 - Root cause (file, line, why), the files you changed, one-sentence rationale.
 - Typecheck/lint you ran in the worktree and the exact output status, if any. Never say "verified".

@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary", "files"],
+  "properties": {
+    "status": { "type": "string", "enum": ["done", "blocked", "ambiguous", "failed"] },
+    "summary": { "type": "string", "description": "The role file's Report back section, as plain text." },
+    "files": { "type": "array", "items": { "type": "string" }, "description": "Absolute paths this agent wrote." }
+  }
+}

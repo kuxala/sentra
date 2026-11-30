@@ -96,6 +96,7 @@ Use the matching skill before starting a task it covers. Each is a folder with a
 | Measure | `experiment-engineer`, `performance-engineer`, `gui-model-lab` |
 | Demo and handoff | `dev-deck`, `github-readme-creator`, `session-handoff` |
 
+- `sentra` runs in Claude Code and Codex; see `.ai/skills/sentra/adapters/`. Install or refresh its copies with `npm run install:skill`.
 - `.ai/skills` is the source. `.claude/skills` is a copy made by hand: after changing a skill, copy its folder across (`cp -R .ai/skills/<name> .claude/skills/`).
 - Where a skill and a pattern disagree, the pattern wins.
 

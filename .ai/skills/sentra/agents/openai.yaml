@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sentra"
+  short_description: "Verify a local web app: test, reproduce, fix in a worktree, verify, report"
+policy:
+  allow_implicit_invocation: false

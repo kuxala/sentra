@@ -13,6 +13,7 @@
     "start": "node scripts/start.mjs",
     "test": "node scripts/test.mjs",
     "demo:verify": "node scripts/demo-verify.mjs",
+    "install:skill": "node scripts/install-skill.mjs",
     "postinstall": "npm run install:browsers -w @sentra/runner"
   },
   "engines": {
