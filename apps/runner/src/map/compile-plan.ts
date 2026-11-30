@@ -27,6 +27,8 @@ export const PROFILE_KEY_SUFFIX: Record<BuiltInProfileId, string> = {
   "slow-connection": "SC",
   "service-failure": "SF",
   "impatient-user": "IU",
+  "windows-chrome": "WC",
+  "android-chrome": "AC",
 };
 
 /** Hand-written tests fail fast; a test overrides this with `timeoutMs`. Model-authored plans keep their own timings. */

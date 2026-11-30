@@ -58,3 +58,20 @@ export const LocalVisionDownloadProgressSchema = z.strictObject({
   phase: LocalVisionDownloadPhaseSchema,
 });
 export type LocalVisionDownloadProgress = z.infer<typeof LocalVisionDownloadProgressSchema>;
+
+/** State of one artifact in the local cache, as reported by `model status`. */
+export const LocalVisionCacheStateSchema = z.enum(["missing", "partial", "verified"]);
+export type LocalVisionCacheState = z.infer<typeof LocalVisionCacheStateSchema>;
+
+/** Outcome of importing one artifact from a local directory (`model import`), beside the download results. */
+export const LocalVisionImportResultSchema = z.discriminatedUnion("status", [
+  z.strictObject({ status: z.literal("imported"), artifact: LocalVisionArtifactSchema }),
+  z.strictObject({
+    status: z.literal("sha-mismatch"),
+    artifact: LocalVisionArtifactSchema,
+    expectedSha256: z.string().regex(/^[0-9a-f]{64}$/),
+    actualSha256: z.string().regex(/^[0-9a-f]{64}$/),
+  }),
+  z.strictObject({ status: z.literal("missing-file"), artifact: LocalVisionArtifactSchema, expectedPath: z.string().min(1) }),
+]);
+export type LocalVisionImportResult = z.infer<typeof LocalVisionImportResultSchema>;
