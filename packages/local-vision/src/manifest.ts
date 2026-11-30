@@ -2,7 +2,7 @@ import { LocalVisionManifestSchema } from "@sentra/contracts";
 import type { LocalVisionManifest } from "@sentra/contracts";
 
 /**
- * Pinned artifacts, copied from P1 (ml/step7_local_gguf/pins.md, llama.cpp b12843).
+ * Pinned artifacts, copied from P1 (~/dev/personal/sentra-ml/step7_local_gguf/pins.md, llama.cpp b12843).
  *
  * The four llama-server builds are public and verified. The chosen weights are OUR
  * conversion of inclusionAI/UI-Venus-1.5-2B (Q4_K_M + mmproj F16): the third-party

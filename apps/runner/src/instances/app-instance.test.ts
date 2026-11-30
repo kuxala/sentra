@@ -72,7 +72,7 @@ describe("startAppInstance", () => {
     try {
       const busy = await startAppInstance({ ...params, requestedPort: port });
       assert.equal(busy.ok === false && busy.code, "port-in-use");
-      const protectedPort = await startAppInstance({ ...params, requestedPort: 5180 });
+      const protectedPort = await startAppInstance({ ...params, requestedPort: 5182 });
       assert.equal(protectedPort.ok === false && protectedPort.code, "port-protected");
       assert.equal(repo.journal.snapshot().processes.length, 0);
     } finally {

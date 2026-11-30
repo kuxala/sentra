@@ -76,8 +76,6 @@ jobs:
           const checks = [
             { name: 'demo app', url: 'http://127.0.0.1:5190/__identity', ok: async (res) => (await res.json()).fixture === 'sentra-demo-shop' },
             { name: 'runner', url: 'http://127.0.0.1:5182/health' },
-            { name: 'API', url: 'http://localhost:5181/health' },
-            { name: 'dashboard', url: 'http://localhost:5180/' },
           ];
           const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
           function launcherAlive() {
@@ -191,12 +189,12 @@ jobs:
             }
             await sleep(3000);
             const stillUp = [];
-            for (const port of [5180, 5181, 5182, 5190]) if (await listening(port)) stillUp.push(port);
+            for (const port of [5182, 5190]) if (await listening(port)) stillUp.push(port);
             if (stillUp.length > 0) {
               console.error('ports still listening after stop: ' + stillUp.join(', '));
               process.exit(1);
             }
-            console.log('stack stopped, ports 5180 5181 5182 5190 are free');
+            console.log('stack stopped, ports 5182 5190 are free');
           })();
       - uses: actions/upload-artifact@v4
         if: always()

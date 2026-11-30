@@ -14,10 +14,10 @@
   - **Separate security product or agent.** Rejected for now: a fourth agent multiplies browser and model cost,
     and the measured data does not support a model-first detector. Revisit if security becomes the product.
   - **Model-first (VLM reads every screen and returns a verdict).** Rejected: the untuned 4B flagged a finding on
-    **26/26 clean pages** (`ml/runs/security_eval_model/`), and the same findings that a regex already gets are
+    **26/26 clean pages** (`~/dev/personal/sentra-ml/runs/security_eval_model/`), and the same findings that a regex already gets are
     what it gets wrong. A model that cannot stay quiet on a clean page is not an auditor.
   - **Deterministic checks only.** Rejected as the whole answer: the regex floor missed exactly the two visual
-    cases, blank screen and stuck spinner (`ml/runs/security_eval_v1/`). A visual fallback is required.
+    cases, blank screen and stuck spinner (`~/dev/personal/sentra-ml/runs/security_eval_v1/`). A visual fallback is required.
   - **One combined JSON with verdict, OWASP, bbox and confidence.** Rejected: `confidence` is unlearnable as a
     target, a single `owasp` field cannot express multi-label screens, and a bbox output breaks comparability
     with the existing point-grading model (`venus2b_ft`, 67.7% on the click eval).
@@ -36,8 +36,8 @@
   - Scope starts at A10 and A02. A01, A06 and A07 stay out until a role-pair or before/after capture exists,
     because they cannot be labelled from one screenshot.
 - Migration/rollback: the whole pass lives behind one flag in the run input. Turning the flag off returns the run
-  to the current behavior. The research code stays in `ml/step7_security/` and does not move into the product
-  until the evidence below holds. Deleting `ml/step7_security/` rolls back the experiment with no effect on the
+  to the current behavior. The research code stays in `~/dev/personal/sentra-ml/step7_security/` and does not move into the product
+  until the evidence below holds. Deleting `~/dev/personal/sentra-ml/step7_security/` rolls back the experiment with no effect on the
   product.
 - Evidence to revisit:
   - Clean-page false-positive rate must stay below the floor's (currently 0/26) or the fallback is a net loss.

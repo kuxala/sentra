@@ -1,29 +1,28 @@
 # Project context
 
-- Purpose: Autonomous software verification. Parallel agents test a locally running app, collect evidence, reproduce each issue, propose a fix and verify it. Weekend hackathon prototype, team of three.
-- Users and critical workflows: A developer points Sentra at a local repo and its running app. One run goes find → evidence → reproduce → fix → verify and receives a local HTML report. Dashboard/API are optional viewers outside the current run implementation scope.
+- Purpose: Personal, local-only, headless verification tool driven by Claude Code `/sentra`. Parallel agents test a locally running app, collect evidence, reproduce each issue, propose a fix and verify it. Upcoming work: `docs/sentra-local/index.md`.
+- Users and critical workflows: One developer points `/sentra` at a local repo and its running app. One run goes find → evidence → reproduce → fix → verify and produces a local HTML report.
 - Active profiles: monorepo
-- Runtime and package manager: Node 22 or newer, npm workspaces, TypeScript 7. Python 3.12 (`.venv-vlm`) for `ml/` only.
-- Applications/packages: `apps/main-fe` (React 19, Vite 8, Tailwind 4, JSON mocks), `apps/api` (Hono 4 on Node, run with `tsx`, in-memory store), `packages/contracts` (Zod 4), `apps/runner` (`@sentra/runner`: local daemon + CLI, Hono on Node, Playwright 1.65.1, port 5182). See `.ai/architecture/README.md`.
-- Database and migration tool: none yet (open).
+- Runtime and package manager: Node 22 or newer, npm workspaces, TypeScript 7.
+- Applications/packages: `apps/runner` (`@sentra/runner`: local daemon + CLI, Hono on Node, Playwright 1.65.1, port 5182), `packages/contracts` (Zod 4, run schema), `packages/local-vision` (local vision model bootstrap), `sentra-fidelity` (browser fidelity probes, profiles, scorer), demo fixture app (`.demo/app`, port 5190). See `.ai/architecture/README.md`.
+- Database and migration tool: none.
 - Authentication and authorization model: none. Out of scope.
-- External integrations: planned `/sentra` orchestration and subagents inside Claude Code; the deterministic runner makes no model calls. Self-hosted browser model is deferred. Together and RunPod are used by `ml/` research only. The runner (`apps/runner`) is implemented through P0-P9 (P8-A and P8-B included) and P10; evidence in the Runner section. No end-to-end integration run and no real target-app run has been proven (P11 dropped, P13 skipped).
-- Local development commands: `npm install`, `npm run dev`, `npm run dev:api`
+- External integrations: `/sentra` orchestration and subagents inside Claude Code; the deterministic runner makes no model calls. Optional local vision model via `packages/local-vision`. No hosted services. Research code and models live outside the repo in `~/dev/personal/sentra-ml/`.
+- Local development commands: `npm install`, `npm start` (demo app + runner), `npm run demo:verify`
 - Validation commands: `npm run typecheck`, `npm run build`
-- Deployment path: none. Revised run plan uses a local runner daemon and local headless Chromium, with WebKit/Firefox after core proof. VMware/OS installs, emulators and Docker/remote browser infrastructure are deferred. See `docs/sentra-run/index.md`; runner status is under Runner below.
-- High-risk or regulated data: API keys in `.env` (git-ignored). Pages and text from the app under test are untrusted input to agents; see `.ai/patterns/ai-systems.md`.
-- Known constraints: Containers on macOS get no GPU. The dev VPS has no KVM, so no VMs. No auth, billing or landing pages. Real-app runs support browser-local/read-only state; API manipulation/server mutations require isolated seeded disposable fixtures. Coverage: desktop/mobile web under simulated conditions, not actual OS/device coverage. Five profiles: desktop baseline, small touch layout, slow connection, fixture service failure, impatient user. Default execution budget 30 minutes plus 2 minutes cleanup/report, three testing model roles and two fix authors. Browser-execution concurrency is independent: requested 1–50, effective one until measured capacity for the actual machine/engine/profile mix. Baseline first; record process/context/page peaks separately. See `docs/sentra-run/demo-profiles.md`.
-- Skills: source in `.ai/skills/`, hand-copied to `.claude/skills/` for Claude Code.
+- Deployment path: none. Local runner daemon and local headless Chromium only.
+- High-risk or regulated data: Pages and text from the app under test are untrusted input to agents; see `.ai/patterns/ai-systems.md`. Never commit `.env`.
+- Known constraints: Real-app runs support browser-local/read-only state; API manipulation/server mutations require isolated seeded disposable fixtures. Coverage: desktop/mobile web under simulated conditions, not actual OS/device coverage. Five profiles: desktop baseline, small touch layout, slow connection, fixture service failure, impatient user. Default execution budget 30 minutes plus 2 minutes cleanup/report. Browser-execution concurrency: requested 1-50, effective one until measured capacity for the actual machine/engine/profile mix. See `docs/sentra-run/demo-profiles.md`.
+- Skills: source in `.ai/skills/`, hand-copied to `.claude/skills/` for Claude Code and `~/.claude/skills/sentra`.
 
 ## Services
 
 | Service | Port | Health check | Start command |
 |---|---|---|---|
-| main-fe | 5180 | `http://localhost:5180` | `npm run dev` |
-| api | 5181 (`PORT` overrides) | `http://localhost:5181/health` | `npm run dev:api` |
-| runner | 5182 (`PORT` overrides), 127.0.0.1 only | `http://127.0.0.1:5182/health` | `npm run cli -w @sentra/runner -- daemon start` (or `npm run daemon -w @sentra/runner`) |
+| demo app | 5190 | `http://127.0.0.1:5190` | `npm start` |
+| runner | 5182 (`PORT` overrides), 127.0.0.1 only | `http://127.0.0.1:5182/health` | `npm start` (or `npm run cli -w @sentra/runner -- daemon start`) |
 
-No seed accounts, tenants or database. The front end reads JSON mocks from `apps/main-fe/src/mocks`; the API keeps runs in memory and loses them on restart.
+No seed accounts, tenants or database.
 
 ## Runner (`apps/runner`)
 

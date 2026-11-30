@@ -5,13 +5,13 @@ description: Repeats Sentra's GUI-agent model pipeline end to end. It captures s
 
 # GUI model lab
 
-This is the pipeline built in the first Sentra research sessions. The code lives in `ml/` and every script finds its paths from its own location, so run commands from `ml/`:
+This is the pipeline built in the first Sentra research sessions. The code lives in `~/dev/personal/sentra-ml/` and every script finds its paths from its own location, so run commands from `~/dev/personal/sentra-ml/`:
 
 ```
-ml/step3_gui_eval/   capture → eval sets → Claude/floor/oracle eval → MLX vision eval → Together fine-tune → PDF report
-ml/step4_gui_venus/  UI-Venus ms-swift data → RunPod pod (vLLM eval + LoRA) → grading
-ml/step5_infra/      VPS capacity benchmark → planner token eval → cost model → HTML report
-ml/data  ml/runs  ml/results  ml/reports  ml/models   (data/models/logs are git-ignored)
+~/dev/personal/sentra-ml/step3_gui_eval/   capture → eval sets → Claude/floor/oracle eval → MLX vision eval → Together fine-tune → PDF report
+~/dev/personal/sentra-ml/step4_gui_venus/  UI-Venus ms-swift data → RunPod pod (vLLM eval + LoRA) → grading
+~/dev/personal/sentra-ml/step5_infra/      VPS capacity benchmark → planner token eval → cost model → HTML report
+data  runs  results  reports  models (under ~/dev/personal/sentra-ml/)   (data/models/logs are git-ignored)
 ```
 
 The summary of what's already known is in the repo `README.md`. Read it before proposing work, so you build on the measured baseline instead of re-deriving it.
@@ -66,7 +66,7 @@ The summary of what's already known is in the repo `README.md`. Read it before p
 - `.venv-vlm/bin/python step3_gui_eval/make_report.py` builds the landscape benchmark PDF. Add new arms in `ALL_ARMS` and give each a `hardware` field.
 - Paired comparison of two arms on the same cases: `python3 .claude/skills/experiment-engineer/scripts/compare_runs.py A.txt B.txt --paired` (from the repo root; one 0/1 per case, same order). Report the delta, the 95% CI, and how many targets were fixed vs broken. Per-group deltas matter: charts behave differently from labels.
 
-## Stage 6: infra capacity and costs (`ml/step5_infra/`, see its README)
+## Stage 6: infra capacity and costs (`~/dev/personal/sentra-ml/step5_infra/`, see its README)
 
 - `bench.sh` runs on the VPS in the existing `qalab` setup (Playwright 1.49.1 image, `qalab-net`). It tests contexts, processes and containers at 1/5/10/13/20/30 agents, headed vs headless and stream vs video. Use `setsid nohup … < /dev/null &` so ssh returns. After `rsync`, `chmod +x` the script again.
 - `planner_eval.py` replays recorded steps through Haiku/Sonnet for tokens and latency. Its synthetic tasks are too easy (both models scored 100%), so use the real-page profile for quality.

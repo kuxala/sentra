@@ -31,25 +31,9 @@ npm run check
 
 The profile's `useReferenceIdentity` copies observable UA/client hints from the selected baseline when available. This fits identity to known reference data; it is NOT independent OS validation. Without that baseline, configured identity uses the actual Chrome version. `fonts` configures only CDP's generic font-family choices; it cannot install Segoe UI, replace system-ui or supply missing emoji. `modifierKey` drives actual OS shortcuts; it does not fake selection/copy results. Both fixed Control+A and Meta+A are tested independently. Real mode changes no platform/font/media settings; deterministic viewport/DPR and animation/caret suppression are shared measurement controls.
 
-## Baseline CI
+## Baselines
 
-`.github/workflows/baseline.yml` captures and repeats stock Chrome on `windows-latest`, `macos-latest`, `ubuntu-latest`. It installs Chrome, typechecks and proves repeatability on each genuine hosted OS. These are genuine CI OS environments, not physical device claims. Each artifact contains `baselines/<os>/<version>/`, repeat runs and proof reports. Capture times and full versions are recorded; differing majors are rejected, never normalized away.
-
-```sh
-# From repository root, after this workflow exists on the chosen branch:
-gh workflow run baseline.yml --ref YOUR_BRANCH
-gh run list --workflow baseline.yml --branch YOUR_BRANCH
-gh run watch RUN_ID --exit-status
-gh run download RUN_ID --name fidelity-linux --dir /tmp/fidelity-linux
-gh run download RUN_ID --name fidelity-windows --dir /tmp/fidelity-windows
-gh run download RUN_ID --name fidelity-macos --dir /tmp/fidelity-macos
-# Copy only new directories; never overwrite an existing capture.
-cp -Rn /tmp/fidelity-linux/baselines/* sentra-fidelity/baselines/
-cp -Rn /tmp/fidelity-windows/baselines/* sentra-fidelity/baselines/
-cp -Rn /tmp/fidelity-macos/baselines/* sentra-fidelity/baselines/
-```
-
-If Actions cannot run, those commands are the handoff. A Linux fallback needs genuine stock Chrome inside a Linux host/container; macOS with a Linux user-agent is not a Linux baseline. On a Linux machine run the same install/baseline/repeat/prove commands. Do not invent Windows measurements when a Windows baseline is unavailable.
+Reference baselines live in `reference-baselines/` (Chrome 158.0.8127.89). The CI capture workflow was removed; recapturing Windows needs a real Windows machine.
 
 ## Fixed scoring contract
 
@@ -63,7 +47,7 @@ Thresholds are fixed before comparison in `experiment.json` and code. Never loos
 
 ## Current evidence
 
-Measurements are being collected; no cross-platform fidelity claim yet. This section will be replaced with measured per-profile scores and named mismatch lists after the control suite completes.
+Score reports are generated locally under `reports/` (gitignored) by `npm run score`; none are committed. Last recorded numbers: `docs/sentra-local/p1-handoff.md`.
 
 ## What these scores do not cover
 

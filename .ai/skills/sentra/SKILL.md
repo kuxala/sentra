@@ -70,4 +70,4 @@ On `/sentra stop`, 30-minute budget expiry or any runner stop signal (`run-stopp
 
 ## Not built yet
 
-- Hosted MCP, click-model fine-tune, live dashboard feed.
+- Click-model fine-tune. Planned work: `docs/sentra-local/index.md`.

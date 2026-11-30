@@ -9,8 +9,8 @@ import { isSafeRunName } from "../run/run-folder";
 import { canonicalPathSync, isPathInside } from "./fs-paths";
 import { listeningPids, ownedTreePids, readProcessCwd } from "./listener-identity";
 
-/** Ports no instance may ever use: the developer's front end, API and the runner daemon default. */
-export const PROTECTED_PORTS: readonly number[] = [5180, 5181, 5182];
+/** Ports no instance may ever use: the runner daemon default. */
+export const PROTECTED_PORTS: readonly number[] = [5182];
 export const DEFAULT_MAX_LIVE_INSTANCES = 4;
 const MAX_PORT_ATTEMPTS = 20;
 const IDENTITY_POLL_MS = 250;
@@ -168,7 +168,7 @@ async function teardown({ journal, handle, now }: { journal: ResourceJournal; ha
  * Starts the run's start command inside a run-owned worktree on a reserved, strictly bound port, in its own process
  * group, and returns only after the app answers AND the listener is proven to be this process tree in this worktree
  * (startup deadline = `startupTimeoutMs`, 60 s by default in `run.json`). Everything is journaled before use. The
- * developer's own app and ports 5180/5181/5182 are never touched. A failed start tears everything back down.
+ * developer's own app and port 5182 is never touched. A failed start tears everything back down.
  */
 export async function startAppInstance(params: StartAppInstanceParams): Promise<StartAppInstanceResult> {
   const { journal, worktreePath, startCommand, portBinding, role, label, bugId, fixture, now } = params;

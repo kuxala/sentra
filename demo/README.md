@@ -17,8 +17,6 @@ The commands are the same everywhere. Run them from the repo root.
    - If Python 3 is missing, the tests and results table still run; only the HTML report is skipped (install Python 3 to get it).
 
 `npm start` is still there to run the stack in the foreground (Ctrl-C stops everything); `npm test` then reuses it. URLs:
-- dashboard http://localhost:5180
-- API http://localhost:5181
 - runner http://127.0.0.1:5182
 - demo app http://127.0.0.1:5190
 
@@ -36,23 +34,21 @@ The coupon test fails on purpose: the fixture app has a planted bug (10% coupon 
 |---|---|---|
 | `DEMO_APP_PORT` | 5190 | demo app |
 | `SENTRA_RUNNER_PORT` | 5182 | runner daemon |
-| `API_PORT` | 5181 | API |
-| `FE_PORT` | 5180 | dashboard |
 
 Use the same values for `npm start` and `npm test`.
 
 bash / zsh / WSL2:
 
 ```bash
-DEMO_APP_PORT=5290 FE_PORT=5280 npm test
+DEMO_APP_PORT=5290 SENTRA_RUNNER_PORT=5282 npm test
 ```
 
 PowerShell (the variables last for the session):
 
 ```powershell
-$env:DEMO_APP_PORT=5290; $env:FE_PORT=5280; npm test
+$env:DEMO_APP_PORT=5290; $env:SENTRA_RUNNER_PORT=5282; npm test
 ```
 
-cmd: `set "DEMO_APP_PORT=5290" && set "FE_PORT=5280" && npm test`
+cmd: `set "DEMO_APP_PORT=5290" && set "SENTRA_RUNNER_PORT=5282" && npm test`
 
 To reset the demo app: stop the stack, delete `.demo/`.

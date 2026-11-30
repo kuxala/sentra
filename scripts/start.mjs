@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// Starts the Sentra demo stack: fixture app, runner daemon, API, dashboard.
+// Starts the Sentra demo stack: fixture app and runner daemon.
 // Node built-ins only. Never kills anything it did not start.
 import { spawn, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,10 +34,8 @@ function readPort({ name, fallback }) {
 const ports = {
   app: readPort({ name: "DEMO_APP_PORT", fallback: 5190 }),
   runner: readPort({ name: "SENTRA_RUNNER_PORT", fallback: 5182 }),
-  api: readPort({ name: "API_PORT", fallback: 5181 }),
-  dashboard: readPort({ name: "FE_PORT", fallback: 5180 }),
 };
-// SENTRA_START_ONLY=runner,api starts just those services (npm test uses it to reuse what already runs).
+// SENTRA_START_ONLY=app,runner starts just those services (npm test uses it to reuse what already runs).
 const allServiceKeys = Object.keys(ports);
 const startOnlyRaw = (process.env.SENTRA_START_ONLY ?? "").split(",").map((key) => key.trim()).filter((key) => key !== "");
 const unknownKeys = startOnlyRaw.filter((key) => !allServiceKeys.includes(key));
@@ -47,8 +44,8 @@ if (unknownKeys.length > 0) {
   process.exit(1);
 }
 const selectedKeys = startOnlyRaw.length > 0 ? startOnlyRaw : allServiceKeys;
-const portEnvNames = { app: "DEMO_APP_PORT", runner: "SENTRA_RUNNER_PORT", api: "API_PORT", dashboard: "FE_PORT" };
-const serviceLabels = { app: "demo app", runner: "runner daemon", api: "API", dashboard: "dashboard" };
+const portEnvNames = { app: "DEMO_APP_PORT", runner: "SENTRA_RUNNER_PORT" };
+const serviceLabels = { app: "demo app", runner: "runner daemon" };
 
 function fail(message) {
   console.error(`[start] ${message}`);
@@ -167,14 +164,6 @@ function checkChromium() {
 /** The services run on node directly (no npm/npx): npm and npx are .cmd shims on Windows, which spawn cannot run without a shell. */
 const tsxLoader = import.meta.resolve("tsx");
 
-function resolveViteBin() {
-  const requireFromFrontend = createRequire(path.join(rootDir, "apps", "main-fe", "package.json"));
-  const packageJsonPath = requireFromFrontend.resolve("vite/package.json");
-  const { bin } = JSON.parse(readFileSync(packageJsonPath, "utf8"));
-  return path.join(path.dirname(packageJsonPath), typeof bin === "string" ? bin : bin.vite);
-}
-const viteBin = resolveViteBin();
-
 const children = [];
 let shuttingDown = false;
 
@@ -280,7 +269,6 @@ async function main() {
   await preflightPorts();
   checkChromium();
 
-  const absoluteDemoApp = demoAppDir;
   const serviceSpecs = {
     app: {
       command: process.execPath,
@@ -298,20 +286,6 @@ async function main() {
       env: { SENTRA_RUNNER_PORT: String(ports.runner), PORT: String(ports.runner) },
       url: `http://127.0.0.1:${ports.runner}/health`,
     },
-    api: {
-      command: process.execPath,
-      args: ["--import", tsxLoader, path.join(rootDir, "apps", "api", "src", "index.ts")],
-      cwd: path.join(rootDir, "apps", "api"),
-      env: { PORT: String(ports.api), SENTRA_REPO: absoluteDemoApp },
-      url: `http://localhost:${ports.api}/health`,
-    },
-    dashboard: {
-      command: process.execPath,
-      args: [viteBin],
-      cwd: path.join(rootDir, "apps", "main-fe"),
-      env: { FE_PORT: String(ports.dashboard), API_PORT: String(ports.api) },
-      url: `http://localhost:${ports.dashboard}/`,
-    },
   };
   for (const key of allServiceKeys) {
     if (!selectedKeys.includes(key)) continue;
@@ -325,8 +299,6 @@ async function main() {
 
   console.log(`
 [start] all services healthy
-  dashboard   http://localhost:${ports.dashboard}
-  API         http://localhost:${ports.api}
   runner      http://127.0.0.1:${ports.runner}
   demo app    http://127.0.0.1:${ports.app}
   demo repo   ${demoAppDir}

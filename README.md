@@ -1,10 +1,44 @@
-# Sentra: findings so far
+# Sentra
 
-Self-hosted AI QA agent research. The architecture is replay first, the accessibility tree for normal steps, and a vision model as the fallback. Everything was measured on our own internal test app (Vite + React).
+Personal, local-only, headless verification tool. Claude Code runs `/sentra` against a locally running app: it maps the app, tests it with parallel agents, collects evidence, reproduces each failure, fixes it in a worktree, verifies the fix and builds an HTML report.
 
-Reports: `ml/reports/gui_eval_report.pdf` (click-grounding benchmark) · `reports/infra_report.html` (capacity + unit economics)
+## How it works
+1. **Map** the app and plan scenarios (`apps/runner`, headless Playwright, Chromium only).
+2. **Test** with Functional and Chaos agents; Visual is a deterministic geometry check. The runner makes no model calls.
+3. **Reproduce** each failure with a recorded replay, then **fix** it in a git worktree.
+4. **Verify** the patch against the same profile; the verdict is Verified or Unverified. Counts come from files on disk, not agent summaries.
+5. **Report**: one local HTML file under `.sentra/reports/<run>/`.
 
-## 1. Click grounding: can a small open model replace Sonnet?
+Limit: no end-to-end run on a real target app is proven yet. The demo fixture is.
+
+## Quick start
+Prerequisites: Node 22+, Claude Code.
+```bash
+npm install            # also installs the pinned Chromium
+npm start              # demo app on 5190, runner on 5182
+npm run demo:verify    # good patch -> Verified, regression patch -> Unverified
+```
+In Claude Code, inside the repo under test with its app running, type `/sentra`. The skill lives in `.ai/skills/sentra` (copies in `.claude/skills/` and `~/.claude/skills/`). For the demo fixture use `.demo/app` at `http://127.0.0.1:5190`.
+
+## Parts
+| Path | What |
+|---|---|
+| `apps/runner/` | Local daemon + CLI (`sentra-runner`, port 5182), pinned Playwright 1.65.1 |
+| `packages/contracts/` | Zod run schema shared by every stage |
+| `packages/local-vision/` | Local vision model bootstrap |
+| `sentra-fidelity/` | Browser fidelity probes, profiles and scorer (`npm run profile`, `score`, `check`, `prove`; see its README) |
+| `.demo/app` | Demo fixture app |
+| `.ai/`, `AGENTS.md`, `CLAUDE.md` | Agent instructions, architecture, patterns, skills |
+
+Research code and models (click grounding, infra benchmark) moved to `~/dev/personal/sentra-ml/`.
+
+## Upcoming
+Speed, a local untuned click model, a fidelity compat layer and Codex support. Plan: [docs/sentra-local/index.md](docs/sentra-local/index.md).
+
+## Research findings
+Measured on an internal test app (Vite + React). Architecture: replay first, accessibility tree for normal steps, vision model as fallback. Reports live in `~/dev/personal/sentra-ml/`.
+
+### 1. Click grounding: can a small open model replace Sonnet?
 Eval: 164 targets on 16 held-out routes, scored by whether the click lands on the target. Training data came only from 39 separate routes.
 
 | System | Overall | Charts/maps | Named labels | Time/step | $/1k steps |
@@ -22,12 +56,7 @@ Eval: 164 targets on 16 held-out routes, scored by whether the click lands on th
 - **The systems complement each other.** A perfect router would hit 86.6%, but routing on instruction text tops out at ≤67%, so routing needs a confidence signal.
 - **Spend:** Together $8, RunPod ~$2.85.
 
-## 2. Pricing vs competitors
-- QA.tech: ~$1.78/run ($89/mo for 50 credits). QA Wolf: $1 per web run. Momentic: $0 / $500 per month. Octomind is reportedly shut down.
-- Ours (hybrid): **~$0.02 per 15-step run**, i.e. 20–100× cheaper per run, plus self-hosting, 15–46× faster clicks than Sonnet, and 93% of Sonnet's click accuracy (8B).
-- Weak points: charts/maps accuracy, no product yet (test authoring, maintenance, triage), and cheap inference is not a moat.
-
-## 3. Infra capacity (Contabo VPS 20: 6 vCPU, 12 GB, ~$8/mo)
+### 2. Infra capacity (Contabo VPS 20: 6 vCPU, 12 GB)
 Virtual devices are Docker containers (Redroid Android + Playwright browsers). The VPS has no KVM, so VMs and microVMs can't run on it.
 
 | Mode | Best level | Steps/min | p95 task time | RAM per agent | Breaks at |
@@ -40,41 +69,7 @@ Virtual devices are Docker containers (Redroid Android + Playwright browsers). T
 - Headed browsers and continuous video both cost 35–60% of throughput. Run headless; record video only on failures.
 - Browser infrastructure costs ~$0.000001/step. **Cost is the LLM.**
 
-## 4. Unit economics (estimate; see `step5_infra/analyze.py` for assumptions)
-| Setup | $/15-step run | $/verified bug | $/customer/month (3,000 runs) |
-|---|---|---|---|
-| Replay only | $0.00002 | $0.00004 | ~$1–7 (mostly fixed platform costs) |
-| **Hybrid** (80% replay, Haiku, 10% Sonnet, 5% GPU vision) | **$0.019** | $0.04 | **~$59** |
-| Haiku every step | $0.029 | $0.06 | ~$87 |
-| DeepSeek Flash (priced, not run) | $0.055 | $0.11 | ~$167 |
-| Sonnet every step | $0.70 | $1.40 | ~$2,100 |
-
-Hybrid subscription price: **~$197 / $296 / $591 per customer per month at 70 / 80 / 90% margin.**
-
-## Layout
-| Path | What |
-|---|---|
-| `AGENTS.md`, `CLAUDE.md` | agent instructions (`CLAUDE.md` imports `AGENTS.md`) |
-| `.ai/` | architecture (decided + open), patterns, skills source, project facts |
-| `.claude/skills/` | hand copy of `.ai/skills/` for Claude Code |
-| `apps/main-fe/` | dashboard: React, Vite, Tailwind, JSON mocks (`npm run dev`, port 5180) |
-| `apps/api/` | HTTP API: Hono on Node, in-memory store (`npm run dev:api`, port 5181) |
-| `packages/contracts/` | Zod schemas shared by everything |
-| `apps/runner/` | `/sentra` runner: local daemon + CLI (`sentra-runner`, port 5182), pinned Playwright 1.65.1 / Chromium 159.0.8154.6; `npm run install:browsers -w @sentra/runner`, then `npm run cli -w @sentra/runner -- daemon start`. all contract commands registered incl. baseline/verify; no end-to-end or real target-app run proven |
-| `ml/` | all AI training + eval work; scripts run from inside `ml/` (`cd ml && ./.venv-vlm/bin/python step3_gui_eval/...`) |
-| `ml/step3_gui_eval/` | data capture, Claude/floor/oracle eval, MLX vision eval, report |
-| `ml/step4_gui_venus/` | UI-Venus fine-tuning data, RunPod control, pod job, grading |
-| `ml/data/` | screenshots + labels (eval, train, pod bundle), git-ignored |
-| `ml/runs/` | raw per-arm outputs, pod results, Together/RunPod job state |
-| `ml/results/`, `ml/reports/` | generated GUI-eval reports |
-| `ml/models/` | MLX Qwen3.5-4B base/tuned, tuned UI-Venus 2B (git-ignored, ~10 GB) |
-| `ml/logs/` | training/eval pipeline logs |
-| `step5_infra/` | VPS infra benchmark, planner eval, cost model (see its README) |
-| `runs/infra_bench/`, `results/infra_report/`, `reports/infra_report.html` | infra benchmark data + reports |
-| `.venv-vlm` | symlink to `../ai-traning-lab/.venv-vlm` (Python 3.12, MLX, Playwright); `ml/.venv-vlm` links here |
-| `.env` | API keys (git-ignored, chmod 600); `ml/.env` links here |
-
-## Next experiments (planned, not started)
+### Next experiments (planned, not started)
 1. Confidence routing: agreement between 2B and 8B (free, offline), then logprob + verifier.
 2. Missing-target detection (`[-1,-1]` refusals, near-miss negatives).
 3. Instruction translation (Haiku/Sonnet rewrites instructions for the 2B).

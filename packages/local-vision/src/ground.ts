@@ -255,7 +255,7 @@ function isLoopbackUrl({ url }: { url: string }): boolean {
   return parsed.protocol === "http:" && LOOPBACK_HOSTS.has(parsed.hostname);
 }
 
-/** Image first, then the prompt, matching how the eval sent it (ml/step4_gui_venus/pod_eval.py). */
+/** Image first, then the prompt, matching how the eval sent it (~/dev/personal/sentra-ml/step4_gui_venus/pod_eval.py). */
 function buildChatBody({
   screenshot,
   instruction,

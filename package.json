@@ -7,10 +7,8 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @sentra/main-fe",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "dev:api": "npm run dev -w @sentra/api",
     "start": "node scripts/start.mjs",
     "test": "node scripts/test.mjs",
     "demo:verify": "node scripts/demo-verify.mjs",

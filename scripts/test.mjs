@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // `npm test`: makes sure the demo stack is up (starts scripts/start.mjs detached when nothing is running),
-// opens the dashboard, then runs the runner's `test` composite. The stack keeps running afterwards.
+// then runs the runner's `test` composite. The stack keeps running afterwards.
 // Everything resolves from the repo root, whatever the current directory is. Cross-platform: no shell, no POSIX glob,
 // no npx (the runner CLI runs as `node --import tsx`, so Windows needs no .cmd shim).
 import { spawn, spawnSync } from "node:child_process";
@@ -23,16 +23,12 @@ function port({ name, fallback }) {
 const ports = {
   app: port({ name: "DEMO_APP_PORT", fallback: 5190 }),
   runner: port({ name: "SENTRA_RUNNER_PORT", fallback: 5182 }),
-  api: port({ name: "API_PORT", fallback: 5181 }),
-  dashboard: port({ name: "FE_PORT", fallback: 5180 }),
 };
 
 // Same endpoints scripts/start.mjs waits on. `key` is the service name start.mjs knows (SENTRA_START_ONLY).
 const probes = [
   { key: "app", label: "demo app", port: ports.app, url: `http://127.0.0.1:${ports.app}/__identity`, check: async (response) => (await response.json()).fixture === "sentra-demo-shop" },
   { key: "runner", label: "runner daemon", port: ports.runner, url: `http://127.0.0.1:${ports.runner}/health` },
-  { key: "api", label: "API", port: ports.api, url: `http://localhost:${ports.api}/health` },
-  { key: "dashboard", label: "dashboard", port: ports.dashboard, url: `http://localhost:${ports.dashboard}/` },
 ];
 
 async function isUp({ url, check }) {
@@ -115,15 +111,14 @@ function isOwnedByThisCheckout({ listener }) {
   return inside(listener.command) || (listener.cwd !== null && inside(listener.cwd));
 }
 
-/** A Sentra service of any checkout: the runner, start.mjs, the demo app, the dashboard's vite. */
+/** A Sentra service of any checkout: the runner, start.mjs, the demo app. */
 function isSentraService({ listener }) {
   const text = normalizePath({ text: `${listener.command} ${listener.cwd ?? ""}` });
   if (STALE_PATTERNS.some((pattern) => text.includes(pattern))) {
     return true;
   }
   const cwd = normalizePath({ text: listener.cwd ?? "" });
-  const isVite = text.includes("/vite/bin/") || /\bvite(\.js)?(\s|$)/.test(text);
-  return (isVite && (text.includes("apps/main-fe") || cwd.endsWith("apps/main-fe"))) || (cwd.endsWith(".demo/app") && text.includes("server.mjs"));
+  return cwd.endsWith(".demo/app") && text.includes("server.mjs");
 }
 
 function stopCommand({ pid }) {
@@ -184,36 +179,7 @@ async function startStack({ missing }) {
   throw new Error(`stack not healthy within ${STACK_TIMEOUT_MS / 1000}s; see ${logPath}`);
 }
 
-/** Agents run in linked git worktrees; only the main checkout auto-opens a browser tab. */
-function isLinkedWorktree() {
-  const result = spawnSync("git", ["rev-parse", "--git-dir", "--git-common-dir"], { cwd: rootDir, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
-  if (result.status !== 0) return false;
-  const [gitDir, commonDir] = result.stdout.trim().split(/\r?\n/).map((dir) => path.resolve(rootDir, dir));
-  return gitDir !== commonDir;
-}
-
-function openDashboard({ url }) {
-  if (process.env.CI === "true" || process.env.SENTRA_NO_OPEN === "1" || isLinkedWorktree()) {
-    return;
-  }
-  const opener =
-    process.platform === "darwin"
-      ? { command: "open", args: [url] }
-      : process.platform === "win32"
-        ? // explorer.exe hands the URL to the default browser without a cmd.exe parse step.
-          { command: "explorer.exe", args: [url] }
-        : { command: "xdg-open", args: [url] };
-  try {
-    const child = spawn(opener.command, opener.args, { stdio: "ignore", detached: true, windowsHide: true });
-    child.on("error", () => console.log(`[test] could not open a browser; open ${url} yourself`));
-    child.unref();
-  } catch {
-    console.log(`[test] could not open a browser; open ${url} yourself`);
-  }
-}
-
 async function main() {
-  const dashboardUrl = `http://localhost:${ports.dashboard}/`;
   const replaceStale = process.argv.includes("--replace-stale");
   const state = await probeAll();
   const blocked = [];
@@ -244,7 +210,7 @@ async function main() {
     }
     console.error(
       replaceStale
-        ? "[test] --replace-stale only stops Sentra services (runner, start.mjs, demo app, dashboard vite); stop the rest yourself."
+        ? "[test] --replace-stale only stops Sentra services (runner, start.mjs, demo app); stop the rest yourself."
         : "[test] or retry with: npm test -- --replace-stale (stops Sentra services of any checkout)",
     );
     process.exit(1);
@@ -263,8 +229,6 @@ async function main() {
     console.log(`[test] stack up (pid ${pid}, log ${path.relative(rootDir, logPath)}). It keeps running after the tests.`);
     console.log(`[test] stop it with: ${IS_WINDOWS ? `taskkill /PID ${pid} /T /F` : `kill -INT ${pid}`}`);
   }
-  openDashboard({ url: dashboardUrl });
-  console.log(`[test] dashboard ${dashboardUrl}`);
 
   const testsDir = path.join(rootDir, "demo", "tests");
   const testFiles = readdirSync(testsDir)

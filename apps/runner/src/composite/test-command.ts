@@ -21,7 +21,6 @@ const BASELINE_PROFILE_ID = "desktop-baseline";
 const MAX_DEFERRED_ROUNDS = 5;
 const DEFERRED_RETRY_DELAY_MS = 500;
 const SAFE_RUN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
-const FRONT_END_DEFAULT_PORT = "5180";
 const TOTAL_STEPS = 12;
 const DEFAULT_SLOTS = 4;
 /** Visible windows are heavy and hard to watch; headed runs never ask for more than this. */
@@ -81,8 +80,6 @@ export interface RunHandTestsParams {
   visionUnavailableReason?: VisionUnavailableReason | null;
   /** Print the "npm test does not triage failures" hint; only the demo composite wants it. */
   printDemoHints: boolean;
-  /** Printed as `Dashboard: <url>` after a successful run; null skips the line. */
-  dashboardUrl: string | null;
 }
 
 export type RunHandTestsResult =
@@ -515,9 +512,6 @@ export async function runHandTests(params: RunHandTestsParams): Promise<RunHandT
         runId = initialized;
       },
     });
-    if (params.dashboardUrl !== null) {
-      console.log(`Dashboard: ${params.dashboardUrl}`);
-    }
     return {
       kind: "ok",
       runId: executed.runId,
@@ -554,7 +548,6 @@ export async function runTestCommand(argv: string[]): Promise<number> {
     headed: parsed.options.headed,
     recalibrate: parsed.options.recalibrate,
     printDemoHints: true,
-    dashboardUrl: `http://localhost:${process.env.FE_PORT ?? FRONT_END_DEFAULT_PORT}/`,
   });
   if (result.kind === "failed") {
     return 1;
