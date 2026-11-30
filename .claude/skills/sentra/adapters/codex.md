@@ -25,12 +25,12 @@ Chromium cannot launch inside the Codex `workspace-write` sandbox (macOS seatbel
 ```bash
 cd "$SENTRA_HOME" && node_modules/.bin/tsx apps/runner/src/cli.ts daemon start   # or: npm start (demo app + runner)
 ```
-Preflight: `$SR daemon status`. Not running → stop and print that command for the user. Never `daemon start` from inside Codex: a daemon started in the sandbox cannot open a browser. App start, vision server, worktrees and browsers are all done by that daemon, so they need no sandbox access.
+Preflight: `sr daemon status`. Not running → stop and print that command for the user. Never `daemon start` from inside Codex: a daemon started in the sandbox cannot open a browser. App start, vision server, worktrees and browsers are all done by that daemon, so they need no sandbox access.
 
 ## Starting role agents
 - Spawn one agent per role agent of the step, all in the same turn, then wait for all. Use `agent_type` = `sentra_<role>` (`sentra_repro_writer` for repro-writer) and a `task_name` of `[a-z0-9_]` only, e.g. `fixer_sn_1`.
-- Message to each agent: as `SKILL.md` "Every agent prompt" says, with the role file as an absolute path (`<skill dir>/agents/<role>.md`) and the `SR=...` line.
-- Tiers: the TOML sets the model. Default tier = no `model` key, so the agent inherits the session model (`model` in `~/.codex/config.toml`). Strong tier (fixer) = `gpt-6.2-astra` (listed in this account's `~/.codex/models_cache.json` as the most capable model). Change it in `~/.codex/agents/sentra_fixer.toml` if the account lacks it.
+- Message to each agent: as `SKILL.md` "Every agent prompt" says, with the role file as an absolute path (`<skill dir>/agents/<role>.md`) and the `sr() {...}` definition line.
+- Tiers: the TOML sets the model. Default tier = no `model` key, so the agent inherits the session model (`model` in `~/.codex/config.toml`). Strong tier (fixer) = `gpt-6.2-astra` (listed in this account's `~/.codex/models_cache.json` as the most capable model). Change it in `~/.codex/agents/sentra_fixer.toml` if the account lacks it. Observed in the first full run: the fixer child still ran the session model, so check the `model` column of the token helper and report the model actually used.
 - Waiting: wait for the spawned agents; do the step's runner work in your own thread meanwhile.
 
 ## Tokens and spans

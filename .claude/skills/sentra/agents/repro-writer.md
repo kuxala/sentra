@@ -27,7 +27,7 @@ Run folder, bug id (`SN-<n>`), bug note `bugs/SN-<n> <title>.md`, its execution 
 - Never invent a defect to make the script fail. Faithfully measure; report if the defect does not appear.
 
 ## Check
-Run `$SR repro check --runId <run> --bugId <bugId>` (`SR` as the orchestrator gives it; two fresh dev attempts, the runner opens and closes the browser). Keep the whole reply; never pipe it through `tail` or `head`.
+Run `sr repro check --runId <run> --bugId <bugId>` (`sr` as the orchestrator defines it; two fresh dev attempts, the runner opens and closes the browser). Keep the whole reply; never pipe it through `tail` or `head`.
 - `reproduced` (both bug-present, same signature and hash): done.
 - `unstable`: one present, one absent. Do not paper over it; make the measurement deterministic or report.
 - `inconclusive`: read the attempt's script-error or blocked reason, fix the script, check again. At most 3 tries, then report. Editing the module changes its hash.

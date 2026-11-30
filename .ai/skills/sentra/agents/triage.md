@@ -24,7 +24,7 @@ Run folder, repo path, `<run>/agents/triage-retry.json` (the `triage retry` repl
 - An injected fault is not itself a defect.
 
 ## Submit, one key at a time, in key order
-Write the request file, then `$SR triage record --runId <run> --json @<run>/agents/triage-<key>.json` (`SR` as the orchestrator gives it). Shape:
+Write the request file, then `sr triage record --runId <run> --json @<run>/agents/triage-<key>.json` (`sr` as the orchestrator defines it). Shape:
 ```json
 {"result":{"outcome":"confirmed","runId":"<run id>","executionKey":"FN-CPN-DB","scenarioId":"FN-CPN","engine":"chromium",
   "profile":{"id":"desktop-baseline","revision":1,"resolvedHash":"<from plan>"},"conditionEvidence":[],

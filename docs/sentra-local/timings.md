@@ -230,3 +230,68 @@ Chrome for Testing 158.0.8127.89 (`CHROME_PATH`), `--via-runner windows-chrome -
 
 ### Local model
 `model status`: server, model, projector artifacts `verified` (weights imported); server `running`.
+
+## P7 skill (harness-neutral core + adapters)
+
+Branch `p7-skill`, 2026-11-30, same Mac. Runner daemon on 5182, demo app on 5190 (started by `run init`), cached 8-slot tier, local vision server started by `run init`. Run started from the Skill tool; that session served the old cached skill text, so the orchestrator followed the new `SKILL.md` read from disk (see notes).
+
+### /sentra in Claude Code (`2026-11-30-p7-cc`, fix mode, n=1)
+
+| Metric | P2 run B (`p2-baseline-2`) | P7 (`p7-cc`) |
+|---|---|---|
+| Executions planned / run | 59 / 59 | 42 / 42 (28 FN/CH typed + 14 VS) |
+| Passed / failed | 58 / 1 | 38 / 4 (all 4 = SN-1 on 2 tests x 2 profiles) |
+| Confirmed bugs | 1 (SN-1 SAVE10) | 1 (SN-1 SAVE10) |
+| Verdict | SN-1 Verified | SN-1 **Unverified** (runner bug, see below) |
+| Wall (init to run end) | 11 min 15 s | **6 min 46 s** (09:45:14-09:52:00), includes ~1.5 min of orchestrator debugging after verify |
+| Subagents started | 7 | 5 |
+| Subagent tokens | 513,909 | **343,370** (-33%) |
+
+Phases (s): preparing 3.5, mapping 55.7 (two authors in parallel), testing 49.5 (no agents), triage 51.3, reproducing 30.7, fixing 34.0, verifying 89.6 (verify call 61 s; rest is orchestrator time). Gates: triage-retry 6.5 s (4 execs), repro-check 2.7 s, baseline-check 4.3 s (dev attempts reused), verify 10.2 s, verify-replay 51.1 s (84 execs). Slot wait: 152 admissions, 1,667 s summed.
+
+Subagents (Agent-tool total per result; span token fields null because input/output are not split; totals in `agents/tokens.jsonl`):
+
+| Role | Model | n | Span (s) | Tokens | P2 run B tokens |
+|---|---|---|---|---|---|
+| mapper | - | 0 | - | 0 | 110,809 |
+| functional (author) | sonnet | 1 | 47 | 77,747 | 67,037 (runner caller) |
+| chaos (author) | sonnet | 1 | 30 | 68,583 | 62,713 (runner caller) |
+| visual | - | 0 | - | 0 | 65,665 |
+| triage (one agent, 4 keys) | sonnet | 1 | 44 | 71,685 | 80,577 |
+| repro-writer | sonnet | 1 | 30 | 64,095 | 68,496 |
+| fixer | opus | 1 | 29 | 61,260 | 58,612 |
+| total | | 5 | | 343,370 | 513,909 |
+
+Where the saving came from: no mapper (authors write compact hand tests; `plan compile` builds `plan.json`), no visual agent (`add-visual` helper + `visual check`), no tester agents (orchestrator `scenario run`), one triage agent for all retried keys (`triage retry` first). Per-agent fixed cost is still 60-78k: context loading, not judgement.
+
+Findings from this run:
+- **Runner bug (not fixed, P7 does not change the runner):** `execute-scenario.ts` stops at a failed expectation in the action phase, including a hand-test `{"expect"}` step (compiled to action kind `check`). `verify.ts` (`expectedCount`) only treats a failed non-`check` action as terminal, so it expects every step after a failed mid-test `check` and answers "incomplete scenario step inventory": Unverified. demo:verify passes only because its FN-CPN fails on the last step. Skill workaround: authors put mid-test checks on the action's `expect` and allow a standalone `{"expect"}` only as the last step.
+- Runner CLI replies piped to another process are cut at 64 KiB (`plan validate` reply 130 KB). Skill says to redirect to a file.
+- `$SR` as a string variable does not word-split in zsh; the skill now defines a shell function `sr`.
+
+### $sentra in Codex (`2026-11-30-p7-codex`, fix mode, n=1, subagent path)
+
+Command: from `.demo/app`, with the runner daemon started outside Codex: `SENTRA_HOME=... codex exec -s workspace-write -c sandbox_workspace_write.network_access=true --add-dir <repo>/.git --json -o <file> '$sentra app http://127.0.0.1:5190, ... name p7-codex ...'`. `codex-cli 0.172.0`, session model `gpt-6.1-sol` (user config, reasoning low). Completed with no human input.
+
+| Metric | P7 Claude Code (`p7-cc`) | P7 Codex (`p7-codex`) |
+|---|---|---|
+| Executions run / passed / failed | 42 / 38 / 4 | 42 / 39 / 3 |
+| Confirmed bugs | 1 (SN-1 SAVE10) | 1 (SN-1 SAVE10) |
+| Verdict | Unverified (runner inventory bug) | **Verified** (its tests did not hit the bug) |
+| Wall, run init to run end | 6 min 46 s | 10 min 15 s (09:52:45-10:03:00); `codex exec` total 10 min 43 s |
+| Subagents | 5, `claude-code` spans | 5, `codex` spans (functional + chaos in parallel, triage, repro-writer, fixer) |
+| Phases (s) | map 55.7, test 49.5, triage 51.3, repro 30.7, fix 34.0, verify 89.6 | map 95.9, test 53.9, triage 83.5, repro 96.6, fix 112.2, verify 95.5, report 72.3 |
+
+Codex tokens (from `scripts/codex-tokens.mjs`, the children's own rollouts; children are forked with the parent's history, so input is mostly cached):
+
+| Role | Model | Input | of which cached | Output |
+|---|---|---|---|---|
+| sentra_functional | gpt-6.1-sol | 229,317 | 212,352 | 1,687 |
+| sentra_chaos | gpt-6.1-sol | 399,929 | 379,776 | 954 |
+| sentra_triage | gpt-6.1-sol | 674,044 | 654,976 | 1,970 |
+| sentra_repro_writer | gpt-6.1-sol | 926,940 | 908,544 | 1,678 |
+| sentra_fixer | gpt-6.1-sol | 559,420 | 464,640 | 586 |
+| children total | | 2,789,650 | 2,620,288 (uncached 169,362) | 6,875 |
+| orchestrator (`turn.completed`) | gpt-6.1-sol | 4,934,088 | 4,841,856 | 9,194 |
+
+Not comparable to Claude Code totals (different tokenizer, cached-input accounting, forked context). Observed: `sentra_fixer.toml` sets `model = "gpt-6.2-astra"` but the fixer child ran `gpt-6.1-sol`; the strong-tier mapping was not applied in this run (cause not investigated). `--add-dir` for the vision cache was not needed: the daemon outside the sandbox owns browsers, app start, vision server and worktrees.

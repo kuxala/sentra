@@ -29,6 +29,7 @@ One JSON object per file, file name = `<name>.json` in `<run>/tests/`:
   - `{"press":"Enter","expect":"<text>"}`
   - `{"expect":"<text>"}`: a check that the text is visible.
   `expect` is optional on actions and means "this exact text is visible after the step".
+- Checks mid-test go on the action they follow (`{"click":...,"expect":"$74.25"}`). A standalone `{"expect"}` step is allowed only as the LAST step of a test. (A failing standalone check mid-test stops the run early, and `verify` then rejects the replay as incomplete, so the fix can never be Verified.) Need two values checked after one action: put one on the action and the other as the last step, or split the test.
 - Expected values come from what the app should do: requirements, copy, catalog data and the code's evident intent, computed by you (for example a 10% coupon on $82.50 is $74.25). Never from what the page currently shows, and never weakened to make a test pass.
 - An adverse profile (`slow-connection`, `service-failure`) needs at least one `expect`; give slow tests `"timeoutMs":10000`.
 - Named scope: the first `open` path names the flow (`/cart/items` → `cart-items`, `/` → `home`); keep tests inside the scoped flows.

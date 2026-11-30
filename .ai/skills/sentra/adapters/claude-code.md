@@ -4,17 +4,18 @@ Mechanics for running `SKILL.md` in Claude Code. Everything not here is in `SKIL
 
 ## Install
 - Source: `$SENTRA_HOME/.ai/skills/sentra`. Copies: `<repo>/.claude/skills/sentra` and `~/.claude/skills/sentra` (`npm run install:skill` from `$SENTRA_HOME`; they must stay identical, `diff -rq`).
+- After `npm run install:skill`, start a new session: a session that listed the skill earlier can serve the old text from the Skill tool. If the loaded text has no `adapters/` line, read `<skill dir>/SKILL.md` from disk.
 - Invoked with `/sentra` or the Skill tool. The skill's base directory is `<skill dir>`; role prompts are `<skill dir>/agents/<role>.md`.
 
 ## Runner daemon
-You may start it: `cd "$SENTRA_HOME" && $SR daemon start` (port 5182, `PORT` overrides). Never stop a daemon you did not start.
+You may start it: `cd "$SENTRA_HOME" && sr daemon start` (port 5182, `PORT` overrides). Never stop a daemon you did not start.
 
 ## Starting role agents
 - One Agent (Task) call per role agent. Agents of the same step go in ONE message, so they run in parallel. Never one per message when the step starts several.
 - `subagent_type`: `general-purpose`.
 - `model` always explicit: default tier → `sonnet`; strong tier → `opus` (fixer only).
 - `description`: `sentra <role> <bugId|run>`.
-- Prompt: as `SKILL.md` "Every agent prompt" says, plus the `SR=...` line, so the agent can call the runner.
+- Prompt: as `SKILL.md` "Every agent prompt" says, plus the `sr() {...}` definition line, so the agent can call the runner.
 - Waiting: agents run in the background and notify on completion. Do the step's runner work meanwhile (for example `scenario run` while the exploratory agent runs). Do not poll with sleeps.
 
 ## Tokens and spans
