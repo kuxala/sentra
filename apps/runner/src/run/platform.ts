@@ -184,7 +184,19 @@ const PYTHON_PROBE_TIMEOUT_MS = 5_000;
  * First working Python 3 launcher: `python3`, then `python`, then `py -3` on Windows. Each candidate must answer
  * `--version` with "Python 3" (the Windows Store `python3` stub exits non-zero and is skipped). Null when none does.
  */
-export async function resolvePythonCommand(): Promise<PythonCommand | null> {
+let resolvedPython: Promise<PythonCommand | null> | null = null;
+
+export function resolvePythonCommand(): Promise<PythonCommand | null> {
+  resolvedPython ??= probePythonCommand().then((found) => {
+    if (found === null) {
+      resolvedPython = null;
+    }
+    return found;
+  });
+  return resolvedPython;
+}
+
+async function probePythonCommand(): Promise<PythonCommand | null> {
   for (const candidate of PYTHON_CANDIDATES) {
     try {
       const { stdout, stderr } = await execFileAsync(candidate.command, [...candidate.args, "--version"], {

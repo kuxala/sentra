@@ -12,8 +12,9 @@ import type {
 import { allowsTargetHost, expandExtraOrigins } from "@sentra/contracts";
 import { assessProfile, getBuiltInProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
-import { availableParallelism } from "node:os";
-import { DEFAULT_SLOT_CEILING, uncalibratedLocalSlots } from "./capacity";
+import { execFileSync } from "node:child_process";
+import { availableParallelism, freemem, totalmem } from "node:os";
+import { DEFAULT_SLOT_CEILING, VALIDATED_SLOT_CEILING, uncalibratedLocalSlots } from "./capacity";
 import { resolveRunLimits } from "./limits";
 import type { Failure } from "./outcome";
 import { failure } from "./outcome";
@@ -51,6 +52,17 @@ export interface ValidateInitParams {
 }
 
 /** Everything checkable without touching the repository or the app. Order follows the PRD: host first. */
+function underMemoryPressure(): boolean {
+  if (process.platform === "darwin") {
+    try {
+      return Number(execFileSync("sysctl", ["-n", "kern.memorystatus_vm_pressure_level"], { encoding: "utf8", timeout: 500 }).trim()) > 1;
+    } catch {
+      return true;
+    }
+  }
+  return freemem() / totalmem() < 0.2;
+}
+
 export function validateInitRequest({ request, cachedTier = null }: ValidateInitParams): ValidateInitResult {
   const appUrl = new URL(request.appUrl);
   const targetMode = request.targetMode ?? "local";
@@ -116,7 +128,7 @@ export function validateInitRequest({ request, cachedTier = null }: ValidateInit
       allowLocalWrites: request.allowLocalWrites === true,
       port: appUrl.port === "" ? 0 : Number(appUrl.port),
       engines,
-      requestedBrowserSlots: request.requestedBrowserSlots ?? (targetMode !== "local" ? 1 : cachedTier !== null ? Math.min(cachedTier, DEFAULT_SLOT_CEILING) : uncalibratedLocalSlots({ cpuCount: availableParallelism() })),
+      requestedBrowserSlots: request.requestedBrowserSlots ?? (targetMode !== "local" ? 1 : cachedTier !== null ? Math.min(cachedTier, underMemoryPressure() ? DEFAULT_SLOT_CEILING : VALIDATED_SLOT_CEILING) : uncalibratedLocalSlots({ cpuCount: availableParallelism() })),
       fixture: request.fixture ?? { declared: false },
       limits,
       declaresPortEnv: request.declaresPortEnv === true,

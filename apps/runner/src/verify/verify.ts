@@ -17,7 +17,7 @@ import { appendGateSpan, writeJsonAtomic } from "../run/run-folder";
 import { readConditionEvents, readStepLog } from "../run/step-log";
 import { attemptEvidenceIssues, conditionEvidenceIssues, contentHash, executeFreshRepro, fileHash, freezeInputs, inputDriftReasons, InstanceCleanupError, sameData, verifyConcurrencyLimit, verifySlotRefusalMessage } from "./baseline";
 import type { FrozenInputs, VerificationDeps } from "./baseline";
-import { selectImpactedScenarios, selectScopedScenarios } from "./impact";
+import { patchedRoutePaths, selectImpactedScenarios, selectScopedScenarios } from "./impact";
 import { geometryEvidencePath, readGeometryEvidence } from "../visual/geometry-evidence";
 import { runVisualChecks } from "../visual/run-visual";
 
@@ -77,6 +77,7 @@ interface ReplayValidationParams { pending: PendingVerification; record: ReplayR
 interface CheckedReplay { issues: string[]; failureFingerprint: string | null }
 const now = (): Date => new Date();
 const SCOPED_SAMPLE_COUNT = 8;
+const SCOPED_SAME_ROUTE_CAP = 8;
 const replaysPerSideOf = (scenario: { replaysPerSide?: number }): number => scenario.replaysPerSide ?? 1;
 const stepKey = (entry: StepLogEntry): string => `${entry.sessionId}:${entry.stepIndex}`;
 
@@ -454,7 +455,7 @@ export class VerificationCoordinator {
       // they carry no baseline evidence, so they are not replayed. The report lists them as Blocked.
       const writeDeniedRefs = run.config.allowLocalWrites ? [] : [...new Set(devTestSteps.filter((entry) => entry.errors.some((error) => !error.injected && error.text.startsWith("blocked by origin policy (mutation-not-allowed)"))).flatMap((entry) => entry.executionKey === undefined || entry.executionKey === null ? [] : [entry.executionKey]))];
       if (inventory === "scoped") {
-        const scoped = selectScopedScenarios({ plan: frozen.plan, ownExecutionKeys: ownRefs, excludedExecutionKeys: [...retiredRefs, ...writeDeniedRefs], initialSteps: devTestSteps, seed: `${runId}/${bugId}`, sampleCount: SCOPED_SAMPLE_COUNT });
+        const scoped = selectScopedScenarios({ plan: frozen.plan, ownExecutionKeys: ownRefs, excludedExecutionKeys: [...retiredRefs, ...writeDeniedRefs], initialSteps: devTestSteps, seed: `${runId}/${bugId}`, sampleCount: SCOPED_SAMPLE_COUNT, sameRouteCap: SCOPED_SAME_ROUTE_CAP, patchedRoutePaths: patchedRoutePaths({ routeMap: frozen.routeMap, changedFiles: result.changedFiles, canonicalBaseUrl: run.config.appUrl }) });
         result.impactedScenarios = scoped.impactedScenarios;
         result.coverage = { inventory, replayedKeys: scoped.impactedScenarios.length, totalKeys: scoped.totalKeys };
       } else {

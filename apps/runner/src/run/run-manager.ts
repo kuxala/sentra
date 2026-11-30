@@ -55,7 +55,7 @@ import { ensureSentraExcluded, readGitStatus, readHeadSha, resolveRepo } from ".
 import { cleanupOwnedResources, engineProcessId, ResourceJournal, stopJournaledProcess, systemProcessControl } from "./resources";
 import type { CleanupReport, ProcessControl, WorktreeRemover } from "./resources";
 import { sentraTreeWorktreeRemover } from "./resources";
-import { appendSlotWait, createRunFolderTree, readJsonFile, recordPhaseTransition, runIdFor, runPathsFor, writeJsonAtomic } from "./run-folder";
+import { appendSlotWait, createRunFolderTree, recordStackWait, readJsonFile, recordPhaseTransition, runIdFor, runPathsFor, writeJsonAtomic } from "./run-folder";
 import type { RunPaths } from "./run-folder";
 import { SchedulerError, SlotScheduler } from "./scheduler";
 import type { AdmissionEvent, SlotLease, SlotWorkClass } from "./scheduler";
@@ -940,7 +940,12 @@ export class RunManager implements SessionRunAccess {
     if (active === null || active.runId !== runId) {
       return failure({ code: "run-not-available", message: `run ${runId} is not an active run of this runner` });
     }
+    const waitStartedAt = Date.now();
     const outcome = active.stackReady === null ? { ok: true as const } : await active.stackReady;
+    const waitedMs = Date.now() - waitStartedAt;
+    if (waitedMs > 0) {
+      recordStackWait({ paths: active.paths, waitedMs });
+    }
     return outcome.ok ? success({ ready: true as const }) : failure({ code: outcome.code, message: outcome.reason });
   }
 

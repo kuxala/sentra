@@ -542,6 +542,8 @@ export const DiffSummarySchema = z.strictObject({
   maxChaosTests: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   /** The diff touches responsive, sidebar or mobile files: walkthrough steps keep their mobile profiles. Absent in older runs. */
   touchesMobile: z.boolean().optional(),
+  /** The diff touches loading or network-handling files: walkthrough steps keep their slow-connection profile. Absent in older runs. */
+  touchesNetwork: z.boolean().optional(),
 });
 export type DiffSummary = z.infer<typeof DiffSummarySchema>;
 
@@ -2308,12 +2310,15 @@ export const RunTimingsSchema = z.object({
   gates: z.array(GateSpanSchema),
   slotWaits: z.array(SlotWaitSchema),
   agents: z.array(AgentSpanSchema),
+  /** Time `run ready` waited for the app stack inside mapping: stack boot, not mapping work. */
+  stackWaitMs: z.number().nonnegative().optional(),
 });
 export type RunTimings = z.infer<typeof RunTimingsSchema>;
 
 /** `metrics.timings`: roll-up of `timings.json` plus replay counts from `steps.jsonl`. */
 export const TimingsSummarySchema = z.object({
   phases: z.array(z.object({ phase: ActiveRunPhaseSchema, durationMs: z.number().nonnegative().nullable() })),
+  stackWaitMs: z.number().nonnegative().optional(),
   gates: z.array(
     z.object({
       gate: GateNameSchema,
@@ -2691,6 +2696,8 @@ export const SentraRepoConfigSchema = z.strictObject({
   extraOrigins: z.array(z.string().min(1)).optional(),
   allowLocalWrites: z.boolean().optional(),
   browserSlots: z.number().int().min(1).max(50).optional(),
+  /** Opt-in profiles kept in diff scope even when the diff does not touch them (e.g. "slow-connection", "mobile-layout"). */
+  profiles: z.array(z.string().min(1)).optional(),
   accounts: z.record(AccountRoleSchema, SentraAccountSchema).optional(),
   /** Login once per role and profile before testing; tests that declare `as` start signed in. */
   login: SentraLoginSchema.optional(),

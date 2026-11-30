@@ -208,6 +208,15 @@ export function appendGateSpan({ paths, span }: { paths: RunPaths; span: GateSpa
   updateTimings({ paths, mutate: (timings) => ({ ...timings, gates: [...timings.gates, span] }) });
 }
 
+export interface StackWaitParams {
+  paths: RunPaths;
+  waitedMs: number;
+}
+
+export function recordStackWait({ paths, waitedMs }: StackWaitParams): void {
+  updateTimings({ paths, mutate: (timings) => ({ ...timings, stackWaitMs: (timings.stackWaitMs ?? 0) + waitedMs }) });
+}
+
 export function appendSlotWait({ paths, wait }: { paths: RunPaths; wait: SlotWait }): void {
   updateTimings({ paths, mutate: (timings) => ({ ...timings, slotWaits: [...timings.slotWaits, wait] }) });
 }

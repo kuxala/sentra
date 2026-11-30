@@ -172,6 +172,7 @@ function buildTimingsSummary({ timings, steps }: TimingsSummaryParams): TimingsS
   }
   const perBug = [...attemptsByBug.entries()].map(([bugId, attempts]) => ({ bugId, attempts: attempts.size }));
   return {
+    ...(timings.stackWaitMs === undefined ? {} : { stackWaitMs: timings.stackWaitMs }),
     phases: timings.phases.map((span): { phase: ActiveRunPhase; durationMs: number | null } => ({ phase: span.phase, durationMs: span.durationMs })),
     gates,
     slotWait: { count: waits.length, totalMs: waits.reduce((total, wait) => total + wait, 0), maxMs: Math.max(0, ...waits) },

@@ -237,28 +237,32 @@ export type ValidateWalkthroughOutcome =
   | { ok: false; code: "invalid-request" | "walkthrough-invalid"; issues: string[] };
 
 const MOBILE_PROFILE_IDS: ReadonlySet<string> = new Set(["mobile-layout", "android-chrome"]);
+const SLOW_PROFILE_IDS: ReadonlySet<string> = new Set(["slow-connection"]);
 
 interface HandTestOfParams {
   step: WalkthroughStep;
   /** Absent keeps every authored profile (validation); false runs desktop only unless the step says `mobile: true`. */
   keepMobile?: boolean;
+  /** False drops the slow-connection profile (diff scope, network code untouched, not opted in). */
+  keepSlow?: boolean;
+  /** Profiles the repo config opts into: always kept. */
+  optInProfiles?: readonly string[];
   /** The doc's `as`; the step's own `as` wins. */
   docAs?: string;
 }
 
-function runProfilesOf({ step, keepMobile }: HandTestOfParams): WalkthroughStep["profiles"] {
-  if (keepMobile !== false || step.mobile === true) {
-    return step.profiles;
-  }
-  const desktop = step.profiles.filter((profile) => !MOBILE_PROFILE_IDS.has(profile));
-  return desktop.length === 0 ? step.profiles : desktop;
+function runProfilesOf({ step, keepMobile, keepSlow, optInProfiles = [] }: HandTestOfParams): WalkthroughStep["profiles"] {
+  const dropMobile = keepMobile === false && step.mobile !== true;
+  const dropSlow = keepSlow === false;
+  const kept = step.profiles.filter((profile) => optInProfiles.includes(profile) || !((dropMobile && MOBILE_PROFILE_IDS.has(profile)) || (dropSlow && SLOW_PROFILE_IDS.has(profile))));
+  return kept.length === 0 ? step.profiles : kept;
 }
 
-function handTestOf({ step, keepMobile, docAs }: HandTestOfParams): HandTestFile {
+function handTestOf({ step, keepMobile, keepSlow, optInProfiles, docAs }: HandTestOfParams): HandTestFile {
   const as = step.as ?? docAs;
   return {
     name: step.key,
-    profiles: runProfilesOf({ step, keepMobile }),
+    profiles: runProfilesOf({ step, keepMobile, keepSlow, optInProfiles }),
     steps: step.actions,
     ...(step.timeoutMs === undefined ? {} : { timeoutMs: step.timeoutMs }),
     ...(as === undefined ? {} : { as }),
@@ -458,6 +462,9 @@ export interface CompileWalkthroughsParams {
   diffFiles?: readonly string[];
   /** The diff touches responsive/mobile files: every step keeps its mobile profiles. */
   keepMobile?: boolean;
+  /** The diff touches loading/network files: every step keeps its slow-connection profile. */
+  keepSlow?: boolean;
+  optInProfiles?: readonly string[];
 }
 
 export type CompileWalkthroughsOutcome =
@@ -490,7 +497,7 @@ function unrelatedToDiff({ doc, diffFiles }: { doc: WalkthroughDoc | undefined; 
   return !sourcesOf({ parsed: { kind: "doc", value: doc } }).some((source) => changed.has(source.path));
 }
 
-export async function compileWalkthroughs({ repoPath, routeCount, config, diffFiles, keepMobile }: CompileWalkthroughsParams): Promise<CompileWalkthroughsOutcome> {
+export async function compileWalkthroughs({ repoPath, routeCount, config, diffFiles, keepMobile, keepSlow, optInProfiles }: CompileWalkthroughsParams): Promise<CompileWalkthroughsOutcome> {
   const status = await readStatus({ repoPath, routeCount });
   const skippedFiles = new Set(
     status.result.entries.filter((entry) => entry.kind === "doc" && unrelatedToDiff({ doc: status.docs.get(entry.file), diffFiles })).map((entry) => entry.file),
@@ -515,7 +522,7 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     const steps = doc.steps.map((step) => compiledStep({ step, config }));
     for (const step of steps) {
       if (step.compiled === "runner") {
-        tests.push(handTestOf({ step, keepMobile: keepMobile === true, docAs: doc.as }));
+        tests.push(handTestOf({ step, keepMobile: keepMobile === true, keepSlow: keepSlow === true, optInProfiles, docAs: doc.as }));
       }
     }
     docs.push({ ...doc, file: entry.file, state: Date.parse(doc.validatedAt) >= startedAt ? "written" : "reused", steps });

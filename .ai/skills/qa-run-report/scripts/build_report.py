@@ -156,6 +156,9 @@ def to_thumb(path, cache, width):
 def encode_image(path, cfg, full):
     cache = os.path.join(tempfile.gettempdir(), "qa-run-report-cache")
     os.makedirs(cache, exist_ok=True)
+    real = os.path.realpath(path)
+    if os.path.exists(real + ".thumb"):  # runner-made sidecars: full size only where the step failed, never re-encode
+        full = os.path.exists(real + ".full")
     if full:
         f, mime = to_webp(path, cache, cfg.get("imageWidth", 1440))
     else:

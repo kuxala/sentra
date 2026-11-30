@@ -5,7 +5,8 @@ import { DiffSummarySchema, ProfilesDocumentSchema, RouteMapSchema, RunRecordSch
 import type { DiffSummary, PlanValidationResult, ProfilesDocument, RouteMap, RunRecord } from "@sentra/contracts";
 import type { RunManager } from "../run/run-manager";
 import { writeJsonAtomic } from "../run/run-folder";
-import { loginAvailabilityOf } from "../run/repo-config";
+import { loginAvailabilityOf, readRepoConfig } from "../run/repo-config";
+import type { RepoConfigParams } from "../run/repo-config";
 import type { RunPaths } from "../run/run-folder";
 import { compilePlan, withDeclaredRoutes } from "../map/compile-plan";
 import { renderScenarioPlan, validateScenarioPlan } from "../map/scenario-plan";
@@ -70,6 +71,11 @@ export function createPlanRenderHandler(runs: RunManager): CommandHandler<"plan 
   };
 }
 
+function optInProfilesOf({ repoPath }: RepoConfigParams): string[] {
+  const read = readRepoConfig({ repoPath });
+  return read.status === "ok" ? read.config.profiles ?? [] : [];
+}
+
 interface CompileWithDiffParams { paths: RunPaths; context: PlanContext }
 async function compileWithDiff({ paths, context }: CompileWithDiffParams): Promise<CompileWalkthroughsOutcome> {
   const diff = context.run.config.scope.kind === "diff" ? await readDiffSummary({ paths }) : null;
@@ -79,6 +85,8 @@ async function compileWithDiff({ paths, context }: CompileWithDiffParams): Promi
     config: context.run.config,
     diffFiles: diff?.changedFiles,
     keepMobile: diff?.touchesMobile === true,
+    keepSlow: diff === null || diff.touchesNetwork === true,
+    optInProfiles: optInProfilesOf({ repoPath: paths.repoPath }),
   });
 }
 

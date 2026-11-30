@@ -101,6 +101,9 @@ export interface SelectScopedParams {
   initialSteps: StepLogEntry[];
   seed: string;
   sampleCount: number;
+  sameRouteCap: number;
+  /** Paths of routes whose source or dependency files the patch changed: same-route keys touching them are kept first. */
+  patchedRoutePaths: string[];
 }
 
 export interface ScopedSelection {
@@ -126,7 +129,21 @@ function seededRank({ seed, value }: { seed: string; value: string }): string {
 }
 
 /** Tiered inventory: own ×2, executions ending on a route where an own failure was seen ×1, then seeded samples of the other routes ×1. */
-export function selectScopedScenarios({ plan: rawPlan, ownExecutionKeys, excludedExecutionKeys, initialSteps, seed, sampleCount }: SelectScopedParams): ScopedSelection {
+export interface PatchedRoutePathsParams {
+  routeMap: RouteMap;
+  changedFiles: string[];
+  canonicalBaseUrl: string;
+}
+
+export function patchedRoutePaths({ routeMap: rawMap, changedFiles, canonicalBaseUrl }: PatchedRoutePathsParams): string[] {
+  const routeMap = RouteMapSchema.parse(rawMap);
+  const base = new URL(canonicalBaseUrl);
+  const files = new Set(changedFiles);
+  return [...new Set(routeMap.routes.filter((route) => [...route.sourceFiles, ...route.dependencyFiles].some((file) => files.has(file)))
+    .flatMap((route) => route.concreteUrls.flatMap((url) => canonicalPath(url, base) ?? [])))];
+}
+
+export function selectScopedScenarios({ plan: rawPlan, ownExecutionKeys, excludedExecutionKeys, initialSteps, seed, sampleCount, sameRouteCap, patchedRoutePaths }: SelectScopedParams): ScopedSelection {
   const plan = ScenarioPlanSchema.parse(rawPlan);
   const selection = selectFlowNames({ names: plan.flows.map((flow) => flow.name), scope: plan.scope });
   if (!selection.valid) throw new Error(selection.issues.join("; "));
@@ -143,9 +160,16 @@ export function selectScopedScenarios({ plan: rawPlan, ownExecutionKeys, exclude
   }
   const endRoute = (key: string): string => pathOf(firstAttempt({ steps: initialSteps, executionKey: key }).at(-1)?.currentUrl ?? null) ?? "(unknown)";
   const others = universe.filter((execution) => !own.has(execution.executionKey));
-  const sameRoute = others.filter((execution) => failRoutes.has(endRoute(execution.executionKey)));
+  const patched = new Set(patchedRoutePaths);
+  const touchesPatched = (key: string): boolean => firstAttempt({ steps: initialSteps, executionKey: key }).some((entry) => patched.has(pathOf(entry.currentUrl) ?? ""));
+  const sameRoute = others.filter((execution) => failRoutes.has(endRoute(execution.executionKey)))
+    .map((execution) => ({ execution, preferred: touchesPatched(execution.executionKey) ? 0 : 1, rank: seededRank({ seed, value: execution.executionKey }) }))
+    .sort((left, right) => left.preferred - right.preferred || left.rank.localeCompare(right.rank))
+    .slice(0, sameRouteCap)
+    .map((entry) => entry.execution);
+  const sameRouteFailures = others.filter((execution) => failRoutes.has(endRoute(execution.executionKey)));
   const byRoute = new Map<string, string[]>();
-  for (const execution of others.filter((candidate) => !sameRoute.includes(candidate))) {
+  for (const execution of others.filter((candidate) => !sameRouteFailures.includes(candidate))) {
     const route = endRoute(execution.executionKey);
     byRoute.set(route, [...(byRoute.get(route) ?? []), execution.executionKey]);
   }

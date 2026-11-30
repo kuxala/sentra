@@ -61,10 +61,16 @@ function phaseTimesLine({ metrics }: { metrics: RunMetrics }): string | null {
   if (totals.size === 0) {
     return null;
   }
+  const stackMs = metrics.timings?.stackWaitMs ?? 0;
+  const mappingMs = totals.get("mapping");
+  if (stackMs > 0 && mappingMs !== undefined) {
+    totals.set("mapping", Math.max(0, mappingMs - stackMs));
+  }
   const llmMs = (metrics.timings?.agentsByRole ?? []).filter((entry) => entry.role !== "orchestrator").reduce((sum, entry) => sum + entry.totalDurationMs, 0);
   const wallMs = [...totals.values()].reduce((sum, ms) => sum + ms, 0);
   const parts = [...totals].map(([phase, ms]) => `${phase} ${formatDuration({ ms })}`);
-  return `Phases: ${parts.join(" · ")} · total ${formatDuration({ ms: wallMs })} · LLM ${formatDuration({ ms: llmMs })}`;
+  const stack = stackMs > 0 ? `stack ${formatDuration({ ms: stackMs })} (excluded) · ` : "";
+  return `Phases: ${stack}${parts.join(" · ")} · total ${formatDuration({ ms: wallMs })} · LLM ${formatDuration({ ms: llmMs })}`;
 }
 
 export function reportFileUrl({ reportPath }: { reportPath: string }): string {
