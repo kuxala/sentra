@@ -134,7 +134,7 @@ Facts to cover, each with its source paths: how the app starts and on which port
 
 ## Manual and destructive steps
 - Email, payment, SMS, OAuth and other external services: `"manual": true`, `manualReason` says why the runner cannot do it, `actions` is `[]`; `do`/`expect` are written for a human. Never fake them with a local substitute.
-- A step that sends, deletes, publishes, charges or otherwise changes server state: `"destructive": true` with a verifiable `precondition` (not "be careful" but "the list must show exactly 1 row, the seeded `demo@example.test`; screenshot it first"). List it in the index `safetyRules`. On local runs the runner still denies mutation without a fixture; on public-URL runs `plan compile` skips these steps.
+- A step that sends, deletes, publishes, charges or otherwise changes server state: `"destructive": true` with a verifiable `precondition` (not "be careful" but "the list must show exactly 1 row, the seeded `demo@example.test`; screenshot it first"). List it in the index `safetyRules`. `plan compile` runs these steps only on a local run with a declared disposable fixture (or writes allowed); otherwise (no fixture, or a public-URL run) it skips them and the report lists them as skipped. Keep reads that matter (totals, validation) in non-destructive steps so they are tested on every run.
 - Never sign in with real credentials. Never write credentials, tokens or `.env` content into a file or report; redact.
 
 ## Validate loop

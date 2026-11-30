@@ -357,6 +357,10 @@ function compiledStep({ step, config }: { step: WalkthroughStep; config: RunConf
   if (step.destructive && config.targetMode === "public") {
     return { ...step, compiled: "destructive-skipped", skipReason: `destructive step skipped on a public target (precondition: ${step.precondition ?? "none"})` };
   }
+  // Local run with no declared fixture and writes off: the runner would deny the write, so the step cannot be tested here.
+  if (step.destructive && !config.fixture.declared && !config.allowWrites) {
+    return { ...step, compiled: "destructive-skipped", skipReason: `destructive step skipped: no disposable fixture declared, so its write would be denied (precondition: ${step.precondition ?? "none"})` };
+  }
   return { ...step, compiled: "runner", skipReason: null };
 }
 
