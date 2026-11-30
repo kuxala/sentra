@@ -21,7 +21,6 @@ interface CapacityCacheEntry {
 
 export interface CapacityCacheKeyParams {
   headed: boolean;
-  requestedBrowserSlots: number;
   requestedCeiling: number;
   fixtureId: string;
   workloadHash: string;
@@ -29,14 +28,17 @@ export interface CapacityCacheKeyParams {
   budgets: CapacityBudgets;
 }
 
-/** Machine (hostname, CPU count, total memory), real launch mode and requested slots, plus the workload inputs. */
-export function capacityCacheKey({ headed, requestedBrowserSlots, requestedCeiling, fixtureId, workloadHash, profileMix, budgets }: CapacityCacheKeyParams): string {
+/**
+ * Machine (hostname, CPU count, total memory), real launch mode, the requested ceiling and the workload inputs.
+ * The run's own requested slots are deliberately absent: a measurement made at 8 is the same measurement for a
+ * later run that asks 2, and effective slots are recomputed per run from the tiers.
+ */
+export function capacityCacheKey({ headed, requestedCeiling, fixtureId, workloadHash, profileMix, budgets }: CapacityCacheKeyParams): string {
   const material = JSON.stringify({
     hostname: os.hostname(),
     logicalCpus: Math.max(1, os.cpus().length),
     memoryBytes: os.totalmem(),
     launchMode: resolveLaunchMode({ headed }),
-    requestedBrowserSlots,
     requestedCeiling,
     fixtureId,
     workloadHash,
@@ -90,6 +92,48 @@ export function findCachedCapacity({ repoPath, key, now }: FindCachedCapacityPar
   const machine = collectMachine({ engineVersion: capacity.machine.engineVersion, launchMode: capacity.machine.launchMode });
   const fingerprint = computeCapacityFingerprint({ machine, profileMix: capacity.profileMix, workloadHash: capacity.workload.hash });
   return fingerprint === capacity.fingerprint ? capacity : null;
+}
+
+export interface FindMachineCapacityParams {
+  repoPath: string;
+  headed: boolean;
+  now: Date;
+}
+
+export interface MachineCapacity {
+  /** Highest validated tier of the chosen measurement. */
+  validatedTier: number;
+  capacity: CapacityResult;
+}
+
+/**
+ * The best fresh measurement for this machine, whatever run, ceiling or budgets produced it: same hostname,
+ * same launch mode, fingerprint still matching the machine as it is now, at least one validated tier and
+ * within the TTL. Null when none qualifies; the run then stays at one slot until it calibrates.
+ */
+export function findMachineCapacity({ repoPath, headed, now }: FindMachineCapacityParams): MachineCapacity | null {
+  const launchMode = resolveLaunchMode({ headed });
+  let best: MachineCapacity | null = null;
+  for (const entry of readEntries({ repoPath })) {
+    const { capacity } = entry;
+    if (entry.hostname !== os.hostname() || capacity.reusedFrom !== undefined || capacity.machine.launchMode !== launchMode) {
+      continue;
+    }
+    const age = now.getTime() - new Date(capacity.measuredAt).getTime();
+    if (!(age >= 0 && age <= CAPACITY_CACHE_TTL_MS)) {
+      continue;
+    }
+    const machine = collectMachine({ engineVersion: capacity.machine.engineVersion, launchMode: capacity.machine.launchMode });
+    if (computeCapacityFingerprint({ machine, profileMix: capacity.profileMix, workloadHash: capacity.workload.hash }) !== capacity.fingerprint) {
+      continue;
+    }
+    const validated = validatedTierSlots({ capacity });
+    const tier = validated.length > 0 ? Math.max(...validated) : 0;
+    if (tier > 0 && (best === null || tier > best.validatedTier)) {
+      best = { validatedTier: tier, capacity };
+    }
+  }
+  return best;
 }
 
 /** Remembers a capacity this run measured itself. Best effort: a cache that cannot be written only costs a re-measure. */

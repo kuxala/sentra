@@ -62,6 +62,8 @@ Validation messages: `Enter your full name`, `Enter a valid email address`, `Ent
 
 Repro: add Oak Monitor Riser ($64.00) and Ceramic Pen Cup ($18.50), open `/cart`, subtotal `$82.50`, apply `SAVE10`. Expected total `$74.25`, observed `$82.40`. Gift card check (passes at baseline): Oak Monitor Riser alone, `/checkout`, apply gift card, total `$59.00`.
 
+Second planted bug, only with `--seed two-bugs` (used by `demo:verify --two-bugs` to verify two bugs concurrently): `GET /api/products/cable-tray` answers `priceCents` 2540 instead of 2450, so `/product/cable-tray` shows `$25.40`. The list endpoint stays correct. `FN-CTR` catches it; with the default seed it passes. Fix: `patches/good-sn2.diff`.
+
 ## Patches (`patches/`)
 
 Both apply with `git apply` to a fresh `git init` copy of this folder (tested).

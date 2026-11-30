@@ -25,7 +25,8 @@ import type { SessionHooks, SessionManager } from "../browser/session-manager";
 import { canonicalPathSync, samePath } from "../instances/fs-paths";
 import { findFreePort, probeApp, startCommandProcess, substitutePort, waitForApp } from "./app-health";
 import { calibrationWorkloadHash, runCalibration } from "./calibration";
-import { capacityCacheKey, findCachedCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
+import { capacityCacheKey, findCachedCapacity, findMachineCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
+import type { MachineCapacity } from "./capacity-cache";
 import {
   collectMachine,
   computeCapacityFingerprint,
@@ -188,6 +189,14 @@ function publicSourceSnapshot(): PublicSourceSnapshot {
     fingerprint: { hash: NO_GIT_COMMIT, includesTracked: false, includesUntracked: false, exclusions: [".git", ".sentra"] },
     manifest: {},
   };
+}
+
+interface InitLockedParams {
+  request: RunInitRequest;
+  validated: ValidatedInit;
+  repoPath: string;
+  /** This machine's cached capacity (local runs only), or null. */
+  machineCapacity: MachineCapacity | null;
 }
 
 export class RunManager implements SessionRunAccess {
@@ -401,6 +410,14 @@ export class RunManager implements SessionRunAccess {
     if (!resolved.ok) {
       return failure({ code: resolved.code, message: resolved.reason });
     }
+    // P4: a local run reuses this machine's cached validated tier; the cap never rises above that tier.
+    const machineCapacity = validated.value.targetMode === "local"
+      ? findMachineCapacity({ repoPath: resolved.repoPath, headed: validated.value.headed, now: this.now() })
+      : null;
+    const withCache = machineCapacity === null ? validated : validateInitRequest({ request, cachedTier: machineCapacity.validatedTier });
+    if (!withCache.ok) {
+      return withCache;
+    }
     if (this.active !== null || this.starting) {
       const sameRepo = this.active !== null && samePath({ left: this.active.paths.repoPath, right: resolved.repoPath });
       return failure({
@@ -410,7 +427,7 @@ export class RunManager implements SessionRunAccess {
     }
     this.starting = true;
     try {
-      return await this.initLocked({ request, validated: validated.value, repoPath: resolved.repoPath });
+      return await this.initLocked({ request, validated: withCache.value, repoPath: resolved.repoPath, machineCapacity });
     } finally {
       this.starting = false;
     }
@@ -430,7 +447,7 @@ export class RunManager implements SessionRunAccess {
     return candidate;
   }
 
-  private async initLocked({ request, validated, repoPath }: { request: RunInitRequest; validated: ValidatedInit; repoPath: string }): Promise<Outcome<ResultFor<"run init">>> {
+  private async initLocked({ request, validated, repoPath, machineCapacity }: InitLockedParams): Promise<Outcome<ResultFor<"run init">>> {
     const owner = this.ownerIdentity();
     const startedAt = this.now();
     const runId = this.pickRunId({ repoPath, name: validated.name });
@@ -490,14 +507,27 @@ export class RunManager implements SessionRunAccess {
 
       journal = ResourceJournal.create({ path: paths.resourcesJson, runId, repoPath, owner, now: this.now });
       const machine = collectMachine({ engineVersion: readPinnedChromiumVersion(), launchMode: resolveLaunchMode({ headed: validated.headed }) });
-      const capacity = createUncalibratedCapacity({
-        runId,
-        requestedCeiling: validated.requestedBrowserSlots,
-        machine,
-        profileMix: resolvedProfiles.refs,
-        now: this.now(),
-      });
+      const capacity = machineCapacity === null
+        ? createUncalibratedCapacity({
+          runId,
+          requestedCeiling: validated.requestedBrowserSlots,
+          machine,
+          profileMix: resolvedProfiles.refs,
+          now: this.now(),
+        })
+        : reuseCapacityForRun({ cached: machineCapacity.capacity, runId, now: this.now() });
       writeCapacityFile({ path: paths.capacityJson, capacity });
+      const initialSlots = machineCapacity === null
+        ? 1
+        : effectiveSlotsFor({
+          capacity,
+          currentFingerprint: computeCapacityFingerprint({
+            machine: collectMachine({ engineVersion: capacity.machine.engineVersion, launchMode: capacity.machine.launchMode }),
+            profileMix: capacity.profileMix,
+            workloadHash: capacity.workload.hash,
+          }),
+          requestedSlots: validated.requestedBrowserSlots,
+        });
 
       const limits = new RunLimitsController({ limits: validated.limits, startedAtMs: startedAt.getTime(), now: () => this.now().getTime() });
       const buildConfig = (portBinding: PortBinding): RunConfig =>
@@ -537,6 +567,10 @@ export class RunManager implements SessionRunAccess {
         onEvent: (event) => this.appendAdmissionEvent({ paths, event }),
         onWait: (wait) => appendSlotWait({ paths, wait }),
       });
+      if (initialSlots > 1) {
+        const source = capacity.reusedFrom === undefined ? "measured now" : `cached from run ${capacity.reusedFrom.runId}, measured ${capacity.reusedFrom.measuredAt}`;
+        scheduler.setEffectiveSlots({ slots: initialSlots, reason: `machine capacity cache validated ${validatedTierSlots({ capacity }).join(", ")} slot tier(s) (${source})` });
+      }
       const active: ActiveRun = {
         runId,
         config: null,
@@ -559,10 +593,13 @@ export class RunManager implements SessionRunAccess {
         calibrating: false,
         developerOwnedApp: false,
       };
-      this.pool.setSlotLimit(1);
+      this.pool.setSlotLimit(initialSlots);
       this.pool.setHeaded(validated.headed);
       this.active = active;
       this.startTimers({ active });
+      if (initialSlots > 1) {
+        this.restartPressureMonitor({ active, budgets: capacity.budgets });
+      }
 
       // run.json first (placeholder binding is known up front). A PORT-env binding cannot be written
       // until a startup check has proven it, so that run.json follows the check. A public target is
@@ -878,7 +915,6 @@ export class RunManager implements SessionRunAccess {
     const profileMix: ProfileRef[] = profiles.map((profile) => ({ id: profile.id, revision: profile.revision, resolvedHash: profile.resolvedHash }));
     const cacheKey = capacityCacheKey({
       headed: config.headed === true,
-      requestedBrowserSlots: config.requestedBrowserSlots,
       requestedCeiling: request.requestedCeiling,
       fixtureId: request.fixtureId,
       workloadHash: calibrationWorkloadHash(),

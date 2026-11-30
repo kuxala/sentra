@@ -96,6 +96,15 @@ function readServerFault({ url }) {
   };
 }
 
+/**
+ * Second planted bug, active only with `--seed two-bugs` (P4 concurrent-verify fixture): the product detail
+ * endpoint swaps two digits of the Cable Tray price (2540 instead of 2450). The list endpoint stays correct.
+ */
+function productDetail({ product }) {
+  if (seed === "two-bugs" && product.id === "cable-tray") return { ...product, priceCents: 2540 };
+  return product;
+}
+
 async function handleApi({ request, response, url }) {
   counters.apiRequests += 1;
   const { pathname } = url;
@@ -139,7 +148,7 @@ async function handleApi({ request, response, url }) {
     const product = PRODUCTS.find((candidate) => candidate.id === productMatch[1]);
     if (product === undefined) return sendJson({ response, status: 404, body: { error: "product not found" } });
     counters.itemsServed += 1;
-    return sendJson({ response, status: 200, body: { product } });
+    return sendJson({ response, status: 200, body: { product: productDetail({ product }) } });
   }
   if (pathname === "/api/orders") {
     const totalCents = Number.isInteger(received?.totalCents) ? received.totalCents : null;

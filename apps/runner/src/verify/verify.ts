@@ -2,8 +2,10 @@ import { existsSync } from "node:fs";
 import { readFile, readdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { randomUUID } from "node:crypto";
-import { BaselineFileSchema, ReplayRecordSchema, ReproResultSchema, VerifyResultSchema } from "@sentra/contracts";
-import type { BaselineResult, ConditionEvent, ImpactedScenario, PlanExecution, ReplayRecord, ReproResult, ScenarioAction, StepLogEntry, VerifyResult } from "@sentra/contracts";
+import { BaselineFileSchema, ReplayRecordSchema, ReproResultSchema, VerifyConfigSchema, VerifyResultSchema } from "@sentra/contracts";
+import type { BaselineResult, ConditionEvent, PlanExecution, ReplayRecord, ReproResult, ScenarioAction, ScenarioTarget, StepLogEntry, VerifyConfig, VerifyReplayMode, VerifyReplayResult, VerifyResult } from "@sentra/contracts";
+import { executeScenario } from "../browser/execute-scenario";
+import { ScenarioRunState } from "../commands/scenario-run";
 import { parseBugNote } from "../counting/bug-notes";
 import { checkAppInstance, startRunInstance, stopAppInstance } from "../instances/app-instance";
 import type { AppInstanceHandle } from "../instances/app-instance";
@@ -13,10 +15,11 @@ import { readReproInputs } from "../repro/repro-inputs";
 import type { ActiveRunView } from "../run/run-manager";
 import { appendGateSpan, writeJsonAtomic } from "../run/run-folder";
 import { readConditionEvents, readStepLog } from "../run/step-log";
-import { attemptEvidenceIssues, conditionEvidenceIssues, contentHash, executeFreshRepro, fileHash, freezeInputs, inputDriftReasons, InstanceCleanupError, sameData } from "./baseline";
+import { attemptEvidenceIssues, conditionEvidenceIssues, contentHash, executeFreshRepro, fileHash, freezeInputs, inputDriftReasons, InstanceCleanupError, sameData, verifyConcurrencyLimit, verifySlotRefusalMessage } from "./baseline";
 import type { FrozenInputs, VerificationDeps } from "./baseline";
 import { selectImpactedScenarios } from "./impact";
 import { geometryEvidencePath, readGeometryEvidence } from "../visual/geometry-evidence";
+import { runVisualChecks } from "../visual/run-visual";
 
 interface PendingVerification {
   run: ActiveRunView;
@@ -31,7 +34,8 @@ interface PendingVerification {
   frozenSteps: Map<string, string>;
   conditionHashes: Map<string, string>;
   replayFloor: number;
-  owner: string;
+  /** Attempts per side for other bugs' repros (`VerifyConfig`); the bug's own repro always runs twice. */
+  otherReproAttemptsPerSide: VerifyConfig["otherReproAttemptsPerSide"];
   cleanup: Promise<string[]> | null;
   /** A repro attempt instance on the unpatched worktree could not be stopped; that worktree must stay journaled. */
   attemptInstanceLeaked: boolean;
@@ -40,26 +44,44 @@ interface PendingVerification {
   cancelled: boolean;
 }
 interface VerifyParams { runId: string; bugId: string }
+export interface StartVerifyParams extends VerifyParams {
+  /** Absent = `orchestrator`: over the concurrency limit it is refused. `runner` waits for a slot. */
+  replayMode?: VerifyReplayMode;
+  config?: Partial<VerifyConfig>;
+}
 interface InvalidationReason { reason: string }
+interface ReplayTarget { side: ReplayRecord["side"]; target: ScenarioTarget }
+interface ReplayOneParams { pending: PendingVerification; execution: PlanExecution; target: ScenarioTarget }
+interface ReplayAttempt { status: ReplayRecord["status"]; attemptId: string | null }
 interface RecordScenariosParams extends VerifyParams { replays: ReplayRecord[] }
+interface ReproPairParams {
+  before: ReproResult[];
+  after: ReproResult[];
+  bugId: string;
+  own: boolean;
+  /** Another bug's repro under `otherReproAttemptsPerSide: 1`: one attempt per side is enough (two after escalation). */
+  allowSingle?: boolean;
+}
+export interface VerificationIssueOptions { otherReproAttemptsPerSide?: VerifyConfig["otherReproAttemptsPerSide"] }
 interface RecordGateParams { params: VerifyParams; gate: "verify" | "verify-replay"; startedAt: string; browserExecutions: number; outcome: string }
+interface ReproExecutionCountParams { result: VerifyResult }
 
 /** Repro attempts the verify gate ran: own before/after plus every other bug's. */
-function reproExecutionCount({ result }: { result: VerifyResult }): number {
+function reproExecutionCount({ result }: ReproExecutionCountParams): number {
   const own = [result.reproBefore, result.reproAfter].reduce((total, side) => total + (side.status === "recorded" ? side.attempts.length : 0), 0);
   return own + result.otherRepros.results.reduce((total, entry) => total + entry.before.length + entry.after.length, 0);
 }
-interface ReproPairParams { before: ReproResult[]; after: ReproResult[]; bugId: string; own: boolean }
 interface ReplayValidationParams { pending: PendingVerification; record: ReplayRecord; execution: PlanExecution; steps: StepLogEntry[]; events: ConditionEvent[] }
 interface CheckedReplay { issues: string[]; failureFingerprint: string | null }
 const now = (): Date => new Date();
 const stepKey = (entry: StepLogEntry): string => `${entry.sessionId}:${entry.stepIndex}`;
 
 /** Equal errors are not equality of valid observations. Each side needs two fresh, stable results. */
-export function reproPairIssues({ before, after, bugId, own }: ReproPairParams): string[] {
+export function reproPairIssues({ before, after, bugId, own, allowSingle = false }: ReproPairParams): string[] {
   const all = [...before, ...after];
   const issues: string[] = [];
-  if (before.length !== 2 || after.length !== 2) issues.push(`${bugId}: two attempts per side are required`);
+  const single = allowSingle && !own && before.length === 1 && after.length === 1;
+  if (!single && (before.length !== 2 || after.length !== 2)) issues.push(`${bugId}: ${allowSingle && !own ? "one (or, escalated, two) attempts" : "two attempts"} per side are required`);
   if (new Set(all.map((attempt) => attempt.attemptId)).size !== all.length) issues.push(`${bugId}: attempts are not independent`);
   if (all.some((attempt) => !ReproResultSchema.safeParse(attempt).success)) issues.push(`${bugId}: malformed repro evidence`);
   if (all.some((attempt) => attempt.bugId !== bugId || !["bug-present", "bug-absent"].includes(attempt.outcome) || attempt.executionErrorReason !== null || attempt.completionMarker.status !== "valid" || attempt.setupState !== "ready")) issues.push(`${bugId}: invalid, blocked or error repro outcome`);
@@ -75,14 +97,14 @@ export function reproPairIssues({ before, after, bugId, own }: ReproPairParams):
 }
 
 /** Pure final inventory check; runtime checks add source/patch/evidence integrity before using it. */
-export function verificationIssues(result: VerifyResult): string[] {
+export function verificationIssues(result: VerifyResult, { otherReproAttemptsPerSide = 2 }: VerificationIssueOptions = {}): string[] {
   const issues = [...result.incompleteReasons];
   if (result.reproBefore.status !== "recorded" || result.reproAfter.status !== "recorded") issues.push("Own repro evidence missing");
   else issues.push(...reproPairIssues({ before: result.reproBefore.attempts, after: result.reproAfter.attempts, bugId: result.bugId, own: true }));
   for (const bugId of result.otherRepros.requiredBugIds) {
     const checks = result.otherRepros.results.filter((entry) => entry.bugId === bugId);
     if (checks.length !== 1 || checks[0] === undefined) issues.push(`${bugId}: missing or duplicate other-repro result`);
-    else issues.push(...reproPairIssues({ before: checks[0].before, after: checks[0].after, bugId, own: false }));
+    else issues.push(...reproPairIssues({ before: checks[0].before, after: checks[0].after, bugId, own: false, allowSingle: otherReproAttemptsPerSide === 1 }));
   }
   if (result.otherRepros.results.some((entry) => !result.otherRepros.requiredBugIds.includes(entry.bugId))) issues.push("Unexpected other-repro result");
   if (result.impactedScenarios.length === 0 || !result.impactedScenarios.some((entry) => entry.ownScenario)) issues.push("Required inventory omits the bug's own scenarios");
@@ -237,9 +259,16 @@ async function updateBugStatus({ path, bugId, status }: BugStatusParams): Promis
   } finally { await unlink(temporary).catch(() => undefined); }
 }
 
-/** One instance shared by both verify handlers. Only this coordinator may finalize the frozen inventory. */
+const pendingKey = ({ runId, bugId }: VerifyParams): string => `${runId}/${bugId}`;
+
+/**
+ * One instance shared by every verify handler. Only this coordinator may finalize the frozen inventory. Each bug
+ * has its own pending verification (own worktrees, instances and lock), so different bugs verify concurrently.
+ */
 export class VerificationCoordinator {
-  private pending: PendingVerification | null = null;
+  private readonly pending = new Map<string, PendingVerification>();
+  /** Attempt ids for runner-side replays; counters are shared with the command handlers' state. */
+  private readonly replayAttempts = new ScenarioRunState();
   constructor(private readonly deps: VerificationDeps) {}
 
   private path(run: ActiveRunView, bugId: string): string { return join(run.paths.verifyDir, `${bugId}.json`); }
@@ -317,8 +346,12 @@ export class VerificationCoordinator {
       pending.result.incompleteReasons.push(`Bug status update failed: ${String(error)}`);
       pending.result.state = { status: "unverified", reason: pending.result.incompleteReasons.join("; ") };
     }
+    const key = { runId: pending.run.config.runId, bugId: pending.result.bugId };
     try { this.persist(pending); }
-    finally { if (this.pending === pending) this.pending = null; this.deps.gate.release(pending.owner); }
+    finally {
+      if (this.pending.get(pendingKey(key)) === pending) this.pending.delete(pendingKey(key));
+      this.deps.gate.releaseVerify(key);
+    }
     return pending.result;
   }
 
@@ -344,7 +377,7 @@ export class VerificationCoordinator {
   }
 
   /** `verify`: fix-vs-baseline repro checks up to the awaiting-scenarios checkpoint. Timed as the `verify` gate. */
-  async start(params: VerifyParams): Promise<VerifyResult> {
+  async start(params: StartVerifyParams): Promise<VerifyResult> {
     const startedAt = new Date().toISOString();
     try {
       const result = await this.runStart(params);
@@ -362,11 +395,19 @@ export class VerificationCoordinator {
     appendGateSpan({ paths: location.paths, span: { bugId: params.bugId, gate, startedAt, endedAt: new Date().toISOString(), browserExecutions, outcome } });
   }
 
-  private async runStart({ runId, bugId }: VerifyParams): Promise<VerifyResult> {
+  private async runStart({ runId, bugId, replayMode, config }: StartVerifyParams): Promise<VerifyResult> {
     if (!/^SN-[1-9]\d*$/.test(bugId)) throw new Error("Invalid bug id");
-    if (this.pending?.run.config.runId === runId && this.pending.result.bugId === bugId && !this.pending.processing) return this.pending.result;
-    const owner = `verify-${runId}-${bugId}`;
-    if (!this.deps.gate.acquire(owner)) throw new Error("Baseline/verification is already active");
+    const existing = this.pending.get(pendingKey({ runId, bugId }));
+    if (existing !== undefined && !existing.processing) return existing.result;
+    const verifyConfig = VerifyConfigSchema.parse(config ?? {});
+    const view = this.deps.runs.activeRunView({ runId });
+    const limit = verifyConcurrencyLimit({ effectiveSlots: view?.scheduler.stats().effectiveSlots ?? 1 });
+    if (replayMode === "runner" && view !== null) await this.deps.gate.waitForVerify({ runId, bugId, limit, signal: view.limits.signal });
+    else {
+      // The orchestrator holds its slot through awaiting-scenarios, so waiting here could deadlock it: refuse instead.
+      const slot = this.deps.gate.tryAcquireVerify({ runId, bugId, limit });
+      if (!slot.acquired) throw new Error(verifySlotRefusalMessage({ refusal: slot.refusal, limit }));
+    }
     let pending: PendingVerification | null = null;
     try {
       const admission = this.deps.runs.admitWork({ runId });
@@ -387,8 +428,8 @@ export class VerificationCoordinator {
       const patch = await computePatchFingerprint({ worktreePath: fix.path, recordedCommit: run.config.commitSha });
       if (!patch.ok) throw new Error(patch.reason);
       const result: VerifyResult = { bugId, worktreePath: fix.path, patchFingerprint: patch.patch.fingerprint, changedFiles: patch.patch.changedFiles, reproBefore: { status: "missing", reason: "Checks not completed" }, reproAfter: { status: "missing", reason: "Checks not completed" }, otherRepros: { requiredBugIds: [...frozen.reproHashes.keys()].filter((id) => id !== bugId).sort(), results: [] }, impactedScenarios: [], incompleteReasons: [], state: { status: "unverified", reason: "Verification checks in progress" } };
-      pending = { run, result, frozen, baseline, baselineHash: await fileHash(run.paths.baselineJson), baselinePath: "", before: null, after: null, evidenceHashes: new Map(baselineEvidence.screenshotHashes), frozenSteps: new Map(baselineEvidence.stepHashes), conditionHashes: new Map(), replayFloor: 0, owner, cleanup: null, attemptInstanceLeaked: false, onAbort: () => undefined, processing: true, cancelled: false };
-      this.pending = pending;
+      pending = { run, result, frozen, baseline, baselineHash: await fileHash(run.paths.baselineJson), baselinePath: "", before: null, after: null, evidenceHashes: new Map(baselineEvidence.screenshotHashes), frozenSteps: new Map(baselineEvidence.stepHashes), conditionHashes: new Map(), replayFloor: 0, otherReproAttemptsPerSide: verifyConfig.otherReproAttemptsPerSide, cleanup: null, attemptInstanceLeaked: false, onAbort: () => undefined, processing: true, cancelled: false };
+      this.pending.set(pendingKey({ runId, bugId }), pending);
       this.persist(pending);
       if (!baseline.eligibility.eligible) throw new Error(`Baseline ineligible: ${baseline.eligibility.reason}`);
       if (pending.baselineHash !== this.deps.gate.baselineHash(runId)) throw new Error("Baseline artifact changed since eligibility was frozen");
@@ -416,23 +457,32 @@ export class VerificationCoordinator {
         const after: ReproResult[] = [];
         if (currentBugId === bugId) { result.reproBefore = { status: "recorded", attempts: before }; result.reproAfter = { status: "recorded", attempts: after }; }
         else result.otherRepros.results.push({ bugId: currentBugId, before, after });
+        const checking = pending;
+        const runAttempt = async (side: "worktree-before" | "worktree-after"): Promise<void> => {
+          if (!run.limits.admitWork().admitted) throw new Error("Run stopped/deadline exceeded");
+          let attempt: ReproResult;
+          try { attempt = await executeFreshRepro({ run, sessions: this.deps.sessions, executor: this.deps.executor, bugId: currentBugId, target: side, worktreePath: side === "worktree-before" ? created.path : fix.path }); }
+          catch (error) { if (error instanceof InstanceCleanupError && side === "worktree-before") checking.attemptInstanceLeaked = true; throw error; }
+          (side === "worktree-before" ? before : after).push(attempt);
+          const issues = attemptEvidenceIssues({ attempt, execution: read.inputs.execution, bugId: currentBugId, reproHash: frozen.reproHashes.get(currentBugId) ?? "missing", target: side, signature: read.inputs.defectSignature });
+          if (issues.length > 0) throw new Error(issues.join("; "));
+          const steps = (await readStepLog({ path: run.paths.stepsJsonl })).filter((entry) => entry.attemptId === attempt.attemptId && entry.bugId === currentBugId);
+          const evidenceIssues = await captureStepEvidence(checking, steps);
+          if (steps.length === 0 || steps.some((entry) => entry.errorText !== null)) evidenceIssues.push("Repro action/evidence error or no steps");
+          evidenceIssues.push(...await this.integrity(checking));
+          if (evidenceIssues.length > 0) throw new Error(evidenceIssues.join("; "));
+        };
+        // The bug's own repro always runs twice per side; other repros follow `otherReproAttemptsPerSide`.
+        const perSide = currentBugId === bugId ? 2 : verifyConfig.otherReproAttemptsPerSide;
         for (const side of ["worktree-before", "worktree-after"] as const) {
-          for (let index = 0; index < 2; index++) {
-            if (!run.limits.admitWork().admitted) throw new Error("Run stopped/deadline exceeded");
-            let attempt: ReproResult;
-            try { attempt = await executeFreshRepro({ run, sessions: this.deps.sessions, executor: this.deps.executor, bugId: currentBugId, target: side, worktreePath: side === "worktree-before" ? created.path : fix.path }); }
-            catch (error) { if (error instanceof InstanceCleanupError && side === "worktree-before") pending.attemptInstanceLeaked = true; throw error; }
-            (side === "worktree-before" ? before : after).push(attempt);
-            const issues = attemptEvidenceIssues({ attempt, execution: read.inputs.execution, bugId: currentBugId, reproHash: frozen.reproHashes.get(currentBugId) ?? "missing", target: side, signature: read.inputs.defectSignature });
-            if (issues.length > 0) throw new Error(issues.join("; "));
-            const steps = (await readStepLog({ path: run.paths.stepsJsonl })).filter((entry) => entry.attemptId === attempt.attemptId && entry.bugId === currentBugId);
-            const evidenceIssues = await captureStepEvidence(pending, steps);
-            if (steps.length === 0 || steps.some((entry) => entry.errorText !== null)) evidenceIssues.push("Repro action/evidence error or no steps");
-            evidenceIssues.push(...await this.integrity(pending));
-            if (evidenceIssues.length > 0) throw new Error(evidenceIssues.join("; "));
-          }
+          for (let index = 0; index < perSide; index++) await runAttempt(side);
         }
-        const pairIssues = reproPairIssues({ before, after, bugId: currentBugId, own: currentBugId === bugId });
+        if (perSide === 1 && verifyConfig.escalateOnDisagreement) {
+          const frozenOutcome = baselineFile.results.find((entry) => entry.bugId === currentBugId)?.devAttempts[0]?.outcome;
+          const disagrees = before[0]?.outcome !== after[0]?.outcome || (frozenOutcome !== undefined && before[0]?.outcome !== frozenOutcome);
+          if (disagrees) for (const side of ["worktree-before", "worktree-after"] as const) await runAttempt(side);
+        }
+        const pairIssues = reproPairIssues({ before, after, bugId: currentBugId, own: currentBugId === bugId, allowSingle: currentBugId !== bugId && verifyConfig.otherReproAttemptsPerSide === 1 });
         if (currentBugId === bugId && (before[0]?.defectSignature !== baseline.devAttempts[0]?.defectSignature || before[0]?.expectedObservation !== baseline.devAttempts[0]?.expectedObservation)) pairIssues.push("Own verification repro differs from frozen eligibility observation");
         if (pairIssues.length > 0) throw new Error(pairIssues.join("; "));
       }
@@ -467,7 +517,7 @@ export class VerificationCoordinator {
       return result;
     } catch (error) {
       if (pending !== null) return this.finish(pending, [error instanceof Error ? error.message : String(error)]);
-      this.deps.gate.release(owner);
+      this.deps.gate.releaseVerify({ runId, bugId });
       const saved = await this.invalidateSaved({ runId, bugId, reason: error instanceof Error ? error.message : String(error) });
       if (saved !== null) return saved;
       throw error;
@@ -488,8 +538,8 @@ export class VerificationCoordinator {
   }
 
   private async runRecord({ runId, bugId, replays }: RecordScenariosParams): Promise<VerifyResult> {
-    const pending = this.pending;
-    if (pending === null || pending.run.config.runId !== runId || pending.result.bugId !== bugId) {
+    const pending = this.pending.get(pendingKey({ runId, bugId }));
+    if (pending === undefined) {
       // A persisted awaiting state without its frozen in-daemon checkpoint cannot become Verified.
       const saved = await this.invalidateSaved({ runId, bugId, reason: "No live frozen verification checkpoint; restart/missing state cannot establish verification" });
       if (saved !== null) return saved;
@@ -529,8 +579,71 @@ export class VerificationCoordinator {
       for (const selected of pending.result.impactedScenarios) if (!selected.ownScenario && selected.baselineStatus === "FAIL" && fingerprints.get(`${selected.executionKey}/baseline`) !== fingerprints.get(`${selected.executionKey}/patched`)) issues.push(`${selected.executionKey}: known failure assertion/geometry changed`);
       issues.push(...await frozenEvidenceIssues({ stepHashes: pending.frozenSteps, screenshotHashes: pending.evidenceHashes, steps }));
       issues.push(...await this.integrity(pending));
-      issues.push(...verificationIssues(pending.result));
+      issues.push(...verificationIssues(pending.result, { otherReproAttemptsPerSide: pending.otherReproAttemptsPerSide }));
     } catch (error) { issues.push(error instanceof Error ? error.message : String(error)); }
     return this.finish(pending, issues);
+  }
+
+  /**
+   * Runner-side replay of an awaiting-scenarios verification: every required key on both owned instances with the
+   * plan's own profile, setup, actions, checks, triggers and seed, all at once (the slot scheduler caps contexts).
+   * The records then go through the same `record` path as `verify record-scenarios`; a key that never started an
+   * attempt has no record, which leaves the verdict Unverified.
+   */
+  async replay(params: VerifyParams): Promise<VerifyReplayResult> {
+    // Timed as `verify-replay`, covering the replay executions as well as the record step.
+    const startedAt = new Date().toISOString();
+    try {
+      const result = await this.runReplay(params);
+      this.recordGate({ params, gate: "verify-replay", startedAt, browserExecutions: result.replays.length, outcome: result.verify.state.status });
+      return result;
+    } catch (error) {
+      this.recordGate({ params, gate: "verify-replay", startedAt, browserExecutions: 0, outcome: "error" });
+      throw error;
+    }
+  }
+
+  private async runReplay({ runId, bugId }: VerifyParams): Promise<VerifyReplayResult> {
+    const pending = this.pending.get(pendingKey({ runId, bugId }));
+    if (pending === undefined) return { verify: await this.runRecord({ runId, bugId, replays: [] }), replays: [] };
+    if (pending.processing || pending.result.state.status !== "awaiting-scenarios") throw new Error("Verification is not awaiting scenario replays");
+    const { before, after } = pending;
+    if (before === null || after === null) throw new Error("Owned replay instances missing");
+    // Held while replaying so an orchestrator `verify record-scenarios` cannot race the runner's own records.
+    pending.processing = true;
+    const targets: ReplayTarget[] = [
+      { side: "baseline", target: { targetInstance: "worktree-before", baseUrl: before.baseUrl, instanceId: before.instanceId } },
+      { side: "patched", target: { targetInstance: "worktree-after", baseUrl: after.baseUrl, instanceId: after.instanceId } },
+    ];
+    const executions = pending.result.impactedScenarios.flatMap((selected) => pending.frozen.plan.executions.filter((entry) => entry.executionKey === selected.executionKey));
+    const replays: ReplayRecord[] = [];
+    try {
+      const attempts = await Promise.all(targets.flatMap(({ side, target }) => executions.map(async (execution) => {
+        try { return { execution, side, attempt: await this.replayOne({ pending, execution, target }) }; }
+        catch { return { execution, side, attempt: null }; }
+      })));
+      for (const { execution, side, attempt } of attempts) {
+        if (attempt === null || attempt.attemptId === null) continue;
+        const signatures = [...new Set(pending.frozen.triage.results.flatMap((entry) => entry.outcome === "confirmed" && entry.executionKey === execution.executionKey && entry.defectSignature !== undefined ? [entry.defectSignature] : []))];
+        replays.push({ executionKey: execution.executionKey, side, status: attempt.status, attemptId: attempt.attemptId, defectSignature: attempt.status === "FAIL" && signatures.length === 1 ? (signatures[0] ?? null) : null });
+      }
+    } finally { pending.processing = false; }
+    if (pending.cancelled) {
+      pending.processing = true;
+      return { verify: await this.finish(pending, ["Run stopped/deadline exceeded while replaying scenarios"]), replays };
+    }
+    return { verify: await this.runRecord({ runId, bugId, replays }), replays };
+  }
+
+  private async replayOne({ pending, execution, target }: ReplayOneParams): Promise<ReplayAttempt> {
+    const { run } = pending;
+    if (!run.limits.admitWork().admitted) return { status: "BLOCKED", attemptId: null };
+    if (execution.agent === "visual") {
+      const [visual] = await runVisualChecks({ executions: [execution], run, sessions: this.deps.sessions, executor: this.deps.executor, attempts: this.replayAttempts, baselineKeys: [], target });
+      return visual === undefined ? { status: "BLOCKED", attemptId: null } : { status: visual.status, attemptId: visual.attemptId };
+    }
+    const attemptId = await this.replayAttempts.nextAttemptId({ runId: run.config.runId, executionKey: execution.executionKey, stepsPath: run.paths.stepsJsonl });
+    const outcome = await executeScenario({ execution, run, sessions: this.deps.sessions, executor: this.deps.executor, attemptId, targetInstance: target.targetInstance, targetBaseUrl: target.baseUrl });
+    return { status: outcome.status, attemptId: outcome.attemptId };
   }
 }

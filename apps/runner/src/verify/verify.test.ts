@@ -94,14 +94,17 @@ describe("verification required checks", () => {
     const first = attempt({ target: "worktree-before", index: 1, present: true });
     assert.ok(reproPairIssues({ before: [first, first], after: [], bugId: "SN-1", own: true }).some((issue) => issue.includes("independent")));
   });
-  it("serializes baseline and verification through the pending replay phase", () => {
+  it("keeps baseline exclusive per run and verifies bugs concurrently up to the limit", () => {
     const gate = new VerificationGate();
-    assert.equal(gate.acquire("verify-SN-1"), true);
-    assert.equal(gate.acquire("baseline"), false);
-    gate.release("other");
-    assert.equal(gate.acquire("verify-SN-2"), false);
-    gate.release("verify-SN-1");
-    assert.equal(gate.acquire("baseline"), true);
+    assert.equal(gate.tryAcquireVerify({ runId: "r", bugId: "SN-1", limit: 2 }).acquired, true);
+    assert.equal(gate.acquireBaseline("r"), false);
+    assert.equal(gate.tryAcquireVerify({ runId: "r", bugId: "SN-1", limit: 2 }).acquired, false);
+    assert.equal(gate.tryAcquireVerify({ runId: "r", bugId: "SN-2", limit: 2 }).acquired, true);
+    assert.equal(gate.tryAcquireVerify({ runId: "r", bugId: "SN-3", limit: 2 }).acquired, false);
+    gate.releaseVerify({ runId: "r", bugId: "SN-1" });
+    gate.releaseVerify({ runId: "r", bugId: "SN-2" });
+    assert.equal(gate.acquireBaseline("r"), true);
+    assert.equal(gate.tryAcquireVerify({ runId: "r", bugId: "SN-1", limit: 2 }).acquired, false);
   });
   it("rejects missing fired conditions under an adverse frozen profile", () => {
     const profile = listBuiltInProfiles().find((entry) => entry.id === "slow-connection");
