@@ -32,6 +32,7 @@ export interface ResolveUniqueTargetParams {
   page: Page;
   target: ElementTarget;
   timeoutMs: number;
+  preferEditable?: boolean;
 }
 
 export interface AmbiguousTargetErrorParams {
@@ -68,18 +69,22 @@ export class AmbiguousTargetError extends Error {
   }
 }
 
-function unscopedLocatorForTarget({ page, target }: ElementTargetLocatorParams): Locator {
+interface UnscopedLocatorParams extends ElementTargetLocatorParams {
+  exact: boolean;
+}
+
+function unscopedLocatorForTarget({ page, target, exact }: UnscopedLocatorParams): Locator {
   if (target.by === "selector") {
     return page.locator(target.value);
   }
   if (target.by === "label") {
-    return page.getByLabel(target.value);
+    return page.getByLabel(target.value, { exact });
   }
   if (target.by === "placeholder") {
-    return page.getByPlaceholder(target.value);
+    return page.getByPlaceholder(target.value, { exact });
   }
   if (target.by === "role") {
-    return page.getByRole(target.role, { name: target.value });
+    return page.getByRole(target.role, { name: target.value, exact });
   }
   return page
     .getByRole("button", { name: target.value })
@@ -88,24 +93,74 @@ function unscopedLocatorForTarget({ page, target }: ElementTargetLocatorParams):
     .or(page.getByText(target.value));
 }
 
-/**
- * Waits for the target, then requires exactly one visible match. Matches nested inside another match
- * (a button and its own label text) count once. More than one throws `AmbiguousTargetError`.
- */
-export async function resolveUniqueTarget({ page, target, timeoutMs }: ResolveUniqueTargetParams): Promise<Locator> {
-  const visible = unscopedLocatorForTarget({ page, target }).filter({ visible: true });
-  await visible.first().waitFor({ state: "visible", timeout: timeoutMs });
-  const outermost = await visible.evaluateAll((elements, textChars) => elements
+const EDITABLE_SELECTOR = 'input:not([type="hidden"]), textarea, [contenteditable]:not([contenteditable="false"])';
+
+function supportsExactMatch({ target }: { target: ElementTarget }): boolean {
+  return target.by === "label" || target.by === "placeholder" || target.by === "role";
+}
+
+async function describeOutermost({ visible }: { visible: Locator }): Promise<string[]> {
+  return visible.evaluateAll((elements, textChars) => elements
     .filter((element) => !elements.some((other) => other !== element && other.contains(element)))
     .map((element) => {
       const role = element.getAttribute("role");
       const text = (element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, textChars);
       return `<${element.tagName.toLowerCase()}${role === null ? "" : ` role="${role}"`}> "${text}"`;
     }), AMBIGUOUS_TEXT_CHARS);
-  if (outermost.length > 1) {
-    throw new AmbiguousTargetError({ target, count: outermost.length, descriptions: outermost.slice(0, AMBIGUOUS_DESCRIPTION_COUNT) });
+}
+
+interface NarrowMatchesParams {
+  page: Page;
+  visible: Locator;
+  preferEditable: boolean;
+}
+
+interface NarrowedMatches {
+  locator: Locator;
+  descriptions: string[];
+}
+
+async function narrowMatches({ page, visible, preferEditable }: NarrowMatchesParams): Promise<NarrowedMatches> {
+  const descriptions = await describeOutermost({ visible });
+  if (descriptions.length > 1 && preferEditable) {
+    const editable = visible.and(page.locator(EDITABLE_SELECTOR));
+    const editableDescriptions = await describeOutermost({ visible: editable });
+    if (editableDescriptions.length > 0) {
+      return { locator: editable, descriptions: editableDescriptions };
+    }
   }
-  return visible.first();
+  return { locator: visible, descriptions };
+}
+
+/**
+ * Waits for the target, then requires exactly one visible match. Label, placeholder and role targets try an exact
+ * name first and fall back to substring matching only when nothing matches exactly. Matches nested inside another
+ * match (a button and its own label text) count once. `preferEditable` (type steps) narrows several matches to the
+ * editable ones. Still more than one throws `AmbiguousTargetError`.
+ */
+export async function resolveUniqueTarget({ page, target, timeoutMs, preferEditable = false }: ResolveUniqueTargetParams): Promise<Locator> {
+  const loose = unscopedLocatorForTarget({ page, target, exact: false }).filter({ visible: true });
+  await loose.first().waitFor({ state: "visible", timeout: timeoutMs });
+  if (supportsExactMatch({ target })) {
+    const exact = unscopedLocatorForTarget({ page, target, exact: true }).filter({ visible: true });
+    const narrowedExact = await narrowMatches({ page, visible: exact, preferEditable });
+    if (narrowedExact.descriptions.length > 0) {
+      return assertUnique({ target, narrowed: narrowedExact });
+    }
+  }
+  return assertUnique({ target, narrowed: await narrowMatches({ page, visible: loose, preferEditable }) });
+}
+
+interface AssertUniqueParams {
+  target: ElementTarget;
+  narrowed: NarrowedMatches;
+}
+
+function assertUnique({ target, narrowed }: AssertUniqueParams): Locator {
+  if (narrowed.descriptions.length > 1) {
+    throw new AmbiguousTargetError({ target, count: narrowed.descriptions.length, descriptions: narrowed.descriptions.slice(0, AMBIGUOUS_DESCRIPTION_COUNT) });
+  }
+  return narrowed.locator.first();
 }
 
 /** Center of the element's box in viewport pixels, after scrolling it into view. */

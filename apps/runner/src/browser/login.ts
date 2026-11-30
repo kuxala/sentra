@@ -98,7 +98,7 @@ async function performLoginStep({ page, step, role, repoPath }: LoginStepParams)
       if (action.target.by === "point" || action.target.by === "described") {
         return `${action.instruction}: login steps need a role, label, placeholder, text or testid target`;
       }
-      const locator = await resolveUniqueTarget({ page, target: action.target, timeoutMs: LOGIN_ACTION_TIMEOUT_MS });
+      const locator = await resolveUniqueTarget({ page, target: action.target, timeoutMs: LOGIN_ACTION_TIMEOUT_MS, preferEditable: action.kind === "type" });
       if (action.kind === "click") {
         await locator.click({ timeout: LOGIN_ACTION_TIMEOUT_MS });
         break;

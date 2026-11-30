@@ -621,7 +621,7 @@ export class StepExecutor {
         case "type": {
           const locator = action.target.by === "point" ? null
             : action.target.by === "described" ? locatorForTarget({ page, target: action.target })
-            : await resolveUniqueTarget({ page, target: action.target, timeoutMs: remaining() });
+            : await resolveUniqueTarget({ page, target: action.target, timeoutMs: remaining(), preferEditable: true });
           if (locator === null) {
             result.errorText = "type needs a selector or text target, not a point";
             break;
