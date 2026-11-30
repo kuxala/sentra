@@ -116,7 +116,7 @@ Facts to cover, each with its source paths: how the app starts and on which port
 
 ## Actions (hand-step format, exact)
 - `profiles`: from `desktop-baseline`, `mobile-layout`, `slow-connection`, plus `service-failure` only when the orchestrator says the run declares a fixture, plus `windows-chrome`/`android-chrome` only when the orchestrator lists them. Never `impatient-user` (hand steps cannot express its repeat action; compile rejects it). Add `mobile-layout` to steps a phone user runs. Pick per step; no full matrix. The runner appends the profile suffix (`-DB`, `-ML`, `-SC`, `-SF`) to the key.
-- `timeoutMs` (optional, per action, default 3000).
+- `timeoutMs` (optional, a step-level field next to `profiles`, never inside an action; it sets the per-action timeout, default 3000).
 - `actions`, in order, each exactly one of:
   - `{"open":"/path?query"}`: the first action must be an `open`. The path (without query) must be a route in `routes.json`.
   - `{"click":"<data-testid>","expect":"<text>"}`: only for a `data-testid` you saw in the source.

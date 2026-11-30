@@ -181,6 +181,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
     let setupFailed = false;
     let navigationRefused = false;
     let publicWriteBlocked = false;
+    let mutationDenied = false;
     let executedSteps = 0;
     const deadlineAt = Date.now() + execution.timings.executionTimeoutMs;
     let stoppedBy: string | null = null;
@@ -210,6 +211,9 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
       const label = `${step.phase} step ${entry.stepIndex} (${entry.actionKind}: ${entry.instruction})`;
       if (entry.blockedReason === PUBLIC_WRITE_BLOCKED) {
         publicWriteBlocked = true;
+      }
+      if (entry.errors.some((error) => !error.injected && error.text.startsWith("blocked by origin policy (mutation-not-allowed)"))) {
+        mutationDenied = true;
       }
       if (entry.errorText?.startsWith("navigation refused") === true) {
         navigationRefused = true;
@@ -266,6 +270,10 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
         reason: `injected condition did not fire, so the scenario cannot count as tested under it: ${unfired.map((event) => `${event.condition} ${event.id}`).join(", ")}`,
         firedConditionIds,
       });
+    }
+    // The runner denied a same-origin write (no fixture declared), so a later failure is untested, not a product defect.
+    if (failures.length > 0 && mutationDenied) {
+      return blocked({ execution, reason: `same-origin mutation denied without a declared fixture: ${failures.join("; ")}`, firedConditionIds });
     }
     if (failures.length > 0) {
       return outcome({ execution, status: "FAIL", observed: `FAIL: ${failures.join("; ")}`, firedConditionIds });
