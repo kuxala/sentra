@@ -232,6 +232,8 @@ export const ClientHintsSchema = z.object({
   mobile: z.boolean(),
   bitness: z.string(),
   wow64: z.boolean(),
+  /** `Sec-CH-UA-Form-Factors` as Chrome reports it (`["Desktop"]`, `["Mobile"]`); declared so it is hashed, not derived. */
+  formFactors: z.array(z.string().min(1)),
 });
 export type ClientHints = z.infer<typeof ClientHintsSchema>;
 
@@ -245,15 +247,26 @@ export const ProfileIdentitySchema = z.object({
 });
 export type ProfileIdentity = z.infer<typeof ProfileIdentitySchema>;
 
+/** A named family the page asks for (`Segoe UI`), served from local substitute faces. */
+export const FontFamilyAliasSchema = z.object({
+  family: z.string().min(1),
+  weight: z.string().min(1),
+  localNames: z.array(z.string().min(1)).min(1),
+});
+export type FontFamilyAlias = z.infer<typeof FontFamilyAliasSchema>;
+
 export const ProfileFontsSchema = z.object({
   genericFamilies: z.object({
     standard: z.string().min(1),
     sansSerif: z.string().min(1),
     serif: z.string().min(1),
     monospace: z.string().min(1),
+    /** Applies on Linux/Windows hosts only: a macOS host gives Chrome no control over `system-ui`. */
     systemUi: z.string().min(1),
   }),
   requiredLocalFamilies: z.array(z.string().min(1)),
+  /** Named-family substitutions, part of the profile so `resolvedHash` covers them. Absent = none. */
+  familyAliases: z.array(FontFamilyAliasSchema).optional(),
 });
 export type ProfileFonts = z.infer<typeof ProfileFontsSchema>;
 
@@ -891,7 +904,7 @@ export type ScenarioCheck = z.infer<typeof ScenarioCheckSchema>;
 // ---------------------------------------------------------------------------
 
 export const ConditionSettingRecordSchema = z.object({
-  axis: z.enum(["screen", "network", "api", "user", "cpu", "cache"]),
+  axis: z.enum(["screen", "network", "api", "user", "cpu", "cache", "identity", "fonts", "input", "scrollbar"]),
   requested: IdSchema,
   /** null = not applied (yet, or could not be). */
   applied: IdSchema.nullable(),
@@ -2041,7 +2054,8 @@ export type GateName = z.infer<typeof GateNameSchema>;
 
 /** One per-bug gate: when it started and ended, how many browser executions it ran and how it ended. */
 export const GateSpanSchema = z.object({
-  bugId: IdSchema,
+  /** null for run-level gates that precede bug ids (`triage-retry`). */
+  bugId: IdSchema.nullable(),
   gate: GateNameSchema,
   startedAt: TimestampSchema,
   endedAt: TimestampSchema,
@@ -2593,6 +2607,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     visionUnavailableReason: VisionUnavailableReasonSchema.nullable().optional(),
     /** P3: local model management. Absent = `auto`. `visionUrl` still serves callers who run their own server. */
     localModel: LocalModelModeSchema.optional(),
+    /** Built-in profiles added to the run's frozen set beyond the defaults (compat profiles such as `windows-chrome`). */
+    extraProfiles: z.array(BuiltInProfileIdSchema).optional(),
     })
     .refine((request) => request.targetMode === "public" ? request.mode === "report-only" :
       request.startCommand.length > 0 && (request.startCommand.includes("{port}") || request.declaresPortEnv === true), {
@@ -2643,6 +2659,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     command: z.literal("scenario run"),
     ...runScoped,
     executionKeys: z.array(IdSchema).min(1),
+    /** Step-log purpose of the executed steps. Absent = `test`; `triage retry` sends `triage`. */
+    purpose: z.enum(["test", "triage"]).optional(),
     /** Replay target (P8 baseline/patched instances). Omitted = the run's dev target. */
     target: ScenarioTargetSchema.optional(),
   }),

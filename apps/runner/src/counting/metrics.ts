@@ -151,6 +151,7 @@ function buildTimingsSummary({ timings, steps }: TimingsSummaryParams): TimingsS
     const spans = timings.gates.filter((span) => span.gate === gate);
     const perBug = new Map<string, number>();
     for (const span of spans) {
+      if (span.bugId === null) continue;
       perBug.set(span.bugId, (perBug.get(span.bugId) ?? 0) + spanMs(span));
     }
     return {

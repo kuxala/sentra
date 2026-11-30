@@ -38,8 +38,7 @@ export async function applyIdentity({ cdp, identity }: ApplyIdentityParams): Pro
       mobile: clientHints.mobile,
       bitness: clientHints.bitness,
       wow64: clientHints.wow64,
-      // Not in the P3 contract (see p6-handoff.md). Chrome itself reports Desktop/Mobile from the same flag.
-      formFactors: [clientHints.mobile ? "Mobile" : "Desktop"],
+      formFactors: clientHints.formFactors,
     },
   });
 }

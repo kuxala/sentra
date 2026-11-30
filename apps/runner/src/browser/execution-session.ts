@@ -13,7 +13,7 @@ import type {
 } from "@sentra/contracts";
 import { ApiFaultController } from "./api-faults";
 import { applyCompatToPage, hasCompatAxes, verifyCompat } from "./compat/session";
-import type { CompatSummary } from "./compat/session";
+import type { CompatAxisResult, CompatSummary } from "./compat/session";
 import type { ApiFaultRuleStatus } from "./api-faults";
 import { ConditionEventRecorder } from "./condition-events";
 import { applyCpuCondition } from "./cpu-conditions";
@@ -72,8 +72,8 @@ export interface ExecutionSession extends TargetPolicy {
   readonly context: BrowserContext;
   readonly page: Page;
   /**
-   * P6 compat axes applied at open (identity, fonts, input, scrollbar), null for profiles without them. Kept
-   * runner-side until the contract's condition axes cover them (docs/sentra-local/p6-handoff.md).
+   * P6 compat axes applied at open (identity, fonts, input, scrollbar), null for profiles without them. Also
+   * recorded per axis in `conditions`.
    */
   readonly compat: CompatSummary | null;
   /** Arms `after-step` triggers (API faults, scheduled offline). Call after each completed step. */
@@ -128,6 +128,14 @@ function describeApiRules(profile: BrowserProfile): string {
   return profile.apiRules
     .map((rule) => `${rule.id}: ${rule.fault.kind} on ${rule.match.method} ${rule.match.relativePath} #${rule.match.occurrence}`)
     .join("; ");
+}
+
+/** A compat axis with any piece lacking host control is recorded `not-applied`, the missing pieces as its reason. */
+function compatConditionRecord(result: CompatAxisResult): ConditionSettingRecord {
+  const { axis, requested, applied, notApplied } = result;
+  return notApplied.length === 0
+    ? { axis, requested, applied, status: "applied" }
+    : { axis, requested, applied, status: "not-applied", reason: notApplied.join("; ") };
 }
 
 /**
@@ -300,6 +308,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
           },
       { axis: "cpu", requested: profile.cpuSlowdownRate === null ? "off" : `${profile.cpuSlowdownRate}x`, applied: cpu.applied ?? "off" },
       { axis: "cache", requested: profile.cachePolicy.httpCache, applied: network.cacheApplied },
+      ...(compat === null ? [] : compat.axes.map(compatConditionRecord)),
     ];
 
     let userActionEventId: string | null = null;

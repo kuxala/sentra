@@ -1,5 +1,6 @@
 import type {
   BrowserProfile,
+  BuiltInProfileId,
   Engine,
   FixtureDeclaration,
   ProfileRef,
@@ -9,7 +10,7 @@ import type {
   TargetMode,
 } from "@sentra/contracts";
 import { allowsTargetHost } from "@sentra/contracts";
-import { assessProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
+import { assessProfile, getBuiltInProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
 import { resolveRunLimits } from "./limits";
 import type { Failure } from "./outcome";
@@ -131,9 +132,22 @@ export interface ResolvedProfiles {
   entries: ProfileEntry[];
 }
 
-/** The five built-in profiles, frozen, each assessed against the run's fixture declaration. */
-export function resolveRunProfiles({ fixture, targetMode }: { fixture: FixtureDeclaration; targetMode: TargetMode }): ResolvedProfiles {
-  const entries = listBuiltInProfiles().map((profile): ProfileEntry => ({ profile, assessment: assessProfile({ profile, fixture, targetMode }) }));
+export interface ResolveRunProfilesParams {
+  fixture: FixtureDeclaration;
+  targetMode: TargetMode;
+  /** Built-in profiles beyond the defaults (compat profiles); ids already in the default list are ignored. */
+  extraProfiles?: readonly BuiltInProfileId[];
+}
+
+/** The five built-in profiles plus requested compat profiles, frozen, each assessed against the run's fixture declaration. */
+export function resolveRunProfiles({ fixture, targetMode, extraProfiles = [] }: ResolveRunProfilesParams): ResolvedProfiles {
+  const defaults = listBuiltInProfiles();
+  const known = new Set(defaults.map((profile) => profile.id));
+  const extras = [...new Set(extraProfiles)].flatMap((id) => {
+    const profile = known.has(id) ? undefined : getBuiltInProfile(id);
+    return profile === undefined ? [] : [profile];
+  });
+  const entries = [...defaults, ...extras].map((profile): ProfileEntry => ({ profile, assessment: assessProfile({ profile, fixture, targetMode }) }));
   return {
     refs: entries.map(({ profile }) => ({ id: profile.id, revision: profile.revision, resolvedHash: profile.resolvedHash })),
     entries,

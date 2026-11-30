@@ -26,6 +26,8 @@ export interface ExecuteScenarioParams {
   targetInstance: ReproTarget;
   /** Where this execution's browser goes. For `dev` with a fixture requirement a run-owned instance is started instead. */
   targetBaseUrl: string;
+  /** Step-log purpose; default `test`. */
+  purpose?: "test" | "triage";
   now?: () => Date;
 }
 
@@ -165,7 +167,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
       scenarioId: execution.scenarioId,
       executionKey: execution.executionKey,
       scenarioKey: execution.executionKey,
-      purpose: "test",
+      purpose: params.purpose ?? "test",
       attemptId,
       bugId: undefined,
       targetInstance,

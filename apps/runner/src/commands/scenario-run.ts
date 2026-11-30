@@ -182,7 +182,7 @@ export function createScenarioRunHandler({ sessions, runs, executor }: ScenarioR
 
     const runOne = async (execution: PlanExecution): Promise<ScenarioOutcome> => {
       const attemptId = await state.nextAttemptId({ runId: request.runId, executionKey: execution.executionKey, stepsPath: view.paths.stepsJsonl });
-      const outcome = await executeScenario({ execution, run: view, sessions, executor, attemptId, targetInstance, targetBaseUrl });
+      const outcome = await executeScenario({ execution, run: view, sessions, executor, attemptId, targetInstance, targetBaseUrl, purpose: request.purpose });
       // A baseline stopped by the public write guard was still attempted (the live site simply forbids writes),
       // so it must not hold adverse work forever; other BLOCKED baselines stay pending.
       const baselineAttempted = outcome.status !== "BLOCKED" || outcome.blockedReason === PUBLIC_WRITE_BLOCKED;

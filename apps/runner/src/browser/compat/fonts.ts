@@ -1,18 +1,9 @@
 import type { CDPSession, Page } from "playwright";
-import type { ProfileFonts } from "@sentra/contracts";
-
-/** A named family the target OS resolves to another installed face (Windows `FontSubstitutes`, Segoe UI substitute). */
-export interface FontFamilyAlias {
-  family: string;
-  weight: "400" | "700";
-  /** `local()` names tried in order: full name, then PostScript name. */
-  localNames: string[];
-}
+import type { FontFamilyAlias, ProfileFonts } from "@sentra/contracts";
 
 export interface ApplyFontsParams {
   cdp: CDPSession;
   fonts: ProfileFonts;
-  aliases: readonly FontFamilyAlias[];
 }
 
 export interface VerifyFamiliesParams {
@@ -41,16 +32,17 @@ function aliasSource(aliases: readonly FontFamilyAlias[]): string {
 }
 
 /**
- * Maps the generic families with `Page.setFontFamilies` and registers the named-family aliases for every new
- * document of this page target. Must run before the first navigation.
+ * Maps the generic families with `Page.setFontFamilies` and registers the profile's `familyAliases` (`local()`
+ * names tried in order: full name, then PostScript name) for every new document of this page target. Must run before the first navigation.
  *
  * `system-ui` has no `Page.setFontFamilies` key, ignores `@font-face` (CSS generic keyword) and ignores
  * `--system-font-family` on macOS (P6 spike, Chrome for Testing 158), so it is reported as not applied.
  * The aliases are `FontFace` objects added from an isolated world: page-detectable through `document.fonts`
  * (size and iteration), never through the DOM, style sheets or the page's globals.
  */
-export async function applyFonts({ cdp, fonts, aliases }: ApplyFontsParams): Promise<FontsApplied> {
+export async function applyFonts({ cdp, fonts }: ApplyFontsParams): Promise<FontsApplied> {
   const { genericFamilies } = fonts;
+  const aliases = fonts.familyAliases ?? [];
   await cdp.send("Page.setFontFamilies", {
     fontFamilies: {
       standard: genericFamilies.standard,

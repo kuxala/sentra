@@ -151,14 +151,14 @@ export function createCommandRegistry({ sessions, runs, daemon, executor }: Regi
   registry.register("repro run", createReproRunHandler({ sessions, runs, executor }));
   registry.register("repro check", createReproCheckHandler({ sessions, runs, executor }));
   registry.register("worktree create", createWorktreeCreateHandler(runs));
-  // One gate and one coordinator per daemon: the gate serializes baseline work and a whole verification, including awaiting-scenarios.
+  // One gate and one coordinator per daemon: per-run baseline lock, per-bug verify locks, concurrency limited to floor(slots/2) (at most 2).
   const verificationDeps = { runs, sessions, executor, gate: new VerificationGate() };
   registry.register("baseline check", createBaselineCheckHandler(verificationDeps));
   const verificationCoordinator = new VerificationCoordinator(verificationDeps);
   registry.register("verify", createVerifyHandler(verificationCoordinator));
   registry.register("verify record-scenarios", createVerifyRecordScenariosHandler(verificationCoordinator));
-  registry.register("verify replay", createVerifyReplayHandler());
-  registry.register("triage retry", createTriageRetryHandler());
+  registry.register("verify replay", createVerifyReplayHandler(verificationCoordinator));
+  registry.register("triage retry", createTriageRetryHandler({ runs, scenarioRun: (request) => registry.dispatch(request) }));
   registry.register("model status", createModelStatusHandler());
   registry.register("model import", createModelImportHandler());
   registry.register("plan validate", createPlanValidateHandler(runs));

@@ -1,5 +1,4 @@
 import type { BrowserProfile, ProfileFonts, ProfileIdentity, ProfileInput } from "@sentra/contracts";
-import type { FontFamilyAlias } from "./fonts";
 
 /** The axes a compat profile adds on top of the base definition in `profiles.ts`. */
 export interface CompatProfileAxes {
@@ -15,8 +14,7 @@ export interface CompatProfileAxes {
 /**
  * Identity copied verbatim from the genuine Windows reference baseline
  * `sentra-fidelity/reference-baselines/windows/158.0.8127.89/run.json` (identity-user-agent, identity-platform,
- * identity-client-hints). Not tuned. `formFactors: ["Desktop"]` there is derived from `mobile` in
- * `identity.ts`. Locale, Accept-Language and timezone are not in that baseline: en-US / UTC are the GitHub
+ * identity-client-hints). Not tuned. Locale, Accept-Language and timezone are not in that baseline: en-US / UTC are the GitHub
  * Windows runner defaults and are declared, not measured. Viewport 1280x900 @1x is the baseline's capture size.
  */
 const WINDOWS_IDENTITY: ProfileIdentity = {
@@ -40,6 +38,7 @@ const WINDOWS_IDENTITY: ProfileIdentity = {
     mobile: false,
     bitness: "64",
     wow64: false,
+    formFactors: ["Desktop"],
   },
   locale: "en-US",
   timezone: "UTC",
@@ -61,24 +60,22 @@ const WINDOWS_FONTS: ProfileFonts = {
     systemUi: "Segoe UI",
   },
   requiredLocalFamilies: ["Arial", "Times New Roman", "Courier New", "Sentra Layout Sans"],
+  /**
+   * Named families Windows resolves to another face. `Helvetica -> Arial` is a default Windows `FontSubstitutes`
+   * entry; `Segoe UI` is the Windows UI face, served here by its substitute.
+   */
+  familyAliases: [
+    { family: "Helvetica", weight: "400", localNames: ["Arial", "ArialMT"] },
+    { family: "Helvetica", weight: "700", localNames: ["Arial Bold", "Arial-BoldMT"] },
+    { family: "Segoe UI", weight: "400", localNames: ["Sentra Layout Sans", "SentraLayoutSans-Regular"] },
+    { family: "Segoe UI", weight: "700", localNames: ["Sentra Layout Sans Bold", "SentraLayoutSans-Bold"] },
+  ],
 };
 
 const WINDOWS_INPUT: ProfileInput = {
   primaryModifier: "control",
   editingCommands: { selectAll: "selectAll", copy: "copy", paste: "paste", cut: "cut" },
 };
-
-/**
- * Named families Windows resolves to another face. `Helvetica -> Arial` is a default Windows `FontSubstitutes`
- * entry; `Segoe UI` is the Windows UI face, served here by its substitute. Not in the P3 fonts axis, so not
- * covered by the profile hash (see p6-handoff.md).
- */
-export const WINDOWS_FONT_ALIASES: readonly FontFamilyAlias[] = [
-  { family: "Helvetica", weight: "400", localNames: ["Arial", "ArialMT"] },
-  { family: "Helvetica", weight: "700", localNames: ["Arial Bold", "Arial-BoldMT"] },
-  { family: "Segoe UI", weight: "400", localNames: ["Sentra Layout Sans", "SentraLayoutSans-Regular"] },
-  { family: "Segoe UI", weight: "700", localNames: ["Sentra Layout Sans Bold", "SentraLayoutSans-Bold"] },
-];
 
 /**
  * Representative Chrome-on-Android identity, NOT captured from a device (index question 3: no Android
@@ -107,6 +104,7 @@ const ANDROID_IDENTITY: ProfileIdentity = {
     mobile: true,
     bitness: "",
     wow64: false,
+    formFactors: ["Mobile"],
   },
   locale: "en-US",
   timezone: "UTC",
@@ -131,8 +129,3 @@ export const COMPAT_PROFILE_AXES: readonly CompatProfileAxes[] = [
     browserChannel: "chrome",
   },
 ];
-
-/** Named-family aliases for a profile id. Only windows-chrome has any. */
-export function fontAliasesFor(profileId: string): readonly FontFamilyAlias[] {
-  return profileId === "windows-chrome" ? WINDOWS_FONT_ALIASES : [];
-}

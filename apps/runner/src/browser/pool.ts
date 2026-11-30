@@ -35,12 +35,14 @@ export interface OwnedContextInfo {
   openedAt: string;
 }
 
-/** Resource ownership hooks. P3 writes the journal here; P2 only calls them. */
+export interface EngineStartedInfo { engine: BrowserProfile["engine"]; version: string; launchMode: string; launchKey: string }
+export interface EngineStoppedInfo { engine: BrowserProfile["engine"]; launchKey: string }
+/** Resource ownership hooks. `launchKey` names the browser (default or compat launch), so several browsers are tracked apart. */
 export interface PoolHooks {
-  onEngineStarted?(info: { engine: BrowserProfile["engine"]; version: string; launchMode: string }): void;
+  onEngineStarted?(info: EngineStartedInfo): void;
   onContextOpened?(info: OwnedContextInfo): void;
   onContextClosed?(info: OwnedContextInfo & { closedAt: string }): void;
-  onEngineStopped?(info: { engine: BrowserProfile["engine"] }): void;
+  onEngineStopped?(info: EngineStoppedInfo): void;
 }
 
 /** Peaks are distinct numbers: engine processes (browsers launched), contexts and pages are never conflated. */
@@ -193,13 +195,14 @@ export class BrowserPool {
 
   /** Closes every engine this pool launched. Open contexts must be closed first by their sessions. */
   async shutdown(): Promise<void> {
-    const pending = await Promise.all([...this.starting.values()].map((start) => start.catch(() => null)));
-    const locals = new Set<LocalBrowser>([...this.browsers.values(), ...pending.filter((local): local is LocalBrowser => local !== null)]);
+    const pending = await Promise.all([...this.starting.entries()].map(async ([launchKey, start]): Promise<[string, LocalBrowser | null]> => [launchKey, await start.catch(() => null)]));
+    const locals = new Map<LocalBrowser, string>();
+    for (const [launchKey, local] of [...this.browsers.entries(), ...pending]) if (local !== null) locals.set(local, launchKey);
     this.browsers.clear();
     this.starting.clear();
-    for (const local of locals) {
+    for (const [local, launchKey] of locals) {
       await local.stop();
-      this.hooks.onEngineStopped?.({ engine: local.engine });
+      this.hooks.onEngineStopped?.({ engine: local.engine, launchKey });
     }
   }
 
@@ -226,6 +229,7 @@ export class BrowserPool {
           engine: local.engine,
           version: local.browserVersion,
           launchMode: local.launchMode,
+          launchKey: key,
         });
         return local;
       });

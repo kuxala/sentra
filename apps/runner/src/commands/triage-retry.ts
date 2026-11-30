@@ -2,6 +2,7 @@ import type { RunnerRequest, RunnerResponse, TriageRetryOutcome, TriageRetryVerd
 import { loadSummary } from "../counting/load-summary";
 import type { RunLocator } from "../counting/load-summary";
 import type { RunManager } from "../run/run-manager";
+import { appendGateSpan } from "../run/run-folder";
 import type { CommandHandler } from "./registry";
 
 type ScenarioRunRequest = Extract<RunnerRequest, { command: "scenario run" }>;
@@ -39,12 +40,8 @@ function verdictFor({ retryStatus, initialObserved, retryObserved }: VerdictPara
  * the run's own dev target (so findings.md is not rewritten and the baseline barrier does not apply). Retries run in
  * parallel up to the scheduler's slots. The retry signature is the retry's observed text.
  */
-export function createTriageRetryHandler(deps?: TriageRetryDeps): CommandHandler<"triage retry"> {
+export function createTriageRetryHandler(deps: TriageRetryDeps): CommandHandler<"triage retry"> {
   return async (request) => {
-    // registry.ts (P3-owned) still calls this without deps; server.ts re-registers the bound handler.
-    if (deps === undefined) {
-      return { ok: false, error: { code: "not-bound", message: "triage retry needs daemon state; it is bound in server.ts" } };
-    }
     const { runs, scenarioRun } = deps;
     const view = runs.activeRunView({ runId: request.runId });
     if (view === null) {
@@ -64,10 +61,12 @@ export function createTriageRetryHandler(deps?: TriageRetryDeps): CommandHandler
       return { ok: true, result: { retries: [] } };
     }
 
+    const startedAt = new Date().toISOString();
     const response = await scenarioRun({
       command: "scenario run",
       runId: request.runId,
       executionKeys: keys,
+      purpose: "triage",
       target: { targetInstance: "dev", baseUrl: view.config.appUrl, instanceId: "triage-retry" },
     });
     if (!response.ok || response.command !== "scenario run") {
@@ -87,6 +86,8 @@ export function createTriageRetryHandler(deps?: TriageRetryDeps): CommandHandler
         verdict: verdictFor({ retryStatus: outcome.status, initialObserved: initial.observed, retryObserved: outcome.observed }),
       };
     });
+    const verdicts = [...new Set(retries.map((retry) => retry.verdict))].sort().join("+");
+    appendGateSpan({ paths: view.paths, span: { bugId: null, gate: "triage-retry", startedAt, endedAt: new Date().toISOString(), browserExecutions: retries.filter((retry) => retry.attemptId !== null).length, outcome: verdicts } });
     return { ok: true, result: { retries } };
   };
 }

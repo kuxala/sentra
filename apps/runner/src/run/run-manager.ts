@@ -42,6 +42,7 @@ import { breakStaleLock, currentOwner, heartbeatLock, judgeLock, LOCK_HEARTBEAT_
 import type { LockOwner } from "./lock";
 import { failure, success } from "./outcome";
 import type { Failure, Outcome } from "./outcome";
+import { acquireVision } from "../vision/vision-service";
 import { REPO_RUN_IN_PROGRESS_MESSAGE, resolveRunProfiles, usesPortPlaceholder, validateInitRequest } from "./preflight";
 import type { ProfileEntry, ProfilesDocument, RunInitRequest, ValidatedInit } from "./preflight";
 import { ownedGroupId } from "./platform";
@@ -105,6 +106,8 @@ interface ActiveRun {
   manifest: SourceManifest;
   capacity: CapacityResult;
   engineProcessIds: string[];
+  /** Engine process id -> pool launch key, so stopping one browser removes only its own processes. */
+  engineLaunchKeys: Map<string, string>;
   sessionLeases: Map<string, SlotLease>;
   heartbeat: NodeJS.Timeout | null;
   deadlineTimer: NodeJS.Timeout | null;
@@ -197,6 +200,24 @@ interface InitLockedParams {
   repoPath: string;
   /** This machine's cached capacity (local runs only), or null. */
   machineCapacity: MachineCapacity | null;
+}
+
+interface WithVisionParams {
+  request: RunInitRequest;
+}
+
+/** `localModel: off` => no vision; an explicit `visionUrl` wins; otherwise the local vision service is acquired. */
+async function withVision({ request }: WithVisionParams): Promise<RunInitRequest> {
+  if (request.localModel === "off") {
+    return { ...request, visionUrl: null, visionUnavailableReason: "off" };
+  }
+  if (request.visionUrl !== undefined && request.visionUrl !== null) {
+    return request;
+  }
+  const vision = await acquireVision();
+  return vision.kind === "ready"
+    ? { ...request, visionUrl: vision.url, visionUnavailableReason: null }
+    : { ...request, visionUrl: null, visionUnavailableReason: vision.reason };
 }
 
 export class RunManager implements SessionRunAccess {
@@ -320,7 +341,7 @@ export class RunManager implements SessionRunAccess {
   // -------------------------------------------------------------------------
 
   readonly poolHooks: PoolHooks = {
-    onEngineStarted: ({ engine }) => {
+    onEngineStarted: ({ engine, launchKey }) => {
       const active = this.active;
       if (active === null) {
         return;
@@ -334,10 +355,15 @@ export class RunManager implements SessionRunAccess {
             continue;
           }
           const id = engineProcessId({ engine, pid: row.pid });
+          // A second browser start rescans every browser child; skip the ones an earlier start already journaled.
+          if (active.engineProcessIds.includes(id)) {
+            continue;
+          }
           active.journal.addProcess({
             process: { id, pid: row.pid, processGroupId: ownedGroupId({ pid: row.pid, processGroupId: identity.processGroupId }), startedAt: identity.startedAt, kind: "engine", command: row.command.slice(0, 500) },
           });
           active.engineProcessIds.push(id);
+          active.engineLaunchKeys.set(id, launchKey);
         }
       } catch {
         // Journaling the engine is best effort; a missing entry only means recovery cannot name it.
@@ -351,12 +377,15 @@ export class RunManager implements SessionRunAccess {
     onContextClosed: ({ contextId, closedAt }) => {
       this.active?.journal.contextClosed({ id: contextId, at: closedAt });
     },
-    onEngineStopped: () => {
+    onEngineStopped: ({ launchKey }) => {
       const active = this.active;
       if (active === null) {
         return;
       }
-      for (const id of active.engineProcessIds.splice(0)) {
+      const stopped = active.engineProcessIds.filter((id) => active.engineLaunchKeys.get(id) === launchKey);
+      active.engineProcessIds = active.engineProcessIds.filter((id) => !stopped.includes(id));
+      for (const id of stopped) {
+        active.engineLaunchKeys.delete(id);
         active.journal.removeProcess({ id });
       }
     },
@@ -401,11 +430,12 @@ export class RunManager implements SessionRunAccess {
   // run init
   // -------------------------------------------------------------------------
 
-  async init(request: RunInitRequest): Promise<Outcome<ResultFor<"run init">>> {
-    const validated = validateInitRequest({ request });
+  async init(initial: RunInitRequest): Promise<Outcome<ResultFor<"run init">>> {
+    const validated = validateInitRequest({ request: initial });
     if (!validated.ok) {
       return validated;
     }
+    const request = await withVision({ request: initial });
     const resolved = await resolveRunRoot({ request, targetMode: validated.value.targetMode });
     if (!resolved.ok) {
       return failure({ code: resolved.code, message: resolved.reason });
@@ -492,7 +522,7 @@ export class RunManager implements SessionRunAccess {
       const paths = runPathsFor({ repoPath, runId });
       createRunFolderTree({ paths });
 
-      const resolvedProfiles = resolveRunProfiles({ fixture: validated.fixture, targetMode: validated.targetMode });
+      const resolvedProfiles = resolveRunProfiles({ fixture: validated.fixture, targetMode: validated.targetMode, extraProfiles: request.extraProfiles });
       const profilesDocument: ProfilesDocument = {
         runId,
         resolvedAt: startedAt.toISOString(),
@@ -583,6 +613,7 @@ export class RunManager implements SessionRunAccess {
         manifest,
         capacity,
         engineProcessIds: [],
+        engineLaunchKeys: new Map(),
         sessionLeases: new Map(),
         heartbeat: null,
         deadlineTimer: null,

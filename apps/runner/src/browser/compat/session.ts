@@ -1,9 +1,8 @@
 import type { BrowserContextOptions, CDPSession, Page } from "playwright";
-import type { BrowserProfile } from "@sentra/contracts";
+import type { BrowserProfile, ConditionSettingRecord } from "@sentra/contracts";
 import type { BrowserChannel } from "../local-browser";
 import { applyFonts, missingFontFamilies } from "./fonts";
 import { applyIdentity, identityEngineMismatch } from "./identity";
-import { fontAliasesFor } from "./profiles-compat";
 import { measureScrollbarGutter, scrollbarLaunchOptions, showsScrollbars } from "./scrollbar";
 
 /**
@@ -33,11 +32,23 @@ export interface VerifyCompatParams extends ApplyCompatParams {
   launchShowsScrollbars?: boolean | undefined;
 }
 
+export type CompatAxis = Extract<ConditionSettingRecord["axis"], "identity" | "fonts" | "input" | "scrollbar">;
+
+/** One compat axis as applied on this page target: what took effect and what has no control on this host. */
+export interface CompatAxisResult {
+  axis: CompatAxis;
+  requested: string;
+  applied: string;
+  notApplied: string[];
+}
+
 /** Applied, not applied (no control on this host) and page-detectable pieces, for the run record. */
 export interface CompatSummary {
   applied: string[];
   notApplied: string[];
   detectable: string[];
+  /** The same applied / not-applied pieces per axis, for the session's condition records. */
+  axes: CompatAxisResult[];
 }
 
 export type CompatVerification =
@@ -65,26 +76,46 @@ export function compatContextOptions(profile: BrowserProfile): BrowserContextOpt
 
 /** Per page target, before its first navigation: identity override, generic fonts and family aliases. */
 export async function applyCompatToPage({ cdp, profile }: ApplyCompatParams): Promise<CompatSummary> {
-  const summary: CompatSummary = { applied: [], notApplied: [], detectable: [] };
+  const summary: CompatSummary = { applied: [], notApplied: [], detectable: [], axes: [] };
+  const record = (result: CompatAxisResult): void => {
+    summary.axes.push(result);
+    summary.applied.push(`${result.axis}: ${result.applied}`);
+    summary.notApplied.push(...result.notApplied.map((item) => `${result.axis}: ${item}`));
+  };
   if (profile.identity !== undefined) {
-    await applyIdentity({ cdp, identity: profile.identity });
-    summary.applied.push(`identity: ${profile.identity.clientHints.platform} ${profile.identity.navigatorPlatform}, UA and client hints via CDP`);
-    summary.notApplied.push("identity: dedicated-worker navigator.platform keeps the host value");
+    const { identity } = profile;
+    await applyIdentity({ cdp, identity });
+    record({
+      axis: "identity",
+      requested: `${identity.clientHints.platform} ${identity.navigatorPlatform} ${identity.clientHints.formFactors.join("/")}, ${identity.locale} ${identity.timezone}`,
+      applied: `${identity.clientHints.platform} ${identity.navigatorPlatform}, UA and client hints via CDP`,
+      notApplied: ["dedicated-worker navigator.platform keeps the host value"],
+    });
   }
   if (profile.fonts !== undefined) {
-    const aliases = fontAliasesFor(profile.id);
-    const fonts = await applyFonts({ cdp, fonts: profile.fonts, aliases });
-    summary.applied.push(`fonts: ${fonts.applied}`);
-    summary.notApplied.push(...fonts.notApplied.map((item) => `fonts: ${item}`));
-    if (aliases.length > 0) {
-      summary.detectable.push(`fonts: ${aliases.length} alias FontFace entries in document.fonts`);
+    const { genericFamilies, familyAliases = [] } = profile.fonts;
+    const aliasFamilies = [...new Set(familyAliases.map((alias) => alias.family))];
+    const fonts = await applyFonts({ cdp, fonts: profile.fonts });
+    record({
+      axis: "fonts",
+      requested: `standard ${genericFamilies.standard}, sans-serif ${genericFamilies.sansSerif}, serif ${genericFamilies.serif}, monospace ${genericFamilies.monospace}, system-ui ${genericFamilies.systemUi}${aliasFamilies.length === 0 ? "" : `; aliases ${aliasFamilies.join(", ")}`}`,
+      applied: fonts.applied,
+      notApplied: fonts.notApplied,
+    });
+    if (familyAliases.length > 0) {
+      summary.detectable.push(`fonts: ${familyAliases.length} alias FontFace entries in document.fonts`);
     }
   }
   if (profile.input !== undefined) {
-    summary.applied.push(`input: primary modifier ${profile.input.primaryModifier}, editing commands via CDP key events`);
+    record({
+      axis: "input",
+      requested: `primary modifier ${profile.input.primaryModifier}`,
+      applied: `primary modifier ${profile.input.primaryModifier}, editing commands via CDP key events`,
+      notApplied: [],
+    });
   }
   if (profile.scrollbar !== undefined) {
-    summary.applied.push(`scrollbar: ${profile.scrollbar} (launch-level)`);
+    record({ axis: "scrollbar", requested: profile.scrollbar, applied: `${profile.scrollbar} (launch-level)`, notApplied: [] });
   }
   return summary;
 }
