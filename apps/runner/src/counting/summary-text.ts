@@ -33,6 +33,9 @@ function shortReason({ text }: { text: string | null }): string {
 
 function formatDuration({ ms }: { ms: number }): string {
   const seconds = Math.max(0, Math.round(ms / 1000));
+  if (ms < 10_000) {
+    return `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
+  }
   return seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
 }
 
@@ -44,7 +47,13 @@ function phaseTimesLine({ metrics }: { metrics: RunMetrics }): string | null {
       totals.set(span.phase, (totals.get(span.phase) ?? 0) + span.durationMs);
     }
   }
-  return totals.size === 0 ? null : `Phases: ${[...totals].map(([phase, ms]) => `${phase} ${formatDuration({ ms })}`).join(" · ")}`;
+  if (totals.size === 0) {
+    return null;
+  }
+  const llmMs = (metrics.timings?.agentsByRole ?? []).filter((entry) => entry.role !== "orchestrator").reduce((sum, entry) => sum + entry.totalDurationMs, 0);
+  const wallMs = [...totals.values()].reduce((sum, ms) => sum + ms, 0);
+  const parts = [...totals].map(([phase, ms]) => `${phase} ${formatDuration({ ms })}`);
+  return `Phases: ${parts.join(" · ")} · total ${formatDuration({ ms: wallMs })} · LLM ${formatDuration({ ms: llmMs })}`;
 }
 
 export function reportFileUrl({ reportPath }: { reportPath: string }): string {

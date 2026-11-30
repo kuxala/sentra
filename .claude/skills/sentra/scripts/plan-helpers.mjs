@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Deterministic plan helpers for /sentra. Node built-ins only, no model, no network.
 //   node plan-helpers.mjs tests <dir> <out.json>   -> writes {"tests":[...]} from every <dir>/*.json (one hand test or an array each), for `plan compile --json @<out.json>`
-//   node plan-helpers.mjs add-visual <run folder>  -> appends VS- layout executions (desktop-baseline, mobile-layout) for concrete routes (max 12, max 2 sibling pages per first path segment) to plan.json
+//   node plan-helpers.mjs add-visual <run folder>  -> appends VS- layout executions (desktop-baseline, plus mobile-layout unless a diff scope touches no mobile file) for concrete routes (max 12, max 2 sibling pages per first path segment) to plan.json
 // `plan validate` stays the gate: run it after add-visual.
-import { readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const VISUAL_ROUTE_CAP = 12;
@@ -43,7 +43,10 @@ function addVisual(runFolder) {
   const profiles = readJson(join(runFolder, "profiles.json")).profiles;
   const scope = readJson(join(runFolder, "run.json")).config.scope;
 
-  const accepted = VISUAL_PROFILES.flatMap(({ id, suffix }) => {
+  const diffPath = join(runFolder, "diff.json");
+  const diff = scope.kind === "diff" && existsSync(diffPath) ? readJson(diffPath) : null;
+  const visualProfiles = diff !== null && diff.touchesMobile !== true ? VISUAL_PROFILES.filter(({ id }) => id !== "mobile-layout") : VISUAL_PROFILES;
+  const accepted = visualProfiles.flatMap(({ id, suffix }) => {
     const entry = profiles.find((candidate) => candidate.profile.id === id);
     return entry === undefined || entry.assessment.status === "rejected" ? [] : [{ profile: entry.profile, suffix }];
   });

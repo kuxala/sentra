@@ -27,3 +27,4 @@ export type StepMetrics = z.infer<typeof StepMetricsSchema>;
 
 export * from "./run.js";
 export * from "./local-vision.js";
+export * from "./go.js";

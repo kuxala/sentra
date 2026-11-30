@@ -1,0 +1,659 @@
+import { execFile } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { DiffSummarySchema, GoResultSchema, HandTestFileSchema, RunRecordSchema, RunnerRequestSchema } from "@sentra/contracts";
+import type {
+  DiffSummary,
+  GoAuthorContext,
+  GoAuthoringDoc,
+  GoResult,
+  GoRuleTriage,
+  GoStageTiming,
+  HandTestFile,
+  RunnerCommand,
+  RunnerRequest,
+  RunRecord,
+  TriageRetryOutcome,
+  WalkthroughStatusResult,
+} from "@sentra/contracts";
+import { readRun } from "../counting/read-run";
+import { summarizeRun } from "../counting/summary";
+import { readRepoConfig, runInitDefaults } from "../run/repo-config";
+import { runPathsFor } from "../run/run-folder";
+import { fetchHealth, isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
+import type { OkResponse } from "./daemon-client";
+import { decideRuleTriage, ruleTriageRequest } from "./rule-triage";
+
+const execFileAsync = promisify(execFile);
+const SENTRA_HOME = process.env.SENTRA_HOME ?? fileURLToPath(new URL("../../../../", import.meta.url));
+const PLAN_HELPERS = join(SENTRA_HOME, ".ai", "skills", "sentra", "scripts", "plan-helpers.mjs");
+const MAX_DEFERRED_ROUNDS = 5;
+const DEFERRED_RETRY_DELAY_MS = 500;
+const MAX_CONTEXT_LINES = 200;
+const FAST_TIER_MAX_LINES = 150;
+const MAX_STEPS_PER_FLOW = 6;
+const UI_FILE = /\.(tsx|jsx|vue|svelte|html|css|scss)$/;
+const USAGE = "usage: sr go [--repo <path>] [--pr <n> | --base <ref> | --scope all] [--mode fix|report-only] [--name <name>] | sr go --resume --runId <id> [--repo <path>]";
+
+interface GoOptions {
+  repoPath: string;
+  resumeRunId: string | null;
+  pr: number | null;
+  base: string | null;
+  scopeAll: boolean;
+  mode: "fix" | "report-only";
+  name: string | null;
+}
+
+type ParseGoResult = { kind: "ok"; options: GoOptions } | { kind: "error"; message: string };
+
+class GoError extends Error {
+  readonly code: string;
+
+  constructor({ code, message }: { code: string; message: string }) {
+    super(message);
+    this.code = code;
+  }
+}
+
+interface CallParams<Command extends RunnerCommand> {
+  command: Command;
+  fields: Omit<Extract<RunnerRequest, { command: Command }>, "command">;
+}
+
+class GoRun {
+  readonly timings: GoStageTiming[] = [];
+  private readonly startedAt = Date.now();
+  private stageStartedAt = Date.now();
+
+  constructor(private readonly port: number) {}
+
+  stage(name: string): void {
+    const now = Date.now();
+    this.timings.push({ stage: name, durationMs: now - this.stageStartedAt });
+    this.stageStartedAt = now;
+  }
+
+  wallMs(): number {
+    return Date.now() - this.startedAt;
+  }
+
+  async call<Command extends RunnerCommand>({ command, fields }: CallParams<Command>): Promise<OkResponse<Command>["result"]> {
+    const request = RunnerRequestSchema.parse({ ...fields, command });
+    const response = await postCommand({ port: this.port, request });
+    if (!isOkResponseFor(response, command)) {
+      if (response.ok) {
+        throw new GoError({ code: "unexpected-reply", message: `${command} answered as ${response.command}` });
+      }
+      throw new GoError({ code: response.error.code, message: `${command}: ${response.error.message}` });
+    }
+    return response.result as OkResponse<Command>["result"];
+  }
+
+  async send(request: RunnerRequest): Promise<void> {
+    const response = await postCommand({ port: this.port, request });
+    if (!response.ok) {
+      throw new GoError({ code: response.error.code, message: `${request.command}: ${response.error.message}` });
+    }
+  }
+}
+
+async function git({ repoPath, args }: { repoPath: string; args: string[] }): Promise<string | null> {
+  try {
+    const { stdout } = await execFileAsync("git", args, { cwd: repoPath });
+    return stdout.trim();
+  } catch {
+    return null;
+  }
+}
+
+function parseGoArgs(argv: string[]): ParseGoResult {
+  const flags = new Map<string, string>();
+  for (let index = 0; index < argv.length; index += 1) {
+    const word = argv[index] ?? "";
+    if (!word.startsWith("--")) {
+      return { kind: "error", message: `unexpected argument: ${word}` };
+    }
+    const name = word.slice(2);
+    if (name === "resume") {
+      flags.set(name, "true");
+      continue;
+    }
+    const value = argv[(index += 1)];
+    if (value === undefined) {
+      return { kind: "error", message: `--${name} needs a value` };
+    }
+    flags.set(name, value);
+  }
+  const unknown = [...flags.keys()].filter((name) => !["repo", "resume", "runId", "pr", "base", "scope", "mode", "name"].includes(name));
+  if (unknown.length > 0) {
+    return { kind: "error", message: `unknown option: --${unknown.join(", --")}` };
+  }
+  const resume = flags.get("resume") === "true";
+  const runId = flags.get("runId") ?? null;
+  if (resume && runId === null) {
+    return { kind: "error", message: "--resume needs --runId" };
+  }
+  const mode = flags.get("mode") ?? "fix";
+  if (mode !== "fix" && mode !== "report-only") {
+    return { kind: "error", message: `--mode is fix or report-only, got ${mode}` };
+  }
+  const prRaw = flags.get("pr");
+  const pr = prRaw === undefined ? null : Number(prRaw);
+  if (pr !== null && (!Number.isInteger(pr) || pr < 1)) {
+    return { kind: "error", message: `--pr must be a PR number, got ${prRaw}` };
+  }
+  return {
+    kind: "ok",
+    options: {
+      repoPath: resolve(process.env.INIT_CWD ?? process.cwd(), flags.get("repo") ?? "."),
+      resumeRunId: resume ? runId : null,
+      pr,
+      base: flags.get("base") ?? null,
+      scopeAll: flags.get("scope") === "all",
+      mode,
+      name: flags.get("name") ?? null,
+    },
+  };
+}
+
+type ScopeFields = { kind: "all" } | { kind: "diff"; pr: number } | { kind: "diff"; base: string };
+
+async function resolveScope({ options }: { options: GoOptions }): Promise<ScopeFields> {
+  if (options.scopeAll) {
+    return { kind: "all" };
+  }
+  if (options.pr !== null) {
+    return { kind: "diff", pr: options.pr };
+  }
+  if (options.base !== null) {
+    return { kind: "diff", base: options.base };
+  }
+  const [branch, originHead] = await Promise.all([
+    git({ repoPath: options.repoPath, args: ["rev-parse", "--abbrev-ref", "HEAD"] }),
+    git({ repoPath: options.repoPath, args: ["symbolic-ref", "--short", "refs/remotes/origin/HEAD"] }),
+  ]);
+  const defaultBranch = originHead?.replace(/^origin\//, "") ?? "main";
+  if (branch === null || branch === defaultBranch) {
+    return { kind: "all" };
+  }
+  try {
+    const { stdout } = await execFileAsync("gh", ["pr", "view", "--json", "number,state"], { cwd: options.repoPath, timeout: 5000 });
+    const view = JSON.parse(stdout) as { number?: unknown; state?: unknown };
+    if (typeof view.number === "number" && view.state === "OPEN") {
+      return { kind: "diff", pr: view.number };
+    }
+  } catch {
+    // No PR for this branch, or gh is missing: diff against the default branch.
+  }
+  return { kind: "diff", base: defaultBranch };
+}
+
+function defaultName({ branch }: { branch: string | null }): string {
+  const stamp = new Date().toISOString().slice(11, 19).replaceAll(":", "");
+  const slug = (branch ?? "run").replace(/^[a-z]+\//, "").replace(/[^A-Za-z0-9._-]/g, "-").slice(0, 40).replace(/^[^A-Za-z0-9]+/, "");
+  return `${slug === "" ? "run" : slug}-${stamp}`;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((done) => setTimeout(done, ms));
+}
+
+function readJsonFile(path: string): unknown {
+  return JSON.parse(readFileSync(path, "utf8"));
+}
+
+function readRecord({ repoPath, runId }: { repoPath: string; runId: string }): RunRecord {
+  return RunRecordSchema.parse(readJsonFile(runPathsFor({ repoPath, runId }).runJson));
+}
+
+function readDiff({ runFolder }: { runFolder: string }): DiffSummary | null {
+  const path = join(runFolder, "diff.json");
+  return existsSync(path) ? DiffSummarySchema.parse(readJsonFile(path)) : null;
+}
+
+interface DocSources {
+  file: string;
+  paths: string[];
+}
+
+function walkthroughSources({ dir }: { dir: string }): DocSources[] {
+  if (!existsSync(dir)) {
+    return [];
+  }
+  return readdirSync(dir)
+    .filter((file) => /^\d\d-.*\.json$/.test(file))
+    .map((file) => {
+      const doc = readJsonFile(join(dir, file)) as { coveredFiles?: { path: string }[]; steps?: { sources?: { path: string }[] }[] };
+      const paths = [...(doc.coveredFiles ?? []), ...(doc.steps ?? []).flatMap((step) => step.sources ?? [])].map((source) => source.path);
+      return { file, paths };
+    });
+}
+
+interface AuthoringNeedParams {
+  status: WalkthroughStatusResult;
+  diff: DiffSummary | null;
+}
+
+/** Entries an author must write: stale or missing related entries, plus one new doc when no fresh doc covers the diff. */
+function authoringNeeds({ status, diff }: AuthoringNeedParams): GoAuthoringDoc[] {
+  const docs = walkthroughSources({ dir: status.dir });
+  const changed = new Set(diff?.changedFiles ?? []);
+  const related = (file: string): boolean => diff === null || (docs.find((doc) => doc.file === file)?.paths.some((path) => changed.has(path)) ?? true);
+  const needs: GoAuthoringDoc[] = status.entries
+    .filter((entry) => entry.status !== "fresh" && (entry.kind !== "doc" || related(entry.file)))
+    .map((entry) => ({ file: entry.file, status: entry.status === "missing" ? "missing" : "stale", changed: entry.changed, invalid: entry.invalid ?? [] }));
+  const covered = docs.some((doc) => status.entries.some((entry) => entry.file === doc.file && entry.status === "fresh") && doc.paths.some((path) => changed.has(path)));
+  if (diff !== null && !covered && needs.every((need) => need.file === "brief.json" || need.file === "index.json")) {
+    const uiChanged = diff.changedFiles.some((path) => UI_FILE.test(path));
+    if (uiChanged) {
+      needs.push({ file: "(new doc for the changed flow)", status: "uncovered", changed: diff.changedFiles, invalid: [] });
+    }
+  }
+  return needs;
+}
+
+interface ChangedLines {
+  lines: string[];
+  total: number;
+}
+
+/** The ≤200 most relevant added/removed lines of `diff.patch`: UI files first, then by file order. */
+function changedLinesOf({ runFolder }: { runFolder: string }): ChangedLines {
+  const patchPath = join(runFolder, "diff.patch");
+  if (!existsSync(patchPath)) {
+    return { lines: [], total: 0 };
+  }
+  const ui: string[] = [];
+  const other: string[] = [];
+  let file = "";
+  for (const line of readFileSync(patchPath, "utf8").split("\n")) {
+    if (line.startsWith("+++ ")) {
+      file = line.replace(/^\+\+\+ (b\/)?/, "");
+      continue;
+    }
+    if ((!line.startsWith("+") && !line.startsWith("-")) || line.startsWith("--- ") || line.trim().length <= 1) {
+      continue;
+    }
+    (UI_FILE.test(file) ? ui : other).push(`${file}:${line.slice(0, 200)}`);
+  }
+  const all = [...ui, ...other];
+  return { lines: all.slice(0, MAX_CONTEXT_LINES), total: all.length };
+}
+
+interface KnownRoutesParams {
+  runFolder: string;
+  walkthroughDir: string;
+}
+
+interface RouteFileShape {
+  routes?: { pattern?: string }[];
+}
+
+interface WalkthroughFileShape {
+  routes?: string[];
+  steps?: { actions?: { open?: string }[] }[];
+}
+
+/** Mapped routes, brief routes and every path an existing doc opens: the author's whole route list. */
+function knownRoutes({ runFolder, walkthroughDir }: KnownRoutesParams): string[] {
+  const found = new Set<string>();
+  const routesPath = join(runFolder, "routes.json");
+  if (existsSync(routesPath)) {
+    for (const route of (readJsonFile(routesPath) as RouteFileShape).routes ?? []) {
+      if (route.pattern !== undefined) found.add(route.pattern);
+    }
+  }
+  if (existsSync(walkthroughDir)) {
+    for (const file of readdirSync(walkthroughDir).filter((name) => name.endsWith(".json"))) {
+      const parsed = readJsonFile(join(walkthroughDir, file)) as WalkthroughFileShape;
+      for (const route of parsed.routes ?? []) found.add(route);
+      for (const step of parsed.steps ?? []) {
+        for (const action of step.actions ?? []) {
+          if (action.open !== undefined) found.add(action.open);
+        }
+      }
+    }
+  }
+  return [...found].sort();
+}
+
+interface AuthorContextParams {
+  record: RunRecord;
+  runFolder: string;
+  repoPath: string;
+  docs: GoAuthoringDoc[];
+  diff: DiffSummary | null;
+}
+
+function writeAuthorContext({ record, runFolder, repoPath, docs, diff }: AuthorContextParams): { path: string; context: GoAuthorContext } {
+  const config = readRepoConfig({ repoPath });
+  const routes = knownRoutes({ runFolder, walkthroughDir: join(repoPath, ".sentra", "walkthroughs") });
+  const changed = changedLinesOf({ runFolder });
+  const context: GoAuthorContext = {
+    runId: record.config.runId,
+    scope: diff === null ? "all" : "diff",
+    changedFiles: diff?.changedFiles ?? [],
+    changedLines: changed.lines,
+    changedLineCount: changed.total,
+    routes,
+    notes: config.status === "ok" ? (config.config.notes ?? null) : null,
+    accountRoles: config.status === "ok" ? Object.keys(config.config.accounts ?? {}) : [],
+    docs,
+    maxStepsPerFlow: MAX_STEPS_PER_FLOW,
+    maxChaosTests: diff === null ? 1 : Math.min(1, diff.maxChaosTests),
+  };
+  const path = join(runFolder, "agents", "author-context.json");
+  writeFileSync(path, `${JSON.stringify(context, null, 2)}\n`, "utf8");
+  return { path, context };
+}
+
+function chaosTests({ runFolder }: { runFolder: string }): HandTestFile[] {
+  const dir = join(runFolder, "tests");
+  if (!existsSync(dir)) {
+    return [];
+  }
+  return readdirSync(dir)
+    .filter((file) => file.startsWith("CH-") && file.endsWith(".json"))
+    .sort()
+    .flatMap((file) => {
+      const value = readJsonFile(join(dir, file));
+      return (Array.isArray(value) ? value : [value]).map((test) => HandTestFileSchema.parse(test));
+    });
+}
+
+async function runUntilSettled({ run, runId, executionKeys }: { run: GoRun; runId: string; executionKeys: string[] }): Promise<void> {
+  let remaining = executionKeys;
+  for (let round = 1; remaining.length > 0; round += 1) {
+    const result = await run.call({ command: "scenario run", fields: { runId, executionKeys: remaining } });
+    remaining = result.deferred.map((entry) => entry.executionKey);
+    if (remaining.length > 0 && round >= MAX_DEFERRED_ROUNDS) {
+      throw new GoError({ code: "deferred-stuck", message: `${remaining.length} execution(s) still deferred behind the baseline barrier` });
+    }
+    if (remaining.length > 0) {
+      await sleep(DEFERRED_RETRY_DELAY_MS);
+    }
+  }
+}
+
+async function visualUntilSettled({ run, runId, scenarios }: { run: GoRun; runId: string; scenarios: Promise<void> }): Promise<void> {
+  let keys: string[] | undefined;
+  for (let round = 1; round <= MAX_DEFERRED_ROUNDS; round += 1) {
+    const result = await run.call({ command: "visual check", fields: { runId, ...(keys === undefined ? {} : { executionKeys: keys }) } });
+    const barred = result.executions.filter((execution) => execution.status === "BLOCKED" && execution.attemptId === null).map((execution) => execution.executionKey);
+    if (barred.length === 0) {
+      return;
+    }
+    keys = barred;
+    await scenarios.catch(() => undefined);
+    await sleep(round === 1 ? 0 : DEFERRED_RETRY_DELAY_MS);
+  }
+}
+
+/** Compile, then execute every FN/CH key and the visual checks, all in this process. */
+async function compileAndExecute({ run, runId, runFolder }: { run: GoRun; runId: string; runFolder: string }): Promise<void> {
+  const compiled = await run.call({ command: "plan compile", fields: { runId, tests: chaosTests({ runFolder }), walkthroughs: true } });
+  if (compiled.droppedTests.length > 0) {
+    throw new GoError({ code: "tests-dropped", message: compiled.droppedTests.map((dropped) => `${dropped.name}: ${dropped.reason}`).join("; ") });
+  }
+  await execFileAsync(process.execPath, [PLAN_HELPERS, "add-visual", runFolder]);
+  const validation = await run.call({ command: "plan validate", fields: { runId } });
+  if (!validation.valid) {
+    throw new GoError({ code: "plan-invalid", message: validation.issues.join("; ") });
+  }
+  await run.call({ command: "plan render", fields: { runId } });
+  run.stage("compile");
+
+  await run.call({ command: "run phase", fields: { runId, phase: "testing" } });
+  const keys = compiled.executionKeys;
+  const scenarios = keys.length === 0 ? Promise.resolve() : runUntilSettled({ run, runId, executionKeys: keys });
+  await Promise.all([scenarios, visualUntilSettled({ run, runId, scenarios })]);
+  await run.call({ command: "scenario visited", fields: { runId } });
+  run.stage("execute");
+}
+
+interface TriageOutcome {
+  unexplained: TriageRetryOutcome[];
+  ruleTriage: GoRuleTriage[];
+}
+
+/** Retries every FAIL once, records what the rules explain, returns the rest for the model. */
+async function ruleTriage({ run, runId, repoPath }: { run: GoRun; runId: string; repoPath: string }): Promise<TriageOutcome> {
+  await run.call({ command: "run phase", fields: { runId, phase: "triage" } });
+  const paths = runPathsFor({ repoPath, runId });
+  const before = readRun({ paths });
+  if (before.status === "failed") {
+    throw new GoError({ code: "run-unreadable", message: before.problems.map((problem) => problem.message).join("; ") });
+  }
+  const failed = summarizeRun({ model: before.model }).executions.filter((execution) => execution.status === "FAIL");
+  if (failed.length === 0) {
+    return { unexplained: [], ruleTriage: [] };
+  }
+  const { retries } = await run.call({ command: "triage retry", fields: { runId } });
+  writeFileSync(join(paths.runFolder, "agents", "triage-retry-all.json"), `${JSON.stringify({ retries }, null, 2)}\n`, "utf8");
+  const plan = before.model.plan.status === "ok" ? before.model.plan.value.executions : [];
+  const unexplained: TriageRetryOutcome[] = [];
+  const recorded: GoRuleTriage[] = [];
+  for (const retry of retries) {
+    const execution = plan.find((candidate) => candidate.executionKey === retry.executionKey);
+    const initial = failed.find((candidate) => candidate.executionKey === retry.executionKey);
+    if (execution === undefined || initial === undefined) {
+      unexplained.push(retry);
+      continue;
+    }
+    const screenshotPath = /\.(png|jpe?g|webp)$/i.test(initial.evidence) ? initial.evidence : null;
+    const input = { runId, retry, execution, observed: initial.observed, screenshotPath };
+    const decision = decideRuleTriage(input);
+    if (decision.kind === "unexplained") {
+      unexplained.push(retry);
+      continue;
+    }
+    await run.send(ruleTriageRequest({ ...input, outcome: decision.outcome, reason: decision.reason }));
+    recorded.push({ executionKey: retry.executionKey, outcome: decision.outcome, rule: decision.rule });
+  }
+  run.stage("triage");
+  return { unexplained, ruleTriage: recorded };
+}
+
+interface FinishParams {
+  run: GoRun;
+  runId: string;
+  runFolder: string;
+  repoPath: string;
+}
+
+async function report({ run, runId, runFolder, repoPath }: FinishParams): Promise<GoResult> {
+  const record = readRecord({ repoPath, runId });
+  if (record.state.phase === "triage" && confirmedBugIds({ repoPath, runId }).length > 0) {
+    await run.call({ command: "run phase", fields: { runId, phase: "reproducing" } });
+  }
+  if (record.state.phase !== "reporting") {
+    await run.call({ command: "run phase", fields: { runId, phase: "reporting" } });
+  }
+  const metricsStartedAt = Date.now();
+  await run.call({ command: "metrics", fields: { runId } });
+  run.timings.push({ stage: "report:metrics", durationMs: Date.now() - metricsStartedAt });
+  let reportPath: string | null = null;
+  try {
+    reportPath = (await run.call({ command: "report", fields: { runId, open: false } })).reportPath;
+  } catch (error) {
+    if (!(error instanceof GoError)) {
+      throw error;
+    }
+  }
+  await run.call({ command: "run end", fields: { runId, state: "finished" } });
+  run.stage("report");
+  const { text } = await run.call({ command: "run summary", fields: { runId } });
+  return { status: "done", runId, runFolder, reportPath, summary: text, ruleTriage: [], timings: run.timings, wallMs: run.wallMs() };
+}
+
+function confirmedBugIds({ repoPath, runId }: { repoPath: string; runId: string }): string[] {
+  const read = readRun({ paths: runPathsFor({ repoPath, runId }) });
+  return read.status === "ok" ? summarizeRun({ model: read.model }).confirmed.map((bug) => bug.bugId) : [];
+}
+
+function unrecordedFails({ repoPath, runId }: { repoPath: string; runId: string }): string[] {
+  const read = readRun({ paths: runPathsFor({ repoPath, runId }) });
+  if (read.status === "failed") {
+    return [];
+  }
+  const recorded = new Set(read.model.triage.status === "ok" ? read.model.triage.value.results.map((result) => result.executionKey) : []);
+  return summarizeRun({ model: read.model }).executions.filter((execution) => execution.status === "FAIL" && !recorded.has(execution.executionKey)).map((execution) => execution.executionKey);
+}
+
+interface FromMappingParams extends FinishParams {
+  mode: "fix" | "report-only";
+}
+
+/** Walkthrough status → (needs-authoring) → compile → execute → rule triage → (needs-triage | needs-fix) → report. */
+async function fromMapping({ run, runId, runFolder, repoPath, mode }: FromMappingParams): Promise<GoResult> {
+  const status = await run.call({ command: "walkthrough status", fields: { runId } });
+  const diff = readDiff({ runFolder });
+  const needs = authoringNeeds({ status, diff });
+  run.stage("walkthrough-status");
+  if (needs.length > 0) {
+    const record = readRecord({ repoPath, runId });
+    const { path, context } = writeAuthorContext({ record, runFolder, repoPath, docs: needs, diff });
+    return {
+      status: "needs-authoring",
+      runId,
+      runFolder,
+      tier: context.changedLineCount <= FAST_TIER_MAX_LINES ? "fast" : "default",
+      contextPath: path,
+      docs: needs,
+      chaos: context.maxChaosTests > 0 && chaosTests({ runFolder }).length === 0,
+      timings: run.timings,
+      wallMs: run.wallMs(),
+    };
+  }
+  await compileAndExecute({ run, runId, runFolder });
+  const triage = await ruleTriage({ run, runId, repoPath });
+  return afterTriage({ run, runId, runFolder, repoPath, mode, triage });
+}
+
+interface AfterTriageParams extends FromMappingParams {
+  triage: TriageOutcome;
+}
+
+async function afterTriage({ run, runId, runFolder, repoPath, mode, triage }: AfterTriageParams): Promise<GoResult> {
+  if (triage.unexplained.length > 0) {
+    const retryPath = join(runFolder, "agents", "triage-retry.json");
+    writeFileSync(retryPath, `${JSON.stringify({ retries: triage.unexplained }, null, 2)}\n`, "utf8");
+    return {
+      status: "needs-triage",
+      runId,
+      runFolder,
+      retryPath,
+      executionKeys: triage.unexplained.map((retry) => retry.executionKey),
+      ruleTriage: triage.ruleTriage,
+      timings: run.timings,
+      wallMs: run.wallMs(),
+    };
+  }
+  const bugIds = confirmedBugIds({ repoPath, runId });
+  if (mode === "fix" && bugIds.length > 0) {
+    return { status: "needs-fix", runId, runFolder, bugIds, ruleTriage: triage.ruleTriage, timings: run.timings, wallMs: run.wallMs() };
+  }
+  const done = await report({ run, runId, runFolder, repoPath });
+  return done.status === "done" ? { ...done, ruleTriage: triage.ruleTriage } : done;
+}
+
+async function ensureDaemon({ port }: { port: number }): Promise<void> {
+  if ((await fetchHealth(port)) !== null) {
+    return;
+  }
+  const started = await startDaemon({ port, foreground: false });
+  if (!started.ok) {
+    throw new GoError({ code: started.error.code, message: started.error.message });
+  }
+}
+
+async function freshRun({ run, options }: { run: GoRun; options: GoOptions }): Promise<GoResult> {
+  const config = readRepoConfig({ repoPath: options.repoPath });
+  if (config.status === "invalid") {
+    throw new GoError({ code: "invalid-repo-config", message: config.message });
+  }
+  if (config.status === "missing") {
+    throw new GoError({ code: "repo-config-missing", message: `${options.repoPath}/.sentra/config.json is missing; create it first (SKILL.md Inputs)` });
+  }
+  const port = resolveDaemonPort();
+  const [scope, branch] = await Promise.all([
+    resolveScope({ options }),
+    git({ repoPath: options.repoPath, args: ["rev-parse", "--abbrev-ref", "HEAD"] }),
+    ensureDaemon({ port }),
+  ]);
+  run.stage("scope-daemon");
+  await run.call({ command: "run recover", fields: { repoPath: options.repoPath } });
+  const request = RunnerRequestSchema.parse({
+    ...runInitDefaults({ config: config.config }),
+    command: "run init",
+    name: options.name ?? defaultName({ branch }),
+    repoPath: options.repoPath,
+    scope,
+    mode: options.mode,
+    agents: ["functional", "chaos", "visual"],
+    engines: ["chromium"],
+  });
+  if (request.command !== "run init") {
+    throw new GoError({ code: "invalid-request", message: "run init request did not parse as run init" });
+  }
+  const { command: _command, ...initFields } = request;
+  const init = await run.call({ command: "run init", fields: initFields });
+  const runId = init.record.config.runId;
+  const runFolder = init.runFolder.startsWith("/") ? init.runFolder : join(options.repoPath, init.runFolder);
+  mkdirSync(join(runFolder, "agents"), { recursive: true });
+  mkdirSync(join(runFolder, "tests"), { recursive: true });
+  run.stage("init-stack");
+  await run.call({ command: "run phase", fields: { runId, phase: "mapping" } });
+  await run.call({ command: "map", fields: { runId } });
+  run.stage("map");
+  return fromMapping({ run, runId, runFolder, repoPath: options.repoPath, mode: options.mode });
+}
+
+async function resumeRun({ run, options, runId }: { run: GoRun; options: GoOptions; runId: string }): Promise<GoResult> {
+  await ensureDaemon({ port: resolveDaemonPort() });
+  const record = readRecord({ repoPath: options.repoPath, runId });
+  const runFolder = runPathsFor({ repoPath: options.repoPath, runId }).runFolder;
+  const mode = record.config.mode === "report-only" ? "report-only" : "fix";
+  const phase = record.state.phase;
+  const params = { run, runId, runFolder, repoPath: options.repoPath, mode } as const;
+  if (phase === "mapping") {
+    return fromMapping(params);
+  }
+  if (phase === "triage") {
+    const left = unrecordedFails({ repoPath: options.repoPath, runId });
+    if (left.length > 0) {
+      throw new GoError({ code: "triage-incomplete", message: `FAIL keys without a triage record: ${left.join(", ")}` });
+    }
+    return afterTriage({ ...params, triage: { unexplained: [], ruleTriage: [] } });
+  }
+  if (phase === "reproducing" || phase === "fixing" || phase === "verifying" || phase === "reporting") {
+    return report({ run, runId, runFolder, repoPath: options.repoPath });
+  }
+  throw new GoError({ code: "resume-wrong-phase", message: `run ${runId} is in ${phase}; go resumes from mapping, triage, reproducing, fixing or verifying` });
+}
+
+export async function runGoCommand(argv: string[]): Promise<number> {
+  const parsed = parseGoArgs(argv);
+  if (parsed.kind === "error") {
+    console.error(`${parsed.message}\n${USAGE}`);
+    return 2;
+  }
+  const run = new GoRun(resolveDaemonPort());
+  const { options } = parsed;
+  let result: GoResult;
+  try {
+    result = options.resumeRunId === null ? await freshRun({ run, options }) : await resumeRun({ run, options, runId: options.resumeRunId });
+  } catch (error) {
+    const failure = error instanceof GoError ? error : new GoError({ code: "transport-error", message: error instanceof Error ? error.message : String(error) });
+    result = { status: "failed", code: failure.code, message: failure.message, runId: options.resumeRunId, timings: run.timings, wallMs: run.wallMs() };
+  }
+  const checked = GoResultSchema.parse(result);
+  if (checked.status === "done") {
+    console.log(checked.summary);
+  }
+  console.log(JSON.stringify(checked.status === "done" ? { ...checked, summary: undefined } : checked));
+  return checked.status === "failed" ? 1 : 0;
+}

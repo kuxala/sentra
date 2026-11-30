@@ -1,3 +1,5 @@
+import { writeFile } from "node:fs/promises";
+import { isAbsolute, join } from "node:path";
 import type { Page } from "playwright";
 import type {
   ActionTarget,
@@ -53,6 +55,39 @@ export type ScreenshotCapture = (params: { page: Page }) => Promise<Buffer>;
 
 export const capturePagePng: ScreenshotCapture = ({ page }) => page.screenshot({ type: "png", timeout: SCREENSHOT_TIMEOUT_MS });
 
+const THUMB_WIDTH = 480;
+
+interface WriteReportImagesParams {
+  page: Page;
+  pngPath: string;
+  /** Failed steps also get the full-size WebP; passing evidence only needs the thumbnail. */
+  failed: boolean;
+}
+
+/** Report-ready images next to the PNG (`.thumb` JPEG 480 px, `.full` WebP), so the report never re-encodes. Best effort. */
+async function writeReportImages({ page, pngPath, failed }: WriteReportImagesParams): Promise<void> {
+  try {
+    const viewport = page.viewportSize();
+    if (viewport === null) {
+      return;
+    }
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      const clip = { x: 0, y: 0, width: viewport.width, height: viewport.height };
+      const thumb = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 60, clip: { ...clip, scale: Math.min(1, THUMB_WIDTH / viewport.width) } });
+      await writeFile(`${pngPath}.thumb`, Buffer.from(thumb.data, "base64"));
+      if (failed) {
+        const full = await cdp.send("Page.captureScreenshot", { format: "webp", quality: 72, clip: { ...clip, scale: 1 } });
+        await writeFile(`${pngPath}.full`, Buffer.from(full.data, "base64"));
+      }
+    } finally {
+      await cdp.detach().catch(() => undefined);
+    }
+  } catch {
+    // The report falls back to encoding the PNG itself.
+  }
+}
+
 /** Who is acting. The harness (not a model) decides `inRepro`. */
 export interface StepIdentity {
   runId: string;
@@ -75,6 +110,8 @@ export interface StepCaller {
 }
 
 export interface ExecuteStepParams {
+  /** Set by the executor when capturing evidence of a failed step; callers leave it out. */
+  screenshotFailed?: boolean;
   session: ExecutionSession;
   paths: RunPaths;
   identity: StepIdentity;
@@ -292,7 +329,7 @@ export class StepExecutor {
     const currentUrl = navigationSucceeded ? canonicalUrlFor({ transportUrl, session, canonicalBaseUrl: params.canonicalBaseUrl }) : null;
 
     const wantsScreenshot = params.screenshot !== "on-failure" || errorText !== null || expectationMet === false;
-    const screenshot: ScreenshotRecord = wantsScreenshot ? await this.captureEvidence({ params, stepIndex }) : { status: "skipped" };
+    const screenshot: ScreenshotRecord = wantsScreenshot ? await this.captureEvidence({ params: { ...params, screenshotFailed: errorText !== null || expectationMet === false }, stepIndex }) : { status: "skipped" };
     if (screenshot.status === "failed") {
       errorText = errorText === null ? `screenshot capture failed: ${screenshot.reason}` : `${errorText}; screenshot capture failed: ${screenshot.reason}`;
     }
@@ -433,6 +470,7 @@ export class StepExecutor {
       const capture = params.captureScreenshot ?? capturePagePng;
       const data = await capture({ page: session.page });
       const path = await writeScreenshotExclusive({ location: resolved.location, data });
+      await writeReportImages({ page: session.page, pngPath: isAbsolute(path) ? path : join(params.paths.runFolder, path), failed: params.screenshotFailed === true });
       return { status: "captured", path };
     } catch (error) {
       return { status: "failed", reason: describeError({ error, actionTimeoutMs: SCREENSHOT_TIMEOUT_MS }) };

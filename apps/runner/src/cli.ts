@@ -5,6 +5,7 @@ import { RunnerCommandSchema, RunnerRequestSchema, RunnerResponseSchema } from "
 import type { RunnerCommand, RunnerRequest, RunnerResponse } from "@sentra/contracts";
 import { getBuiltInProfile, listBuiltInProfiles } from "./browser/profiles";
 import { fetchHealth, postCommand, resolveDaemonPort, startDaemon } from "./composite/daemon-client";
+import { runGoCommand } from "./composite/go-command";
 import { runTestCommand } from "./composite/test-command";
 import { readRepoConfig, runInitDefaults } from "./run/repo-config";
 
@@ -213,6 +214,9 @@ async function run(argv: string[]): Promise<number> {
     }
     console.log(JSON.stringify(profiles, null, 2));
     return 0;
+  }
+  if (argv[0] === "go") {
+    return runGoCommand(argv.slice(1));
   }
   if (argv[0] === "test") {
     return runTestCommand(argv.slice(1));

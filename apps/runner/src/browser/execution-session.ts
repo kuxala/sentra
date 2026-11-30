@@ -1,4 +1,5 @@
 import os from "node:os";
+import { trackRequestsInFlight } from "./step-targets";
 import type { BrowserContext, CDPSession, Page, Request } from "playwright";
 import type {
   BrowserProfile,
@@ -280,6 +281,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
     });
 
     const page = await context.newPage();
+    trackRequestsInFlight({ page });
     const inFlight = new Set<Request>();
     page.on("request", (request) => inFlight.add(request));
     page.on("requestfinished", (request) => inFlight.delete(request));

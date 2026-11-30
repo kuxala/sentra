@@ -110,6 +110,8 @@ MIME_BY_EXT = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
 def to_webp(path, cache, width):
     """Returns (file, mime). Compresses to WebP with cwebp or Pillow; without either, embeds the original file."""
     global _warned_uncompressed
+    if os.path.exists(os.path.realpath(path) + ".full"):
+        return os.path.realpath(path) + ".full", "image/webp"
     digest = hashlib.sha1((path + str(os.path.getmtime(path)) + str(width)).encode()).hexdigest()
     out = os.path.join(cache, digest + ".webp")
     if os.path.exists(out):
@@ -134,6 +136,8 @@ def to_webp(path, cache, width):
 
 def to_thumb(path, cache, width):
     """Small JPEG for passing evidence; falls back to a narrow WebP without Pillow."""
+    if os.path.exists(os.path.realpath(path) + ".thumb"):
+        return os.path.realpath(path) + ".thumb", "image/jpeg"
     digest = hashlib.sha1((path + str(os.path.getmtime(path)) + "thumb" + str(width)).encode()).hexdigest()
     out = os.path.join(cache, digest + ".jpg")
     if os.path.exists(out):
