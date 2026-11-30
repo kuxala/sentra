@@ -137,6 +137,7 @@ Facts to cover, each with its source paths: how the app starts and on which port
 - An adverse profile (`slow-connection`, `service-failure`) needs at least one `expect`; give slow steps `"timeoutMs":10000`.
 - Named scope: the first `open` path names the flow (`/cart/items` → `cart-items`, `/` → `home`); keep steps inside the scoped flows.
 - Typed input sits in a field, not in page text: never `expect` the text you typed.
+- Login before another page: after the click/press that submits a login, the next action must carry an `expect` (or a `check`) for an element only visible when signed in (user menu, "Log out", the dashboard heading) before any further `open`. The runner waits for in-flight requests (bounded 5 s) between a click/press and the next `open`, but a slow auth still races; the post-login expectation is what proves the session exists.
 - Self-contained: each step runs in a fresh browser context. Its actions open its route and replay every prerequisite from earlier steps (adding the item before applying the coupon). It never relies on a previous step's state.
 
 ## Manual and destructive steps

@@ -1,5 +1,5 @@
-import { appendFileSync, existsSync } from "node:fs";
-import { NO_GIT_COMMIT, NO_GIT_STATUS, RunConfigSchema, RunRecordSchema } from "@sentra/contracts";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { NO_BUGS_SKIPPABLE_PHASES, NO_GIT_COMMIT, NO_GIT_STATUS, RunConfigSchema, RunRecordSchema, TriageFileSchema } from "@sentra/contracts";
 import type {
   ActiveRunPhase,
   BrowserProfile,
@@ -23,7 +23,7 @@ import type { BrowserPool, PoolHooks } from "../browser/pool";
 import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
 import { canonicalPathSync, samePath } from "../instances/fs-paths";
-import { findFreePort, probeApp, startCommandProcess, substitutePort, waitForApp } from "./app-health";
+import { findFreePort, probeApp, probeExtraOrigins, startCommandProcess, substitutePort, waitForApp } from "./app-health";
 import { calibrationWorkloadHash, runCalibration } from "./calibration";
 import { capacityCacheKey, findCachedCapacity, findMachineCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
 import type { MachineCapacity } from "./capacity-cache";
@@ -162,6 +162,23 @@ export interface SessionRunAccess {
 function plannedPhases({ mode }: { mode: RunConfig["mode"] }): ActiveRunPhase[] {
   const always: ActiveRunPhase[] = ["preparing", "mapping", "testing", "triage", "reproducing"];
   return mode === "fix" ? [...always, "fixing", "verifying", "reporting"] : [...always, "reporting"];
+}
+
+interface TriageConfirmedNoneParams {
+  triageJson: string;
+}
+
+/** True when triage.json is absent (nothing failed) or parses and holds no confirmed result. */
+export function triageConfirmedNone({ triageJson }: TriageConfirmedNoneParams): boolean {
+  if (!existsSync(triageJson)) {
+    return true;
+  }
+  try {
+    const parsed = TriageFileSchema.safeParse(JSON.parse(readFileSync(triageJson, "utf8")));
+    return parsed.success && parsed.data.results.every((result) => result.outcome !== "confirmed");
+  } catch {
+    return false;
+  }
 }
 
 function isTerminal({ record }: { record: RunRecord }): boolean {
@@ -463,6 +480,13 @@ export class RunManager implements SessionRunAccess {
       return failure({
         code: "run-in-progress",
         message: sameRepo ? REPO_RUN_IN_PROGRESS_MESSAGE : `this runner already executes run ${this.active?.runId ?? "(starting)"}; one active run per runner`,
+      });
+    }
+    const downOrigins = await probeExtraOrigins({ origins: withCache.value.extraOrigins });
+    if (downOrigins.length > 0) {
+      return failure({
+        code: "extra-origins-down",
+        message: `extraOrigins not reachable (start them yourself, then retry run init): ${downOrigins.map((down) => `${down.origin} (${down.reason})`).join("; ")}`,
       });
     }
     this.starting = true;
@@ -873,10 +897,15 @@ export class RunManager implements SessionRunAccess {
       const current = record.state.phase as ActiveRunPhase;
       const completed = record.completedPhases.includes(current) ? record.completedPhases : [...record.completedPhases, current];
       const missing = plannedPhases({ mode: record.config.mode }).filter((phase) => !completed.includes(phase));
-      if (missing.length > 0) {
+      const noBugsToFix = missing.length > 0 && completed.includes("triage") && missing.every((phase) => NO_BUGS_SKIPPABLE_PHASES.includes(phase)) && triageConfirmedNone({ triageJson: active.paths.triageJson });
+      if (missing.length > 0 && !noBugsToFix) {
         return failure({ code: "phases-incomplete", message: `cannot finish: no recorded evidence for ${missing.join(", ")}; end as failed or cancelled instead` });
       }
-      this.updateRecord({ paths: active.paths, mutate: (stored) => ({ ...stored, completedPhases: completed, state: { phase: "finished", endedAt: this.now().toISOString() } }) });
+      const endedAt = this.now().toISOString();
+      this.updateRecord({
+        paths: active.paths,
+        mutate: (stored) => ({ ...stored, completedPhases: completed, state: noBugsToFix ? { phase: "finished", endedAt, outcome: "no-bugs-to-fix" } : { phase: "finished", endedAt } }),
+      });
     } else {
       const stamp = this.now().toISOString();
       this.updateRecord({

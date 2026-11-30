@@ -5,6 +5,7 @@ import type {
   CostCoverage,
   Engine,
   FindingStatus,
+  FinishedOutcome,
   PlanExecution,
   ProfileRef,
   ReproResult,
@@ -14,7 +15,7 @@ import type {
   TriageResult,
   VerifyResult,
 } from "@sentra/contracts";
-import { plannedPhases } from "@sentra/contracts";
+import { NO_BUGS_SKIPPABLE_PHASES, plannedPhases } from "@sentra/contracts";
 import type { BugNoteRecord } from "./bug-notes";
 import { PRIORITY_BY_SEVERITY } from "./bug-notes";
 import { absoluteEvidencePath } from "./read-run";
@@ -69,7 +70,7 @@ export type VerifyView =
   | { kind: "absent" };
 
 export type TerminalView =
-  | { status: "ended"; state: TerminalState; reason: string | null; endedAt: string; provisional: boolean }
+  | { status: "ended"; state: TerminalState; reason: string | null; endedAt: string; provisional: boolean; outcome: FinishedOutcome | null }
   | { status: "in-progress"; phase: string };
 
 export type RetiredTriageResult = Extract<TriageResult, { outcome: "retired" }>;
@@ -243,18 +244,24 @@ function buildCost({ model }: { model: RunModel }): CostCoverage {
 function terminalOf({ model }: { model: RunModel }): TerminalView {
   const { state, completedPhases, config } = model.record;
   if (state.phase === "finished") {
-    return { status: "ended", state: "finished", reason: null, endedAt: state.endedAt, provisional: false };
+    return { status: "ended", state: "finished", reason: null, endedAt: state.endedAt, provisional: false, outcome: state.outcome ?? null };
   }
   if (state.phase === "failed" || state.phase === "cancelled" || state.phase === "timed-out") {
-    return { status: "ended", state: state.phase, reason: state.reason, endedAt: state.endedAt, provisional: false };
+    return { status: "ended", state: state.phase, reason: state.reason, endedAt: state.endedAt, provisional: false, outcome: null };
   }
   // P3: `run end finished` counts the current phase, so the report is built while the run is still in `reporting`;
   // after `run stop` the terminal state is already written and counting commands stay allowed.
   if (state.phase === "reporting") {
     const missing = plannedPhases({ mode: config.mode }).filter((phase) => phase !== "reporting" && !completedPhases.includes(phase));
-    return missing.length === 0
-      ? { status: "ended", state: "finished", reason: null, endedAt: model.record.updatedAt, provisional: true }
-      : { status: "ended", state: "failed", reason: `reporting reached without evidence for: ${missing.join(", ")}`, endedAt: model.record.updatedAt, provisional: true };
+    const noBugsToFix =
+      missing.length > 0 &&
+      completedPhases.includes("triage") &&
+      missing.every((phase) => NO_BUGS_SKIPPABLE_PHASES.includes(phase)) &&
+      (model.triage.status === "ok" ? model.triage.value.results.every((result) => result.outcome !== "confirmed") : !existsSync(model.paths.triageJson));
+    if (missing.length === 0 || noBugsToFix) {
+      return { status: "ended", state: "finished", reason: null, endedAt: model.record.updatedAt, provisional: true, outcome: noBugsToFix ? "no-bugs-to-fix" : null };
+    }
+    return { status: "ended", state: "failed", reason: `reporting reached without evidence for: ${missing.join(", ")}`, endedAt: model.record.updatedAt, provisional: true, outcome: null };
   }
   return { status: "in-progress", phase: state.phase };
 }

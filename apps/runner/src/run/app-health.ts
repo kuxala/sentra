@@ -26,6 +26,33 @@ export async function probeApp({ url, timeoutMs = PROBE_TIMEOUT_MS }: { url: str
   }
 }
 
+export interface ProbeExtraOriginsParams {
+  origins: readonly string[];
+  timeoutMs?: number;
+}
+
+export interface DownOrigin {
+  origin: string;
+  reason: string;
+}
+
+/** One GET per origin in parallel. Any HTTP response (any status) is up; connection refused or timeout is down. */
+export async function probeExtraOrigins({ origins, timeoutMs = PROBE_TIMEOUT_MS }: ProbeExtraOriginsParams): Promise<DownOrigin[]> {
+  const results = await Promise.all(
+    origins.map(async (origin): Promise<DownOrigin | null> => {
+      try {
+        const response = await fetch(origin, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(timeoutMs) });
+        await response.body?.cancel();
+        return null;
+      } catch (error) {
+        const cause = error instanceof Error && error.cause instanceof Error ? `: ${error.cause.message}` : "";
+        return { origin, reason: `${error instanceof Error ? error.message : String(error)}${cause}` };
+      }
+    }),
+  );
+  return results.filter((result): result is DownOrigin => result !== null);
+}
+
 /** Last N lines of a stream pair, bounded in memory. */
 export class OutputTail {
   private readonly lines: string[] = [];

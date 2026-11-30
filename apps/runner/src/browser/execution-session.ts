@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { BrowserContext, CDPSession, Page } from "playwright";
+import type { BrowserContext, CDPSession, Page, Request } from "playwright";
 import type {
   BrowserProfile,
   ConditionEvent,
@@ -92,8 +92,44 @@ export interface ExecutionSession extends TargetPolicy {
   policyDenials(): PolicyDenial[];
   /** Errors captured since the last drain. */
   drainErrors(): ObservedError[];
+  /** Resolves once no request of this page is in flight for a short quiet window, or at `deadlineAt`. */
+  waitForNetworkQuiet(params: WaitForNetworkQuietParams): Promise<NetworkQuietResult>;
   /** Restores every condition, closes the context and frees the slot. Idempotent. */
   close(): Promise<ExecutionSummary>;
+}
+
+export interface WaitForNetworkQuietParams {
+  deadlineAt: number;
+}
+
+export interface NetworkQuietResult {
+  quiet: boolean;
+  pendingRequests: number;
+}
+
+const NETWORK_QUIET_WINDOW_MS = 500;
+const NETWORK_QUIET_POLL_MS = 50;
+
+interface WaitForQuietParams {
+  page: Page;
+  inFlight: Set<Request>;
+  deadlineAt: number;
+}
+
+async function waitForQuiet({ page, inFlight, deadlineAt }: WaitForQuietParams): Promise<NetworkQuietResult> {
+  let quietSince: number | null = null;
+  while (Date.now() < deadlineAt && !page.isClosed()) {
+    const now = Date.now();
+    if (inFlight.size > 0) {
+      quietSince = null;
+    } else if (quietSince === null) {
+      quietSince = now;
+    } else if (now - quietSince >= NETWORK_QUIET_WINDOW_MS) {
+      return { quiet: true, pendingRequests: 0 };
+    }
+    await new Promise((resolve) => setTimeout(resolve, NETWORK_QUIET_POLL_MS));
+  }
+  return { quiet: inFlight.size === 0, pendingRequests: inFlight.size };
 }
 
 function describeUserBehavior(user: UserBehavior): string {
@@ -242,6 +278,10 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
     });
 
     const page = await context.newPage();
+    const inFlight = new Set<Request>();
+    page.on("request", (request) => inFlight.add(request));
+    page.on("requestfinished", (request) => inFlight.delete(request));
+    page.on("requestfailed", (request) => inFlight.delete(request));
     const cdp: CDPSession = await context.newCDPSession(page);
     // P6 compat axes: identity, generic fonts and aliases go on the page target before its first navigation.
     compat = compatActive ? await applyCompatToPage({ cdp, profile }) : null;
@@ -356,6 +396,7 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       faultStatus: () => faultController.status(),
       policyDenials: () => networkPolicy.denials(),
       drainErrors: () => errors?.drain() ?? [],
+      waitForNetworkQuiet: ({ deadlineAt }) => waitForQuiet({ page, inFlight, deadlineAt }),
       close: closeAll,
     };
     return session;

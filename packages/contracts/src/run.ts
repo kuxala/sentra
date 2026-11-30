@@ -808,9 +808,13 @@ export type TerminalState = z.infer<typeof TerminalStateSchema>;
 
 const UnsuccessfulStateSchema = z.enum(["failed", "cancelled", "timed-out"]);
 
+/** `no-bugs-to-fix`: triage confirmed zero bugs, so reproduce/fix/verify had no work and were skipped. */
+export const FinishedOutcomeSchema = z.enum(["no-bugs-to-fix"]);
+export type FinishedOutcome = z.infer<typeof FinishedOutcomeSchema>;
+
 export const RunStateSchema = z.discriminatedUnion("phase", [
   z.object({ phase: ActiveRunPhaseSchema, enteredAt: TimestampSchema }),
-  z.object({ phase: z.literal("finished"), endedAt: TimestampSchema }),
+  z.object({ phase: z.literal("finished"), endedAt: TimestampSchema, outcome: FinishedOutcomeSchema.optional() }),
   z.object({ phase: UnsuccessfulStateSchema, endedAt: TimestampSchema, reason: z.string().min(1) }),
 ]);
 export type RunState = z.infer<typeof RunStateSchema>;
@@ -829,6 +833,20 @@ export function plannedPhases({ mode }: { mode: RunMode }): ActiveRunPhase[] {
   return mode === "fix" ? [...always, "fixing", "verifying", "reporting"] : [...always, "reporting"];
 }
 
+/** Phases a run with zero confirmed bugs may skip and still finish. */
+export const NO_BUGS_SKIPPABLE_PHASES: readonly ActiveRunPhase[] = ["reproducing", "fixing", "verifying"];
+
+export interface RequiredPhasesParams {
+  mode: RunMode;
+  outcome: FinishedOutcome | undefined;
+}
+
+/** Phases a `finished` run must have evidence for. */
+export function requiredPhases({ mode, outcome }: RequiredPhasesParams): ActiveRunPhase[] {
+  const planned = plannedPhases({ mode });
+  return outcome === "no-bugs-to-fix" ? planned.filter((phase) => !NO_BUGS_SKIPPABLE_PHASES.includes(phase)) : planned;
+}
+
 /** `run.json`. Partial runs (failed/cancelled/timed-out) are never `finished`. */
 export const RunRecordSchema = z
   .object({
@@ -841,7 +859,7 @@ export const RunRecordSchema = z
   })
   .superRefine((record, ctx) => {
     if (record.state.phase === "finished") {
-      const missing = plannedPhases({ mode: record.config.mode }).filter(
+      const missing = requiredPhases({ mode: record.config.mode, outcome: record.state.outcome }).filter(
         (phase) => !record.completedPhases.includes(phase),
       );
       if (missing.length > 0) {

@@ -273,6 +273,10 @@ function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
     `Repros failing as expected: ${metrics.reprosFailedAsExpected}/${summary.confirmed.length}; fixes verified: ${metrics.fixesVerified}/${summary.confirmed.length} (each patch verified alone).`,
     `Concurrency: requested ${metrics.concurrency.requested}, validated ${metrics.concurrency.validated}, effective ${metrics.concurrency.effective}; peak ${metrics.concurrency.peakContexts} contexts, ${metrics.concurrency.peakPages} pages, ${metrics.concurrency.peakProcesses} browser process(es).`,
   ];
+  const noBugsToFix = summary.terminal.status === "ended" && summary.terminal.outcome === "no-bugs-to-fix";
+  if (noBugsToFix) {
+    points.push("**No bugs to fix:** triage confirmed zero bugs (every failure passed on retry, was retired or flaky), so reproduce, fix and verify were skipped and the run finished.");
+  }
   const retired = retiredText({ summary });
   if (retired !== null) {
     points.push(`**${summary.retired.length}** retired test(s) (authoring errors, not replayed by verify): ${retired}.`);
@@ -302,7 +306,9 @@ function verdictOf({ summary, metrics }: { summary: RunSummary; metrics: RunMetr
       : summary.confirmed.length === 0
         ? counts.failed > 0 && summary.model.record.config.mode === "report-only" && summary.model.triage.status !== "ok"
           ? `${counts.failed} failed check(s), not triaged (report-only)`
-          : "No confirmed bugs"
+          : noBugsToFix
+            ? "No confirmed bugs, no bugs to fix"
+            : "No confirmed bugs"
         : `${summary.confirmed.length} confirmed bug(s), ${metrics.fixesVerified} fix(es) verified`;
   return { title, tone: good ? "good" : "bad", points };
 }

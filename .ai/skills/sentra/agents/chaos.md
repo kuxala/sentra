@@ -32,6 +32,7 @@ One JSON object per file, file name = `<name>.json` in `<run>/tests/`:
   `expect` is optional on actions and means "this exact text is visible after the step".
 - Expected values come from what the app should do: requirements, copy, catalog data and the code's evident intent, computed by you (for example a 10% coupon on $82.50 is $74.25). Never from what the page currently shows, and never weakened to make a test pass.
 - An adverse profile (`slow-connection`, `service-failure`) needs at least one `expect`; give slow tests `"timeoutMs":10000`.
+- Login before another page: after the click/press that submits a login, the next action must carry an `expect` (or a `check`) for an element only visible when signed in (user menu, "Log out", the dashboard heading) before any further `open`. The runner waits for in-flight requests (bounded 5 s) between a click/press and the next `open`, but a slow auth still races; the post-login expectation is what proves the session exists.
 - Named scope: the first `open` path names the flow (`/cart/items` → `cart-items`, `/` → `home`); keep tests inside the scoped flows.
 - Read-only. No step that submits to a real backend, deletes, pays or signs in with real credentials; the runner denies mutating requests without a fixture. Leave such a flow out and list it as Blocked in your report.
 

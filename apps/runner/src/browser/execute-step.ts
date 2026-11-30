@@ -102,6 +102,7 @@ interface StepSessionState {
   denialCursor: number;
   eventFingerprints: Map<string, string>;
   lastGoodUrl: string | null;
+  lastActionKind: ScenarioAction["kind"] | null;
   chain: Promise<unknown>;
 }
 
@@ -110,6 +111,9 @@ interface ActionResult {
   clickPoint: Point | null;
   navigationAttempted: boolean;
 }
+
+const SETTLE_BEFORE_OPEN_MS = 5_000;
+const SETTLE_BEFORE_OPEN_KINDS: ReadonlySet<ScenarioAction["kind"]> = new Set<ScenarioAction["kind"]>(["click", "press"]);
 
 /** A run with no vision config: healing records `unavailable`, never a fake success. */
 const NO_VISION: VisionAvailability = { url: null, unavailableReason: null };
@@ -208,7 +212,7 @@ export class StepExecutor {
   private stateFor({ sessionId }: { sessionId: string }): StepSessionState {
     let state = this.states.get(sessionId);
     if (state === undefined) {
-      state = { nextStepIndex: 0, denialCursor: 0, eventFingerprints: new Map(), lastGoodUrl: null, chain: Promise.resolve() };
+      state = { nextStepIndex: 0, denialCursor: 0, eventFingerprints: new Map(), lastGoodUrl: null, lastActionKind: null, chain: Promise.resolve() };
       this.states.set(sessionId, state);
     }
     return state;
@@ -217,6 +221,10 @@ export class StepExecutor {
   private async executeOne({ params, state }: { params: ExecuteStepParams; state: StepSessionState }): Promise<StepExecution> {
     const { session, paths, identity, action, caller, actionTimeoutMs } = params;
     const { page } = session;
+    if (action.kind === "open" && state.lastActionKind !== null && SETTLE_BEFORE_OPEN_KINDS.has(state.lastActionKind)) {
+      await session.waitForNetworkQuiet({ deadlineAt: Date.now() + Math.min(SETTLE_BEFORE_OPEN_MS, actionTimeoutMs) });
+    }
+    state.lastActionKind = action.kind;
     const startedAt = new Date();
     const startedMs = Date.now();
     const deadlineAt = startedMs + actionTimeoutMs;
