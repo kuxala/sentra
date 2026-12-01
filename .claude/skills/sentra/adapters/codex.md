@@ -1,6 +1,6 @@
 # Codex adapter
 
-Mechanics for running `SKILL.md` in OpenAI Codex CLI. Everything not here is in `SKILL.md`. Facts below were observed on `codex-cli 0.172.0` (`docs/sentra-local/p7-handoff.md`, slice A) or are stated in the Codex docs; nothing else is claimed.
+Mechanics for running `SKILL.md` in OpenAI Codex CLI. Everything not here is in `SKILL.md`. Facts below were observed on `codex-cli 0.172.0` or are stated in the Codex docs; nothing else is claimed.
 
 ## Install
 - Skill: `<repo>/.agents/skills/sentra` or `~/.agents/skills/sentra` (copy or symlink of `$SENTRA_HOME/.ai/skills/sentra`). `~/.codex/skills` is also read. `npm run install:skill` from `$SENTRA_HOME` installs `~/.agents/skills/sentra` and `~/.agents/skills/writing-qa-walkthroughs` (the walkthrough author reads it).

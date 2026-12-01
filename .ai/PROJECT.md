@@ -1,6 +1,6 @@
 # Project context
 
-- Purpose: Personal, local-only, headless verification tool driven by Claude Code `/sentra`. Parallel agents test a locally running app, collect evidence, reproduce each issue, propose a fix and verify it. Upcoming work: `docs/sentra-local/index.md`.
+- Purpose: Personal, local-only, headless verification tool driven by Claude Code `/sentra`. Parallel agents test a locally running app, collect evidence, reproduce each issue, propose a fix and verify it. Research numbers: `docs/research/findings.md`.
 - Users and critical workflows: One developer points `/sentra` at a local repo and its running app. One run goes find → evidence → reproduce → fix → verify and produces a local HTML report.
 - Active profiles: monorepo
 - Runtime and package manager: Node 22 or newer, npm workspaces, TypeScript 7.

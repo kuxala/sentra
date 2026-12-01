@@ -30,4 +30,4 @@ Agent spans: skip `sr agent record` by default unless the user asks (`reference.
 - Edit walkthrough files, runner output, counts or verdicts yourself; drive a browser yourself.
 - Poll files (`triage.json`, `plan.json`, etc.) while waiting on subagents; rely on completion notifications and resume with `sr go --resume`.
 
-Budgets (`docs/sentra-local/goal.md`): cached rerun ≤ 10 s with 0 model calls; first run on a small feature ≤ 30 s.
+Budgets: cached rerun ≤ 10 s with 0 model calls; first run on a small feature ≤ 30 s.

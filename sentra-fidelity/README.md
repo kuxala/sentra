@@ -47,7 +47,7 @@ Thresholds are fixed before comparison in `experiment.json` and code. Never loos
 
 ## Current evidence
 
-Score reports are generated locally under `reports/` (gitignored) by `npm run score`; none are committed. Last recorded numbers: `docs/sentra-local/p1-handoff.md`.
+Score reports are generated locally under `reports/` (gitignored) by `npm run score`; none are committed. Last recorded summary: [docs/research/findings.md](../docs/research/findings.md).
 
 ## Prior experiments (2026-11-28)
 
@@ -91,7 +91,7 @@ P6 outcome: copied (with a style-aware rename) and used once, offline, to build 
 
 ## Runner bridge (P6)
 
-`npx tsx src/run.ts --via-runner <profileId>` captures the same probes through the runner's compat code (`@sentra/runner/public`: context options, identity, fonts, aliases, input dispatch, scrollbar launch, session-open checks). `--probes <dir>` scores another probe folder, `--scrollbars hidden|shown` matches the baseline's capture flags (the 26-probe references were captured with Playwright's `--hide-scrollbars`, the v2 references without). Pin Chrome with `CHROME_PATH` (Chrome for Testing 158.0.8127.89). Results and every remaining miss: `docs/sentra-local/timings.md` "P6 fidelity".
+`npx tsx src/run.ts --via-runner <profileId>` captures the same probes through the runner's compat code (`@sentra/runner/public`: context options, identity, fonts, aliases, input dispatch, scrollbar launch, session-open checks). `--probes <dir>` scores another probe folder, `--scrollbars hidden|shown` matches the baseline's capture flags (the 26-probe references were captured with Playwright's `--hide-scrollbars`, the v2 references without). Pin Chrome with `CHROME_PATH` (Chrome for Testing 158.0.8127.89). Summary scores are in [docs/research/findings.md](../docs/research/findings.md). Misses that configuration cannot fix on a macOS host are listed below.
 
 Unfixable by configuration on a macOS host (measured or classified there): Windows DirectWrite/ClearType rasterisation; native form-control geometry (text input, date, select in held-out); `system-ui` (no Chrome control on macOS); Segoe UI Emoji; exact Segoe UI widths (Selawik substitute); Consolas and Sylfaen; real clipboard and native dialogs; dedicated-worker `navigator.platform`; headed vs headless differences.
 

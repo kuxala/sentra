@@ -55,7 +55,7 @@ Single owner. Stages talk only through `packages/contracts`. A stage that needs 
 | `sentra-fidelity/` | Browser fidelity probes, profiles and scorer |
 | `.demo/app` | Demo fixture app (port 5190) used by `npm run demo:verify` |
 
-Research code and models live outside the repo in `~/dev/personal/sentra-ml/`. Upcoming work: `docs/sentra-local/index.md`.
+Research code and models live outside the repo in `~/dev/personal/sentra-ml/`. Measured numbers: `docs/research/findings.md`.
 
 ## Open
 

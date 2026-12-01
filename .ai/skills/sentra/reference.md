@@ -80,7 +80,7 @@ Visual checks have no agent: `add-visual` adds the VS executions and `visual che
 6. Skip `sr agent record` by default unless the user asks: `sr go --resume` automatically stamps each hand-off's wall time with model `unreported (hand-off wall time)`, so the summary's LLM time is never 0 after an agent ran.
 7. `failed`: report `code` and `message`; on a failure after `run init`, end the run as Stop and deadline says.
 
-Budgets (goal: `docs/sentra-local/goal.md`): rerun with cached walkthroughs ≤ 10 s, 0 model calls; first run on a small feature ≤ 30 s; the JSON's `timings` and the summary's `Phases: ... · total · LLM` line show where time went. Keep the daemon running after the run (warm browser); stop it only when the user asks.
+Budgets: rerun with cached walkthroughs ≤ 10 s, 0 model calls; first run on a small feature ≤ 30 s; the JSON's `timings` and the summary's `Phases: ... · total · LLM` line show where time went. Keep the daemon running after the run (warm browser); stop it only when the user asks.
 
 ## Steps (fallback-only)
 

@@ -66,7 +66,7 @@ Hybrid subscription price: **~$197 / $296 / $591 per customer per month at 70 / 
 
 ## 5. Sentra local: final before/after (P8, 2026-11-30, commit e962e39, Apple M3 16 GB)
 
-Demo fixture, 4 browser slots (default ceiling). Source and per-phase numbers: `docs/sentra-local/timings.md` "Final (P8)".
+Demo fixture, 4 browser slots (default ceiling). The per-phase log was removed; this table is the remaining record.
 
 | Metric | Before (P2) | After (P8) |
 |---|---|---|

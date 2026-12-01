@@ -23,7 +23,7 @@ Sentra is a personal, local-only, headless verification tool driven by Claude Co
 - **Report**: HTML report built with the `qa-run-report` Python script
 - **Research**: model training and evals moved to `~/dev/personal/sentra-ml/`, outside this repo
 
-`/sentra` (`.ai/skills/sentra`) orchestrates a run and writes a run folder and an HTML report. Upcoming work (speed, local untuned click model, fidelity compat layer, Codex support): `docs/sentra-local/index.md`.
+`/sentra` (`.ai/skills/sentra`) orchestrates a run and writes a run folder and an HTML report. Research numbers: `docs/research/findings.md`.
 
 ## Repository Structure
 
