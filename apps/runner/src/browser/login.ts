@@ -14,7 +14,10 @@ export const LOGIN_FAILED = "login-failed";
 
 const LOGIN_ACTION_TIMEOUT_MS = 10_000;
 const LOGIN_NAVIGATION_TIMEOUT_MS = 60_000;
-const LOGIN_SIGNED_IN_TIMEOUT_MS = 15_000;
+const LOGIN_URL_CHANGE_TIMEOUT_MS = 5_000;
+const LOGIN_FORM_GONE_TIMEOUT_MS = 5_000;
+const LOGIN_ERROR_CHECK_DELAY_MS = 1_000;
+const LOGIN_POLL_INTERVAL_MS = 100;
 
 export interface EnsureLoginParams {
   run: ActiveRunView;
@@ -157,14 +160,34 @@ interface NotUrlCheckParams {
   firstStep: HandStep | undefined;
 }
 
+async function sleep(ms: number): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function isLoginErrorVisible(page: Page): Promise<boolean> {
+  return page.locator('[role="alert"], [aria-invalid="true"], [class*="error" i]').first().isVisible().catch(() => false);
+}
+
 async function notUrlCheckFails({ page, substring, firstStep }: NotUrlCheckParams): Promise<string | null> {
-  await page.waitForURL((url) => !url.href.includes(substring), { timeout: LOGIN_SIGNED_IN_TIMEOUT_MS, waitUntil: "commit" }).catch(() => undefined);
+  const urlDeadlineAt = Date.now() + LOGIN_URL_CHANGE_TIMEOUT_MS;
+  const errorCheckFromAt = Date.now() + LOGIN_ERROR_CHECK_DELAY_MS;
+  while (page.url().includes(substring) && Date.now() < urlDeadlineAt) {
+    if (Date.now() >= errorCheckFromAt && (await isLoginErrorVisible(page))) {
+      return `signedInCheck: login rejected, error message visible on ${page.url()}`;
+    }
+    await sleep(LOGIN_POLL_INTERVAL_MS);
+  }
   if (page.url().includes(substring)) {
     return `signedInCheck: URL still contains "${substring}" (${page.url()})`;
   }
   const action = firstStep === undefined ? null : actionFor({ step: firstStep });
   if (action !== null && (action.kind === "click" || action.kind === "type") && action.target.by !== "point" && action.target.by !== "described") {
-    const remaining = await countVisibleTargets({ page, target: action.target });
+    const formDeadlineAt = Date.now() + LOGIN_FORM_GONE_TIMEOUT_MS;
+    let remaining = await countVisibleTargets({ page, target: action.target });
+    while (remaining > 0 && Date.now() < formDeadlineAt) {
+      await sleep(LOGIN_POLL_INTERVAL_MS);
+      remaining = await countVisibleTargets({ page, target: action.target });
+    }
     if (remaining > 0) {
       return `signedInCheck: login form still visible (${action.instruction})`;
     }
