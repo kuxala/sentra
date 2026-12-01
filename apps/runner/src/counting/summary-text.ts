@@ -63,12 +63,16 @@ function phaseTimesLine({ metrics }: { metrics: RunMetrics }): string | null {
   }
   const stackMs = metrics.timings?.stackWaitMs ?? 0;
   const mappingMs = totals.get("mapping");
-  if (stackMs > 0 && mappingMs !== undefined) {
-    totals.set("mapping", Math.max(0, mappingMs - stackMs));
+  const prewarm = metrics.timings?.prewarm;
+  if (mappingMs !== undefined) {
+    totals.set("mapping", Math.max(0, mappingMs - stackMs - (prewarm?.wallMs ?? 0)));
   }
   const llmMs = (metrics.timings?.agentsByRole ?? []).filter((entry) => entry.role !== "orchestrator").reduce((sum, entry) => sum + entry.totalDurationMs, 0);
-  const wallMs = [...totals.values()].reduce((sum, ms) => sum + ms, 0);
-  const parts = [...totals].map(([phase, ms]) => `${phase} ${formatDuration({ ms })}`);
+  const wallMs = [...totals.values()].reduce((sum, ms) => sum + ms, 0) + (prewarm?.wallMs ?? 0);
+  const parts = [...totals].flatMap(([phase, ms]) => {
+    const part = `${phase} ${formatDuration({ ms })}`;
+    return phase === "testing" && prewarm !== undefined ? [`login ${formatDuration({ ms: prewarm.loginMs })}`, `warm-up ${formatDuration({ ms: prewarm.warmupMs })}`, part] : [part];
+  });
   const stack = stackMs > 0 ? `stack ${formatDuration({ ms: stackMs })} (excluded) · ` : "";
   return `Phases: ${stack}${parts.join(" · ")} · total ${formatDuration({ ms: wallMs })} · LLM ${formatDuration({ ms: llmMs })}`;
 }

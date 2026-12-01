@@ -7,7 +7,7 @@ import type { StepExecutor } from "../browser/execute-step";
 import type { SessionManager } from "../browser/session-manager";
 import { canonicalCrawlUrl, crawlApp, crawlLimitsFor, crawlWorkersFor } from "../map/crawl";
 import type { CrawlLimits, CrawlResult } from "../map/crawl";
-import { discoverRepoRoutes } from "../map/repo-routes";
+import { discoverRepoRoutesCached } from "../map/route-cache";
 import { walkthroughDirOf } from "../map/walkthroughs";
 import { validateScenarioPlan } from "../map/scenario-plan";
 import { writeJsonAtomic } from "../run/run-folder";
@@ -124,7 +124,8 @@ export function createMapHandler({ runs, sessions, executor }: MapHandlerDeps): 
       const profile = profiles[0]?.profile;
       if (profile === undefined) throw new Error("Desktop baseline profile is missing");
       if (!run.config.profiles.some((reference) => reference.id === profile.id && reference.revision === profile.revision && reference.resolvedHash === profile.resolvedHash) || !run.config.engines.includes(profile.engine)) throw new Error("Map profile is outside the frozen run configuration");
-      const repository = await discoverRepoRoutes({ repoPath: run.config.repoPath, runId: request.runId, appUrl: run.config.appUrl });
+      const fingerprint = run.config.sourceFingerprint;
+      const repository = await discoverRepoRoutesCached({ repoPath: run.config.repoPath, runId: request.runId, appUrl: run.config.appUrl, sourceHash: fingerprint.includesTracked ? fingerprint.hash : null });
       const limits = crawlLimitsFor(run.config.targetMode);
       const skip = await crawlSkipReason({ scope: run.config.scope, repoPath: run.config.repoPath });
       if (skip !== null) {

@@ -2307,6 +2307,16 @@ export const AgentSpanSchema = z
 export type AgentSpan = z.infer<typeof AgentSpanSchema>;
 
 /** `timings.json`: additive timing evidence. A run folder without it still reads. */
+/** `run prewarm` before testing: logins and route warm-up run in parallel; `wallMs` is the span testing waited. */
+export const PrewarmTimingSchema = z.object({
+  loginMs: z.number().nonnegative(),
+  warmupMs: z.number().nonnegative(),
+  wallMs: z.number().nonnegative(),
+  logins: NonNegativeIntSchema,
+  routes: NonNegativeIntSchema,
+});
+export type PrewarmTiming = z.infer<typeof PrewarmTimingSchema>;
+
 export const RunTimingsSchema = z.object({
   phases: z.array(PhaseSpanSchema),
   gates: z.array(GateSpanSchema),
@@ -2314,6 +2324,7 @@ export const RunTimingsSchema = z.object({
   agents: z.array(AgentSpanSchema),
   /** Time `run ready` waited for the app stack inside mapping: stack boot, not mapping work. */
   stackWaitMs: z.number().nonnegative().optional(),
+  prewarm: PrewarmTimingSchema.optional(),
 });
 export type RunTimings = z.infer<typeof RunTimingsSchema>;
 
@@ -2321,6 +2332,7 @@ export type RunTimings = z.infer<typeof RunTimingsSchema>;
 export const TimingsSummarySchema = z.object({
   phases: z.array(z.object({ phase: ActiveRunPhaseSchema, durationMs: z.number().nonnegative().nullable() })),
   stackWaitMs: z.number().nonnegative().optional(),
+  prewarm: PrewarmTimingSchema.optional(),
   gates: z.array(
     z.object({
       gate: GateNameSchema,
@@ -3044,6 +3056,7 @@ export const RunnerCommandSchema = z.enum([
   "run stop",
   "run recover",
   "run ready",
+  "run prewarm",
   "capacity calibrate",
   "step",
   "scenario run",
@@ -3179,6 +3192,7 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
   z.object({ command: z.literal("run stop"), ...runScoped, reason: IdSchema.optional() }),
   z.object({ command: z.literal("run recover"), repoPath: z.string().min(1), runId: IdSchema.optional() }),
   z.object({ command: z.literal("run ready"), ...runScoped }),
+  z.object({ command: z.literal("run prewarm"), ...runScoped }),
   z.object({
     command: z.literal("capacity calibrate"),
     ...runScoped,
@@ -3431,6 +3445,7 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
     }),
   ),
   responseFor("run ready", z.object({ ready: z.literal(true) })),
+  responseFor("run prewarm", z.object({ timing: PrewarmTimingSchema, logins: z.array(LoginOutcomeSchema), warmedPaths: z.array(z.string()) })),
   responseFor("capacity calibrate", z.object({ capacity: CapacityResultSchema })),
   responseFor("step", StepResultSchema),
   responseFor(

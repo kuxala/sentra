@@ -426,6 +426,8 @@ async function compileAndExecute({ run, runId, runFolder }: { run: GoRun; runId:
   }
   await run.call({ command: "plan render", fields: { runId } });
   run.stage("compile");
+  await run.call({ command: "run prewarm", fields: { runId } });
+  run.stage("prewarm");
 
   await run.call({ command: "run phase", fields: { runId, phase: "testing" } });
   const keys = compiled.executionKeys;

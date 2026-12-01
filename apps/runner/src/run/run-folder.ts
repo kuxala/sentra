@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { RunTimingsSchema } from "@sentra/contracts";
-import type { ActiveRunPhase, AgentSpan, GateSpan, RunTimings, SlotWait } from "@sentra/contracts";
+import type { ActiveRunPhase, AgentSpan, GateSpan, PrewarmTiming, RunTimings, SlotWait } from "@sentra/contracts";
 
 /** Every path of a run, derived from the repository under test and the run id. Naming follows `index.md`. */
 export interface RunPaths {
@@ -215,6 +215,10 @@ export interface StackWaitParams {
 
 export function recordStackWait({ paths, waitedMs }: StackWaitParams): void {
   updateTimings({ paths, mutate: (timings) => ({ ...timings, stackWaitMs: (timings.stackWaitMs ?? 0) + waitedMs }) });
+}
+
+export function recordPrewarm({ paths, timing }: { paths: RunPaths; timing: PrewarmTiming }): void {
+  updateTimings({ paths, mutate: (timings) => ({ ...timings, prewarm: timing }) });
 }
 
 export function appendSlotWait({ paths, wait }: { paths: RunPaths; wait: SlotWait }): void {
