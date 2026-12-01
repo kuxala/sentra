@@ -14,7 +14,7 @@ export const LOGIN_FAILED = "login-failed";
 
 const LOGIN_ACTION_TIMEOUT_MS = 10_000;
 const LOGIN_NAVIGATION_TIMEOUT_MS = 60_000;
-const LOGIN_NETWORK_QUIET_TIMEOUT_MS = 15_000;
+const LOGIN_SIGNED_IN_TIMEOUT_MS = 15_000;
 
 export interface EnsureLoginParams {
   run: ActiveRunView;
@@ -34,21 +34,46 @@ interface LoginRecord {
   result: Promise<LoginResult>;
 }
 
-/** One login per run, target, role and profile; a failure is cached too, so dependents fail fast on the same reason. */
+/** One record per run, target, role and profile; a failure is cached too, so dependents fail fast on the same reason. */
 const logins = new Map<string, LoginRecord>();
+/** storageState does not depend on the viewport: every profile of a role on one origin shares one sign-in. */
+const roleLogins = new Map<string, Promise<LoginResult>>();
+const MAX_CONCURRENT_LOGINS = 4;
+let runningLogins = 0;
+const waitingLogins: Array<() => void> = [];
 
 function loginKey({ run, role, profile, baseUrl }: Pick<EnsureLoginParams, "run" | "role" | "profile" | "baseUrl">): string {
   return `${run.config.runId}|${baseUrl}|${role}|${profile.id}`;
 }
 
-/** Signs `role` in once for this profile and returns the saved storage state; concurrent callers share the attempt. */
+function roleLoginKey({ run, role, baseUrl }: Pick<EnsureLoginParams, "run" | "role" | "baseUrl">): string {
+  return `${run.config.runId}|${new URL(baseUrl).origin}|${role}`;
+}
+
+async function withLoginTurn<T>(task: () => Promise<T>): Promise<T> {
+  if (runningLogins >= MAX_CONCURRENT_LOGINS) {
+    await new Promise<void>((resolve) => waitingLogins.push(resolve));
+  }
+  runningLogins += 1;
+  try {
+    return await task();
+  } finally {
+    runningLogins -= 1;
+    waitingLogins.shift()?.();
+  }
+}
+
+/** Signs `role` in once per origin and returns the saved storage state; concurrent callers share the attempt. */
 export function ensureLogin(params: EnsureLoginParams): Promise<LoginResult> {
   const key = loginKey(params);
   const existing = logins.get(key);
   if (existing !== undefined) {
     return existing.result;
   }
-  const result = performLogin(params).catch((error: unknown): LoginResult => ({ ok: false, reason: error instanceof Error ? (error.message.split("\n")[0] ?? "login error") : String(error) }));
+  const roleKey = roleLoginKey(params);
+  const shared = roleLogins.get(roleKey);
+  const result = shared ?? withLoginTurn(() => performLogin(params)).catch((error: unknown): LoginResult => ({ ok: false, reason: error instanceof Error ? (error.message.split("\n")[0] ?? "login error") : String(error) }));
+  roleLogins.set(roleKey, result);
   logins.set(key, { runId: params.run.config.runId, role: params.role, profileId: params.profile.id, result });
   return result;
 }
@@ -133,7 +158,7 @@ interface NotUrlCheckParams {
 }
 
 async function notUrlCheckFails({ page, substring, firstStep }: NotUrlCheckParams): Promise<string | null> {
-  await page.waitForLoadState("networkidle", { timeout: LOGIN_NETWORK_QUIET_TIMEOUT_MS }).catch(() => undefined);
+  await page.waitForURL((url) => !url.href.includes(substring), { timeout: LOGIN_SIGNED_IN_TIMEOUT_MS, waitUntil: "commit" }).catch(() => undefined);
   if (page.url().includes(substring)) {
     return `signedInCheck: URL still contains "${substring}" (${page.url()})`;
   }
@@ -184,24 +209,20 @@ async function performLogin(params: EnsureLoginParams): Promise<LoginResult> {
   if (accounts?.[role] === undefined) {
     return { ok: false, reason: `${role} is not an account role in .sentra/config.json` };
   }
-  const lease = await run.scheduler.acquire({ workClass: "general", signal: run.limits.signal });
-  try {
-    return await runLogin({ ...params, login });
-  } finally {
-    lease.release();
-  }
+  return runLogin({ ...params, login });
 }
 
 async function runLogin({ run, sessions, role, profile, baseUrl, targetInstance, login }: RunLoginParams): Promise<LoginResult> {
-  const where = `${role} on ${profile.id}`;
+  const where = `${role}`;
   const session = await sessions.open({
     runId: run.config.runId,
-    attemptId: `login-${role}-${profile.id}`,
+    attemptId: `login-${role}`,
     executionKey: null,
     targetInstance,
     baseUrl,
     profile: loginProfileOf({ profile }),
     fixture: { declared: false },
+    outsideSlots: true,
     ...targetPolicyOf(run.config),
   });
   try {
@@ -224,7 +245,7 @@ async function runLogin({ run, sessions, role, profile, baseUrl, targetInstance,
     const authDir = join(run.paths.runFolder, "auth");
     await mkdir(authDir, { recursive: true });
     const target = createHash("sha256").update(baseUrl).digest("hex").slice(0, 8);
-    const storageStatePath = join(authDir, `${role}-${profile.id}-${target}.json`);
+    const storageStatePath = join(authDir, `${role}-${target}.json`);
     await session.context.storageState({ path: storageStatePath });
     return { ok: true, storageStatePath };
   } finally {

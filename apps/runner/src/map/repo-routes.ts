@@ -126,6 +126,12 @@ function parseElements(context: ParseContext): void {
   }
 }
 
+export function isRouteSourcePath(path: string): boolean {
+  const segments = path.split("/");
+  const name = segments.at(-1) ?? "";
+  return !segments.some((segment) => OMIT.has(segment)) && SCRIPT.test(name) && !/\.(test|spec)\./.test(name);
+}
+
 async function sourcePaths(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
   const groups = await Promise.all(entries.map(async (entry) => {

@@ -124,8 +124,7 @@ export function createMapHandler({ runs, sessions, executor }: MapHandlerDeps): 
       const profile = profiles[0]?.profile;
       if (profile === undefined) throw new Error("Desktop baseline profile is missing");
       if (!run.config.profiles.some((reference) => reference.id === profile.id && reference.revision === profile.revision && reference.resolvedHash === profile.resolvedHash) || !run.config.engines.includes(profile.engine)) throw new Error("Map profile is outside the frozen run configuration");
-      const fingerprint = run.config.sourceFingerprint;
-      const repository = await discoverRepoRoutesCached({ repoPath: run.config.repoPath, runId: request.runId, appUrl: run.config.appUrl, sourceHash: fingerprint.includesTracked ? fingerprint.hash : null });
+      const repository = await discoverRepoRoutesCached({ repoPath: run.config.repoPath, runId: request.runId, appUrl: run.config.appUrl, manifestPath: run.config.sourceFingerprint.includesTracked ? run.paths.sourceManifestJson : null });
       const limits = crawlLimitsFor(run.config.targetMode);
       const skip = await crawlSkipReason({ scope: run.config.scope, repoPath: run.config.repoPath });
       if (skip !== null) {

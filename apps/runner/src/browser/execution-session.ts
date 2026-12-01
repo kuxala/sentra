@@ -48,6 +48,8 @@ export interface OpenExecutionSessionParams extends TargetPolicy {
   fixture: FixtureDeclaration;
   /** Saved login (`storageState`) the context starts from; absent starts signed out. */
   storageStatePath?: string;
+  /** Short setup context (sign-in) that does not take a browser slot. */
+  outsideSlots?: boolean;
 }
 
 /** Everything a closed execution leaves behind for P4 to persist. */
@@ -205,7 +207,7 @@ async function readBackScreen(page: Page): Promise<AppliedScreen> {
 
 export async function openExecutionSession(params: OpenExecutionSessionParams): Promise<ExecutionSession> {
   const { pool, profile, fixture, baseUrl, attemptId } = params;
-  const pooled = await pool.openContext({ profile, attemptId, storageStatePath: params.storageStatePath });
+  const pooled = await pool.openContext({ profile, attemptId, storageStatePath: params.storageStatePath, outsideSlots: params.outsideSlots === true });
   const { context } = pooled;
   const restorers: Array<() => Promise<void>> = [];
   let closed = false;

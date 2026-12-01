@@ -33,7 +33,7 @@ function loginPairsOf({ executions }: { executions: PlanExecution[] }): LoginPai
       pairs.set(`${execution.as}|${execution.profile.id}`, { role: execution.as, profile: execution.profile });
     }
   }
-  return [...pairs.values()];
+  return [...pairs.values()].sort((left, right) => Number(left.profile.screen.input === "touch") - Number(right.profile.screen.input === "touch"));
 }
 
 function openPathsOf({ executions }: { executions: PlanExecution[] }): string[] {
@@ -88,7 +88,7 @@ export function createRunPrewarmHandler({ runs, sessions }: RunPrewarmHandlerDep
     ]);
     const logins = Promise.all(pairs.map((pair) => ensureLogin({ run, sessions, role: pair.role, profile: pair.profile, baseUrl, targetInstance: "dev" })));
     const [loginMs, warmupMs] = await Promise.all([timed(logins), timed(warmup)]);
-    const timing: PrewarmTiming = { loginMs, warmupMs, wallMs: Date.now() - startedAt, logins: pairs.length, routes: paths.length };
+    const timing: PrewarmTiming = { loginMs, warmupMs, wallMs: Date.now() - startedAt, logins: new Set(pairs.map((pair) => pair.role)).size, routes: paths.length };
     recordPrewarm({ paths: run.paths, timing });
     const outcomes: LoginOutcome[] = await loginOutcomesOf({ runId: request.runId, pairs: new Set(pairs.map((pair) => `${pair.role}|${pair.profile.id}`)) });
     return { ok: true, result: { timing, logins: outcomes, warmedPaths: paths } };

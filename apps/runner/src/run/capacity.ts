@@ -45,7 +45,7 @@ export const PLACEHOLDER_BUDGETS: CapacityBudgets = {
 export const UNCALIBRATED_WORKLOAD: CapacityResult["workload"] = {
   id: "uncalibrated",
   hash: "none",
-  description: "No calibration has run; admission stays at one browser slot",
+  description: "No calibration has run; admission uses the requested slots, lowered on memory pressure",
   fixtureId: "none",
   perExecutionSteps: 1,
 };

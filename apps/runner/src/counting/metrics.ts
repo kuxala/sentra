@@ -1,6 +1,6 @@
-import { RunMetricsSchema } from "@sentra/contracts";
+import { AdmissionEventSchema, RunMetricsSchema } from "@sentra/contracts";
 import type { ActiveRunPhase, Agent, AgentSpanRole, ExecutionBreakdownRow, GateName, MissingArtifact, RunMetrics, RunResources, RunTimings, StepLogEntry, TimingsSummary } from "@sentra/contracts";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { readTimings } from "../run/run-folder";
 import type { RunPaths } from "../run/run-folder";
 import type { ArtifactRead } from "./read-run";
@@ -198,6 +198,17 @@ function timingsFor({ paths, steps }: { paths: RunPaths; steps: readonly StepLog
   return existsSync(paths.timingsJson) ? buildTimingsSummary({ timings: readTimings({ paths }), steps }) : undefined;
 }
 
+function appliedSlotLimitOf({ paths }: { paths: RunPaths }): number | null {
+  if (!existsSync(paths.admissionEventsJsonl)) {
+    return null;
+  }
+  const limits = readFileSync(paths.admissionEventsJsonl, "utf8")
+    .split("\n")
+    .map((line) => AdmissionEventSchema.safeParse(JSON.parse(line.trim() === "" ? "null" : line)))
+    .flatMap((parsed) => (parsed.success && parsed.data.kind !== "cancelled" && parsed.data.to !== null ? [parsed.data.to] : []));
+  return limits.length > 0 ? Math.max(...limits) : null;
+}
+
 export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetricsResult {
   const { model, terminal } = summary;
   if (terminal.status === "in-progress") {
@@ -224,6 +235,9 @@ export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetrics
   }
 
   const capacity = model.capacity.status === "ok" ? model.capacity.value : null;
+  const appliedSlots = appliedSlotLimitOf({ paths: model.paths });
+  const uncalibrated = capacity === null || capacity.tiers.length === 0;
+  const validatedSlots = uncalibrated && appliedSlots !== null ? appliedSlots : capacity?.validatedSlots ?? 1;
   const endedAtMs = Date.parse(terminal.endedAt);
   const peaks = model.resources.status === "ok" ? peaksFrom({ resources: model.resources.value, endedAtMs }) : { processes: 0, contexts: 0, pages: 0 };
   const steps = model.steps.status === "ok" ? model.steps.value : [];
@@ -247,9 +261,8 @@ export function buildMetrics({ summary }: { summary: RunSummary }): BuildMetrics
     distinctLogicalScenarios: new Set(summary.executions.map((execution) => execution.scenarioId)).size,
     concurrency: {
       requested: model.record.config.requestedBrowserSlots,
-      // Missing measurements imply one slot (contract rule for capacity.json).
-      validated: capacity?.validatedSlots ?? 1,
-      effective: Math.min(capacity?.effectiveSlots ?? 1, model.record.config.requestedBrowserSlots),
+      validated: validatedSlots,
+      effective: Math.min(appliedSlots ?? capacity?.effectiveSlots ?? 1, model.record.config.requestedBrowserSlots, validatedSlots),
       peakProcesses: peaks.processes,
       peakContexts: peaks.contexts,
       peakPages: peaks.pages,

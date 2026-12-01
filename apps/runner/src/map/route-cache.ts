@@ -2,23 +2,29 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RouteMapSchema } from "@sentra/contracts";
+import { RouteMapSchema, SourceManifestSchema } from "@sentra/contracts";
 import type { RouteMap } from "@sentra/contracts";
 import { writeJsonAtomic } from "../run/run-folder";
-import { discoverRepoRoutes } from "./repo-routes";
+import { discoverRepoRoutes, isRouteSourcePath } from "./repo-routes";
 
 export interface CachedRepoRoutesParams {
   repoPath: string;
   runId: string;
   appUrl: string;
-  /** Source-manifest hash of the run; null skips the cache. */
-  sourceHash: string | null;
+  /** The run's `source-manifest.json`; null skips the cache. */
+  manifestPath: string | null;
 }
 
 interface CacheEntry {
   key: string;
   routeMap: RouteMap;
 }
+
+interface CacheFile {
+  entries: CacheEntry[];
+}
+
+const MAX_CACHE_ENTRIES = 4;
 
 function extractorHash(): string {
   try {
@@ -35,23 +41,40 @@ function cachePathOf({ repoPath }: { repoPath: string }): string {
   return join(repoPath, ".sentra", "cache", "routes.json");
 }
 
-function readCacheFile({ path, key }: { path: string; key: string }): RouteMap | null {
+function routeInputHashOf({ manifestPath }: { manifestPath: string }): string | null {
   try {
-    const entry = JSON.parse(readFileSync(path, "utf8")) as Partial<CacheEntry>;
-    return entry.key === key ? RouteMapSchema.parse(entry.routeMap) : null;
+    const manifest = SourceManifestSchema.parse(JSON.parse(readFileSync(manifestPath, "utf8")));
+    const inputs = Object.keys(manifest).filter(isRouteSourcePath).sort().map((path) => `${path}\0${manifest[path]}`);
+    return createHash("sha256").update(inputs.join("\n")).digest("hex");
   } catch {
     return null;
   }
 }
 
-/** Route extraction keyed by source-manifest hash, app URL and extractor version; a hit costs one file read. */
-export async function discoverRepoRoutesCached({ repoPath, runId, appUrl, sourceHash }: CachedRepoRoutesParams): Promise<RouteMap> {
-  if (sourceHash === null) {
+function readCacheEntries({ path }: { path: string }): CacheEntry[] {
+  try {
+    const file = JSON.parse(readFileSync(path, "utf8")) as Partial<CacheFile>;
+    return Array.isArray(file.entries) ? file.entries : [];
+  } catch {
+    return [];
+  }
+}
+
+function cachedRouteMap({ entries, key }: { entries: CacheEntry[]; key: string }): RouteMap | null {
+  const parsed = RouteMapSchema.safeParse(entries.find((entry) => entry.key === key)?.routeMap);
+  return parsed.success ? parsed.data : null;
+}
+
+/** Route extraction keyed by the content of the files the extractor reads, app URL and extractor version. */
+export async function discoverRepoRoutesCached({ repoPath, runId, appUrl, manifestPath }: CachedRepoRoutesParams): Promise<RouteMap> {
+  const inputHash = manifestPath === null ? null : routeInputHashOf({ manifestPath });
+  if (inputHash === null) {
     return discoverRepoRoutes({ repoPath, runId, appUrl });
   }
-  const key = createHash("sha256").update(`${repoPath}\0${appUrl}\0${sourceHash}\0${EXTRACTOR_HASH}`).digest("hex");
+  const key = createHash("sha256").update(`${repoPath}\0${appUrl}\0${inputHash}\0${EXTRACTOR_HASH}`).digest("hex");
   const path = cachePathOf({ repoPath });
-  const cached = memory.get(key) ?? readCacheFile({ path, key });
+  const entries = readCacheEntries({ path });
+  const cached = memory.get(key) ?? cachedRouteMap({ entries, key });
   if (cached !== null) {
     memory.set(key, cached);
     return { ...cached, runId };
@@ -59,6 +82,7 @@ export async function discoverRepoRoutesCached({ repoPath, runId, appUrl, source
   const routeMap = await discoverRepoRoutes({ repoPath, runId, appUrl });
   memory.set(key, routeMap);
   mkdirSync(join(repoPath, ".sentra", "cache"), { recursive: true });
-  writeJsonAtomic({ path, value: { key, routeMap } satisfies CacheEntry });
+  const kept = entries.filter((entry) => entry.key !== key).slice(0, MAX_CACHE_ENTRIES - 1);
+  writeJsonAtomic({ path, value: { entries: [{ key, routeMap }, ...kept] } satisfies CacheFile });
   return routeMap;
 }

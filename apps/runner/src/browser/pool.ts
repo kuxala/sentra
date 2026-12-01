@@ -59,6 +59,7 @@ export interface OpenContextParams {
   profile: BrowserProfile;
   attemptId: string;
   storageStatePath?: string;
+  outsideSlots?: boolean;
 }
 
 export interface PoolContext {
@@ -147,14 +148,15 @@ export class BrowserPool {
     this.openPages = Math.max(0, this.openPages - 1);
   }
 
-  async openContext({ profile, attemptId, storageStatePath }: OpenContextParams): Promise<PoolContext> {
+  async openContext({ profile, attemptId, storageStatePath, outsideSlots = false }: OpenContextParams): Promise<PoolContext> {
     if (profile.engine !== "chromium") {
       throw new EngineUnavailableError(profile.engine);
     }
-    if (this.openContexts >= this.slotLimit) {
+    if (!outsideSlots && this.openContexts >= this.slotLimit) {
       throw new NoBrowserSlotError(this.slotLimit);
     }
-    this.openContexts += 1;
+    const slotted = outsideSlots ? 0 : 1;
+    this.openContexts += slotted;
     this.peakContexts = Math.max(this.peakContexts, this.openContexts);
     let local: LocalBrowser;
     let context: BrowserContext;
@@ -162,7 +164,7 @@ export class BrowserPool {
       local = await this.ensureBrowser(compatLaunchFor(profile));
       context = await local.browser.newContext({ ...contextOptionsFor(profile), ...(storageStatePath === undefined ? {} : { storageState: storageStatePath }) });
     } catch (error) {
-      this.openContexts -= 1;
+      this.openContexts -= slotted;
       throw error;
     }
     this.contextSequence += 1;
@@ -187,7 +189,7 @@ export class BrowserPool {
         try {
           await context.close();
         } finally {
-          this.openContexts -= 1;
+          this.openContexts -= slotted;
           this.hooks.onContextClosed?.({ ...info, closedAt: new Date().toISOString() });
         }
       },
