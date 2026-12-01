@@ -134,6 +134,7 @@ export function createPlanCompileHandler(runs: RunManager): CommandHandler<"plan
         declaredRoutes: declared.declared,
         droppedTests: compiled.droppedTests,
         ...(walkthroughs === null || walkthroughs.droppedProfiles.length === 0 ? {} : { droppedProfiles: walkthroughs.droppedProfiles }),
+        ...(walkthroughs === null || walkthroughs.keyMappings.length === 0 ? {} : { keyMappings: walkthroughs.keyMappings }),
         ...(walkthroughs === null || walkthroughs.skipped.length === 0 ? {} : { skippedWalkthroughs: walkthroughs.skipped }),
       },
     };

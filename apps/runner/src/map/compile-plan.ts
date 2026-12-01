@@ -21,6 +21,7 @@ import type {
   ScenarioAction,
   ScenarioPlan,
 } from "@sentra/contracts";
+import { isScenarioKey } from "@sentra/contracts";
 import { stableStringify } from "../browser/profiles";
 import type { LoginAvailability } from "../run/repo-config";
 import { planExecutionIssues } from "./scenario-plan";
@@ -420,7 +421,10 @@ export function handTestIssues({ test, routeMap, config, profiles, logins }: Com
     if (!compiled.ok) {
       return [{ code: compiled.code, message: compiled.message }];
     }
-    return planExecutionIssues({ execution: compiled.value, config }).map((message) => ({ code: "invalid-plan", message }));
+    const keyIssues = isScenarioKey(compiled.value.executionKey)
+      ? []
+      : [`${compiled.value.executionKey}: execution key must be <FN|CH|VS>-<segment>[-...]; segments follow the qa-run-report key format`];
+    return [...keyIssues, ...planExecutionIssues({ execution: compiled.value, config })].map((message) => ({ code: "invalid-plan", message }));
   });
 }
 

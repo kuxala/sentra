@@ -14,6 +14,7 @@ import type {
   WalkthroughBrief,
   WalkthroughDoc,
   WalkthroughFileKind,
+  WalkthroughKeyMapping,
   WalkthroughIndex,
   WalkthroughRunDoc,
   WalkthroughRunFile,
@@ -29,6 +30,7 @@ import { runGit } from "../instances/git-exec";
 import { sentraDirOf, writeJsonAtomic } from "../run/run-folder";
 import { loginAvailabilityOf, readRepoConfig } from "../run/repo-config";
 import { handTestIssues, withDeclaredRoutes } from "./compile-plan";
+import { resolveStepKeys } from "./walkthrough-keys";
 
 /**
  * Persistent QA walkthroughs in `<repo>/.sentra/walkthroughs/` (JSON only): freshness by git blob, validation with the
@@ -241,6 +243,8 @@ const SLOW_PROFILE_IDS: ReadonlySet<string> = new Set(["slow-connection"]);
 
 interface HandTestOfParams {
   step: WalkthroughStep;
+  /** The key compiled into the plan (`resolveStepKeys`); absent means the authored key. */
+  name?: string;
   /** Absent keeps every authored profile (validation); false runs desktop only unless the step says `mobile: true`. */
   keepMobile?: boolean;
   /** False drops the slow-connection profile (diff scope, network code untouched, not opted in). */
@@ -258,10 +262,10 @@ function runProfilesOf({ step, keepMobile, keepSlow, optInProfiles = [] }: HandT
   return kept.length === 0 ? step.profiles : kept;
 }
 
-function handTestOf({ step, keepMobile, keepSlow, optInProfiles, docAs }: HandTestOfParams): HandTestFile {
+function handTestOf({ step, name, keepMobile, keepSlow, optInProfiles, docAs }: HandTestOfParams): HandTestFile {
   const as = step.as ?? docAs;
   return {
-    name: step.key,
+    name: name ?? step.key,
     profiles: runProfilesOf({ step, keepMobile, keepSlow, optInProfiles }),
     steps: step.actions,
     ...(step.timeoutMs === undefined ? {} : { timeoutMs: step.timeoutMs }),
@@ -382,6 +386,14 @@ function docIssues({ dir, file, doc, routeMap: mappedRoutes, config, profiles }:
       }
     }
   }
+  const compiledKeys = resolveStepKeys({
+    authoredKeys: [...index.value.docs]
+      .sort((left, right) => left.order - right.order)
+      .flatMap((entry) => {
+        const candidate = entry.file === file ? { kind: "doc" as const, value: doc } : readParsed({ dir, file: entry.file, kind: "doc" });
+        return candidate?.kind === "doc" ? candidate.value.steps.map((step) => step.key) : [];
+      }),
+  });
   doc.steps.forEach((step, index) => {
     const owner = keyOwners.get(step.key);
     if (owner !== undefined) {
@@ -394,7 +406,7 @@ function docIssues({ dir, file, doc, routeMap: mappedRoutes, config, profiles }:
     if (uiLogin !== null) {
       issues.push(`$.steps[${index}].actions: ${uiLogin}`);
     }
-    for (const issue of handTestIssues({ test: handTestOf({ step, docAs: doc.as }), routeMap, config, profiles, logins })) {
+    for (const issue of handTestIssues({ test: handTestOf({ step, name: compiledKeys.get(step.key), docAs: doc.as }), routeMap, config, profiles, logins })) {
       issues.push(`$.steps[${index}].actions: ${issue.message}`);
     }
   });
@@ -468,10 +480,17 @@ export interface CompileWalkthroughsParams {
 }
 
 export type CompileWalkthroughsOutcome =
-  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[]; skipped: SkippedWalkthrough[]; droppedProfiles: string[] }
+  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[]; skipped: SkippedWalkthrough[]; droppedProfiles: string[]; keyMappings: WalkthroughKeyMapping[] }
   | { ok: false; code: string; message: string };
 
-function compiledStep({ step, config }: { step: WalkthroughStep; config: RunConfig }): WalkthroughRunStep {
+interface CompiledStepParams {
+  step: WalkthroughStep;
+  config: RunConfig;
+  compiledKey: string;
+}
+
+function compiledStep({ step: authored, config, compiledKey }: CompiledStepParams): WalkthroughRunStep {
+  const step = compiledKey === authored.key ? authored : { ...authored, key: compiledKey, authoredKey: authored.key };
   if (step.manual) {
     return { ...step, compiled: "manual", skipReason: step.manualReason ?? "manual step" };
   }
@@ -508,6 +527,12 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     const named = notFresh.map((entry) => `${entry.file} is ${entry.status}${entry.changed.length === 0 ? "" : ` (changed: ${entry.changed.join(", ")})`}`);
     return { ok: false, code: "walkthroughs-not-fresh", message: `walkthroughs are not all fresh and validated: ${named.join("; ")}` };
   }
+  const compiledKeys = resolveStepKeys({
+    authoredKeys: [...status.index.docs]
+      .sort((left, right) => left.order - right.order)
+      .flatMap((entry) => (status.docs.get(entry.file)?.steps ?? []).map((step) => step.key)),
+  });
+  const keyMappings = [...compiledKeys].filter(([authored, compiled]) => authored !== compiled).map(([authored, compiled]) => ({ authored, compiled }));
   const startedAt = Date.parse(config.startedAt);
   const tests: HandTestFile[] = [];
   const docs: WalkthroughRunDoc[] = [];
@@ -520,7 +545,7 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     if (doc === undefined || doc.validatedAt === null) {
       return { ok: false, code: "walkthroughs-not-fresh", message: `${entry.file} is not validated` };
     }
-    const steps = doc.steps.map((step) => compiledStep({ step, config }));
+    const steps = doc.steps.map((step) => compiledStep({ step, config, compiledKey: compiledKeys.get(step.key) ?? step.key }));
     for (const step of steps) {
       if (step.compiled === "runner") {
         const test = handTestOf({ step, keepMobile: keepMobile === true, keepSlow: keepSlow === true, optInProfiles, docAs: doc.as });
@@ -533,5 +558,5 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     docs.push({ ...doc, file: entry.file, state: Date.parse(doc.validatedAt) >= startedAt ? "written" : "reused", steps });
   }
   const declaredPaths = [...(status.brief?.routes ?? []), ...tests.flatMap((test) => test.steps.flatMap((step) => ("open" in step ? [step.open] : [])))];
-  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs }, declaredPaths, skipped, droppedProfiles: [...droppedProfiles] };
+  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs }, declaredPaths, skipped, droppedProfiles: [...droppedProfiles], keyMappings };
 }

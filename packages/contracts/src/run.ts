@@ -1210,7 +1210,7 @@ const SCENARIO_KEY_PATTERN = /^(FN|CH|VS)-(?:[A-Z][A-Z0-9]{0,3}-)*[A-Z][A-Za-z0-
 const AUTO_CHECK_KEY_PATTERN = /^(?:FN|CH|VS)-PAGE-\d+(?:-[A-Z][A-Z0-9]{0,3})*$/;
 const RESERVED_AUTO_CHECK_SEGMENT = "PAGE";
 
-function isScenarioKey(key: string): boolean {
+export function isScenarioKey(key: string): boolean {
   if (AUTO_CHECK_KEY_PATTERN.test(key)) {
     return true;
   }
@@ -2936,8 +2936,17 @@ export type WalkthroughValidateResult = z.infer<typeof WalkthroughValidateResult
 export const WalkthroughCompiledSchema = z.enum(["runner", "manual", "destructive-skipped"]);
 export type WalkthroughCompiled = z.infer<typeof WalkthroughCompiledSchema>;
 
+export const WalkthroughKeyMappingSchema = z.object({ authored: IdSchema, compiled: IdSchema });
+export type WalkthroughKeyMapping = z.infer<typeof WalkthroughKeyMappingSchema>;
+
 export const WalkthroughRunStepSchema = z
-  .object({ ...walkthroughStepShape, compiled: WalkthroughCompiledSchema, skipReason: IdSchema.nullable() })
+  .object({
+    ...walkthroughStepShape,
+    compiled: WalkthroughCompiledSchema,
+    skipReason: IdSchema.nullable(),
+    /** Set when `key` was derived because the authored key is not a valid execution key. */
+    authoredKey: IdSchema.optional(),
+  })
   .refine((step) => (step.compiled === "runner") === (step.skipReason === null), {
     message: "skipReason is null exactly when the step compiled to a runner test",
     path: ["skipReason"],
@@ -3479,6 +3488,8 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
     droppedProfiles: z.array(z.string()).optional(),
     /** Diff scope: walkthrough docs not compiled because none of their sources is in the diff. */
     skippedWalkthroughs: z.array(SkippedWalkthroughSchema).optional(),
+    /** Walkthrough step keys that were not valid execution keys and compiled under a derived key. */
+    keyMappings: z.array(WalkthroughKeyMappingSchema).optional(),
   })),
   responseFor("walkthrough status", WalkthroughStatusResultSchema),
   responseFor("walkthrough validate", WalkthroughValidateResultSchema),
