@@ -2716,6 +2716,8 @@ export const SentraRepoConfigSchema = z.strictObject({
   /** Login once per role and profile before testing; tests that declare `as` start signed in. */
   login: SentraLoginSchema.optional(),
   notes: z.string().optional(),
+  /** `sr go` opens the finished report in the default browser. Absent means true. */
+  openReport: z.boolean().optional(),
 });
 export type SentraRepoConfig = z.infer<typeof SentraRepoConfigSchema>;
 

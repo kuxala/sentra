@@ -158,6 +158,9 @@ interface ActionResult {
 }
 
 const SETTLE_BEFORE_OPEN_MS = 5_000;
+const NAVIGATION_KINDS: ReadonlySet<ScenarioAction["kind"]> = new Set<ScenarioAction["kind"]>(["open", "back", "reload"]);
+/** A full page load on a dev server with every slot loading at once needs more than a 3 s interaction budget. */
+const NAVIGATION_FLOOR_MS = 10_000;
 const SETTLE_BEFORE_OPEN_KINDS: ReadonlySet<ScenarioAction["kind"]> = new Set<ScenarioAction["kind"]>(["click", "press"]);
 
 /** A run with no vision config: healing records `unavailable`, never a fake success. */
@@ -278,7 +281,7 @@ export class StepExecutor {
     state.lastActionKind = action.kind;
     const startedAt = new Date();
     const startedMs = Date.now();
-    const deadlineAt = startedMs + actionTimeoutMs;
+    const deadlineAt = startedMs + (NAVIGATION_KINDS.has(action.kind) ? Math.max(actionTimeoutMs, NAVIGATION_FLOOR_MS) : actionTimeoutMs);
     const stepIndex = state.nextStepIndex;
     state.nextStepIndex += 1;
     const touch = session.profile.screen.touch;
@@ -674,7 +677,7 @@ export class StepExecutor {
         }
       }
     } catch (error) {
-      result.errorText = describeError({ error, actionTimeoutMs });
+      result.errorText = describeError({ error, actionTimeoutMs: NAVIGATION_KINDS.has(action.kind) ? Math.max(actionTimeoutMs, NAVIGATION_FLOOR_MS) : actionTimeoutMs });
     }
     return result;
   }

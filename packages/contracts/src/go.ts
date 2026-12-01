@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-/** Model tier the orchestrator maps to a harness model: `fast` for small diffs, `default` otherwise. */
+/** Model tier the orchestrator maps to a harness model: `fast` when ≤300 changed UI lines (tests and imports excluded), `default` otherwise. */
 export const GoAuthorTierSchema = z.enum(["fast", "default"]);
 export type GoAuthorTier = z.infer<typeof GoAuthorTierSchema>;
 
@@ -13,12 +13,16 @@ export const GoAuthoringDocSchema = z.object({
 });
 export type GoAuthoringDoc = z.infer<typeof GoAuthoringDocSchema>;
 
+/** One walkthrough author's complete prompt (context inline); the orchestrator passes it verbatim. */
+export const GoAuthorPromptSchema = z.object({ file: z.string().min(1), prompt: z.string().min(1) });
+export type GoAuthorPrompt = z.infer<typeof GoAuthorPromptSchema>;
+
 /** `<run>/agents/author-context.json`: the whole input of a walkthrough author. No repo exploration beyond it. */
 export const GoAuthorContextSchema = z.object({
   runId: z.string().min(1),
   scope: z.enum(["all", "diff"]),
   changedFiles: z.array(z.string()),
-  /** At most 200 changed lines, most relevant first (UI files before others), each `path:+line`. */
+  /** At most 80 behaviour-relevant changed lines, UI files first, each `path:+line`. */
   changedLines: z.array(z.string()),
   changedLineCount: z.number().int().nonnegative(),
   routes: z.array(z.string()),
@@ -63,7 +67,7 @@ const goBase = {
 
 /** The one JSON line `sr go` prints last. Every non-`done` status names what the orchestrator does next. */
 export const GoResultSchema = z.discriminatedUnion("status", [
-  z.object({ ...goBase, status: z.literal("needs-authoring"), tier: GoAuthorTierSchema, contextPath: z.string().min(1), docs: z.array(GoAuthoringDocSchema), chaos: z.boolean() }),
+  z.object({ ...goBase, status: z.literal("needs-authoring"), tier: GoAuthorTierSchema, contextPath: z.string().min(1), docs: z.array(GoAuthoringDocSchema), prompts: z.array(GoAuthorPromptSchema), chaos: z.boolean() }),
   z.object({ ...goBase, status: z.literal("needs-triage"), retryPath: z.string().min(1), executionKeys: z.array(z.string()), ruleTriage: z.array(GoRuleTriageSchema) }),
   z.object({
     ...goBase,
