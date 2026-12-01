@@ -381,7 +381,7 @@ interface AuthorPromptParams {
 
 const DOC_SKELETON = '{"version":1,"code":"<CODE 4 upper>","title":"..","order":<n>,"coveredFiles":[{"path":"<repo-relative>","blob":null}],"steps":[{"key":"FN-<CODE>-<STEP>","title":"..","intent":"..","do":"..","expect":"..","evidence":"..","sources":[{"path":"..","blob":null}],"profiles":["desktop-baseline"],"as":"<role>","actions":[{"open":"/route"},{"expect":"exact visible text"},{"click":{"role":"button","name":"Next"},"expect":".."},{"type":{"label":"Field"},"text":".."}],"destructive":false,"precondition":null,"manual":false,"manualReason":null}],"unverified":[],"openQuestions":[],"validatedAt":null}';
 
-/** The whole walkthrough-author prompt with the context inline: one write+validate call, no reads. */
+/** The whole walkthrough-author prompt with the context inline, written to a file the author reads first. */
 function authorPromptOf({ context, doc, repoPath, nextOrder, extraFiles }: AuthorPromptParams): string {
   const dir = join(repoPath, ".sentra", "walkthroughs");
   const target = doc.status === "uncovered" ? `${dir}/${String(nextOrder).padStart(2, "0")}-<slug>.json (new doc, order ${nextOrder})` : `${dir}/${doc.file} (${doc.status}${doc.changed.length > 0 ? `; changed: ${doc.changed.join(", ")}` : ""}${doc.invalid.length > 0 ? `; fix: ${doc.invalid.join("; ")}` : ""})`;
@@ -662,10 +662,12 @@ async function fromMapping({ run, runId, runFolder, repoPath, mode }: FromMappin
     const nextOrder = nextDocOrder({ repoPath });
     const docNeeds = needs.filter((need) => need.file !== "brief.json" && need.file !== "index.json");
     const extraFiles = needs.filter((need) => need.file === "brief.json" || need.file === "index.json").map((need) => need.file);
-    const prompts = (docNeeds.length > 0 ? docNeeds : needs.slice(0, 1)).map((doc, index) => ({
-      file: doc.file,
-      prompt: authorPromptOf({ context, doc, repoPath, nextOrder: nextOrder + index, extraFiles: index === 0 ? extraFiles : [] }),
-    }));
+    const agentsDir = join(runFolder, "agents");
+    const prompts = (docNeeds.length > 0 ? docNeeds : needs.slice(0, 1)).map((doc, index) => {
+      const promptPath = resolve(agentsDir, `author-${doc.file.replace(/\.json$/, "")}.prompt.md`);
+      writeFileSync(promptPath, authorPromptOf({ context, doc, repoPath, nextOrder: nextOrder + index, extraFiles: index === 0 ? extraFiles : [] }));
+      return { file: doc.file, prompt: `Read ${promptPath} and do exactly what it says.` };
+    });
     const chaosWanted = diff === null ? context.maxChaosTests > 0 : diff.maxChaosTests > 0 && isFirstRunOfName({ runFolder, name: record.config.name });
     return {
       status: "needs-authoring",

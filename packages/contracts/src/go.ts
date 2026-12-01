@@ -13,7 +13,7 @@ export const GoAuthoringDocSchema = z.object({
 });
 export type GoAuthoringDoc = z.infer<typeof GoAuthoringDocSchema>;
 
-/** One walkthrough author's complete prompt (context inline); the orchestrator passes it verbatim. */
+/** One walkthrough author: `prompt` is a one-liner pointing at `<run>/agents/author-<doc>.prompt.md`; the orchestrator passes it verbatim. */
 export const GoAuthorPromptSchema = z.object({ file: z.string().min(1), prompt: z.string().min(1) });
 export type GoAuthorPrompt = z.infer<typeof GoAuthorPromptSchema>;
 
