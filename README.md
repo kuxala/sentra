@@ -19,9 +19,9 @@ The runner does not call a model. Counts and the Verified or Unverified verdict 
 <p align="center"><b><a href="#quick-start">Quick start</a></b> · <a href="#usage">Usage</a> · <a href="#results">Results</a> · <a href="#learn-more">Learn more</a></p>
 
 <p align="center">
-  <img src="docs/assets/demo.gif" width="820" alt="Demo shop: two items total $82.50, then SAVE10 takes off $0.10 and the cart shows $82.40.">
+  <img src="docs/assets/demo.gif" width="820" alt="Mission Control: a grid of agents testing a store, with BUG-12 open for a coupon applied twice.">
   <br>
-  <sub>Recorded on the demo shop. SAVE10 takes $0.10 off an $82.50 subtotal. 10% off would be $74.25. <a href="docs/assets/demo.mp4">MP4</a>.</sub>
+  <sub>Mission Control. Agents test the app in parallel. Findings land on the grid as they are found. <a href="docs/assets/demo.mp4">MP4</a>.</sub>
 </p>
 
 ## How it works
