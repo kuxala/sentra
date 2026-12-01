@@ -124,7 +124,7 @@ export interface NetworkQuietResult {
 }
 
 const NETWORK_QUIET_WINDOW_MS = 250;
-const NETWORK_QUIET_POLL_MS = 50;
+const NETWORK_QUIET_POLL_MS = 20;
 
 interface WaitForQuietParams {
   page: Page;
@@ -143,7 +143,10 @@ async function waitForQuiet({ page, inFlight, deadlineAt }: WaitForQuietParams):
     } else if (now - quietSince >= NETWORK_QUIET_WINDOW_MS) {
       return { quiet: true, pendingRequests: 0 };
     }
-    await new Promise((resolve) => setTimeout(resolve, NETWORK_QUIET_POLL_MS));
+    const remainingToDeadline = deadlineAt - now;
+    const remainingToQuiet = quietSince === null ? NETWORK_QUIET_POLL_MS : NETWORK_QUIET_WINDOW_MS - (now - quietSince);
+    const sleepMs = Math.max(1, Math.min(NETWORK_QUIET_POLL_MS, remainingToDeadline, remainingToQuiet));
+    await new Promise((resolve) => setTimeout(resolve, sleepMs));
   }
   return { quiet: inFlight.size === 0, pendingRequests: inFlight.size };
 }
@@ -300,7 +303,8 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
     page.on("requestfinished", (request) => inFlight.delete(request));
     page.on("requestfailed", (request) => inFlight.delete(request));
     const cdp: CDPSession = await context.newCDPSession(page);
-    // P6 compat axes: identity, generic fonts and aliases go on the page target before its first navigation.
+    errors = new ErrorCapture({ page, injection: faults, denials: networkPolicy });
+    // One CDP session: compat, then Fetch, then Network, then CPU. Parallel sends race Fetch.enable against Network.enable.
     compat = compatActive ? await applyCompatToPage({ cdp, profile }) : null;
     await installRedirectGuard({
       context,
@@ -314,8 +318,6 @@ export async function openExecutionSession(params: OpenExecutionSessionParams): 
       targetOrigin,
       fixture,
     });
-    errors = new ErrorCapture({ page, injection: faults, denials: networkPolicy });
-
     const network = await applyNetworkConditions({ context, cdp, profile, recorder, triggers });
     restorers.push(() => network.reset());
     const cpu = await applyCpuCondition({ cdp, profile, recorder });

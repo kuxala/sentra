@@ -73,6 +73,7 @@ function reproExecutionCount({ result }: ReproExecutionCountParams): number {
   const own = [result.reproBefore, result.reproAfter].reduce((total, side) => total + (side.status === "recorded" ? side.attempts.length : 0), 0);
   return own + result.otherRepros.results.reduce((total, entry) => total + entry.before.length + entry.after.length, 0);
 }
+
 interface ReplayValidationParams { pending: PendingVerification; record: ReplayRecord; execution: PlanExecution; steps: StepLogEntry[]; events: ConditionEvent[] }
 interface CheckedReplay { issues: string[]; failureFingerprint: string | null }
 const now = (): Date => new Date();
@@ -469,10 +470,17 @@ export class VerificationCoordinator {
       const initialIntegrity = await this.integrity(pending);
       initialIntegrity.push(...await frozenEvidenceIssues({ stepHashes: pending.frozenSteps, screenshotHashes: pending.evidenceHashes, steps: await readStepLog({ path: run.paths.stepsJsonl }) }));
       if (initialIntegrity.length > 0) throw new Error(initialIntegrity.join("; "));
-      const created = await createWorktree({ journal: run.journal, repoPath: run.config.repoPath, runId, name: `verify-${bugId}-${randomUUID().slice(0, 8)}`, kind: "baseline-disposable", bugId, commitSha: run.config.commitSha, now });
-      if (!created.ok) throw new Error(created.reason);
-      pending.baselinePath = created.path;
-      if (created.dependencies.status === "incompatible") throw new Error(`Dependencies incompatible: ${created.dependencies.reason}`);
+      const currentPending = pending;
+      let baselineWorktreePath: string | null = null;
+      const ensureBaselineWorktree = async (): Promise<string> => {
+        if (baselineWorktreePath !== null) return baselineWorktreePath;
+        const created = await createWorktree({ journal: run.journal, repoPath: run.config.repoPath, runId, name: `verify-${bugId}-${randomUUID().slice(0, 8)}`, kind: "baseline-disposable", bugId, commitSha: run.config.commitSha, now });
+        if (!created.ok) throw new Error(created.reason);
+        currentPending.baselinePath = created.path;
+        baselineWorktreePath = created.path;
+        if (created.dependencies.status === "incompatible") throw new Error(`Dependencies incompatible: ${created.dependencies.reason}`);
+        return created.path;
+      };
       for (const currentBugId of [bugId, ...result.otherRepros.requiredBugIds]) {
         const read = readReproInputs({ paths: run.paths, bugId: currentBugId });
         if (!read.ok) throw new Error(read.error.message);
@@ -481,10 +489,12 @@ export class VerificationCoordinator {
         if (currentBugId === bugId) { result.reproBefore = { status: "recorded", attempts: before }; result.reproAfter = { status: "recorded", attempts: after }; }
         else result.otherRepros.results.push({ bugId: currentBugId, before, after });
         const checking = pending;
+        const beforePath = await ensureBaselineWorktree();
         const runAttempt = async (side: "worktree-before" | "worktree-after"): Promise<void> => {
           if (!run.limits.admitWork().admitted) throw new Error("Run stopped/deadline exceeded");
+          const worktreePath = side === "worktree-before" ? beforePath : fix.path;
           let attempt: ReproResult;
-          try { attempt = await executeFreshRepro({ run, sessions: this.deps.sessions, executor: this.deps.executor, bugId: currentBugId, target: side, worktreePath: side === "worktree-before" ? created.path : fix.path }); }
+          try { attempt = await executeFreshRepro({ run, sessions: this.deps.sessions, executor: this.deps.executor, bugId: currentBugId, target: side, worktreePath }); }
           catch (error) { if (error instanceof InstanceCleanupError && side === "worktree-before") checking.attemptInstanceLeaked = true; throw error; }
           (side === "worktree-before" ? before : after).push(attempt);
           const issues = attemptEvidenceIssues({ attempt, execution: read.inputs.execution, bugId: currentBugId, reproHash: frozen.reproHashes.get(currentBugId) ?? "missing", target: side, signature: read.inputs.defectSignature });
@@ -507,12 +517,15 @@ export class VerificationCoordinator {
         if (currentBugId === bugId && (before[0]?.defectSignature !== baseline.devAttempts[0]?.defectSignature || before[0]?.expectedObservation !== baseline.devAttempts[0]?.expectedObservation)) pairIssues.push("Own verification repro differs from frozen eligibility observation");
         if (pairIssues.length > 0) throw new Error(pairIssues.join("; "));
       }
-      const before = await startRunInstance({ view: run, worktreePath: created.path, role: "baseline", label: `before-${bugId}`, bugId, fixture: null });
+      const baselinePath = await ensureBaselineWorktree();
+      const [before, after] = await Promise.all([
+        startRunInstance({ view: run, worktreePath: baselinePath, role: "baseline", label: `before-${bugId}`, bugId, fixture: null }),
+        startRunInstance({ view: run, worktreePath: fix.path, role: "patched", label: `after-${bugId}`, bugId, fixture: null }),
+      ]);
+      if (before.ok) pending.before = before.handle;
+      if (after.ok) pending.after = after.handle;
       if (!before.ok) throw new Error(before.reason);
-      pending.before = before.handle;
-      const after = await startRunInstance({ view: run, worktreePath: fix.path, role: "patched", label: `after-${bugId}`, bugId, fixture: null });
       if (!after.ok) throw new Error(after.reason);
-      pending.after = after.handle;
       const finalIntegrity = await this.integrity(pending);
       if (finalIntegrity.length > 0) throw new Error(finalIntegrity.join("; "));
       pending.replayFloor = (await readStepLog({ path: run.paths.stepsJsonl })).length;

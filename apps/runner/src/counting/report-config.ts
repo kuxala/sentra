@@ -480,7 +480,7 @@ export function buildReportConfig({ summary, metrics, locations }: BuildReportCo
     extraKpis,
     runDir: locations.projectedRunDir,
     out: "report.html",
-    imageWidth: 1440,
+    imageWidth: 1280,
     docs: config.agents.map((agent) => ({ id: AGENT_FOLDER[agent], name: docNameOf({ summary, agent }) })),
     bugsDir: locations.projectedBugsDir,
     bugIdPrefix: "SN-",
@@ -505,6 +505,13 @@ function symlinkImages({ source, target }: { source: string; target: string }): 
       const link = join(target, entry);
       if (!existsSync(link)) {
         createFsLinkSync({ target: full, linkPath: link }); // Windows: file symlink, or a copy when symlinks are not permitted
+      }
+      for (const sidecar of [".thumb", ".full"]) {
+        const sidecarSource = `${full}${sidecar}`;
+        const sidecarLink = `${link}${sidecar}`;
+        if (existsSync(sidecarSource) && !existsSync(sidecarLink)) {
+          createFsLinkSync({ target: sidecarSource, linkPath: sidecarLink });
+        }
       }
     }
   }

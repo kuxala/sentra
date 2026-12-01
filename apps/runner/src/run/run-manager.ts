@@ -688,6 +688,7 @@ export class RunManager implements SessionRunAccess {
       this.pool.setSlotLimit(initialSlots);
       await this.pool.useHeaded(validated.headed);
       this.active = active;
+      void this.pool.prewarmDefault();
       this.startTimers({ active });
       if (initialSlots > 1) {
         this.restartPressureMonitor({ active, budgets: capacity.budgets });
@@ -1073,6 +1074,7 @@ export class RunManager implements SessionRunAccess {
     }
     await this.stopWork({ active, kind: "stop", reason });
     await this.finishRun({ active });
+    await this.pool.shutdown();
   }
 
   // -------------------------------------------------------------------------

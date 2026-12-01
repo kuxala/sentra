@@ -16,6 +16,7 @@ You may start it: `cd "$SENTRA_HOME" && sr daemon start` (port 5182, `PORT` over
 - `model` always explicit: fast tier → `haiku` (`sr go` authors when `tier` is `fast`, triage after rule triage); default tier → `sonnet` (walkthrough and chaos authors, triage, repro-writers, exploratory); strong tier → `opus` (fixers only).
 - `description`: `sentra <role> <bugId|doc code|run>` (for example `sentra fixer SN-1`, `sentra walkthrough CART`). At run end you read each span's role and bug id from it.
 - Prompt: as `SKILL.md` "Every agent prompt" says, plus the `sr() {...}` definition line, so the agent can call the runner.
+- Fast-path walkthroughs: when `sr go` provides an `author-*.prompt.md` pointer, pass it verbatim; the walkthrough subagent reads ONLY that prompt file and must NOT open `agents/walkthrough.md` or `writing-qa-walkthroughs/SKILL.md` unless `tier: default` and the prompt lacks inline rules.
 - Waiting: agents run in the background and notify on completion. Do the step's runner work meanwhile (for example `scenario run` while the exploratory agent runs). Do not poll with sleeps.
 
 ## Tokens and spans

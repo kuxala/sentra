@@ -55,11 +55,11 @@ export class SessionManager {
 
   /** Closes every live session (restoring each one's conditions) and leaves the engine running. */
   async closeAll(): Promise<ExecutionSummary[]> {
+    const results = await Promise.allSettled(this.ids().map((sessionId) => this.close(sessionId)));
     const summaries: ExecutionSummary[] = [];
-    for (const sessionId of this.ids()) {
-      const summary = await this.close(sessionId).catch(() => null);
-      if (summary !== null) {
-        summaries.push(summary);
+    for (const result of results) {
+      if (result.status === "fulfilled" && result.value !== null) {
+        summaries.push(result.value);
       }
     }
     return summaries;
@@ -67,9 +67,7 @@ export class SessionManager {
 
   /** Closes every session this manager owns, then the engine. Nothing else is touched. */
   async shutdown(): Promise<void> {
-    for (const sessionId of [...this.sessions.keys()]) {
-      await this.close(sessionId).catch(() => undefined);
-    }
+    await this.closeAll();
     await this.pool.shutdown();
   }
 }

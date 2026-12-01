@@ -10,7 +10,7 @@ Reads each doc's findings.md "## Results" table, every screenshot under the run 
 extra runs), and optional bug notes, then writes one self-contained HTML file with all
 screenshots embedded as compressed WebP. See ../SKILL.md for the input contract.
 """
-import base64, glob, hashlib, html, io, json, os, re, shutil, subprocess, sys, tempfile
+import base64, concurrent.futures, glob, hashlib, html, io, json, os, re, shutil, subprocess, sys, tempfile, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "assets", "report_template.html")
@@ -104,79 +104,147 @@ def build_tagger(doc, keys):
 
 
 _warned_uncompressed = False
+_warn_lock = threading.Lock()
+_CWEBP = shutil.which("cwebp")
 MIME_BY_EXT = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif"}
+DEFAULT_IMAGE_WIDTH = 1280
+DEFAULT_THUMB_WIDTH = 400
+WEBP_QUALITY = 68
+THUMB_QUALITY = 55
+
+
+def _max_workers():
+    return min(8, os.cpu_count() or 4)
+
+
+def find_sidecar(path, suffix):
+    """Return an existing runner-made sidecar next to either realpath(path) or path."""
+    real = os.path.realpath(path)
+    candidates = (real + suffix,) if real == path else (real + suffix, path + suffix)
+    for candidate in candidates:
+        if os.path.exists(candidate):
+            return candidate
+    return None
+
+
+def _tmp_path(out):
+    return f"{out}.{os.getpid()}.{threading.get_ident()}.tmp"
+
+
+def embed_original(path):
+    """Last resort: keep the source bytes. A failed encode must not abort the report."""
+    global _warned_uncompressed
+    with _warn_lock:
+        if not _warned_uncompressed:
+            print("warning: screenshot compression failed; embedding original screenshots uncompressed (larger report)", file=sys.stderr)
+            _warned_uncompressed = True
+    return path, MIME_BY_EXT.get(os.path.splitext(path)[1].lower(), "application/octet-stream")
 
 
 def to_webp(path, cache, width):
     """Returns (file, mime). Compresses to WebP with cwebp or Pillow; without either, embeds the original file."""
-    global _warned_uncompressed
-    if os.path.exists(os.path.realpath(path) + ".full"):
-        return os.path.realpath(path) + ".full", "image/webp"
-    digest = hashlib.sha1((path + str(os.path.getmtime(path)) + str(width)).encode()).hexdigest()
+    sidecar = find_sidecar(path, ".full")
+    if sidecar:
+        return sidecar, "image/webp"
+    real = os.path.realpath(path)
+    digest = hashlib.sha1(f"{real}:{os.path.getmtime(real)}:{width}:q{WEBP_QUALITY}".encode()).hexdigest()
     out = os.path.join(cache, digest + ".webp")
     if os.path.exists(out):
         return out, "image/webp"
-    if shutil.which("cwebp"):
-        r = subprocess.run(["cwebp", "-quiet", "-q", "72", "-resize", str(width), "0", path, "-o", out])
+    tmp = _tmp_path(out)
+    if _CWEBP:
+        r = subprocess.run([_CWEBP, "-quiet", "-q", str(WEBP_QUALITY), "-resize", str(width), "0", path, "-o", tmp])
         if r.returncode == 0:
+            os.replace(tmp, out)
             return out, "image/webp"
+        if os.path.exists(tmp):
+            os.unlink(tmp)
     try:
         from PIL import Image
-        im = Image.open(path)
-        if im.width > width:
-            im = im.resize((width, round(im.height * width / im.width)))
-        im.convert("RGB").save(out, "WEBP", quality=72)
+        with Image.open(path) as im:
+            if im.width > width:
+                im = im.resize((width, round(im.height * width / im.width)))
+            im.convert("RGB").save(tmp, "WEBP", quality=WEBP_QUALITY)
+        os.replace(tmp, out)
         return out, "image/webp"
     except ImportError:
-        if not _warned_uncompressed:
-            print("warning: neither cwebp nor Pillow found; embedding original screenshots uncompressed (larger report)", file=sys.stderr)
-            _warned_uncompressed = True
-        return path, MIME_BY_EXT.get(os.path.splitext(path)[1].lower(), "application/octet-stream")
+        return embed_original(path)
+    except Exception:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        return embed_original(path)
 
 
 def to_thumb(path, cache, width):
     """Small JPEG for passing evidence; falls back to a narrow WebP without Pillow."""
-    if os.path.exists(os.path.realpath(path) + ".thumb"):
-        return os.path.realpath(path) + ".thumb", "image/jpeg"
-    digest = hashlib.sha1((path + str(os.path.getmtime(path)) + "thumb" + str(width)).encode()).hexdigest()
+    sidecar = find_sidecar(path, ".thumb")
+    if sidecar:
+        return sidecar, "image/jpeg"
+    real = os.path.realpath(path)
+    digest = hashlib.sha1(f"{real}:{os.path.getmtime(real)}:thumb:{width}:q{THUMB_QUALITY}".encode()).hexdigest()
     out = os.path.join(cache, digest + ".jpg")
     if os.path.exists(out):
         return out, "image/jpeg"
+    tmp = _tmp_path(out)
     try:
         from PIL import Image
-        im = Image.open(path)
-        if im.width > width:
-            im = im.resize((width, round(im.height * width / im.width)))
-        im.convert("RGB").save(out, "JPEG", quality=60, optimize=True)
+        with Image.open(path) as im:
+            if im.width > width:
+                im = im.resize((width, round(im.height * width / im.width)))
+            im.convert("RGB").save(tmp, "JPEG", quality=THUMB_QUALITY, optimize=True)
+        os.replace(tmp, out)
         return out, "image/jpeg"
     except ImportError:
+        return to_webp(path, cache, width)
+    except Exception:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
         return to_webp(path, cache, width)
 
 
 def encode_image(path, cfg, full):
     cache = os.path.join(tempfile.gettempdir(), "qa-run-report-cache")
     os.makedirs(cache, exist_ok=True)
-    real = os.path.realpath(path)
-    if os.path.exists(real + ".thumb"):  # runner-made sidecars: full size only where the step failed, never re-encode
-        full = os.path.exists(real + ".full")
+    if find_sidecar(path, ".thumb"):  # runner-made sidecars: full size only where the step failed, never re-encode
+        full = find_sidecar(path, ".full") is not None
     if full:
-        f, mime = to_webp(path, cache, cfg.get("imageWidth", 1440))
+        f, mime = to_webp(path, cache, cfg.get("imageWidth", DEFAULT_IMAGE_WIDTH))
     else:
-        f, mime = to_thumb(path, cache, cfg.get("thumbWidth", 480))
-    return "data:" + mime + ";base64," + base64.b64encode(open(f, "rb").read()).decode()
+        f, mime = to_thumb(path, cache, cfg.get("thumbWidth", DEFAULT_THUMB_WIDTH))
+    with open(f, "rb") as fh:
+        return "data:" + mime + ";base64," + base64.b64encode(fh.read()).decode()
+
+
+def encode_images_parallel(jobs, cfg):
+    """Encode (path, full) pairs in parallel, deduplicated by (realpath, full)."""
+    unique = {}
+    for path, full in jobs:
+        key = (os.path.realpath(path), full)
+        if key not in unique:
+            unique[key] = path
+    if not unique:
+        return {}
+    if len(unique) == 1:
+        (key, path), = unique.items()
+        return {key: encode_image(path, cfg, key[1])}
+    results = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=_max_workers()) as pool:
+        futures = {pool.submit(encode_image, path, cfg, key[1]): key for key, path in unique.items()}
+        for fut in concurrent.futures.as_completed(futures):
+            results[futures[fut]] = fut.result()
+    return results
 
 
 def collect_images(cfg, scenarios):
     """Full-size WebP for failed or flagged scenarios, small JPEG thumbnails for everything else."""
     scen_by = {(s["doc"], s["key"]): s for s in scenarios}
-    images, runs = {}, {}
+    images, runs, entries = {}, {}, []
 
     def add(path, doc_id, run_label, tag):
-        iid = "i%d" % len(images)
+        iid = "i%d" % len(entries)
         scen = scen_by.get((doc_id, tag)) if tag else None
         full = bool(scen and (scen["status"] == "FAIL" or scen["bug"]))
-        images[iid] = dict(src=encode_image(path, cfg, full), name=os.path.basename(path), path=os.path.realpath(path),
-                           run=run_label, tag=tag, doc=doc_id)
+        entries.append((iid, path, os.path.realpath(path), doc_id, run_label, tag, full))
         runs.setdefault(run_label, []).append(iid)
         if scen:
             scen["images"].append(iid)
@@ -197,6 +265,11 @@ def collect_images(cfg, scenarios):
         d = os.path.abspath(os.path.join(cfg["_base"], extra["dir"]))
         for p in sorted(p for p in glob.glob(os.path.join(d, "**", "*"), recursive=True) if p.lower().endswith(IMG_EXT)):
             add(p, "extra", "extra · " + extra["label"], None)
+
+    encoded = encode_images_parallel([(path, full) for _, path, _, _, _, _, full in entries], cfg)
+    for iid, path, real, doc_id, run_label, tag, full in entries:
+        images[iid] = dict(src=encoded[(real, full)], name=os.path.basename(path), path=real,
+                           run=run_label, tag=tag, doc=doc_id)
     return images, runs
 
 
@@ -288,21 +361,43 @@ def render_walkthroughs(cfg, images, tests):
     if not wt:
         return None
     docs = wt["docs"] if isinstance(wt, dict) else wt
-    by_path = {v.get("path"): k for k, v in images.items() if v.get("path")}
+    by_path = {os.path.realpath(v["path"]): k for k, v in images.items() if v.get("path")}
+    pending = []
+    pending_idx = {}
     missing = []
     icon = {"desktop": "🖥", "mobile": "📱"}
 
-    def image_id(raw, tag, full):
+    for doc in docs:
+        for st in doc.get("steps", []):
+            tag = st.get("key", "")
+            for ex in st.get("executions", []):
+                full = _status_class(ex.get("status", "")) == "FAIL"
+                for raw in ex.get("screenshots", []):
+                    path = os.path.realpath(os.path.join(cfg["_base"], os.path.expanduser(raw)))
+                    if path in by_path or not os.path.exists(path):
+                        continue
+                    if path in pending_idx:
+                        if full:
+                            idx = pending_idx[path]
+                            pending[idx] = (pending[idx][0], pending[idx][1], pending[idx][2], True)
+                    else:
+                        iid = "i%d" % (len(images) + len(pending))
+                        pending_idx[path] = len(pending)
+                        pending.append((iid, path, tag, full))
+
+    if pending:
+        encoded = encode_images_parallel([(path, full) for _, path, _, full in pending], cfg)
+        for iid, path, tag, full in pending:
+            images[iid] = dict(src=encoded[(path, full)], name=os.path.basename(path), path=path,
+                               run="walkthroughs", tag=tag, doc="walkthroughs")
+            by_path[path] = iid
+
+    def image_id(raw):
         path = os.path.realpath(os.path.join(cfg["_base"], os.path.expanduser(raw)))
         if path in by_path:
             return by_path[path]
-        if not os.path.exists(path):
-            missing.append(path)
-            return None
-        iid = "i%d" % len(images)
-        images[iid] = dict(src=encode_image(path, cfg, full), name=os.path.basename(path), path=path, run="walkthroughs", tag=tag, doc="walkthroughs")
-        by_path[path] = iid
-        return iid
+        missing.append(path)
+        return None
 
     out = []
     for doc in docs:
@@ -330,7 +425,7 @@ def render_walkthroughs(cfg, images, tests):
                 failed += status == "FAIL" and not test_error
                 test_errors += bool(test_error)
                 device = meta.get("device")
-                ids = [i for i in (image_id(r, st.get("key", ""), status == "FAIL") for r in ex.get("screenshots", [])) if i]
+                ids = [i for i in (image_id(r) for r in ex.get("screenshots", [])) if i]
                 imgs = "".join('<img loading="lazy" data-id="%s" alt="%s" data-set="%s" data-i="%d">' % (
                     i, _esc(images[i]["name"]), _esc(json.dumps(ids)), n) for n, i in enumerate(ids))
                 pill_class, pill_text = ("TESTERR", "Test error") if test_error else (status, "Not run" if status == "SKIPPED" else status)

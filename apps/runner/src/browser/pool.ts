@@ -196,6 +196,14 @@ export class BrowserPool {
     };
   }
 
+  /** Best-effort eager launch of the default browser so cold startup overlaps with app init. */
+  prewarmDefault(): Promise<void> {
+    return this.ensureBrowser(null).then(
+      () => undefined,
+      () => undefined,
+    );
+  }
+
   /** The browser stays warm across runs; a run that needs the other headed mode restarts it. */
   async useHeaded(headed: boolean): Promise<void> {
     if (headed !== this.headed && (this.browsers.size > 0 || this.starting.size > 0)) {
@@ -211,10 +219,12 @@ export class BrowserPool {
     for (const [launchKey, local] of [...this.browsers.entries(), ...pending]) if (local !== null) locals.set(local, launchKey);
     this.browsers.clear();
     this.starting.clear();
-    for (const [local, launchKey] of locals) {
-      await local.stop();
-      this.hooks.onEngineStopped?.({ engine: local.engine, launchKey });
-    }
+    await Promise.allSettled(
+      [...locals.entries()].map(async ([local, launchKey]) => {
+        await local.stop();
+        this.hooks.onEngineStopped?.({ engine: local.engine, launchKey });
+      }),
+    );
   }
 
   /** `null` is the default launch; a compat launch gets its own browser (stock Chrome, scrollbar flag). */

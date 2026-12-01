@@ -11,7 +11,10 @@ Bug id, bug note, repro path (read-only), worktree path created by the runner, m
 Files inside the given worktree path only. Never the developer's checkout, `.sentra/`, other worktrees, the repro, or run artifacts.
 
 ## Method
-1. Read the bug note and the repro. Follow the `debug` discipline: root cause first. Trace the real path; state your hypothesis and the evidence. Do not propose a fix before the cause is understood.
+1. Read the bug note and the repro. Root-cause discipline:
+   - Trace the actual execution path from trigger to failure before editing anything.
+   - State one concrete hypothesis backed by file/line evidence; verify it explains the repro.
+   - Never propose or apply a fix until the underlying cause is confirmed.
 2. Make the smallest change that removes the root cause. Check every caller of anything you modify.
 3. If you cannot find the root cause, stop and report exactly: "no root cause", with what you checked. Do not guess, do not patch symptoms, do not widen types or remove checks to silence errors.
 
