@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-    <img src="docs/assets/banner-light.svg" width="820" alt="Sentra. Autonomous verification for locally running web apps.">
+    <img src="docs/assets/banner-light.svg" width="820" alt="Mission Control: Functional, Security, Mobile and Chaos agents running side by side.">
   </picture>
 </p>
 

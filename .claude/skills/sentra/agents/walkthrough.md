@@ -128,7 +128,7 @@ Facts to cover, each with its source paths: how the app starts and on which port
 - 6 to 20 steps per doc. Each checks something that can be wrong (computed values, state changes, validation, navigation results). No step that only opens a page: the runner already runs layout checks per route.
 
 ## Keys
-- `FN-<CODE>-<STEP>`: `CODE` is the doc code from the index; `STEP` is a mnemonic of 1 or 2 segments. Every segment is uppercase, at most 4 characters, letter first: `FN-CART-CPN`, `FN-CHKO-PAY-ERR`. Never a number (`FN-CART-01`), never a `PAGE` segment. Unique across all docs.
+- `FN-<CODE>-<STEP>`: `CODE` is the doc code from the index; `STEP` is a mnemonic of 1 or 2 segments, each uppercase, letter first, at most 4 characters: `FN-CART-CPN`, `FN-CHKO-PAY-ERR`. Not a number, not `PAGE`. Unique across all docs. Do not agonise: a key that breaks the format is normalised by `plan compile` (truncated, hash suffix on collision) and the mapping is reported as `keyMappings`.
 - Keys are stable. When regenerating a stale doc, read the old file first: a step whose meaning is unchanged keeps its key, even if its wording, actions or expected values change. A new or changed meaning gets a new key; never reuse an old key for a different meaning.
 
 ## Actions (hand-step format, exact)

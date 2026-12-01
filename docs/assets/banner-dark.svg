@@ -1,1 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="Sentra: Autonomous verification for locally running web apps."><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6f4a" stop-opacity="0.22"/><stop offset="0.6" stop-color="#1f6f4a" stop-opacity="0"/></linearGradient></defs><rect width="1280" height="320" rx="24" fill="#0d1117"/><rect width="1280" height="320" rx="24" fill="url(#g)"/><rect x="0.5" y="0.5" width="1279" height="319" rx="24" fill="none" stroke="#3d444d"/><rect x="592" y="52" width="96" height="8" rx="4" fill="#1f6f4a"/><text x="640" y="150" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="84" font-weight="800" letter-spacing="-1" fill="#f0f6fc">Sentra</text><text x="640" y="214" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="28" fill="#9198a1">Autonomous verification for locally running web apps.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-label="Mission Control: Functional, Security, Mobile and Chaos agents running side by side.">
+  <rect width="1280" height="300" rx="20" fill="#0e1116"/>
+  <rect x="0.5" y="0.5" width="1279" height="299" rx="20" fill="none" stroke="#2a3038"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+    <g transform="translate(24,28)">
+      <rect width="296" height="244" rx="14" fill="#161b22" stroke="#2d333b"/>
+      <circle cx="22" cy="26" r="5" fill="#3fb950"/>
+      <text x="36" y="32" fill="#f0f6fc" font-size="16" font-weight="650">Functional</text>
+      <text x="276" y="32" text-anchor="end" fill="#8b949e" font-size="13">macOS</text>
+      <rect x="14" y="48" width="268" height="182" rx="8" fill="#f6f3ec"/>
+      <rect x="26" y="60" width="244" height="18" rx="9" fill="#e7e2d6"/>
+      <text x="148" y="73" text-anchor="middle" fill="#6e6658" font-size="11">staging.acme.dev/checkout</text>
+      <text x="28" y="104" fill="#1f2328" font-size="18" font-weight="700">Checkout</text>
+      <text x="28" y="132" fill="#444c56" font-size="13">Linen shirt</text>
+      <text x="270" y="132" text-anchor="end" fill="#1f2328" font-size="13">$48.00</text>
+      <text x="28" y="156" fill="#444c56" font-size="13">Shipping</text>
+      <text x="270" y="156" text-anchor="end" fill="#1f2328" font-size="13">$0.00</text>
+      <rect x="26" y="176" width="244" height="36" rx="8" fill="#1f2328"/>
+      <text x="148" y="199" text-anchor="middle" fill="#f6f3ec" font-size="13" font-weight="650">Place order</text>
+    </g>
+    <g transform="translate(336,28)">
+      <rect width="296" height="244" rx="14" fill="#161b22" stroke="#2d333b"/>
+      <circle cx="22" cy="26" r="5" fill="#3fb950"/>
+      <text x="36" y="32" fill="#f0f6fc" font-size="16" font-weight="650">Security</text>
+      <text x="276" y="32" text-anchor="end" fill="#8b949e" font-size="13">Ubuntu</text>
+      <rect x="14" y="48" width="268" height="182" rx="8" fill="#0d1117"/>
+      <text x="26" y="74" fill="#8b949e" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">agent@vm-03:~</text>
+      <text x="26" y="100" fill="#3fb950" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">$ probe --target staging</text>
+      <text x="26" y="126" fill="#c9d1d9" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">GET /admin/users  200</text>
+      <text x="26" y="152" fill="#f85149" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">! no session cookie</text>
+      <text x="26" y="178" fill="#f85149" font-size="13" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">! 312 emails in body</text>
+      <text x="26" y="208" fill="#8b949e" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">evidence saved</text>
+    </g>
+    <g transform="translate(648,28)">
+      <rect width="296" height="244" rx="14" fill="#161b22" stroke="#2d333b"/>
+      <circle cx="22" cy="26" r="5" fill="#3fb950"/>
+      <text x="36" y="32" fill="#f0f6fc" font-size="16" font-weight="650">Mobile</text>
+      <text x="276" y="32" text-anchor="end" fill="#8b949e" font-size="13">iOS</text>
+      <rect x="108" y="52" width="80" height="168" rx="14" fill="#0d1117" stroke="#3d444d"/>
+      <rect x="132" y="60" width="32" height="6" rx="3" fill="#2d333b"/>
+      <rect x="118" y="76" width="60" height="36" rx="4" fill="#d8d3c6"/>
+      <rect x="118" y="118" width="60" height="22" rx="4" fill="#c5bfb0"/>
+      <rect x="118" y="146" width="60" height="22" rx="4" fill="#b7c4b4"/>
+      <rect x="118" y="174" width="60" height="22" rx="4" fill="#d8d3c6"/>
+      <text x="148" y="238" text-anchor="middle" fill="#8b949e" font-size="12">iPhone 15 · 393×852</text>
+    </g>
+    <g transform="translate(960,28)">
+      <rect width="296" height="244" rx="14" fill="#161b22" stroke="#f0883e"/>
+      <circle cx="22" cy="26" r="5" fill="#f0883e"/>
+      <text x="36" y="32" fill="#f0f6fc" font-size="16" font-weight="650">Chaos</text>
+      <text x="276" y="32" text-anchor="end" fill="#8b949e" font-size="13">Android</text>
+      <rect x="14" y="48" width="268" height="182" rx="8" fill="#0d1117"/>
+      <rect x="26" y="64" width="72" height="22" rx="11" fill="#f0883e"/>
+      <text x="62" y="79" text-anchor="middle" fill="#0d1117" font-size="12" font-weight="700">BUG-12</text>
+      <text x="26" y="116" fill="#f0f6fc" font-size="16" font-weight="650">Coupon applied twice</text>
+      <text x="26" y="142" fill="#8b949e" font-size="13">Double-click on Apply</text>
+      <text x="26" y="178" fill="#8b949e" font-size="13">Total</text>
+      <text x="270" y="178" text-anchor="end" fill="#f85149" font-size="18" font-weight="700">$0.00</text>
+      <rect x="26" y="196" width="244" height="6" rx="3" fill="#2d333b"/>
+      <rect x="26" y="196" width="168" height="6" rx="3" fill="#f0883e"/>
+    </g>
+  </g>
+</svg>
