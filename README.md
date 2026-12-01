@@ -16,12 +16,12 @@ The runner does not call a model. Counts and the Verified or Unverified verdict 
   <img src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white" alt="Requires Node 22 or newer">
 </p>
 
-<p align="center"><b><a href="#quick-start">Quick start</a></b> · <a href="#usage">Usage</a> · <a href="#results">Results</a> · <a href="#learn-more">Learn more</a></p>
+<p align="center"><b><a href="#quick-start">Quick start</a></b> · <a href="#usage">Usage</a> · <a href="#results">Results</a> · <a href="#learn-more">Learn more</a> · <a href="#license">License</a></p>
 
 <p align="center">
   <img src="docs/assets/demo.gif" width="820" alt="Mission Control: a grid of agents testing a store, with BUG-12 open for a coupon applied twice.">
   <br>
-  <sub>Mission Control. Agents test the app in parallel. Findings land on the grid as they are found. <a href="docs/assets/demo.mp4">MP4</a>.</sub>
+  <sub>Recording of Mission Control. That screen is not in this repository. What runs here is the runner and the demo shop. <a href="docs/assets/demo.mp4">MP4</a>.</sub>
 </p>
 
 ## How it works
@@ -102,4 +102,8 @@ CI runs `npm test` and `npm run demo:verify` on `windows-latest` and `ubuntu-lat
 | [`packages/local-vision`](packages/local-vision) | Local UI-Venus click model bootstrap. |
 | [`sentra-fidelity`](sentra-fidelity) | Browser fidelity probes and scorer. |
 | [`docs/sentra-run`](docs/sentra-run/index.md) | Run design. |
-| [`docs/research/findings.md`](docs/research/findings.md) | Click-grounding and capacity measurements. |
+| [`docs/research/findings.md`](docs/research/findings.md) | Earlier research notes. Section 5 is the demo-fixture timing above. |
+
+## License
+
+[MIT](LICENSE).

@@ -1,8 +1,8 @@
 # Research findings
 
-Measurements behind Sentra's choices. Everything was measured on our own app, MilitarySpend (Vite + React), unless a row says otherwise.
+Earlier research, not a description of what this repository does today. There is no hosted product, no billing, and no Mission Control app in this tree. The runnable proof is the local demo fixture, timed in section 5.
 
-Reports: `ml/reports/gui_eval_report.pdf` (click-grounding benchmark) · `ml/reports/infra_report.html` (capacity and unit economics).
+Sections 1–4 were measured on MilitarySpend (Vite + React) and on rented machines, unless a row says otherwise. The write-ups they cite, `ml/reports/gui_eval_report.pdf` and `ml/reports/infra_report.html`, are not in this repository.
 
 ## 1. Click grounding: can a small open model replace Sonnet?
 
