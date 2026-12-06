@@ -56,16 +56,37 @@ export type ScreenshotCapture = (params: { page: Page }) => Promise<Buffer>;
 export const capturePagePng: ScreenshotCapture = ({ page }) => page.screenshot({ type: "png", timeout: SCREENSHOT_TIMEOUT_MS });
 
 const THUMB_WIDTH = 480;
+/** A full-page thumbnail is cropped from the top at this many times the thumb width, so the report grid stays compact. */
+const THUMB_MAX_HEIGHT_RATIO = 2;
+/** WebP encodes at most 16383 px per side; taller full-page captures are scaled down to fit. */
+const WEBP_MAX_DIMENSION = 16383;
+const PNG_HEADER_BYTES = 24;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+interface PixelSize {
+  width: number;
+  height: number;
+}
+
+/** Width/height from the PNG IHDR chunk; null when the buffer is not a PNG. */
+function readPngSize({ data }: { data: Buffer }): PixelSize | null {
+  if (data.length < PNG_HEADER_BYTES || !data.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)) {
+    return null;
+  }
+  return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
+}
 
 interface WriteReportImagesParams {
   page: Page;
   pngPath: string;
+  /** Pixel size of the captured PNG; a taller-than-viewport image is a full-page capture. Null when unreadable. */
+  pngSize: PixelSize | null;
   /** Failed steps also get the full-size WebP; passing evidence only needs the thumbnail. */
   failed: boolean;
 }
 
 /** Report-ready images next to the PNG (`.thumb` JPEG 480 px, `.full` WebP), so the report never re-encodes. Best effort. */
-async function writeReportImages({ page, pngPath, failed }: WriteReportImagesParams): Promise<void> {
+async function writeReportImages({ page, pngPath, pngSize, failed }: WriteReportImagesParams): Promise<void> {
   try {
     const viewport = page.viewportSize();
     if (viewport === null) {
@@ -74,10 +95,27 @@ async function writeReportImages({ page, pngPath, failed }: WriteReportImagesPar
     const cdp = await page.context().newCDPSession(page);
     try {
       const clip = { x: 0, y: 0, width: viewport.width, height: viewport.height };
-      const thumb = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 60, clip: { ...clip, scale: Math.min(1, THUMB_WIDTH / viewport.width) } });
+      const thumbScale = Math.min(1, THUMB_WIDTH / viewport.width);
+      // The PNG is `devicePixelRatio` times the CSS size, so its CSS height follows from the width ratio.
+      const capturedCssHeight = pngSize === null || pngSize.width === 0 ? viewport.height : (pngSize.height * viewport.width) / pngSize.width;
+      const fullPage = capturedCssHeight > viewport.height + 1;
+      const thumbClip = fullPage ? { ...clip, height: Math.min(Math.ceil(capturedCssHeight), Math.floor((THUMB_WIDTH * THUMB_MAX_HEIGHT_RATIO) / thumbScale)) } : clip;
+      const thumb = await cdp.send("Page.captureScreenshot", {
+        format: "jpeg",
+        quality: 60,
+        clip: { ...thumbClip, scale: thumbScale },
+        ...(fullPage ? { captureBeyondViewport: true } : {}),
+      });
       await writeFile(`${pngPath}.thumb`, Buffer.from(thumb.data, "base64"));
       if (failed) {
-        const full = await cdp.send("Page.captureScreenshot", { format: "webp", quality: 72, clip: { ...clip, scale: 1 } });
+        const fullClip = fullPage ? { ...clip, height: Math.ceil(capturedCssHeight) } : clip;
+        const fullScale = Math.min(1, Math.floor((WEBP_MAX_DIMENSION / fullClip.height) * 1e6) / 1e6);
+        const full = await cdp.send("Page.captureScreenshot", {
+          format: "webp",
+          quality: 72,
+          clip: { ...fullClip, scale: fullScale },
+          ...(fullPage ? { captureBeyondViewport: true } : {}),
+        });
         await writeFile(`${pngPath}.full`, Buffer.from(full.data, "base64"));
       }
     } finally {
@@ -479,7 +517,7 @@ export class StepExecutor {
       const capture = params.captureScreenshot ?? capturePagePng;
       const data = await capture({ page: session.page });
       const path = await writeScreenshotExclusive({ location: resolved.location, data });
-      await writeReportImages({ page: session.page, pngPath: isAbsolute(path) ? path : join(params.paths.runFolder, path), failed: params.screenshotFailed === true });
+      await writeReportImages({ page: session.page, pngPath: isAbsolute(path) ? path : join(params.paths.runFolder, path), pngSize: readPngSize({ data }), failed: params.screenshotFailed === true });
       return { status: "captured", path };
     } catch (error) {
       return { status: "failed", reason: describeError({ error, actionTimeoutMs: SCREENSHOT_TIMEOUT_MS }) };

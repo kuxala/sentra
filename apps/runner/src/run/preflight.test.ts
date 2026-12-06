@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { RunMode, RunnerRequest, TargetMode } from "@sentra/contracts";
+import { findMissingChromium } from "../browser/local-browser";
 import { validateInitRequest } from "./preflight";
 
 type RunInitRequest = Extract<RunnerRequest, { command: "run init" }>;
@@ -109,5 +110,35 @@ describe("local target init rules", () => {
     const result = validateInitRequest({ request: initRequest({ allowWrites: true }) });
     assert.ok(result.ok);
     assert.equal(result.value.allowWrites, true);
+  });
+});
+
+describe("run init browser preflight", () => {
+  const fullChromium = "/cache/ms-playwright/chromium-1255/chrome-mac-arm64/Chromium";
+  const shellMarker = "/cache/ms-playwright/chromium_headless_shell-1255/INSTALLATION_COMPLETE";
+
+  it("fails fast with the install command when the headless shell is missing", () => {
+    const result = validateInitRequest({
+      request: initRequest(),
+      findMissingBrowser: (params) => findMissingChromium({ ...params, chromiumExecutablePath: fullChromium, pathExists: () => false }),
+    });
+    assert.ok(!result.ok);
+    assert.equal(result.error.code, "browser-not-installed");
+    assert.match(result.error.message, /not installed/);
+    assert.ok(result.error.message.includes(shellMarker));
+    assert.ok(result.error.message.includes("npm run install:browsers -w @sentra/runner"));
+  });
+
+  it("passes when the headless shell marker exists", () => {
+    const result = validateInitRequest({
+      request: initRequest(),
+      findMissingBrowser: (params) => findMissingChromium({ ...params, chromiumExecutablePath: fullChromium, pathExists: (path) => path === shellMarker }),
+    });
+    assert.ok(result.ok);
+  });
+
+  it("checks the full Chromium executable for a headed run", () => {
+    assert.equal(findMissingChromium({ headed: true, chromiumExecutablePath: fullChromium, pathExists: () => false }), fullChromium);
+    assert.equal(findMissingChromium({ headed: true, chromiumExecutablePath: fullChromium, pathExists: () => true }), null);
   });
 });

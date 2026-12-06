@@ -10,6 +10,8 @@ import type {
   TargetMode,
 } from "@sentra/contracts";
 import { allowsTargetHost, expandExtraOrigins } from "@sentra/contracts";
+import { browserNotInstalledMessage, findMissingChromium } from "../browser/local-browser";
+import type { FindMissingChromiumParams } from "../browser/local-browser";
 import { assessProfile, getBuiltInProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
 import { execFileSync } from "node:child_process";
@@ -49,6 +51,8 @@ export interface ValidateInitParams {
   request: RunInitRequest;
   /** Highest validated tier cached for this machine, or null. Used only when the request names no slot count. */
   cachedTier?: number | null;
+  /** Test seam for the browser-installed check; defaults to the real machine. */
+  findMissingBrowser?: (params: FindMissingChromiumParams) => string | null;
 }
 
 /** Everything checkable without touching the repository or the app. Order follows the PRD: host first. */
@@ -63,7 +67,7 @@ function underMemoryPressure(): boolean {
   return freemem() / totalmem() < 0.2;
 }
 
-export function validateInitRequest({ request, cachedTier = null }: ValidateInitParams): ValidateInitResult {
+export function validateInitRequest({ request, cachedTier = null, findMissingBrowser = findMissingChromium }: ValidateInitParams): ValidateInitResult {
   const appUrl = new URL(request.appUrl);
   const targetMode = request.targetMode ?? "local";
   if (!allowsTargetHost({ hostname: appUrl.hostname, targetMode })) {
@@ -110,6 +114,10 @@ export function validateInitRequest({ request, cachedTier = null }: ValidateInit
       code: "engine-unsupported",
       message: `engine ${unsupported.join(", ")} is not available in this runner (Chromium only until P13); not substituted`,
     });
+  }
+  const missingBrowser = findMissingBrowser({ headed: request.headed === true });
+  if (missingBrowser !== null) {
+    return failure({ code: "browser-not-installed", message: browserNotInstalledMessage({ missingPath: missingBrowser }) });
   }
   let limits: RunLimits;
   try {

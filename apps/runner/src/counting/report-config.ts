@@ -3,6 +3,7 @@ import { dirname, join, relative } from "node:path";
 import { NO_GIT_COMMIT } from "@sentra/contracts";
 import type { Agent, BugNoteFrontmatter, PlanExecution, FindingStatus, RunMetrics, WalkthroughCompiled, WalkthroughRunDoc, WalkthroughRunFile } from "@sentra/contracts";
 import { readTimings } from "../run/run-folder";
+import { appResultsOf, coverageText, diffCoverageOf, executionAppsOf } from "./app-results";
 import { AGENT_FOLDER, absoluteEvidencePath } from "./read-run";
 import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-notes";
 import { createFsLinkSync } from "../instances/fs-paths";
@@ -90,6 +91,8 @@ export interface ReportHeadline {
   devices: ReportDeviceCount[];
   manual: number;
   testErrors: number;
+  /** Failed visual executions triage retired as intentional layout: neither test errors nor missing coverage. */
+  layoutFlags: number;
   note: string;
   tests: Record<string, ReportTest>;
   details: ReportDetailRow[];
@@ -157,6 +160,10 @@ function walkthroughPoints({ summary }: { summary: RunSummary }): string[] {
   const skipped = listSteps("destructive-skipped");
   if (skipped !== "") {
     points.push(`Destructive steps skipped on a public target (not executed, not counted): ${skipped}.`);
+  }
+  const skippedDocs = (walkthroughs.skipped ?? []).map((doc) => `${doc.file}: ${doc.reason}`).join("; ");
+  if (skippedDocs !== "") {
+    points.push(`Walkthrough docs skipped (not executed, not counted): ${skippedDocs}.`);
   }
   return points;
 }
@@ -276,8 +283,19 @@ function oneLine({ text }: { text: string }): string {
   return sentence.length > 140 ? `${sentence.slice(0, 137)}...` : sentence;
 }
 
-export function incompleteTextOf({ summary }: { summary: RunSummary }): string | null {
+function layoutFlagCountOf({ summary }: { summary: RunSummary }): number {
+  const retiredKeys = new Set(summary.retired.map((result) => result.executionKey));
+  return summary.executions.filter((execution) => execution.status === "FAIL" && execution.agent === "visual" && retiredKeys.has(execution.executionKey)).length;
+}
+
+function reachCoverageOf({ summary }: { summary: RunSummary }): ReturnType<typeof coverageOf> {
   const coverage = coverageOf({ summary });
+  const layoutFlags = layoutFlagCountOf({ summary });
+  return { ...coverage, testErrors: coverage.testErrors - layoutFlags, notReached: coverage.notReached - layoutFlags };
+}
+
+export function incompleteTextOf({ summary }: { summary: RunSummary }): string | null {
+  const coverage = reachCoverageOf({ summary });
   const manual = manualCountOf({ summary });
   if (coverage.notReached === 0 && manual === 0) {
     return null;
@@ -363,6 +381,16 @@ export function headlineOf({ summary, metrics }: { summary: RunSummary; metrics:
     { label: "Triage", value: `flaky ${metrics.flakyFailures} · inconclusive ${metrics.inconclusiveRetries} · retired ${metrics.retiredTests ?? 0}` },
     { label: "Repro / fix", value: `repros ${metrics.reprosFailedAsExpected}/${summary.confirmed.length} · fixes verified ${metrics.fixesVerified}/${summary.confirmed.length}` },
   ];
+  const appResults = appResultsOf({ summary });
+  if (appResults.length > 0) {
+    details[0] = { label: "Target", value: appResults.map((result) => `${result.app} \`${result.appUrl}\``).join(" · ") };
+    details.push({ label: "Apps", value: appResults.map((result) => `${result.app} ${result.passed}/${result.total} passed`).join(" · ") });
+  }
+  const coverage = diffCoverageOf({ summary });
+  if (coverage !== null) {
+    const uncovered = coverage.controls.filter((control) => control.coveredBy.length === 0).map((control) => `${control.file}:${control.line}${control.name === null ? "" : ` "${control.name}"`}`);
+    details.push({ label: "Diff coverage", value: `${coverageText({ coverage })}${uncovered.length === 0 ? "" : `; untouched: ${uncovered.slice(0, 10).join(", ")}${uncovered.length > 10 ? ` +${uncovered.length - 10} more` : ""}`}` });
+  }
   const healed = healedSteps({ summary }).length;
   if (healed > 0) {
     details.push({ label: "Healed steps", value: `${healed} (passed with a warning; update the tests)` });
@@ -384,7 +412,8 @@ export function headlineOf({ summary, metrics }: { summary: RunSummary; metrics:
       return entry === undefined ? [] : [entry];
     }),
     manual,
-    testErrors: coverageOf({ summary }).testErrors,
+    testErrors: reachCoverageOf({ summary }).testErrors,
+    layoutFlags: layoutFlagCountOf({ summary }),
     note: `Simulated in headless ${config.engines.map((engine) => capitalize({ text: engine })).join(", ")}; not real devices.`,
     tests,
     details,
@@ -556,13 +585,16 @@ function healedByExecution({ summary }: { summary: RunSummary }): Map<string, He
 export function writeReportInputs({ summary, locations }: { summary: RunSummary; locations: ReportLocations }): void {
   const { model } = summary;
   const healedStepsByExecution = healedByExecution({ summary });
+  const appOfExecution = executionAppsOf({ summary });
   for (const agent of model.record.config.agents) {
     const folder = AGENT_FOLDER[agent];
     const directory = join(locations.projectedRunDir, folder);
     mkdirSync(directory, { recursive: true });
     const rows = summary.executions
       .filter((execution) => execution.agent === agent)
-      .map((execution) => {
+      .map((execution, position) => ({ execution, position, app: appOfExecution.get(execution.executionKey) ?? "" }))
+      .sort((left, right) => left.app.localeCompare(right.app) || left.position - right.position)
+      .map(({ execution, app }) => {
         const recorded = findRecordedDetail({ summary, agent, executionKey: execution.executionKey });
         const evidence = execution.evidence
           .split(/\s+/)
@@ -572,7 +604,7 @@ export function writeReportInputs({ summary, locations }: { summary: RunSummary;
         const healed = healedStepsByExecution.get(execution.executionKey) ?? [];
         // Healed rows stay PASS (the status word is unchanged); the suffix only carries the count.
         const status = healed.length === 0 ? execution.status : `${execution.status} (${healed.length} healed)`;
-        const observed = [walkthroughPrefix({ summary, scenarioId: execution.scenarioId }) ?? "", execution.observed, ...healed.map((step) => healedStepText({ step, runFolder: model.paths.runFolder }))]
+        const observed = [app === "" ? "" : `[${app}]`, walkthroughPrefix({ summary, scenarioId: execution.scenarioId }) ?? "", execution.observed, ...healed.map((step) => healedStepText({ step, runFolder: model.paths.runFolder }))]
           .filter((part) => part !== "")
           .join(" ");
         const healedEvidence = healed

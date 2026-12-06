@@ -1,11 +1,11 @@
 ---
 name: qa-run-report
-description: Build the single local HTML report for a finished multi-doc QA run — QA walkthroughs executed by agents, overnight runs, or edge-case sweeps. Use when the user wants "the QA report", a page to review findings, bugs and screenshots quickly, or the report rebuilt after bug notes changed. Local file only; never published.
+description: Build the local HTML report for a finished multi-doc QA run — QA walkthroughs executed by agents, overnight runs, or edge-case sweeps. Use when the user wants "the QA report", a page to review findings, bugs and screenshots quickly, or the report rebuilt after bug notes changed. Local file only; never published.
 ---
 
 # QA Run Report
 
-One self-contained HTML file, readable in 5 s and on a phone (light/dark): a verdict line, a passed/total · elapsed · tokens line, a device line, bug cards (one screenshot, collapsible repro) or a single green "No bugs" line, "What was tested" per walkthrough, compact per-lane test lists, and a collapsed "Run details" table. Failure screenshots are embedded full-size, passing ones as small JPEG thumbnails; there is no separate screenshot gallery. The output looks the same every time because the bundled script and template build it from fixed inputs. **Don't hand-write HTML.**
+One `report.html` plus a sibling `<report>-images/` folder, readable in 5 s and on a phone (light/dark): a verdict line, a passed/total · elapsed · tokens line, a device line, bug cards (one screenshot, collapsible repro) or a single green "No bugs" line, "What was tested" per walkthrough, compact per-lane test lists, and a collapsed "Run details" table. Screenshots are embedded as small thumbnails; full-resolution WebP images sit in the images folder and load only when a lightbox opens. **The folder must travel with the HTML.** There is no separate screenshot gallery. The output looks the same every time because the bundled script and template build it from fixed inputs. **Don't hand-write HTML.**
 
 The docs come from `writing-qa-walkthroughs`; the run is executed with `feature-tester` or `exploratory-qa`. Give executing agents the input contract below before the run, not after.
 
@@ -52,8 +52,8 @@ The docs come from `writing-qa-walkthroughs`; the run is executed with `feature-
    - **"scenarios without screenshots"**: for each one, either confirm it really has none or fix the tagging. Use `aliases` (`{"PR-5a": ["PR-5"]}`, used only when no real key matches) or `tagRules` (`[{"match": "^C-39-", "key": "PM-08"}]`, always wins).
    - **"bugs without scenario refs"**: add `refs:` to that note.
 4. Check it in a browser. Browser automation usually blocks `file://`, so serve the folder on localhost, then check: the header counts match the findings tables (bugs leave out `priority: none`), bugs have a screenshot, no horizontal scroll at 390px, and clicking a screenshot opens the lightbox. Stop the server afterwards.
-5. Copy each `findings.md` next to the report as `findings-<doc-id>.md` (and the run README if any). Once the user has the report and agrees, delete the scratch run folder: every screenshot is embedded, so nothing is lost and nothing large is left in the repo. After that, rebuild with `--reuse` (`build_report.py <config> --reuse`): it keeps the scenarios and screenshots already embedded in the report and refreshes only the config texts, template and bug notes.
-6. Give the user the file path. Don't publish or upload it unless asked: it embeds production-like data.
+5. Copy each `findings.md` next to the report as `findings-<doc-id>.md` (and the run README if any). Once the user has the report and agrees, delete the scratch run folder: every screenshot is kept in the report or its images folder, so nothing is lost and nothing large is left in the repo. After that, rebuild with `--reuse` (`build_report.py <config> --reuse`): it keeps the scenarios and screenshots already embedded in the report and refreshes only the config texts, template and bug notes.
+6. Give the user the file path. Don't publish or upload it unless asked: it contains production-like data.
 
 ## Common mistakes
 

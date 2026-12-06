@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a single-file, light-theme HTML report for a multi-doc QA run.
+"""Build a light-theme HTML report for a multi-doc QA run.
 
 Usage: python3 build_report.py <dir>/report.config.json [--reuse]
 
@@ -7,8 +7,9 @@ Usage: python3 build_report.py <dir>/report.config.json [--reuse]
 the scratch run folder is deleted) and refresh only the config texts, template and bug notes.
 
 Reads each doc's findings.md "## Results" table, every screenshot under the run (and any
-extra runs), and optional bug notes, then writes one self-contained HTML file with all
-screenshots embedded as compressed WebP. See ../SKILL.md for the input contract.
+extra runs), and optional bug notes, then writes report.html with small screenshot
+thumbnails embedded, plus a sibling <report>-images/ folder of full-resolution WebP that the
+lightbox loads on open (keep the folder next to the HTML). See ../SKILL.md for the input contract.
 """
 import base64, concurrent.futures, glob, hashlib, html, io, json, os, re, shutil, subprocess, sys, tempfile, threading
 
@@ -141,19 +142,50 @@ def embed_original(path):
     return path, MIME_BY_EXT.get(os.path.splitext(path)[1].lower(), "application/octet-stream")
 
 
+def _source_size(path):
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            return im.width, im.height
+    except Exception:
+        return 1 << 30, 0  # unknown: let cwebp downscale as before
+
+
+WEBP_MAX_SIDE = 16383
+_noted_tall = False
+
+
+def keep_tall_original(path):
+    """An image taller than WebP allows stays PNG. Expected, so a note rather than a warning."""
+    global _noted_tall
+    with _warn_lock:
+        if not _noted_tall:
+            print(f"note: kept PNG: taller than WebP's {WEBP_MAX_SIDE} px limit (e.g. {os.path.basename(path)}); more of these are kept silently", file=sys.stderr)
+            _noted_tall = True
+    return path, MIME_BY_EXT.get(os.path.splitext(path)[1].lower(), "application/octet-stream")
+
+
 def to_webp(path, cache, width):
     """Returns (file, mime). Compresses to WebP with cwebp or Pillow; without either, embeds the original file."""
     sidecar = find_sidecar(path, ".full")
     if sidecar:
         return sidecar, "image/webp"
     real = os.path.realpath(path)
-    digest = hashlib.sha1(f"{real}:{os.path.getmtime(real)}:{width}:q{WEBP_QUALITY}".encode()).hexdigest()
+    digest = hashlib.sha1(f"{real}:{os.path.getmtime(real)}:{width}:q{WEBP_QUALITY}:nu".encode()).hexdigest()
     out = os.path.join(cache, digest + ".webp")
     if os.path.exists(out):
         return out, "image/webp"
+    source_width, source_height = _source_size(path)
+    if source_width > width:
+        source_height = source_height * width / source_width
+    if source_height > WEBP_MAX_SIDE:
+        return keep_tall_original(path)
     tmp = _tmp_path(out)
     if _CWEBP:
-        r = subprocess.run([_CWEBP, "-quiet", "-q", str(WEBP_QUALITY), "-resize", str(width), "0", path, "-o", tmp])
+        cmd = [_CWEBP, "-quiet", "-q", str(WEBP_QUALITY)]
+        if source_width > width:  # cwebp -resize also upscales, and tall mobile pages then exceed WebP's 16383 px limit
+            cmd += ["-resize", str(width), "0"]
+        r = subprocess.run(cmd + [path, "-o", tmp])
         if r.returncode == 0:
             os.replace(tmp, out)
             return out, "image/webp"
@@ -233,6 +265,44 @@ def encode_images_parallel(jobs, cfg):
         for fut in concurrent.futures.as_completed(futures):
             results[futures[fut]] = fut.result()
     return results
+
+
+def write_full_file(path, cfg, images_dir):
+    """Full-resolution WebP for the lightbox, copied next to the report. Returns the file name inside images_dir."""
+    cache = os.path.join(tempfile.gettempdir(), "qa-run-report-cache")
+    os.makedirs(cache, exist_ok=True)
+    f, mime = to_webp(path, cache, cfg.get("imageWidth", DEFAULT_IMAGE_WIDTH))
+    ext = {"image/webp": ".webp"}.get(mime) or os.path.splitext(f)[1]
+    name = hashlib.sha1(f"{os.path.realpath(path)}:{os.path.getmtime(f)}".encode()).hexdigest()[:16] + ext
+    target = os.path.join(images_dir, name)
+    if not os.path.exists(target):
+        tmp = _tmp_path(target)
+        shutil.copyfile(f, tmp)
+        os.replace(tmp, target)
+    return name
+
+
+def attach_full_images(images, cfg):
+    """Inline grids keep thumbnails; the lightbox gets a full-resolution file written beside the report, built
+    in the thread pool only for images that are still thumbnail-only. Images already embedded in full need nothing."""
+    jobs = {}
+    for iid, im in images.items():
+        if im.get("full") or not im["src"].startswith("data:image/jpeg"):
+            continue
+        if im.get("path") and os.path.exists(im["path"]):
+            jobs.setdefault(os.path.realpath(im["path"]), []).append(iid)
+    if not jobs:
+        return
+    out_dir = os.path.dirname(os.path.abspath(cfg["out"]))
+    folder = os.path.splitext(os.path.basename(cfg["out"]))[0] + "-images"
+    images_dir = os.path.join(out_dir, folder)
+    os.makedirs(images_dir, exist_ok=True)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=_max_workers()) as pool:
+        futures = {pool.submit(write_full_file, path, cfg, images_dir): path for path in jobs}
+        for fut in concurrent.futures.as_completed(futures):
+            name = fut.result()
+            for iid in jobs[futures[fut]]:
+                images[iid]["full"] = folder + "/" + name
 
 
 def collect_images(cfg, scenarios):
@@ -489,6 +559,7 @@ def main():
     bugs = read_bugs(cfg, scenarios, images)
     headline = cfg.get("headline")
     walkthroughs = render_walkthroughs(cfg, images, (headline or {}).get("tests", {}))
+    attach_full_images(images, cfg)
     page = dict(title=cfg["title"], meta=cfg.get("meta", ""), verdict=cfg.get("verdict"), headline=headline,
                 bugsNote=cfg.get("bugsNote"), prompt=cfg.get("prompt"))
     data = dict(config=page, docs=[[d["id"], d["name"]] for d in cfg["docs"]],

@@ -7,11 +7,12 @@
  *   widest visible elements whose right edge passes the viewport and that no clipping ancestor or fixed layer explains
  *   (outermost first, at most `maxOverflowOffenders`). With no identifiable element, the `html` element is reported.
  * - clipped-text: a visible element with its own text whose overflow is hidden/clip and whose content is wider/taller
- *   than its box by more than the tolerance. `text-overflow: ellipsis` or a line clamp WITH a `title` attribute is intentional
- *   and ignored; ellipsis without a title is reported.
+ *   than its box by more than the tolerance. A computed `-webkit-line-clamp` or `text-overflow: ellipsis` on the element (or a
+ *   clipping ancestor) is intentional truncation: never an issue, only counted in `intentionalTruncations`.
  * - overlap: two visible interactive elements (links, buttons, inputs, selects, textareas, summaries, ARIA button/link/tab
  *   roles) whose visible boxes (clipped by scroll containers) intersect by at least `overlapMinSidePx` on both sides and
- *   by at least `overlapMinAreaRatio` of the smaller box. Parent/child (ancestor) pairs are excluded.
+ *   by at least `overlapMinAreaRatio` of the smaller box. Parent/child (ancestor) pairs are excluded, and so is any pair where
+ *   either element or an ancestor is `position: fixed` or `sticky` (bars and headers over scrolled content).
  * - ignored: display none, visibility hidden, opacity 0, aria-hidden / hidden / inert subtrees, boxes under
  *   `minVisibleSidePx`, boxes wholly above/left of the page origin or beyond the scrollable width (skip links), elements
  *   clipped away by an ancestor, pointer-events none elements, and anything inside a fixed/sticky decorative layer
@@ -83,6 +84,8 @@ export interface RawGeometryResult {
   issues: RawGeometryIssue[];
   /** Interactive elements beyond `maxInteractiveElements` were not compared. */
   overlapTruncated: boolean;
+  /** Clipped texts skipped because a line clamp or text-overflow ellipsis cuts them on purpose. Not issues. */
+  intentionalTruncations: number;
 }
 
 const IN_PAGE_SCRIPT = String.raw`(function (t) {
@@ -90,7 +93,7 @@ const IN_PAGE_SCRIPT = String.raw`(function (t) {
   window.scrollTo(0, 0);
   var viewportWidth = root.clientWidth;
   var documentWidth = Math.max(root.scrollWidth, document.body ? document.body.scrollWidth : 0);
-  var out = { viewport: { layoutWidth: viewportWidth, documentWidth: documentWidth, hasViewportMeta: !!document.querySelector('meta[name="viewport"]') }, issues: [], overlapTruncated: false };
+  var out = { viewport: { layoutWidth: viewportWidth, documentWidth: documentWidth, hasViewportMeta: !!document.querySelector('meta[name="viewport"]') }, issues: [], overlapTruncated: false, intentionalTruncations: 0 };
 
   function round(n) { return Math.round(n * 10) / 10; }
   function boxOf(r) { return { x: round(r.left + window.scrollX), y: round(r.top + window.scrollY), width: round(r.width), height: round(r.height) }; }
@@ -119,8 +122,31 @@ const IN_PAGE_SCRIPT = String.raw`(function (t) {
     return text.length > t.maxSelectorLength ? text.slice(text.length - t.maxSelectorLength) : text;
   }
 
+  function fullyClipped(s) {
+    if (s.position === 'absolute' || s.position === 'fixed') {
+      var c = s.clip.replace(/\s+/g, '');
+      if (c === 'rect(0px,0px,0px,0px)' || c === 'rect(0,0,0,0)' || c === 'rect(1px,1px,1px,1px)') return true;
+    }
+    var cp = s.clipPath.replace(/\s+/g, '');
+    return /^inset\((50|[5-9][0-9]|100)(\.\d+)?%(,(50|[5-9][0-9]|100)(\.\d+)?%){0,3}\)$/.test(cp) || cp === 'inset(50%)';
+  }
+
+  // The standard visually-hidden pattern (sr-only): the element or an ancestor is fully clipped or a 1px overflow-hidden box.
+  function visuallyHidden(el) {
+    for (var n = el; n && n !== root; n = n.parentElement) {
+      var s = getComputedStyle(n);
+      if (fullyClipped(s)) return true;
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+        var nr = n.getBoundingClientRect();
+        if (nr.width <= 1 && nr.height <= 1) return true;
+      }
+    }
+    return false;
+  }
+
   function hiddenByDesign(el) {
     if (el.closest('[aria-hidden="true"], [hidden], [inert]')) return true;
+    if (visuallyHidden(el)) return true;
     if (typeof el.checkVisibility === 'function') {
       if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return true;
     } else {
@@ -173,6 +199,17 @@ const IN_PAGE_SCRIPT = String.raw`(function (t) {
     return layer.closest('[aria-hidden="true"]') !== null || getComputedStyle(layer).pointerEvents === 'none';
   }
 
+  function truncatesOnPurpose(el) {
+    for (var n = el; n && n !== document.body && n !== root; n = n.parentElement) {
+      var s = getComputedStyle(n);
+      var clips = s.overflowX !== 'visible' || s.overflowY !== 'visible';
+      if (!clips) continue;
+      if (s.webkitLineClamp !== 'none' && s.webkitLineClamp !== '') return true;
+      if (s.textOverflow === 'ellipsis') return true;
+    }
+    return false;
+  }
+
   function pushIssue(issue) { out.issues.push(issue); }
 
   // ---- overflow
@@ -222,15 +259,12 @@ const IN_PAGE_SCRIPT = String.raw`(function (t) {
     var wideBy = clipsX ? node2.scrollWidth - node2.clientWidth : 0;
     var highBy = clipsY ? node2.scrollHeight - node2.clientHeight : 0;
     if (wideBy <= t.tolerancePx && highBy <= t.tolerancePx) continue;
-    var ellipsis = style.textOverflow === 'ellipsis';
-    var clamp = style.webkitLineClamp !== 'none' && style.webkitLineClamp !== '';
-    var hasTitle = (node2.getAttribute('title') || '').trim().length > 0;
-    if ((ellipsis || clamp) && hasTitle) continue;
+    if (truncatesOnPurpose(node2)) { out.intentionalTruncations += 1; continue; }
     textIssues += 1;
     var cause = [];
     if (wideBy > t.tolerancePx) cause.push('content ' + node2.scrollWidth + 'px wide in a ' + node2.clientWidth + 'px box');
     if (highBy > t.tolerancePx) cause.push('content ' + node2.scrollHeight + 'px tall in a ' + node2.clientHeight + 'px box');
-    pushIssue({ kind: 'clipped-text', selector: selectorFor(node2), otherSelector: null, box: boxOf(r2), detail: cause.join(', ') + (ellipsis || clamp ? ' (ellipsis or line clamp without a title attribute)' : ' (overflow ' + style.overflowX + '/' + style.overflowY + ')') });
+    pushIssue({ kind: 'clipped-text', selector: selectorFor(node2), otherSelector: null, box: boxOf(r2), detail: cause.join(', ') + ' (overflow ' + style.overflowX + '/' + style.overflowY + ')' });
   }
 
   // ---- overlap
@@ -243,13 +277,14 @@ const IN_PAGE_SCRIPT = String.raw`(function (t) {
     if (getComputedStyle(cand).pointerEvents === 'none' || inDecorativeFixedLayer(cand)) continue;
     var seen = visibleRect(cand);
     if (!seen || tinyBox(seen)) continue;
-    items.push({ el: cand, rect: seen });
+    items.push({ el: cand, rect: seen, fixed: fixedLayer(cand) !== null });
   }
   if (items.length > t.maxInteractiveElements) { items = items.slice(0, t.maxInteractiveElements); out.overlapTruncated = true; }
   var overlaps = 0;
   for (var i2 = 0; i2 < items.length && overlaps < t.maxIssuesPerKind; i2 += 1) {
     for (var j2 = i2 + 1; j2 < items.length && overlaps < t.maxIssuesPerKind; j2 += 1) {
       var first = items[i2], second = items[j2];
+      if (first.fixed || second.fixed) continue;
       if (first.el.contains(second.el) || second.el.contains(first.el)) continue;
       var width = Math.min(first.rect.right, second.rect.right) - Math.max(first.rect.left, second.rect.left);
       var height = Math.min(first.rect.bottom, second.rect.bottom) - Math.max(first.rect.top, second.rect.top);
@@ -320,7 +355,8 @@ function parseRawResult({ value }: { value: unknown }): RawGeometryResult {
     typeof viewport.hasViewportMeta !== "boolean" ||
     !Array.isArray(record.issues) ||
     !record.issues.every(isRawIssue) ||
-    typeof record.overlapTruncated !== "boolean"
+    typeof record.overlapTruncated !== "boolean" ||
+    typeof record.intentionalTruncations !== "number"
   ) {
     throw new Error("geometry check returned an unexpected shape");
   }
@@ -328,6 +364,7 @@ function parseRawResult({ value }: { value: unknown }): RawGeometryResult {
     viewport: { layoutWidth: viewport.layoutWidth, documentWidth: viewport.documentWidth, hasViewportMeta: viewport.hasViewportMeta },
     issues: record.issues,
     overlapTruncated: record.overlapTruncated,
+    intentionalTruncations: record.intentionalTruncations,
   };
 }
 

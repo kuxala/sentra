@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url";
 import type { RunMetrics } from "@sentra/contracts";
+import { appResultsOf, coverageText, diffCoverageOf } from "./app-results";
 import { headlineOf, walkthroughsOf } from "./report-config";
 import type { ReportDevice } from "./report-config";
 import type { ConfirmedBug, KnownTriageResult, RunSummary } from "./summary";
@@ -86,12 +87,21 @@ export function buildRunSummaryText({ summary, metrics, reportPath }: RunSummary
   const lines: string[] = [headline.verdict];
   lines.push([`${headline.passed}/${headline.total} passed`, headline.elapsed, headline.tokens === null ? null : `${headline.tokens} tokens`].filter((part) => part !== null).join(" · "));
   const phases = phaseTimesLine({ metrics });
-  if (phases !== null) {
-    lines.push(phases);
+  const coverage = diffCoverageOf({ summary });
+  const coveragePart = coverage === null ? null : `coverage ${coverageText({ coverage })}`;
+  if (phases !== null || coveragePart !== null) {
+    lines.push([phases, coveragePart].filter((part) => part !== null).join(" · "));
+  }
+  const appResults = appResultsOf({ summary });
+  if (appResults.length > 0) {
+    lines.push(appResults.map((result) => `${result.app} ${result.passed}/${result.total}`).join(" · "));
   }
   const devices = headline.devices.map((entry) => `${DEVICE_LABEL[entry.device]} ${entry.passed}/${entry.total}`);
   if (headline.testErrors > 0) {
     devices.push(`${headline.testErrors} test error${headline.testErrors === 1 ? "" : "s"}`);
+  }
+  if (headline.layoutFlags > 0) {
+    devices.push(`${headline.layoutFlags} layout flag${headline.layoutFlags === 1 ? "" : "s"} judged intentional`);
   }
   if (headline.manual > 0) {
     devices.push(`Manual ${headline.manual} ⚠ not tested`);

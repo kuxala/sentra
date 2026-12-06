@@ -96,8 +96,16 @@ function describeCounts({ issues }: { issues: VisualIssue[] }): string {
   return [...counts.entries()].map(([kind, count]) => `${count} ${kind}`).join(", ");
 }
 
+/** Retry signature of a visual PASS; only a run that reached the geometry check step produces it. */
+export const VISUAL_CHECK_RAN_SIGNATURE = "geometry check ran: no issues";
+
+/** The first issues as listed in a findings Observed cell, so a retry can be compared with the initial failure. */
+export function listedVisualIssues({ issues }: { issues: VisualIssue[] }): string[] {
+  return issues.slice(0, MAX_LISTED_ISSUES).map((issue) => `${issue.kind} ${issue.selector}: ${issue.detail}`);
+}
+
 function failObserved({ issues, route, width, notes }: { issues: VisualIssue[]; route: string; width: number; notes: string[] }): string {
-  const listed = issues.slice(0, MAX_LISTED_ISSUES).map((issue) => `${issue.kind} ${issue.selector}: ${issue.detail}`);
+  const listed = listedVisualIssues({ issues });
   const more = issues.length > MAX_LISTED_ISSUES ? [`+${issues.length - MAX_LISTED_ISSUES} more in the step log screenshot`] : [];
   return [`FAIL: ${describeCounts({ issues })} at ${route}, ${width}px`, ...listed, ...more, ...notes].join("; ");
 }
@@ -239,7 +247,9 @@ async function checkOneExecutionBody({ execution, run, sessions, executor, attem
     const routePath = currentUrl === null ? route.path : new URL(currentUrl).pathname;
     const issues = buildVisualIssues({ raw, route: routePath, viewportWidth });
     const caveat = viewportCaveat({ viewport: raw.viewport, deviceWidth: viewportWidth });
-    const notes = [...(caveat === null ? [] : [caveat]), ...(raw.overlapTruncated ? [`overlap compared only the first ${VISUAL_THRESHOLDS.maxInteractiveElements} interactive elements`] : [])];
+    const notes = [...(caveat === null ? [] : [caveat]), ...(raw.overlapTruncated ? [`overlap compared only the first ${VISUAL_THRESHOLDS.maxInteractiveElements} interactive elements`] : []),
+      ...(raw.intentionalTruncations > 0 ? [`${raw.intentionalTruncations} clipped text(s) skipped as intentional (line clamp or ellipsis)`] : []),
+    ];
 
     const checkStep = await executor.execute({
       session,
@@ -407,7 +417,7 @@ export function writeVisualFindings({ findingsPath, results, planKeys }: WriteFi
     "",
     "## Heuristic",
     "",
-    "Geometry checks, not proof that every overlap or clip is unintended. Overlap ignores parent/child pairs, hidden, zero-size, off-screen and fixed decorative elements; clipped text ignores ellipsis or line clamp with a title attribute; a mobile context without a viewport meta lays out at 980 px and is reported as a caveat, not as overflow.",
+    "Geometry checks, not proof that every overlap or clip is unintended. Overlap ignores parent/child pairs, hidden, zero-size, off-screen and fixed decorative elements; clipped text ignores line clamp or ellipsis; overlap ignores fixed and sticky elements; a mobile context without a viewport meta lays out at 980 px and is reported as a caveat, not as overflow.",
     "",
     `Thresholds: ${thresholdSummary()}.`,
     "",

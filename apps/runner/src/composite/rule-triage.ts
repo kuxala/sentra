@@ -1,4 +1,5 @@
 import type { GoRuleTriage, PlanExecution, RunnerRequest, TriageResult, TriageRetryOutcome } from "@sentra/contracts";
+import { VISUAL_CHECK_RAN_SIGNATURE } from "../visual/run-visual";
 
 const FIRST_STEP_MISSING = /^FAIL: (?:setup|action) step 1 \([^)]*\): (?:exceeded the \d+ ms action deadline|.*(?:waiting for|no layout box|not found|no element))/;
 const LOGIN_STEP = /\{\{account:|log ?in|sign ?in/i;
@@ -65,6 +66,10 @@ export function decideRuleTriage({ retry, execution, observed }: RuleTriageInput
     return { kind: "unexplained" };
   }
   if (retry.verdict === "flaky") {
+    // A pass only counts if the retry ran the check that failed; a visual retry that skipped the geometry step proves nothing.
+    if (execution.agent === "visual" && retry.retrySignature !== VISUAL_CHECK_RAN_SIGNATURE) {
+      return { kind: "unexplained" };
+    }
     return { kind: "record", outcome: "flaky", rule: "passed-on-retry", reason: "failed once, passed on the automatic retry" };
   }
   if (retry.verdict === "inconclusive") {

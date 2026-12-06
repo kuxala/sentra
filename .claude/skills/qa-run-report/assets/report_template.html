@@ -186,7 +186,13 @@ const imageOf = (id) => DATA.images[id];
 function openLb(set, idx) { lbSet = set; lbIdx = idx; showLb(); $("#lb").classList.add("open"); }
 function showLb() {
 	const im = imageOf(lbSet[lbIdx]);
-	$("#lbimg").src = im.src;
+	const lbimg = $("#lbimg");
+	lbimg.src = im.src;
+	if (im.full) {
+		const hi = new Image();
+		hi.onload = () => { if (imageOf(lbSet[lbIdx]) === im) lbimg.src = im.full; };
+		hi.src = im.full;
+	}
 	$("#lbcap").innerHTML = `<b>${esc(im.tag || "")}</b> ${esc(im.name)}`;
 	$("#lbpos").textContent = `${lbIdx + 1} / ${lbSet.length}`;
 }

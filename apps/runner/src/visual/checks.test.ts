@@ -30,6 +30,21 @@ const OVERLAP: FixturePage = {
   html: `<main style="position:relative;height:100px"><button data-testid="first" style="position:absolute;left:10px;top:10px;width:120px;height:40px">First</button><a data-testid="second" href="/x" style="position:absolute;left:60px;top:20px;width:120px;height:40px;display:block">Second</a></main>`,
 };
 
+const LINE_CLAMP: FixturePage = {
+  width: 800,
+  html: `<main><p data-testid="clamp" style="width:100px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden">A long sentence that wraps over many lines and is cut after two of them on purpose</p></main>`,
+};
+
+const ELLIPSIS_NO_TITLE: FixturePage = {
+  width: 800,
+  html: `<main><div data-testid="truncate" style="width:80px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">A long sentence that is cut with an ellipsis</div></main>`,
+};
+
+const FIXED_BAR: FixturePage = {
+  width: 800,
+  html: `<main style="position:relative;height:200px"><button data-testid="content" style="position:absolute;left:10px;top:150px;width:120px;height:40px">Content</button><div data-testid="bar" style="position:fixed;left:0;top:140px;width:300px;height:60px;background:#eee"><button data-testid="bar-action" style="width:120px;height:40px">Action</button></div></main>`,
+};
+
 const DECOYS: FixturePage = {
   width: 400,
   html: `<style>.skip{position:absolute;left:-9999px;top:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
@@ -44,6 +59,17 @@ const DECOYS: FixturePage = {
   <button data-testid="under-layer" style="position:absolute;left:0;top:110px;width:100px;height:30px">Under layer</button>
   <div data-testid="scroller" style="width:100px;height:40px;overflow:hidden;position:absolute;left:200px;top:150px"><button style="position:absolute;left:300px;width:80px;height:30px">out of view</button></div>
   <div data-testid="scroll-wide" style="width:100px;overflow-x:auto"><div style="width:600px;height:5px"></div></div>
+</main>`,
+};
+
+const VISUALLY_HIDDEN: FixturePage = {
+  width: 400,
+  html: `<style>.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}</style>
+<main style="position:relative;height:120px">
+  <a class="sr" href="#c" style="padding:12px 16px">Skip link with padding and a longer label</a>
+  <div style="position:absolute;clip-path:inset(50%);overflow:hidden;width:20px;height:10px;white-space:nowrap">Clip path hidden text</div>
+  <span class="sr"><a href="#c" style="display:block;overflow:hidden;width:20px;white-space:nowrap">Descendant of a hidden wrapper</a></span>
+  <button style="position:absolute;left:0;top:60px;width:100px;height:30px">Visible</button>
 </main>`,
 };
 
@@ -95,9 +121,37 @@ describe("visual geometry checks", () => {
     assert.equal(raw.issues[0]?.otherSelector, '[data-testid="second"]');
   });
 
+  it("does not fail a line-clamped element and counts it as intentional", async () => {
+    const raw = await measure({ fixture: LINE_CLAMP });
+    assert.deepEqual(raw.issues, []);
+    assert.equal(raw.intentionalTruncations, 1);
+  });
+
+  it("does not fail text-overflow ellipsis without a title", async () => {
+    const raw = await measure({ fixture: ELLIPSIS_NO_TITLE });
+    assert.deepEqual(raw.issues, []);
+    assert.equal(raw.intentionalTruncations, 1);
+  });
+
+  it("does not fail a fixed bar overlapping a button", async () => {
+    assert.deepEqual((await measure({ fixture: FIXED_BAR })).issues, []);
+  });
+
+  it("still fails plain overflow-hidden clipped text and counts no intentional truncation", async () => {
+    const raw = await measure({ fixture: CLIPPED });
+    assert.deepEqual(kinds({ raw }), ["clipped-text"]);
+    assert.equal(raw.intentionalTruncations, 0);
+  });
+
   it("ignores every decoy", async () => {
     const raw = await measure({ fixture: DECOYS });
     assert.deepEqual(raw.issues, []);
+  });
+});
+
+describe("visually hidden content", () => {
+  it("excludes sr-only elements, clip-path hidden elements and their descendants", async () => {
+    assert.deepEqual((await measure({ fixture: VISUALLY_HIDDEN })).issues, []);
   });
 });
 
@@ -116,7 +170,7 @@ describe("visual issues", () => {
   it("an overlap signature does not depend on which element is listed first", () => {
     const box = { x: 0, y: 0, width: 10, height: 10 };
     const base = { kind: "overlap" as const, box, detail: "d" };
-    const forward: RawGeometryResult = { viewport: { layoutWidth: 800, documentWidth: 800, hasViewportMeta: true }, overlapTruncated: false, issues: [{ ...base, selector: "a", otherSelector: "b" }] };
+    const forward: RawGeometryResult = { viewport: { layoutWidth: 800, documentWidth: 800, hasViewportMeta: true }, overlapTruncated: false, intentionalTruncations: 0, issues: [{ ...base, selector: "a", otherSelector: "b" }] };
     const reverse: RawGeometryResult = { ...forward, issues: [{ ...base, selector: "b", otherSelector: "a" }] };
     assert.equal(buildVisualIssues({ raw: forward, route: "/", viewportWidth: 800 })[0]?.signature, buildVisualIssues({ raw: reverse, route: "/", viewportWidth: 800 })[0]?.signature);
   });
