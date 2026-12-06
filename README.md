@@ -64,6 +64,7 @@ npm run demo:verify -- --two-bugs
 | `daemon start --port N` | Runner HTTP on 127.0.0.1. Default port 5182 (`SENTRA_RUNNER_PORT`, else `PORT`). |
 | `session open --profile <id>` | Expands a frozen profile: `desktop-baseline`, `mobile-layout`, `slow-connection`, `service-failure`, `impatient-user`. |
 | `run init --allowLocalWrites` | Lets the run write without a disposable fixture. Dev database only. |
+| `run init --keepStackRunning` | `run end` leaves a stack this run started listening (repo config `keepStackRunning`). Default: stopped. |
 | `test <files...> --app <url> --repo <path>` | Runs hand-written test files and prints the report path. |
 
 Exit codes: 0 ok, 1 the command answered `ok: false`, 2 usage or transport error.

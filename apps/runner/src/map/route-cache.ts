@@ -13,6 +13,8 @@ export interface CachedRepoRoutesParams {
   appUrl: string;
   /** The run's `source-manifest.json`; null skips the cache. */
   manifestPath: string | null;
+  /** Folders of one app of a multi-app config; absent scans the whole repo. */
+  sourceRoots?: readonly string[];
 }
 
 interface CacheEntry {
@@ -66,12 +68,13 @@ function cachedRouteMap({ entries, key }: { entries: CacheEntry[]; key: string }
 }
 
 /** Route extraction keyed by the content of the files the extractor reads, app URL and extractor version. */
-export async function discoverRepoRoutesCached({ repoPath, runId, appUrl, manifestPath }: CachedRepoRoutesParams): Promise<RouteMap> {
+export async function discoverRepoRoutesCached({ repoPath, runId, appUrl, manifestPath, sourceRoots }: CachedRepoRoutesParams): Promise<RouteMap> {
   const inputHash = manifestPath === null ? null : routeInputHashOf({ manifestPath });
   if (inputHash === null) {
-    return discoverRepoRoutes({ repoPath, runId, appUrl });
+    return discoverRepoRoutes({ repoPath, runId, appUrl, sourceRoots });
   }
-  const key = createHash("sha256").update(`${repoPath}\0${appUrl}\0${inputHash}\0${EXTRACTOR_HASH}`).digest("hex");
+  const roots = sourceRoots === undefined ? "" : [...sourceRoots].sort().join("\n");
+  const key = createHash("sha256").update(`${repoPath}\0${appUrl}\0${roots}\0${inputHash}\0${EXTRACTOR_HASH}`).digest("hex");
   const path = cachePathOf({ repoPath });
   const entries = readCacheEntries({ path });
   const cached = memory.get(key) ?? cachedRouteMap({ entries, key });
@@ -79,7 +82,7 @@ export async function discoverRepoRoutesCached({ repoPath, runId, appUrl, manife
     memory.set(key, cached);
     return { ...cached, runId };
   }
-  const routeMap = await discoverRepoRoutes({ repoPath, runId, appUrl });
+  const routeMap = await discoverRepoRoutes({ repoPath, runId, appUrl, sourceRoots });
   memory.set(key, routeMap);
   mkdirSync(join(repoPath, ".sentra", "cache"), { recursive: true });
   const kept = entries.filter((entry) => entry.key !== key).slice(0, MAX_CACHE_ENTRIES - 1);

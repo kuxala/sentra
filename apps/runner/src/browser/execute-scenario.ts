@@ -10,6 +10,7 @@ import type { StepExecutor, StepIdentity, StepScreenshotMode } from "./execute-s
 import { ensureLogin, LOGIN_FAILED } from "./login";
 import { LOCAL_WRITE_DENIED, PUBLIC_WRITE_BLOCKED, targetPolicyOf } from "./network-policy";
 import { assessProfile } from "./profiles";
+import { appBaseUrlFor } from "./target-app";
 import type { SessionManager } from "./session-manager";
 
 /**
@@ -141,9 +142,16 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
     return blocked({ execution, reason: `${assessment.code}: ${assessment.reason}` });
   }
 
+  const target = appBaseUrlFor({ run, app: execution.app, targetInstance, baseUrl: params.targetBaseUrl });
+  if (!target.ok) {
+    return blocked({ execution, reason: target.reason });
+  }
+  if (execution.app !== undefined && fixtureRequired) {
+    return blocked({ execution, reason: `app ${execution.app}: fixture instances serve the default app only` });
+  }
   let storageStatePath: string | undefined;
   if (execution.as !== undefined) {
-    const login = await ensureLogin({ run, sessions, role: execution.as, profile: execution.profile, baseUrl: params.targetBaseUrl, targetInstance });
+    const login = await ensureLogin({ run, sessions, role: execution.as, profile: execution.profile, baseUrl: target.baseUrl, targetInstance });
     if (!login.ok) {
       return blocked({ execution, reason: `${LOGIN_FAILED}: ${login.reason}` });
     }
@@ -165,7 +173,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
   let instance: FixtureInstanceHandle | null = null;
   let sessionId: string | null = null;
   try {
-    let baseUrl = params.targetBaseUrl;
+    let baseUrl = target.baseUrl;
     if (fixtureRequired && targetInstance === "dev" && runFixture.declared) {
       const started = await startFixtureInstance({
         journal: run.journal,
@@ -243,7 +251,7 @@ async function executeScenarioAttempt(params: ExecuteScenarioParams): Promise<Sc
         action: step.action,
         caller: { modelLabel: null, usage: { ...NO_USAGE } },
         actionTimeoutMs,
-        canonicalBaseUrl: run.config.appUrl,
+        canonicalBaseUrl: target.canonicalBaseUrl,
         settle: nextActionOverlaps({ execution, next: steps[index + 1]?.action }) ? "none" : "full",
         vision: { url: run.config.visionUrl ?? null, unavailableReason: run.config.visionUnavailableReason ?? null },
         screenshot: screenshotModeFor({ step, next: steps[index + 1] }),

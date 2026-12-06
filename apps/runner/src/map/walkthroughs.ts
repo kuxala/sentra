@@ -28,8 +28,11 @@ import type {
 } from "@sentra/contracts";
 import { runGit } from "../instances/git-exec";
 import { sentraDirOf, writeJsonAtomic } from "../run/run-folder";
-import { loginAvailabilityOf, readRepoConfig } from "../run/repo-config";
+import { resolveTargetApp } from "../browser/target-app";
+import { loginAvailabilityOf } from "../run/repo-config";
+import type { RepoApp, RepoApps } from "../run/repo-config";
 import { handTestIssues, withDeclaredRoutes } from "./compile-plan";
+import type { DeclaredPathApp } from "./compile-plan";
 import { resolveStepKeys } from "./walkthrough-keys";
 
 /**
@@ -141,7 +144,13 @@ interface EntryRead {
   parsed: ParsedWalkthroughFile | null;
 }
 
-/** Stale when it does not parse, was never validated, or any source blob differs or is gone. */
+/** True when none of the paths was ever in HEAD's history: they come from another branch, not from a deletion here. */
+async function neverOnBranch({ repoPath, paths }: { repoPath: string; paths: readonly string[] }): Promise<boolean> {
+  const result = await runGit({ cwd: repoPath, args: ["log", "-1", "--format=%H", "HEAD", "--", ...paths] });
+  return result.ok && result.stdout.trim() === "";
+}
+
+/** Stale when it does not parse, was never validated, or any source blob differs or is gone; a doc whose gone sources never existed on this branch is absent. */
 async function readEntry({ repoPath, dir, file, kind }: { repoPath: string; dir: string; file: string; kind: WalkthroughFileKind }): Promise<EntryRead> {
   if (!existsSync(join(dir, file))) {
     return { entry: { file, kind, status: "missing", changed: [] }, parsed: null };
@@ -156,6 +165,10 @@ async function readEntry({ repoPath, dir, file, kind }: { repoPath: string; dir:
   const sources = sourcesOf({ parsed });
   const blobs = await currentBlobs({ repoPath, paths: sources.map((source) => source.path) });
   const changed = [...new Set(sources.filter((source) => source.blob === null || blobs.get(source.path) !== source.blob).map((source) => source.path))];
+  const gone = changed.filter((path) => !isRepoFile({ repoPath, path }));
+  if (kind === "doc" && gone.length > 0 && (await neverOnBranch({ repoPath, paths: gone }))) {
+    return { entry: { file, kind, status: "absent", changed: gone }, parsed };
+  }
   const fresh = changed.length === 0 && parsed.value.validatedAt !== null;
   return { entry: { file, kind, status: fresh ? "fresh" : "stale", changed }, parsed };
 }
@@ -171,7 +184,7 @@ interface StatusRead {
   docs: Map<string, WalkthroughDoc>;
 }
 
-/** Run context the current authoring rules are checked against (`walkthrough validate` uses the same). */
+/** Run context the current authoring rules are checked against (`walkthrough validate` uses the same); stale docs that parse get their `walkthrough validate` issues too. */
 export interface WalkthroughRuleContext {
   routeMap: RouteMap;
   config: RunConfig;
@@ -193,7 +206,6 @@ async function readStatus({ repoPath, routeCount, rules }: WalkthroughStatusPara
   ]);
   const indexValue = index.parsed?.kind === "index" ? index.parsed.value : null;
   const docFiles = indexValue === null ? docFilesOnDisk({ dir }) : [...indexValue.docs].sort((left, right) => left.order - right.order).map((doc) => doc.file);
-  const baseBroken = brief.entry.status !== "fresh" || index.entry.status !== "fresh";
   const docReads = await Promise.all(docFiles.map((file) => readEntry({ repoPath, dir, file, kind: "doc" })));
   const docs = new Map<string, WalkthroughDoc>();
   for (const read of docReads) {
@@ -202,24 +214,27 @@ async function readStatus({ repoPath, routeCount, rules }: WalkthroughStatusPara
     }
   }
   const checked = docReads.map(({ entry, parsed }): WalkthroughStatusEntry => {
-    if (rules === undefined || entry.status !== "fresh" || parsed?.kind !== "doc") {
+    if (rules === undefined || (entry.status !== "fresh" && entry.status !== "stale") || parsed?.kind !== "doc") {
       return entry;
     }
-    const invalid = docIssues({ dir, file: entry.file, doc: parsed.value, ...rules });
+    const invalid = [...sourcePathIssues({ repoPath, parsed }), ...docIssues({ dir, file: entry.file, doc: parsed.value, ...rules })];
     return invalid.length === 0 ? entry : { ...entry, status: "stale", invalid };
   });
-  const docEntries = checked.map((entry) => (baseBroken && entry.status === "fresh" ? { ...entry, status: "stale" as const } : entry));
   return {
     result: {
       dir,
       routeCount,
       mode: routeCount > STAGED_ROUTE_THRESHOLD ? "staged" : "single",
-      entries: [brief.entry, index.entry, ...docEntries],
+      entries: [brief.entry, index.entry, ...checked],
     },
     brief: brief.parsed?.kind === "brief" ? brief.parsed.value : null,
     index: indexValue,
     docs,
   };
+}
+
+export function absentReason({ changed }: { changed: readonly string[] }): string {
+  return `covers files absent on this branch (never in HEAD history): ${changed.join(", ")}`;
 }
 
 export async function walkthroughStatus(params: WalkthroughStatusParams): Promise<WalkthroughStatusResult> {
@@ -253,6 +268,8 @@ interface HandTestOfParams {
   optInProfiles?: readonly string[];
   /** The doc's `as`; the step's own `as` wins. */
   docAs?: string;
+  /** The doc's `app`; the step's own `app` wins. */
+  docApp?: string;
 }
 
 function runProfilesOf({ step, keepMobile, keepSlow, optInProfiles = [] }: HandTestOfParams): WalkthroughStep["profiles"] {
@@ -262,14 +279,16 @@ function runProfilesOf({ step, keepMobile, keepSlow, optInProfiles = [] }: HandT
   return kept.length === 0 ? step.profiles : kept;
 }
 
-function handTestOf({ step, name, keepMobile, keepSlow, optInProfiles, docAs }: HandTestOfParams): HandTestFile {
+function handTestOf({ step, name, keepMobile, keepSlow, optInProfiles, docAs, docApp }: HandTestOfParams): HandTestFile {
   const as = step.as ?? docAs;
+  const app = step.app ?? docApp;
   return {
     name: name ?? step.key,
     profiles: runProfilesOf({ step, keepMobile, keepSlow, optInProfiles }),
     steps: step.actions,
     ...(step.timeoutMs === undefined ? {} : { timeoutMs: step.timeoutMs }),
     ...(as === undefined ? {} : { as }),
+    ...(app === undefined ? {} : { app }),
   };
 }
 
@@ -346,6 +365,38 @@ interface DocCheckParams {
   profiles: ProfilesDocument;
 }
 
+interface PathsOfApp {
+  app: RepoApp | null;
+  paths: string[];
+}
+
+/** Open path -> its non-default app: declared routes of those paths belong to that app. */
+function appsOfPaths({ entries }: { entries: PathsOfApp[] }): Record<string, DeclaredPathApp> {
+  const apps: Record<string, DeclaredPathApp> = {};
+  for (const { app, paths } of entries) {
+    if (app === null || app.isDefault || app.appUrl === null) {
+      continue;
+    }
+    for (const path of paths) apps[path] = { app: app.key, appUrl: app.appUrl };
+  }
+  return apps;
+}
+
+interface StepAppParams {
+  apps: RepoApps | null;
+  app: string | undefined;
+  as: string | undefined;
+}
+
+/** The app a step or test runs on, by the execution rule; null when it does not resolve (the compile rules report why). */
+function stepAppOf({ apps, app, as }: StepAppParams): RepoApp | null {
+  if (apps === null) {
+    return null;
+  }
+  const target = resolveTargetApp({ apps, app, as });
+  return target.ok ? target.app : null;
+}
+
 /** `open` paths of a doc's runnable steps: declared routes, accepted even when the mapper missed them. */
 function stepOpenPaths({ steps }: { steps: WalkthroughStep[] }): string[] {
   return steps.filter((step) => !step.manual).flatMap((step) => step.actions.flatMap((action) => ("open" in action ? [action.open] : [])));
@@ -359,10 +410,10 @@ function docIssues({ dir, file, doc, routeMap: mappedRoutes, config, profiles }:
   }
   const brief = readParsed({ dir, file: BRIEF_FILE, kind: "brief" });
   const briefRoutes = brief?.kind === "brief" ? (brief.value.routes ?? []) : [];
-  const repoConfig = readRepoConfig({ repoPath: config.repoPath });
-  const loginPath = repoConfig.status === "ok" ? (repoConfig.config.login?.path ?? null) : null;
   const logins = loginAvailabilityOf({ repoPath: config.repoPath });
-  const { routeMap } = withDeclaredRoutes({ routeMap: mappedRoutes, paths: [...briefRoutes, ...stepOpenPaths({ steps: doc.steps })], appUrl: config.appUrl });
+  const appOfStep = (step: WalkthroughStep): RepoApp | null => stepAppOf({ apps: logins.apps, app: step.app ?? doc.app, as: step.as ?? doc.as });
+  const pathApps = appsOfPaths({ entries: doc.steps.filter((step) => !step.manual).map((step) => ({ app: appOfStep(step), paths: stepOpenPaths({ steps: [step] }) })) });
+  const { routeMap } = withDeclaredRoutes({ routeMap: mappedRoutes, paths: [...briefRoutes, ...stepOpenPaths({ steps: doc.steps })], appUrl: config.appUrl, pathApps });
   const issues: string[] = [];
   const listed = index.value.docs.find((entry) => entry.file === file);
   if (listed === undefined) {
@@ -402,11 +453,11 @@ function docIssues({ dir, file, doc, routeMap: mappedRoutes, config, profiles }:
     if (step.manual) {
       return;
     }
-    const uiLogin = uiLoginIssue({ step, loginPath });
+    const uiLogin = uiLoginIssue({ step, loginPath: appOfStep(step)?.login?.path ?? null });
     if (uiLogin !== null) {
       issues.push(`$.steps[${index}].actions: ${uiLogin}`);
     }
-    for (const issue of handTestIssues({ test: handTestOf({ step, name: compiledKeys.get(step.key), docAs: doc.as }), routeMap, config, profiles, logins })) {
+    for (const issue of handTestIssues({ test: handTestOf({ step, name: compiledKeys.get(step.key), docAs: doc.as, docApp: doc.app }), routeMap, config, profiles, logins })) {
       issues.push(`$.steps[${index}].actions: ${issue.message}`);
     }
   });
@@ -480,7 +531,7 @@ export interface CompileWalkthroughsParams {
 }
 
 export type CompileWalkthroughsOutcome =
-  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[]; skipped: SkippedWalkthrough[]; droppedProfiles: string[]; keyMappings: WalkthroughKeyMapping[] }
+  | { ok: true; tests: HandTestFile[]; runFile: WalkthroughRunFile; declaredPaths: string[]; pathApps: Record<string, DeclaredPathApp>; skipped: SkippedWalkthrough[]; droppedProfiles: string[]; keyMappings: WalkthroughKeyMapping[] }
   | { ok: false; code: string; message: string };
 
 interface CompiledStepParams {
@@ -522,6 +573,12 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     status.result.entries.filter((entry) => entry.kind === "doc" && unrelatedToDiff({ doc: status.docs.get(entry.file), diffFiles })).map((entry) => entry.file),
   );
   const skipped: SkippedWalkthrough[] = [...skippedFiles].map((file) => ({ file, reason: "no source of this doc is in the diff" }));
+  for (const entry of status.result.entries) {
+    if (entry.status === "absent" && !skippedFiles.has(entry.file)) {
+      skippedFiles.add(entry.file);
+      skipped.push({ file: entry.file, reason: absentReason({ changed: entry.changed }) });
+    }
+  }
   const notFresh = status.result.entries.filter((entry) => entry.status !== "fresh" && !skippedFiles.has(entry.file));
   if (status.index === null || notFresh.length > 0) {
     const named = notFresh.map((entry) => `${entry.file} is ${entry.status}${entry.changed.length === 0 ? "" : ` (changed: ${entry.changed.join(", ")})`}`);
@@ -548,7 +605,7 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     const steps = doc.steps.map((step) => compiledStep({ step, config, compiledKey: compiledKeys.get(step.key) ?? step.key }));
     for (const step of steps) {
       if (step.compiled === "runner") {
-        const test = handTestOf({ step, keepMobile: keepMobile === true, keepSlow: keepSlow === true, optInProfiles, docAs: doc.as });
+        const test = handTestOf({ step, keepMobile: keepMobile === true, keepSlow: keepSlow === true, optInProfiles, docAs: doc.as, docApp: doc.app });
         if (step.profiles.includes("slow-connection") && !test.profiles.includes("slow-connection")) {
           droppedProfiles.add("dropped profile slow-connection (opt-in)");
         }
@@ -558,5 +615,7 @@ export async function compileWalkthroughs({ repoPath, routeCount, config, diffFi
     docs.push({ ...doc, file: entry.file, state: Date.parse(doc.validatedAt) >= startedAt ? "written" : "reused", steps });
   }
   const declaredPaths = [...(status.brief?.routes ?? []), ...tests.flatMap((test) => test.steps.flatMap((step) => ("open" in step ? [step.open] : [])))];
-  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs }, declaredPaths, skipped, droppedProfiles: [...droppedProfiles], keyMappings };
+  const apps = loginAvailabilityOf({ repoPath }).apps;
+  const pathApps = appsOfPaths({ entries: tests.map((test) => ({ app: stepAppOf({ apps, app: test.app, as: test.as }), paths: test.steps.flatMap((step) => ("open" in step ? [step.open] : [])) })) });
+  return { ok: true, tests, runFile: { walkthroughDir: status.result.dir, targetMode: config.targetMode, docs, ...(skipped.length === 0 ? {} : { skipped }) }, declaredPaths, pathApps, skipped, droppedProfiles: [...droppedProfiles], keyMappings };
 }

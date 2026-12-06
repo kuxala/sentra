@@ -549,6 +549,32 @@ export const DiffSummarySchema = z.strictObject({
 });
 export type DiffSummary = z.infer<typeof DiffSummarySchema>;
 
+/** A user-facing control a diff adds or changes: a JSX line with onClick, a data-testid or an aria-label. */
+export const DiffControlSchema = z.object({
+  file: RepoRelativePathSchema,
+  line: PositiveIntSchema,
+  /** The testid or aria-label literal; null when the control has none (an i18n key, a handler only). */
+  name: z.string().min(1).nullable(),
+  /** App key the control's file belongs to; null for a single-app config. */
+  app: z.string().nullable(),
+  /** Walkthrough step keys that touch it: a click/type target naming it, or (unnamed) a step with an interaction whose sources list the file. */
+  coveredBy: z.array(z.string()),
+});
+export type DiffControl = z.infer<typeof DiffControlSchema>;
+
+/** `<run>/diff-coverage.json`: changed controls of a diff-scope run and which walkthrough steps touch them. */
+export const DiffCoverageSchema = z.object({
+  runId: IdSchema,
+  controls: z.array(DiffControlSchema),
+  covered: NonNegativeIntSchema,
+  total: NonNegativeIntSchema,
+  /** Coverage below this ratio asks the authors once for the uncovered controls. */
+  threshold: z.number().min(0).max(1),
+  /** Whether the uncovered list was already handed to an author in this run. */
+  askedAuthors: z.boolean(),
+});
+export type DiffCoverage = z.infer<typeof DiffCoverageSchema>;
+
 export const TargetModeSchema = z.enum(["local", "public"]);
 export type TargetMode = z.infer<typeof TargetModeSchema>;
 
@@ -909,10 +935,18 @@ export function requiredPhases({ mode, outcome }: RequiredPhasesParams): ActiveR
 }
 
 /** `run.json`. Partial runs (failed/cancelled/timed-out) are never `finished`. */
+export const RunStackOwnershipSchema = z.object({
+  startedByRun: z.boolean(),
+  keepRunning: z.boolean(),
+});
+export type RunStackOwnership = z.infer<typeof RunStackOwnershipSchema>;
+
 export const RunRecordSchema = z
   .object({
     config: RunConfigSchema,
     state: RunStateSchema,
+    /** Whether this run started the app stack and whether `run end` leaves it running. Absent until the stack is resolved and in old run folders. */
+    stack: RunStackOwnershipSchema.optional(),
     /** Phases whose evidence is complete. `finished` requires every planned phase. */
     completedPhases: z.array(ActiveRunPhaseSchema),
     sourceDrift: SourceDriftObservationSchema.nullable(),
@@ -992,6 +1026,10 @@ export type AriaRole = z.infer<typeof AriaRoleSchema>;
 /** An account role of the repo config (`student`, `teacher`); tests declare it with `as`. */
 export const AccountRoleSchema = z.string().regex(/^[a-z][a-z0-9-]*$/, "role is lowercase letters, digits and dashes, letter first");
 export type AccountRole = z.infer<typeof AccountRoleSchema>;
+
+/** A target app key of the repo config `apps` (`main`, `admin`); tests and walkthroughs pick one with `app`. */
+export const AppKeySchema = z.string().regex(/^[a-z][a-z0-9-]*$/, "app key is lowercase letters, digits and dashes, letter first");
+export type AppKey = z.infer<typeof AppKeySchema>;
 
 export const ActionTargetSchema = z.discriminatedUnion("by", [
   z.object({ by: z.literal("selector"), value: IdSchema }),
@@ -1276,6 +1314,8 @@ export const PlanExecutionSchema = z
     autoCheck: z.object({ url: z.url() }).optional(),
     /** Account role: the execution starts from the run's saved login of this role (no UI login steps). */
     as: AccountRoleSchema.optional(),
+    /** Target app of a multi-app repo config when it is not the default app; absent runs on the run's `appUrl`. */
+    app: AppKeySchema.optional(),
   })
   .superRefine((execution, ctx) => {
     if (execution.engine !== execution.profile.engine) {
@@ -2447,6 +2487,8 @@ export const RouteSchema = z.object({
   sourceFiles: z.array(RepoRelativePathSchema),
   dependencyFiles: z.array(RepoRelativePathSchema),
   mapping: RouteMappingSchema,
+  /** Target app of a multi-app repo config whose routes these are; absent means the default app. */
+  app: AppKeySchema.optional(),
 });
 export type Route = z.infer<typeof RouteSchema>;
 
@@ -2660,6 +2702,8 @@ export const HandTestFileSchema = z.strictObject({
   timeoutMs: z.number().int().positive().optional(),
   /** Account role the test runs as: it starts signed in from the run's login, with no UI login steps. */
   as: AccountRoleSchema.optional(),
+  /** Target app of a multi-app repo config; absent means the app owning `as`, else the default app. */
+  app: AppKeySchema.optional(),
 });
 export type HandTestFile = z.infer<typeof HandTestFileSchema>;
 
@@ -2699,8 +2743,26 @@ export const SentraAccountSchema = z.strictObject({ email: z.string().min(1), pa
 export type SentraAccount = z.infer<typeof SentraAccountSchema>;
 
 /**
+ * One target app of a multi-app repo (`apps.<key>`): its URL, the source folders that belong to it, its accounts and
+ * login recipe. `routeSources` are JSON route tables (leaves `{ "path": "/x" }`, addressed by dotted key) the diff scope
+ * resolves changed pages against.
+ */
+export const SentraAppSchema = z.strictObject({
+  appUrl: z.url(),
+  sourceRoots: z.array(RepoRelativePathSchema).min(1),
+  accounts: z.record(AccountRoleSchema, SentraAccountSchema).optional(),
+  login: SentraLoginSchema.optional(),
+  routeSources: z.array(RepoRelativePathSchema).optional(),
+  notes: z.string().optional(),
+});
+export type SentraApp = z.infer<typeof SentraAppSchema>;
+
+const SINGLE_APP_KEYS = ["appUrl", "accounts", "login"] as const;
+
+/**
  * `<repo>/.sentra/config.json`: per-repo defaults for `run init` (CLI flags override them) plus authoring context.
  * `accounts` and `notes` never enter a runner request; `accounts` are typed through `{{account:<role>:email|password}}`.
+ * Either the single-app keys (`appUrl`, `accounts`, `login`) or `apps`; with `apps`, role names are unique across apps.
  */
 export const SentraRepoConfigSchema = z.strictObject({
   appUrl: z.url().optional(),
@@ -2709,6 +2771,8 @@ export const SentraRepoConfigSchema = z.strictObject({
   preStartCheck: z.string().min(1).optional(),
   extraOrigins: z.array(z.string().min(1)).optional(),
   allowLocalWrites: z.boolean().optional(),
+  /** Leave a stack the run started listening after `run end`. Absent means false. */
+  keepStackRunning: z.boolean().optional(),
   browserSlots: z.number().int().min(1).max(50).optional(),
   /** Opt-in profiles kept in diff scope even when the diff does not touch them (e.g. "slow-connection", "mobile-layout"). */
   profiles: z.array(z.string().min(1)).optional(),
@@ -2718,6 +2782,39 @@ export const SentraRepoConfigSchema = z.strictObject({
   notes: z.string().optional(),
   /** `sr go` opens the finished report in the default browser. Absent means true. */
   openReport: z.boolean().optional(),
+  /** Several apps sharing one stack (`startCommand`, `readyPorts`); replaces `appUrl`, `accounts` and `login`. */
+  apps: z.record(AppKeySchema, SentraAppSchema).optional(),
+  /** The app the run's `appUrl` points at; absent means the first key of `apps`. */
+  defaultApp: AppKeySchema.optional(),
+}).superRefine((config, ctx) => {
+  if (config.apps === undefined) {
+    if (config.defaultApp !== undefined) {
+      ctx.addIssue({ code: "custom", message: "defaultApp needs apps", path: ["defaultApp"] });
+    }
+    return;
+  }
+  const keys = Object.keys(config.apps);
+  if (keys.length === 0) {
+    ctx.addIssue({ code: "custom", message: "apps needs at least one app", path: ["apps"] });
+  }
+  for (const key of SINGLE_APP_KEYS) {
+    if (config[key] !== undefined) {
+      ctx.addIssue({ code: "custom", message: `${key} moves into apps.<key> when apps is set`, path: [key] });
+    }
+  }
+  if (config.defaultApp !== undefined && !keys.includes(config.defaultApp)) {
+    ctx.addIssue({ code: "custom", message: `defaultApp ${config.defaultApp} is not a key of apps`, path: ["defaultApp"] });
+  }
+  const owners = new Map<string, string>();
+  for (const [key, app] of Object.entries(config.apps)) {
+    for (const role of Object.keys(app.accounts ?? {})) {
+      const owner = owners.get(role);
+      if (owner !== undefined) {
+        ctx.addIssue({ code: "custom", message: `role ${role} is in apps.${owner} and apps.${key}; role names are unique across apps`, path: ["apps", key, "accounts", role] });
+      }
+      owners.set(role, key);
+    }
+  }
 });
 export type SentraRepoConfig = z.infer<typeof SentraRepoConfigSchema>;
 
@@ -2769,6 +2866,8 @@ const walkthroughStepShape = {
   timeoutMs: z.number().int().positive().optional(),
   /** Account role this step runs as; overrides the doc's `as`. */
   as: AccountRoleSchema.optional(),
+  /** Target app of a multi-app repo config; overrides the doc's `app`. */
+  app: AppKeySchema.optional(),
   destructive: z.boolean(),
   precondition: z.string().nullable(),
   manual: z.boolean(),
@@ -2814,6 +2913,8 @@ const walkthroughDocBaseShape = {
   openQuestions: z.array(z.string()),
   /** Account role every step runs as unless the step sets its own `as`. */
   as: AccountRoleSchema.optional(),
+  /** Target app every step runs on unless the step sets its own `app`; absent means the app owning `as`, else the default app. */
+  app: AppKeySchema.optional(),
   /** Set by `walkthrough validate`; null until then. */
   validatedAt: TimestampSchema.nullable(),
 };
@@ -2895,7 +2996,8 @@ export type WalkthroughBrief = z.infer<typeof WalkthroughBriefSchema>;
 export const WalkthroughFileKindSchema = z.enum(["brief", "index", "doc"]);
 export type WalkthroughFileKind = z.infer<typeof WalkthroughFileKindSchema>;
 
-export const WalkthroughFreshnessSchema = z.enum(["fresh", "stale", "missing"]);
+/** `absent`: a doc whose source files are gone and were never in HEAD's history (written on another branch); skipped, never re-authored. */
+export const WalkthroughFreshnessSchema = z.enum(["fresh", "stale", "missing", "absent"]);
 export type WalkthroughFreshness = z.infer<typeof WalkthroughFreshnessSchema>;
 
 export const WalkthroughStatusEntrySchema = z.object({
@@ -2904,12 +3006,12 @@ export const WalkthroughStatusEntrySchema = z.object({
   status: WalkthroughFreshnessSchema,
   /** Covered or step-source paths whose current blob differs from the stored one, or that are gone. */
   changed: z.array(IdSchema),
-  /** Current-rule violations (`<json path>: <message>`) that make an otherwise fresh file stale. */
+  /** `walkthrough validate` issues (`<json path>: <message>`): schema errors, a stale doc's validation issues, or current-rule violations that make an otherwise fresh file stale. */
   invalid: z.array(z.string()).optional(),
 });
 export type WalkthroughStatusEntry = z.infer<typeof WalkthroughStatusEntrySchema>;
 
-/** A walkthrough doc left out of a diff-scope compile. */
+/** A walkthrough doc left out of a compile: unrelated to the diff, or absent on this branch. */
 export const SkippedWalkthroughSchema = z.object({ file: IdSchema, reason: z.string().min(1) });
 export type SkippedWalkthrough = z.infer<typeof SkippedWalkthroughSchema>;
 
@@ -2967,6 +3069,8 @@ export const WalkthroughRunFileSchema = z.object({
   walkthroughDir: z.string().refine((path) => path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path), "must be an absolute path"),
   targetMode: TargetModeSchema,
   docs: z.array(WalkthroughRunDocSchema),
+  /** Docs left out of this compile, with why (unrelated to the diff, absent on this branch). */
+  skipped: z.array(SkippedWalkthroughSchema).optional(),
 });
 export type WalkthroughRunFile = z.infer<typeof WalkthroughRunFileSchema>;
 
@@ -3172,6 +3276,8 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     headed: z.boolean().optional(),
     /** Start the app in the background and answer once run.json exists; `run ready` waits for the stack. Placeholder or readyPorts stacks only. */
     backgroundStack: z.boolean().optional(),
+    /** Leave a stack this run started listening after `run end`. Absent means false. */
+    keepStackRunning: z.boolean().optional(),
     /** Fixture-only reduced limits; values can only lower the locked defaults. */
     limits: RunLimitsSchema.partial().optional(),
     /** Local vision server the runner may use for healing; null or absent means unavailable. */

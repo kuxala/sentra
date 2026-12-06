@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { ScenarioPlanSchema } from "@sentra/contracts";
 import type { BrowserProfile, LoginOutcome, PlanExecution, PrewarmTiming } from "@sentra/contracts";
 import { ensureLogin, loginOutcomesOf } from "../browser/login";
+import { appBaseUrlFor } from "../browser/target-app";
 import type { SessionManager } from "../browser/session-manager";
 import { recordPrewarm } from "../run/run-folder";
 import type { RunManager } from "../run/run-manager";
@@ -18,6 +19,12 @@ export interface RunPrewarmHandlerDeps {
 interface LoginPair {
   role: string;
   profile: BrowserProfile;
+  app: string | undefined;
+}
+
+interface WarmTarget {
+  app: string | undefined;
+  path: string;
 }
 
 interface WarmPathParams {
@@ -30,25 +37,25 @@ function loginPairsOf({ executions }: { executions: PlanExecution[] }): LoginPai
   const pairs = new Map<string, LoginPair>();
   for (const execution of executions) {
     if (execution.as !== undefined && execution.support.status === "supported") {
-      pairs.set(`${execution.as}|${execution.profile.id}`, { role: execution.as, profile: execution.profile });
+      pairs.set(`${execution.as}|${execution.profile.id}`, { role: execution.as, profile: execution.profile, app: execution.app });
     }
   }
   return [...pairs.values()].sort((left, right) => Number(left.profile.screen.input === "touch") - Number(right.profile.screen.input === "touch"));
 }
 
-function openPathsOf({ executions }: { executions: PlanExecution[] }): string[] {
-  const paths = new Set<string>();
+function openPathsOf({ executions }: { executions: PlanExecution[] }): WarmTarget[] {
+  const targets = new Map<string, WarmTarget>();
   for (const execution of executions) {
     if (execution.support.status !== "supported") {
       continue;
     }
     for (const action of execution.actions) {
       if (action.kind === "open") {
-        paths.add(action.path);
+        targets.set(`${execution.app ?? ""}|${action.path}`, { app: execution.app, path: action.path });
       }
     }
   }
-  return [...paths];
+  return [...targets.values()];
 }
 
 async function warmPath({ baseUrl, path, signal }: WarmPathParams): Promise<void> {
@@ -77,16 +84,23 @@ export function createRunPrewarmHandler({ runs, sessions }: RunPrewarmHandlerDep
     const parsed = ScenarioPlanSchema.safeParse(JSON.parse(await readFile(run.paths.planJson, "utf8").catch(() => "null")));
     if (!parsed.success) return { ok: false, error: { code: "plan-not-available", message: "run prewarm needs a compiled plan.json" } };
     const { executions } = parsed.data;
-    const baseUrl = run.config.appUrl;
-    const pairs = loginPairsOf({ executions });
-    const paths = openPathsOf({ executions });
+    const baseUrlOf = (app: string | undefined): string | null => {
+      const target = appBaseUrlFor({ run, app, targetInstance: "dev", baseUrl: run.config.appUrl });
+      return target.ok ? target.baseUrl : null;
+    };
+    const pairs = loginPairsOf({ executions }).filter((pair) => baseUrlOf(pair.app) !== null);
+    const targets = openPathsOf({ executions });
+    const paths = targets.map((target) => target.path);
     const startedAt = Date.now();
     const signal = AbortSignal.timeout(WARM_UP_CAP_MS);
     const warmup = Promise.race([
-      Promise.allSettled(paths.map((path) => warmPath({ baseUrl, path, signal }))),
+      Promise.allSettled(targets.flatMap((target) => {
+        const baseUrl = baseUrlOf(target.app);
+        return baseUrl === null ? [] : [warmPath({ baseUrl, path: target.path, signal })];
+      })),
       new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true })),
     ]);
-    const logins = Promise.all(pairs.map((pair) => ensureLogin({ run, sessions, role: pair.role, profile: pair.profile, baseUrl, targetInstance: "dev" })));
+    const logins = Promise.all(pairs.map((pair) => ensureLogin({ run, sessions, role: pair.role, profile: pair.profile, baseUrl: baseUrlOf(pair.app) ?? run.config.appUrl, targetInstance: "dev" })));
     const [loginMs, warmupMs] = await Promise.all([timed(logins), timed(warmup)]);
     const timing: PrewarmTiming = { loginMs, warmupMs, wallMs: Date.now() - startedAt, logins: new Set(pairs.map((pair) => pair.role)).size, routes: paths.length };
     recordPrewarm({ paths: run.paths, timing });

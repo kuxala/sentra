@@ -41,7 +41,9 @@ function addVisual(runFolder) {
   const plan = readJson(planPath);
   const routes = readJson(join(runFolder, "routes.json")).routes;
   const profiles = readJson(join(runFolder, "profiles.json")).profiles;
-  const scope = readJson(join(runFolder, "run.json")).config.scope;
+  const runConfig = readJson(join(runFolder, "run.json")).config;
+  const scope = runConfig.scope;
+  const runOrigin = new URL(runConfig.appUrl).origin;
 
   const diffPath = join(runFolder, "diff.json");
   const diff = scope.kind === "diff" && existsSync(diffPath) ? readJson(diffPath) : null;
@@ -63,6 +65,7 @@ function addVisual(runFolder) {
     const url = route.concreteUrls[0];
     if (url === undefined) continue;
     const parsed = new URL(url);
+    if (parsed.origin !== runOrigin) continue;
     const path = `${parsed.pathname}${parsed.search}`;
     if (seenPaths.has(path)) continue;
     const segment = parsed.pathname.split("/").filter((part) => part !== "").length > 1 ? parsed.pathname.split("/")[1] : parsed.pathname;

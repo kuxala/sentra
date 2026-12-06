@@ -60,6 +60,7 @@ Research code and models live outside the repo in `~/dev/personal/sentra-ml/`. M
 ## Open
 
 - Routing support beyond React Router and crawl-only discovery; persistent application-state isolation
+- Docker/VM for fixture isolation: Docker VMM GA (Docker Desktop 4.101, Dec 2026) makes containerized fixtures cheaper on macOS (faster bind mounts, memory reclaimed), but browsers stay native on the host and it restores no OS/device coverage. Revisit only when a `demo:verify` run needs a seeded disposable backend; do not adopt it for the core loop
 - Model routing: the escalation signal (default/strong tiers and which role uses which are set in `.ai/skills/sentra/SKILL.md` and the adapters)
 - Resolved by P0 for Chromium/Playwright 1.65.1 (see Runtime and Isolation): engine pin, bandwidth/latency (per page target), offline, API faults, CPU (per page, optional), strict-port start. Still unproven: `Network.emulateNetworkConditionsByRule`, popup shaping, the target app start command and framework (P0 used a Vite stand-in app; a Vite app needs `--port {port}`, `PORT` alone is ignored)
 - P8-B follow-ups (deferred): durable checkpoint across daemon restarts, per-attempt fixture instance replay, real P7 fixture identity

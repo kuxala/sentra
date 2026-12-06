@@ -4,7 +4,8 @@ import { join } from "node:path";
 import type { Page } from "playwright";
 import type { BrowserProfile, HandStep, LoginOutcome, ReproTarget, SentraLogin, SignedInCheck } from "@sentra/contracts";
 import { actionFor } from "../map/compile-plan";
-import { readRepoConfig, resolveAccountText, withLoginRole } from "../run/repo-config";
+import { readRepoConfig, repoAppsOf, resolveAccountText, withLoginRole } from "../run/repo-config";
+import { resolveTargetApp } from "./target-app";
 import type { ActiveRunView } from "../run/run-manager";
 import { targetPolicyOf } from "./network-policy";
 import type { SessionManager } from "./session-manager";
@@ -225,14 +226,11 @@ async function performLogin(params: EnsureLoginParams): Promise<LoginResult> {
   if (read.status !== "ok") {
     return { ok: false, reason: read.status === "missing" ? `${role}: .sentra/config.json is missing` : read.message };
   }
-  const { login, accounts } = read.config;
-  if (login === undefined) {
-    return { ok: false, reason: `${role}: .sentra/config.json has no login block` };
+  const target = resolveTargetApp({ apps: repoAppsOf({ config: read.config }), app: undefined, as: role });
+  if (!target.ok || target.app.login === null) {
+    return { ok: false, reason: target.ok ? `${role}: .sentra/config.json has no login block` : target.reason };
   }
-  if (accounts?.[role] === undefined) {
-    return { ok: false, reason: `${role} is not an account role in .sentra/config.json` };
-  }
-  return runLogin({ ...params, login });
+  return runLogin({ ...params, login: target.app.login });
 }
 
 async function runLogin({ run, sessions, role, profile, baseUrl, targetInstance, login }: RunLoginParams): Promise<LoginResult> {

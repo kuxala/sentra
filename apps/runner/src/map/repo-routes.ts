@@ -7,7 +7,13 @@ import type { Route, RouteMap } from "@sentra/contracts";
 interface Token { text: string; literal: boolean }
 interface Source { path: string; tokens: Token[]; dependencies: string[]; gaps: string[] }
 interface RouteCandidate { pattern: string; source: string }
-export interface DiscoverRepoRoutesParams { repoPath: string; runId: string; appUrl: string }
+export interface DiscoverRepoRoutesParams {
+  repoPath: string;
+  runId: string;
+  appUrl: string;
+  /** Repo-relative folders to scan (one app of a multi-app config); absent scans the whole repo. */
+  sourceRoots?: readonly string[];
+}
 interface ParseContext { source: Source; candidates: RouteCandidate[]; gaps: Set<string> }
 interface ObjectRange { start: number; end: number; parent: string }
 const SCRIPT = /\.(?:[cm]?[jt]sx?)$/;
@@ -190,10 +196,23 @@ function dependencyGraph({ source, sources }: DependencyGraphParams): string[] {
 }
 
 /** React Router literals only. Unsupported/computed constructs are retained as discovery gaps. */
-export async function discoverRepoRoutes({ repoPath, runId, appUrl }: DiscoverRepoRoutesParams): Promise<RouteMap> {
+async function scannedPaths({ root, sourceRoots }: { root: string; sourceRoots: readonly string[] | undefined }): Promise<string[]> {
+  if (sourceRoots === undefined) {
+    return sourcePaths(root);
+  }
+  const folders = await Promise.all(sourceRoots.map(async (folder) => {
+    const path = resolve(root, folder);
+    const local = relative(root, path);
+    if (isAbsolute(local) || local === ".." || local.startsWith(`..${sep}`)) return [];
+    return (await stat(path).then((entry) => entry.isDirectory(), () => false)) ? sourcePaths(path) : [];
+  }));
+  return [...new Set(folders.flat())].sort();
+}
+
+export async function discoverRepoRoutes({ repoPath, runId, appUrl, sourceRoots }: DiscoverRepoRoutesParams): Promise<RouteMap> {
   const root = await realpath(repoPath);
   const origin = new URL(appUrl).origin;
-  const paths = await sourcePaths(root);
+  const paths = await scannedPaths({ root, sourceRoots });
   const sources = new Map<string, Source>();
   const gaps = new Set<string>([
     "Static discovery is limited to literal Route JSX, literal React Router object arrays and direct static manifests; aliases, re-exports, computed paths, custom wrappers and file-based routing may require crawl-only discovery",

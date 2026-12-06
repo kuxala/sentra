@@ -8,6 +8,9 @@ import type { SessionManager } from "../browser/session-manager";
 import { canonicalCrawlUrl, crawlApp, crawlLimitsFor, crawlWorkersFor } from "../map/crawl";
 import type { CrawlLimits, CrawlResult } from "../map/crawl";
 import { discoverRepoRoutesCached } from "../map/route-cache";
+import { appRouteMapOf } from "../map/app-scope";
+import { readRepoConfig, repoAppsOf } from "../run/repo-config";
+import type { ActiveRunView } from "../run/run-manager";
 import { walkthroughDirOf } from "../map/walkthroughs";
 import { validateScenarioPlan } from "../map/scenario-plan";
 import { writeJsonAtomic } from "../run/run-folder";
@@ -62,7 +65,7 @@ export function mergeRouteMaps({ repository, crawl, limits }: MergeMapParams): R
   const routes: Route[] = repository.routes.map((route) => ({ ...route, concreteUrls: [...route.concreteUrls], sources: [...route.sources] }));
   const gaps = new Set(repository.unsupportedRouterDetails.filter((gap) => !gap.startsWith("Untested dynamic pattern until a concrete URL is crawled:")));
   for (const page of crawl.pages) {
-    const matches = matchingRoutes({ routes, url: page.url });
+    const matches = matchingRoutes({ routes: routes.filter((route) => route.app === undefined), url: page.url });
     if (matches.length > 1) gaps.add(`Ambiguous route match for ${page.url}: ${matches.map((route) => route.id).join(", ")}`);
     if (matches.length === 0) {
       const pathPattern = new URL(page.url).pathname;
@@ -90,6 +93,33 @@ export function mergeRouteMaps({ repository, crawl, limits }: MergeMapParams): R
     runId: repository.runId, routes: routes.sort((left, right) => left.pathPattern.localeCompare(right.pathPattern)),
     discoveryLimits: { maxPages: limits.maxPages, maxDepth: limits.maxDepth, pagesVisited: crawl.pagesVisited, truncated: crawl.truncated },
     unsupportedRouterDetails: [...gaps].sort(),
+  });
+}
+
+interface RepositoryRoutesParams {
+  run: ActiveRunView;
+  runId: string;
+}
+
+/** Repository routes: the whole repo for a single-app config; per app (its source roots and `routeSources`) for a multi-app config. */
+async function repositoryRoutesOf({ run, runId }: RepositoryRoutesParams): Promise<RouteMap> {
+  const repoPath = run.config.repoPath;
+  const manifestPath = run.config.sourceFingerprint.includesTracked ? run.paths.sourceManifestJson : null;
+  const read = readRepoConfig({ repoPath });
+  const apps = read.status === "ok" ? repoAppsOf({ config: read.config }) : null;
+  if (apps === null || !apps.multi) {
+    return discoverRepoRoutesCached({ repoPath, runId, appUrl: run.config.appUrl, manifestPath });
+  }
+  const maps = await Promise.all(apps.apps.map((app) => appRouteMapOf({ repoPath, runId, app, appUrl: app.isDefault || app.appUrl === null ? run.config.appUrl : app.appUrl, manifestPath })));
+  const [first] = maps;
+  if (first === undefined) {
+    return discoverRepoRoutesCached({ repoPath, runId, appUrl: run.config.appUrl, manifestPath });
+  }
+  return RouteMapSchema.parse({
+    runId,
+    routes: maps.flatMap((map) => map.routes),
+    discoveryLimits: first.discoveryLimits,
+    unsupportedRouterDetails: [...new Set(maps.flatMap((map) => map.unsupportedRouterDetails))].sort(),
   });
 }
 
@@ -124,7 +154,7 @@ export function createMapHandler({ runs, sessions, executor }: MapHandlerDeps): 
       const profile = profiles[0]?.profile;
       if (profile === undefined) throw new Error("Desktop baseline profile is missing");
       if (!run.config.profiles.some((reference) => reference.id === profile.id && reference.revision === profile.revision && reference.resolvedHash === profile.resolvedHash) || !run.config.engines.includes(profile.engine)) throw new Error("Map profile is outside the frozen run configuration");
-      const repository = await discoverRepoRoutesCached({ repoPath: run.config.repoPath, runId: request.runId, appUrl: run.config.appUrl, manifestPath: run.config.sourceFingerprint.includesTracked ? run.paths.sourceManifestJson : null });
+      const repository = await repositoryRoutesOf({ run, runId: request.runId });
       const limits = crawlLimitsFor(run.config.targetMode);
       const skip = await crawlSkipReason({ scope: run.config.scope, repoPath: run.config.repoPath });
       if (skip !== null) {
@@ -185,7 +215,7 @@ export function createScenarioVisitedHandler(runs: RunManager): CommandHandler<"
         const url = canonicalCrawlUrl({ href: entry.currentUrl, baseUrl: record.config.appUrl, origin });
         if (url === null) continue;
         const ids = byScenario.get(execution.scenarioId) ?? new Set<string>();
-        const matches = matchingRoutes({ routes: routeMap.routes, url });
+        const matches = matchingRoutes({ routes: routeMap.routes.filter((route) => route.app === undefined), url });
         if (matches.length === 1 && matches[0] !== undefined) ids.add(matches[0].id);
         byScenario.set(execution.scenarioId, ids);
       }

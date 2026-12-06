@@ -10,6 +10,7 @@ import type {
   ProfileRef,
   RunConfig,
   RunRecord,
+  RunStackOwnership,
   RunnerCommand,
   RunnerRequest,
   RunnerResponse,
@@ -23,7 +24,7 @@ import type { BrowserPool, PoolHooks } from "../browser/pool";
 import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
 import { canonicalPathSync, samePath } from "../instances/fs-paths";
-import { readRepoConfig } from "./repo-config";
+import { readRepoConfig, repoAppsOf } from "./repo-config";
 import { downPorts, findFreePort, probeApp, probeExtraOrigins, warmRoutes, runPreStartCheck, startCommandProcess, substitutePort, waitForApp, waitForPorts } from "./app-health";
 import { calibrationWorkloadHash, runCalibration } from "./calibration";
 import { capacityCacheKey, findCachedCapacity, findMachineCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
@@ -722,6 +723,8 @@ export class RunManager implements SessionRunAccess {
             active.config = buildConfig(startup.portBinding);
             this.writeInitialRecord({ active, config: active.config });
           }
+          const stack: RunStackOwnership = { startedByRun: !startup.developerOwnedApp, keepRunning: request.keepStackRunning === true };
+          this.updateRecord({ paths, mutate: (current) => ({ ...current, stack }) });
         }
         const readyPortSet = new Set(request.readyPorts ?? []);
         const probeOrigins = validated.extraOrigins.filter((origin) => !readyPortSet.has(Number(new URL(origin).port)));
@@ -731,9 +734,11 @@ export class RunManager implements SessionRunAccess {
         }
         if (validated.targetMode === "local" && active.config !== null) {
           const repoConfig = readRepoConfig({ repoPath });
-          const loginPath = repoConfig.status === "ok" ? (repoConfig.config.login?.path ?? null) : null;
           const appUrl = active.config.appUrl;
-          await warmRoutes({ urls: loginPath === null ? [appUrl] : [appUrl, new URL(loginPath, appUrl).href] });
+          const apps = repoConfig.status === "ok" ? repoAppsOf({ config: repoConfig.config }).apps : [];
+          const loginUrls = apps.flatMap((app) => (app.login === null ? [] : [new URL(app.login.path, app.isDefault ? appUrl : (app.appUrl ?? appUrl)).href]));
+          const otherAppUrls = apps.flatMap((app) => (app.isDefault || app.appUrl === null ? [] : [app.appUrl]));
+          await warmRoutes({ urls: [appUrl, ...otherAppUrls, ...loginUrls] });
         }
         return { ok: true };
       };
@@ -944,7 +949,7 @@ export class RunManager implements SessionRunAccess {
     const waitStartedAt = Date.now();
     const outcome = active.stackReady === null ? { ok: true as const } : await active.stackReady;
     const waitedMs = Date.now() - waitStartedAt;
-    if (waitedMs > 0) {
+    if (waitedMs > 0 && !active.developerOwnedApp) {
       recordStackWait({ paths: active.paths, waitedMs });
     }
     return outcome.ok ? success({ ready: true as const }) : failure({ code: outcome.code, message: outcome.reason });
@@ -1037,6 +1042,7 @@ export class RunManager implements SessionRunAccess {
       });
     }
     recordPhaseTransition({ paths: active.paths, enter: null, at: this.now().toISOString() });
+    this.releaseKeptStack({ active });
     const report = await this.finishRun({ active });
     const final = this.readRecord({ paths: active.paths });
     if (report.retained.length > 0) {
@@ -1046,6 +1052,20 @@ export class RunManager implements SessionRunAccess {
       });
     }
     return success({ record: final });
+  }
+
+  private releaseKeptStack({ active }: { active: ActiveRun }): void {
+    const stack = this.readRecord({ paths: active.paths }).stack;
+    if (stack === undefined || !stack.startedByRun || !stack.keepRunning) {
+      return;
+    }
+    const snapshot = active.journal.snapshot();
+    for (const owned of snapshot.processes.filter((entry) => entry.kind === "app")) {
+      active.journal.removeProcess({ id: owned.id });
+      for (const reserved of snapshot.ports.filter((entry) => entry.processId === owned.id)) {
+        active.journal.releasePort({ port: reserved.port });
+      }
+    }
   }
 
   async recover({ repoPath, runId }: { repoPath: string; runId: string | undefined }): Promise<Outcome<ResultFor<"run recover">>> {

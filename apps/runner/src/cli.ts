@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { RunnerCommandSchema, RunnerRequestSchema, RunnerResponseSchema } from "@sentra/contracts";
 import type { RunnerCommand, RunnerRequest, RunnerResponse } from "@sentra/contracts";
 import { getBuiltInProfile, listBuiltInProfiles } from "./browser/profiles";
-import { fetchHealth, postCommand, resolveDaemonPort, startDaemon } from "./composite/daemon-client";
+import { daemonStateOf, postCommand, resolveDaemonPort, startDaemon } from "./composite/daemon-client";
 import { runGoCommand } from "./composite/go-command";
 import { runTestCommand } from "./composite/test-command";
 import { readRepoConfig, runInitDefaults } from "./run/repo-config";
@@ -20,14 +20,15 @@ const USAGE = `sentra-runner <command> [--key value ...] [--json <object|@file|-
                          local only: reach other local origins / allow writes without a fixture (dev DB only)
                          defaults come from <repoPath>/.sentra/config.json; flags override it
                          [--readyPorts 3402,3050] fixed-port stack  [--preStartCheck '<cmd>'] must exit 0 before start
+                         [--keepStackRunning] leave a stack this run started up after \`run end\`
   run summary --runId <id>   plain-text result + file:// report link
   test <files...> --app <url> --repo <path> [--name <n>] [--startCommand '<cmd>'] [--recalibrate]
                          run hand-written test files end to end (composite of daemon commands, prints the report path)
   daemon port: SENTRA_RUNNER_PORT, else PORT, else 5182
   exit code: 0 ok, 1 command answered ok:false, 2 usage or transport error`;
 
-/** Flags that need no value: `--recalibrate` / `--allowLocalWrites` mean true. */
-const BOOLEAN_FLAGS: readonly string[] = ["recalibrate", "allowLocalWrites"];
+/** Flags that need no value: `--recalibrate` / `--allowLocalWrites` / `--keepStackRunning` mean true. */
+const BOOLEAN_FLAGS: readonly string[] = ["recalibrate", "allowLocalWrites", "keepStackRunning"];
 
 interface ParsedArgs {
   command: RunnerCommand;
@@ -205,6 +206,26 @@ function daemonNotRunning(request: RunnerRequest, port: number): RunnerResponse 
   });
 }
 
+interface DispatchParams {
+  port: number;
+  request: RunnerRequest;
+}
+
+/** Any command but `daemon start`: a stale daemon is replaced first (idle) or the command is refused (it holds a run), so no answer comes from old code. */
+async function dispatchToDaemon({ port, request }: DispatchParams): Promise<RunnerResponse> {
+  const state = await daemonStateOf({ port });
+  if (state.status === "absent") {
+    return daemonNotRunning(request, port);
+  }
+  if (state.status === "stale" && request.command !== "daemon stop" && request.command !== "daemon status") {
+    const started = await startDaemon({ port, foreground: false });
+    if (!started.ok) {
+      return RunnerResponseSchema.parse({ command: request.command, ok: false, error: started.error });
+    }
+  }
+  return postCommand({ port, request });
+}
+
 async function run(argv: string[]): Promise<number> {
   if (argv[0] === "profiles") {
     const profiles = argv[1] === undefined ? listBuiltInProfiles() : getBuiltInProfile(argv[1]);
@@ -243,12 +264,7 @@ async function run(argv: string[]): Promise<number> {
     return 2;
   }
   const port = request.data.command === "daemon start" ? (request.data.port ?? resolveDaemonPort()) : resolveDaemonPort();
-  const response =
-    request.data.command === "daemon start"
-      ? await startDaemon({ port, foreground })
-      : (await fetchHealth(port)) === null
-        ? daemonNotRunning(request.data, port)
-        : await postCommand({ port, request: request.data });
+  const response = request.data.command === "daemon start" ? await startDaemon({ port, foreground }) : await dispatchToDaemon({ port, request: request.data });
   console.log(response.ok && response.command === "run summary" ? response.result.text : envelope(response));
   return response.ok ? 0 : 1;
 }

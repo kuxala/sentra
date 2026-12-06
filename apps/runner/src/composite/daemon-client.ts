@@ -1,8 +1,9 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { RunnerResponseSchema } from "@sentra/contracts";
-import type { RunnerCommand, RunnerRequest, RunnerResponse } from "@sentra/contracts";
+import type { RunnerCommand, RunnerError, RunnerRequest, RunnerResponse } from "@sentra/contracts";
 import { shutdownSignals } from "../run/platform";
+import { runnerSourceVersion } from "../run/runner-source-version";
 import type { HealthResponse } from "../server";
 
 export const DEFAULT_DAEMON_PORT = 5182;
@@ -44,10 +45,54 @@ export async function postCommand({ port, request }: { port: number; request: Ru
   return parsed.data;
 }
 
+export type DaemonState = { status: "absent" } | { status: "current"; health: HealthResponse } | { status: "stale"; health: HealthResponse };
+
+/** A daemon is stale when it started from runner or contracts source older than this CLI's (it keeps the code it loaded). */
+export async function daemonStateOf({ port }: { port: number }): Promise<DaemonState> {
+  const health = await fetchHealth(port);
+  if (health === null) {
+    return { status: "absent" };
+  }
+  return health.sourceVersion === runnerSourceVersion() ? { status: "current", health } : { status: "stale", health };
+}
+
+export type StopStaleOutcome = { ok: true } | { ok: false; error: RunnerError };
+
+/** Stops a stale daemon that holds no run; one holding a run is left alone and named, since its run lives only in its memory. */
+export async function stopStaleDaemon({ port, health }: { port: number; health: HealthResponse }): Promise<StopStaleOutcome> {
+  const status = await postCommand({ port, request: { command: "daemon status" } });
+  const activeRunId = status.ok && status.command === "daemon status" ? status.result.activeRunId : null;
+  if (activeRunId !== null) {
+    return {
+      ok: false,
+      error: {
+        code: "daemon-stale",
+        message: `runner daemon pid ${health.pid} runs code older than ${runnerSourceVersion()} in apps/runner/src or packages/contracts/src and holds run ${activeRunId}; its answers (validation, compile) follow the old code. End that run (sentra-runner run end --runId ${activeRunId}), run sentra-runner daemon stop, then start the run again`,
+      },
+    };
+  }
+  await postCommand({ port, request: { command: "daemon stop" } });
+  const deadline = Date.now() + START_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    if ((await fetchHealth(port)) === null) {
+      return { ok: true };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  return { ok: false, error: { code: "daemon-stale", message: `stale runner daemon pid ${health.pid} did not stop within ${START_TIMEOUT_MS} ms` } };
+}
+
+/** Starts the daemon unless a current one answers; a stale idle daemon is replaced first. */
 export async function startDaemon({ port, foreground }: { port: number; foreground: boolean }): Promise<RunnerResponse> {
-  const running = await fetchHealth(port);
-  if (running !== null) {
-    return { command: "daemon start", ok: true, result: { port: running.port, pid: running.pid } };
+  const state = await daemonStateOf({ port });
+  if (state.status === "current") {
+    return { command: "daemon start", ok: true, result: { port: state.health.port, pid: state.health.pid } };
+  }
+  if (state.status === "stale") {
+    const stopped = await stopStaleDaemon({ port, health: state.health });
+    if (!stopped.ok) {
+      return { command: "daemon start", ok: false, error: stopped.error };
+    }
   }
   if (foreground) {
     const { startRunnerServer } = await import("../server");

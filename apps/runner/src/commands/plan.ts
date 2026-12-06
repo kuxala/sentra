@@ -114,7 +114,7 @@ export function createPlanCompileHandler(runs: RunManager): CommandHandler<"plan
       : null;
     if (walkthroughs !== null && !walkthroughs.ok) return { ok: false, error: { code: walkthroughs.code, message: walkthroughs.message } };
     const tests = walkthroughs === null ? request.tests : [...request.tests, ...walkthroughs.tests];
-    const declared = withDeclaredRoutes({ routeMap: context.routeMap, paths: walkthroughs === null ? [] : walkthroughs.declaredPaths, appUrl: context.run.config.appUrl });
+    const declared = withDeclaredRoutes({ routeMap: context.routeMap, paths: walkthroughs === null ? [] : walkthroughs.declaredPaths, appUrl: context.run.config.appUrl, pathApps: walkthroughs === null ? {} : walkthroughs.pathApps });
     const routedContext: PlanContext = { ...context, routeMap: declared.routeMap };
     const logins = loginAvailabilityOf({ repoPath: location.paths.repoPath });
     const compiled = compilePlan({ tests, routeMap: routedContext.routeMap, config: context.run.config, profiles: context.profiles, logins });

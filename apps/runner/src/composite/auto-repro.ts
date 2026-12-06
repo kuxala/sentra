@@ -77,6 +77,9 @@ function reproStep(action: ScenarioAction): ReproStepShape | null {
  * unmet, absent when every expectation is met. A step whose action fails is not bug evidence (unsupported).
  */
 export function autoReproSource({ execution, bugId }: { execution: PlanExecution; bugId: string }): AutoReproResult {
+  if (execution.app !== undefined) {
+    return { ok: false, reason: `the execution runs on app ${execution.app}; repros run on the default app only` };
+  }
   const actions = [...execution.setup, ...execution.actions, ...execution.checks.map((check): ScenarioAction => ({ kind: "check", instruction: check.description, expectation: check.expectation }))];
   const steps: ReproStepShape[] = [];
   for (const action of actions) {

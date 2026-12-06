@@ -23,6 +23,7 @@ import type {
 } from "@sentra/contracts";
 import { isScenarioKey } from "@sentra/contracts";
 import { stableStringify } from "../browser/profiles";
+import { resolveTargetApp } from "../browser/target-app";
 import type { LoginAvailability } from "../run/repo-config";
 import { planExecutionIssues } from "./scenario-plan";
 
@@ -113,22 +114,30 @@ function catchAllPrefixLength({ pattern, pathname }: PathMatchParams): number | 
  * The route a path opens: an exact pattern or concrete URL first, then a declared `:param` pattern, then the most specific
  * catch-all (`/*`) the path sits under. Mapped dynamic patterns are otherwise matched only by their concrete URLs.
  */
-function routeIdFor({ path, routeMap }: { path: string; routeMap: RouteMap }): string | null {
+interface RouteIdParams {
+  path: string;
+  routeMap: RouteMap;
+  /** Non-default target app; only that app's routes match. Undefined matches the default app's routes. */
+  app: string | undefined;
+}
+
+function routeIdFor({ path, routeMap, app }: RouteIdParams): string | null {
   const wanted = pathnameOf({ path });
-  const exact = routeMap.routes.find(
+  const routes = routeMap.routes.filter((candidate) => candidate.app === app);
+  const exact = routes.find(
     (candidate) => candidate.pathPattern === wanted || candidate.concreteUrls.some((url) => new URL(url).pathname === wanted),
   );
   if (exact !== undefined) {
     return exact.id;
   }
-  const declared = routeMap.routes.find(
+  const declared = routes.find(
     (candidate) => candidate.sources.includes("declared") && matchesParamPattern({ pattern: candidate.pathPattern, pathname: wanted }),
   );
   if (declared !== undefined) {
     return declared.id;
   }
   let best: { id: string; length: number } | null = null;
-  for (const candidate of routeMap.routes) {
+  for (const candidate of routes) {
     const length = catchAllPrefixLength({ pattern: candidate.pathPattern, pathname: wanted });
     if (length !== null && (best === null || length > best.length)) {
       best = { id: candidate.id, length };
@@ -142,6 +151,13 @@ export interface WithDeclaredRoutesParams {
   /** Paths or `:param` patterns from the walkthrough brief and steps. */
   paths: string[];
   appUrl: string;
+  /** Non-default app per declared path; other paths belong to the default app at `appUrl`. */
+  pathApps?: Readonly<Record<string, DeclaredPathApp>>;
+}
+
+export interface DeclaredPathApp {
+  app: string;
+  appUrl: string;
 }
 
 export interface DeclaredRoutesResult {
@@ -151,23 +167,26 @@ export interface DeclaredRoutesResult {
 }
 
 /** Adds every declared path no mapped route already matches as a `declared` route; mapped routes are left untouched. */
-export function withDeclaredRoutes({ routeMap, paths, appUrl }: WithDeclaredRoutesParams): DeclaredRoutesResult {
+export function withDeclaredRoutes({ routeMap, paths, appUrl, pathApps = {} }: WithDeclaredRoutesParams): DeclaredRoutesResult {
   const routes: Route[] = [...routeMap.routes];
   const declared: string[] = [];
   for (const path of paths) {
     const pathPattern = pathnameOf({ path });
-    if (routeIdFor({ path: pathPattern, routeMap: { ...routeMap, routes } }) !== null) {
+    const target = pathApps[path];
+    if (routeIdFor({ path: pathPattern, routeMap: { ...routeMap, routes }, app: target?.app }) !== null) {
       continue;
     }
     const dynamic = /[:*?]/.test(pathPattern);
+    const idInput = target === undefined ? pathPattern : `${target.app}\0${pathPattern}`;
     routes.push({
-      id: `declared-${createHash("sha256").update(pathPattern).digest("hex").slice(0, 16)}`,
+      id: `declared-${createHash("sha256").update(idInput).digest("hex").slice(0, 16)}`,
       pathPattern,
-      concreteUrls: dynamic ? [] : [new URL(pathPattern, appUrl).href],
+      concreteUrls: dynamic ? [] : [new URL(pathPattern, target?.appUrl ?? appUrl).href],
       sources: ["declared"],
       sourceFiles: [],
       dependencyFiles: [],
       mapping: { status: "unknown", reason: "Declared by a walkthrough brief or step; not found by the route mapper" },
+      ...(target === undefined ? {} : { app: target.app }),
     });
     declared.push(pathPattern);
   }
@@ -271,9 +290,11 @@ interface CompileExecutionParams {
   agent: "functional" | "chaos";
   config: RunConfig;
   profiles: ProfilesDocument;
+  /** Non-default target app; undefined runs on the run's appUrl. */
+  app: string | undefined;
 }
 
-function compileExecution({ test, profileId, flow, routeIds, agent, config, profiles }: CompileExecutionParams): CompileOutcome<PlanExecution> {
+function compileExecution({ test, profileId, flow, routeIds, agent, config, profiles, app }: CompileExecutionParams): CompileOutcome<PlanExecution> {
   const where = `${test.name} on ${profileId}`;
   const entry = profiles.profiles.find((candidate) => candidate.profile.id === profileId);
   if (entry === undefined) {
@@ -327,6 +348,7 @@ function compileExecution({ test, profileId, flow, routeIds, agent, config, prof
       fixture,
       support,
       ...(test.as === undefined ? {} : { as: test.as }),
+      ...(app === undefined ? {} : { app }),
     },
   };
 }
@@ -335,6 +357,7 @@ interface HandTestShape {
   agent: "functional" | "chaos";
   firstPath: string;
   routeIds: string[];
+  app: string | undefined;
 }
 
 interface HandTestShapeParams {
@@ -357,14 +380,21 @@ function describedTargetIssue({ test, config }: { test: HandTestFile; config: Ru
   return `${test.name}: clickOn "${described.clickOn}" needs the local vision model, which this run does not have (${reason}); use a role, label, placeholder, text or testid target`;
 }
 
-function loginRoleIssue({ test, logins }: { test: HandTestFile; logins: LoginAvailability | undefined }): string | null {
-  if (test.as === undefined || logins === undefined) {
-    return null;
+type TargetAppOutcome = { ok: true; app: string | undefined } | { ok: false; code: string; message: string };
+
+/** The non-default app key a test runs on (undefined: the default app), by the rule execution and login use; `logins` absent skips the check. */
+function nonDefaultAppOf({ test, logins }: { test: HandTestFile; logins: LoginAvailability | undefined }): TargetAppOutcome {
+  if (logins === undefined || logins.apps === null) {
+    if (test.app !== undefined) {
+      return { ok: false, code: "unknown-app", message: `${test.name}: app ${test.app} needs apps in .sentra/config.json` };
+    }
+    return test.as === undefined || logins === undefined ? { ok: true, app: undefined } : { ok: false, code: "unknown-login-role", message: `${test.name}: runs as ${test.as} but .sentra/config.json is missing or invalid` };
   }
-  if (!logins.loginConfigured) {
-    return `${test.name}: runs as ${test.as} but .sentra/config.json has no login block`;
+  const target = resolveTargetApp({ apps: logins.apps, app: test.app, as: test.as });
+  if (!target.ok) {
+    return { ok: false, code: target.code, message: `${test.name}: ${target.reason}` };
   }
-  return logins.roles.includes(test.as) ? null : `${test.name}: runs as ${test.as}, which is not an account role in .sentra/config.json`;
+  return { ok: true, app: target.app.isDefault ? undefined : target.app.key };
 }
 
 /** The per-test rules: key family, first step an open, every open a discovered route, no clickOn without vision, a known `as`. */
@@ -377,9 +407,9 @@ function handTestShape({ test, routeMap, config, logins }: HandTestShapeParams):
   if (described !== null) {
     return failed({ code: "vision-unavailable", message: described });
   }
-  const role = loginRoleIssue({ test, logins });
-  if (role !== null) {
-    return failed({ code: "unknown-login-role", message: role });
+  const target = nonDefaultAppOf({ test, logins });
+  if (!target.ok) {
+    return failed({ code: target.code, message: target.message });
   }
   const first = test.steps[0];
   if (first === undefined || !("open" in first)) {
@@ -390,7 +420,7 @@ function handTestShape({ test, routeMap, config, logins }: HandTestShapeParams):
     if (!("open" in step)) {
       continue;
     }
-    const routeId = routeIdFor({ path: step.open, routeMap });
+    const routeId = routeIdFor({ path: step.open, routeMap, app: target.app });
     if (routeId === null) {
       return failed({ code: "invalid-request", message: `${test.name}: open path ${step.open} is not a route in routes.json` });
     }
@@ -398,7 +428,7 @@ function handTestShape({ test, routeMap, config, logins }: HandTestShapeParams):
       routeIds.push(routeId);
     }
   }
-  return { ok: true, value: { agent, firstPath: pathnameOf({ path: first.open }), routeIds } };
+  return { ok: true, value: { agent, firstPath: pathnameOf({ path: first.open }), routeIds, app: target.app } };
 }
 
 export interface HandTestIssue {
@@ -417,7 +447,7 @@ export function handTestIssues({ test, routeMap, config, profiles, logins }: Com
   }
   const flow = flowNameFor({ path: shape.value.firstPath });
   return test.profiles.flatMap((profileId) => {
-    const compiled = compileExecution({ test, profileId, flow, routeIds: shape.value.routeIds, agent: shape.value.agent, config, profiles });
+    const compiled = compileExecution({ test, profileId, flow, routeIds: shape.value.routeIds, agent: shape.value.agent, config, profiles, app: shape.value.app });
     if (!compiled.ok) {
       return [{ code: compiled.code, message: compiled.message }];
     }
@@ -447,21 +477,22 @@ function compileHandTests({ tests, routeMap, config, profiles, logins }: Compile
     if (!shape.ok) {
       return shape;
     }
-    const { agent, firstPath, routeIds } = shape.value;
-    let flowName = flowByPath.get(firstPath);
+    const { agent, firstPath, routeIds, app } = shape.value;
+    const flowKey = `${app ?? ""}|${firstPath}`;
+    let flowName = flowByPath.get(flowKey);
     if (flowName === undefined) {
-      const base = flowNameFor({ path: firstPath });
+      const base = app === undefined ? flowNameFor({ path: firstPath }) : `${app}-${flowNameFor({ path: firstPath })}`;
       flowName = base;
       for (let suffix = 2; flows.has(flowName); suffix += 1) {
         flowName = `${base}-${suffix}`;
       }
-      flowByPath.set(firstPath, flowName);
+      flowByPath.set(flowKey, flowName);
     }
     const flow = flows.get(flowName) ?? { name: flowName, routeIds: [] };
     flows.set(flowName, { name: flowName, routeIds: [...new Set([...flow.routeIds, ...routeIds])] });
     scenarios.push({ id: test.name, agent, flow: flowName, title: test.name });
     for (const profileId of test.profiles) {
-      const compiled = compileExecution({ test, profileId, flow: flowName, routeIds, agent, config, profiles });
+      const compiled = compileExecution({ test, profileId, flow: flowName, routeIds, agent, config, profiles, app });
       if (!compiled.ok) {
         return compiled;
       }
@@ -535,9 +566,13 @@ function compileAutoChecks({ routeMap, config, profiles }: CompileAutoChecksPara
 }
 
 /** The first `open` path of a test that maps to no route (mapped, declared or under a catch-all); null when all map. */
-function unmappedOpenPath({ test, routeMap }: { test: HandTestFile; routeMap: RouteMap }): string | null {
+function unmappedOpenPath({ test, routeMap, logins }: { test: HandTestFile; routeMap: RouteMap; logins: LoginAvailability | undefined }): string | null {
+  const target = nonDefaultAppOf({ test, logins });
+  if (!target.ok) {
+    return null;
+  }
   for (const step of test.steps) {
-    if ("open" in step && routeIdFor({ path: step.open, routeMap }) === null) {
+    if ("open" in step && routeIdFor({ path: step.open, routeMap, app: target.app }) === null) {
       return step.open;
     }
   }
@@ -557,7 +592,7 @@ export function compilePlan(params: CompilePlanParams): CompilePlanResult {
   const droppedTests: DroppedHandTest[] = [];
   const kept: HandTestFile[] = [];
   for (const test of params.tests) {
-    const path = unmappedOpenPath({ test, routeMap: params.routeMap });
+    const path = unmappedOpenPath({ test, routeMap: params.routeMap, logins: params.logins });
     if (path === null) {
       kept.push(test);
     } else {

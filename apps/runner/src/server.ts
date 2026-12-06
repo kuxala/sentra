@@ -16,6 +16,7 @@ import type { DaemonControl } from "./commands/daemon";
 import { StepExecutor } from "./browser/execute-step";
 import { shutdownSignals } from "./run/platform";
 import { RunManager } from "./run/run-manager";
+import { runnerSourceVersion } from "./run/runner-source-version";
 import { appendConditionEvents } from "./run/step-log";
 
 export const DEFAULT_RUNNER_PORT = 5182;
@@ -32,6 +33,8 @@ export interface HealthResponse {
   status: "ok";
   pid: number;
   port: number;
+  /** `runnerSourceVersion()` when the daemon started; absent on a daemon older than this field. */
+  sourceVersion?: string;
 }
 
 export interface CreateRunnerAppParams {
@@ -50,6 +53,7 @@ function transportFailure(code: string, message: string): TransportFailure {
  */
 export function createRunnerApp({ registry, daemon }: CreateRunnerAppParams): Hono {
   const app = new Hono();
+  const sourceVersion = runnerSourceVersion();
   const allowedHosts = new Set([`127.0.0.1:${daemon.port}`, `localhost:${daemon.port}`, `[::1]:${daemon.port}`]);
 
   // DNS-rebinding and browser-originated CSRF guard: only same-machine, non-browser callers.
@@ -61,7 +65,7 @@ export function createRunnerApp({ registry, daemon }: CreateRunnerAppParams): Ho
     await next();
   });
 
-  app.get("/health", (c) => c.json({ status: "ok", pid: daemon.pid, port: daemon.port } satisfies HealthResponse));
+  app.get("/health", (c) => c.json({ status: "ok", pid: daemon.pid, port: daemon.port, sourceVersion } satisfies HealthResponse));
 
   app.post("/command", bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json(transportFailure("body-too-large", "request body exceeds 1 MiB"), 413) }), async (c) => {
     let body: unknown;
