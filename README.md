@@ -1,10 +1,3 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-    <img src="docs/assets/banner-light.svg" width="820" alt="Mission Control: Functional, Security, Mobile and Chaos agents running side by side.">
-  </picture>
-</p>
-
 <h1 align="center">Sentra</h1>
 
 <p align="center"><b>Find, reproduce, and verify bugs in a local web app.</b><br>
